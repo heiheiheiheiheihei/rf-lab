@@ -155,6 +155,43 @@ coredump `0x3F0000/0x10000` — 与上游表一致。
 | 最终状态 | 原片恢复后 `v1.9.1` 再次启动确认(`boot-stock-final.txt`) |
 | 备注 | 测试后 stock 电量读数变为 3.00 V / `IP5306 0xF2`,与上午 4.20 V 不同;R1-9 万用表项待复核 |
 
+### 1.10 R1 交互补测(2026-12-05 20:40–21:10)
+
+探针 `probe`(sha256 `1756e498…` 之前版本 + 后续 SD 速度/CS 补丁)烧 app0,原片已恢复
+(`verify_flash OK`)。用户在场逐项操作。
+
+| 项 | 实测 | 判定 |
+|---|---|---|
+| PCF 五键 | 35 s,`0xFF→0xF7/0xEF/0xDF/0xBF/0x7F→0xFF`;LEFT/RIGHT/DOWN/SELECT/UP 各 1 次 | **PASS** |
+| 触摸原始 | 首轮前两点超时,后三点有样本;重跑五点全有样本,原始 x 150..3839 / y 248..3629 | 有触摸 |
+| 触摸校准 | TFT_eSPI 四点: **`276,3523,217,3467,6`** | **PASS** |
+| 触摸映射 | 240×320 竖屏:TL(7,7)、TR(236,9)、BR(229,319)、BL(7,319)、中心(124,154) | **PASS**,约 ±4 px |
+| SD 卡 | `CD38` 插卡 0 / 拔卡 1;热插拔 `0→1→0`;卡 `cardType=3`,`15,931,539,456 B`,31,116,288 扇区 | **PASS** |
+| SD 挂载/读写 | 探针在 **1 MHz** 挂载成功,列 `System Volume Information`/`TFR_CODE`/`ducky`,写读 `r1 180357` | **PASS** |
+| SD 与 stock | stock `v1.9.1` 检测到卡但 `SD.begin` 失败(`r1=0x01`);探针 4 MHz 也失败、1 MHz 成功 | **stock 4 MHz 初始化问题,不是卡坏** |
+| IR RX | GPIO21:NEC `0xFD00FF`、`0xFD08F7` + repeat,另有 UNKNOWN 帧 | **PASS** |
+| IR TX | GPIO14:NEC `0x20DF10EF` 连发 5 次,手机相机可见闪烁 | **PASS** |
+| WS2812 | GPIO1:红/绿/蓝/灭,目视正常 | **PASS** |
+| 电池 | IP5306 0x75 全寄存器已读;stock 本次报 **4.20 V / Charging YES**;万用表未测 | **部分**,R1-9 待万用表 |
+| 最终状态 | 原片恢复+校验,stock `v1.9.1` 启动;卡仍在槽内 | PASS |
+
+日志:`pcf-interactive.txt`、`touch-interactive-2.txt`、`touchcal.txt`、`touchmap.txt`、
+`sdhot-interactive.txt`、`sd-interactive-5.txt`、`ir-interactive.txt`、`ir-tx.txt`、
+`led-interactive.txt`、`battery-interactive.txt`、`boot-stock-with-sd.txt`。
+
+**结论**:R1-4/5/6/10/11 由「待补」转为 **PASS**;R1-9 只差万用表;R1-8 的 NRF #1 仍是硬件问题;
+stock 4 MHz SD 初始化失败是 R2/R3 要修的产品问题(探针 1 MHz 证明硬件可用)。
+
+### 1.11 R1 收尾(2026-12-05 21:15)
+
+| 项 | 结果 |
+|---|---|
+| PCF 20 次/键 | LEFT/RIGHT/DOWN/SELECT/UP 各 **20/20**,120 s 无丢键(`pcf-20each-valid.txt`) |
+| 触摸中心漂移 | 10 次:x **121–127**、y **155–159**(标称中心 120,160,±3 px) |
+| Heap | 探针空闲 `free=290,144` / `min=284,264` / maxblock `253,940`;PSRAM 0(`heap-id.txt`) |
+| 最终状态 | 原片恢复+`verify_flash OK`;stock `v1.9.1` 启动;SD 卡仍在槽内,stock 4 MHz 仍挂载失败 |
+| R1 剩余 | R1-9 万用表电压;R1-8 NRF #1 硬件;#1 未修前能力矩阵保持 `nrf24: partial` |
+
 ## 2. Host
 
 - 独立 worktree:`/home/myf/DSH/Dev/rf-lab-div`(`hw/esp32div @ 68b2bf5`);
@@ -375,6 +412,9 @@ C3 独立工程 `firmware-div/probe-c3-24g/`(`env:c3sniff`):WiFi promiscuous(cha
 (`restore-both-24g.txt`、`boot-both-after-24g.txt`)。
 
 ## 4. Unverified
+
+> **2026-12-05 21:15 注:** 本节是 13:45 的旧状态;R1-4/5/6/10/11 已在 §1.10/§1.11
+> 补测 **PASS**,以下“未做/待补”只代表当时。仍开放:R1-9 万用表、R1-8 NRF #1、stock 4 MHz SD。
 
 1. 上游镜像在本板能否启动(`原功能启动`);boot log/分区/PSRAM 实值。
 2. R1-1…R1-13 全部;尤其 PCF 地址/引脚、0x55 设备、触摸校准、三路 NRF、CC1101 VERSION。

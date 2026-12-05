@@ -1,0 +1,8 @@
+> id
+chip=ESP32-S3 rev=0 cores=2
+flash=16777216 bytes  psram=0 bytes  psramFound=0
+sdk=v4.4.7-dirty
+mac=80:45:6B:43:C1:E4
+boot_ms=166397  free_heap=290144  min_free=284264
+> heap
+heap free=290144 min=284264 maxblock=253940 psram=0

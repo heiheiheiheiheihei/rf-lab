@@ -1,0 +1,7 @@
+> sd
+SD CD(GPIO38)=0
+SD.begin @1000000 Hz=1 cardType=3 cardSize=15931539456 sectorCount=31116288
+  DIR  System Volume Information 0
+  DIR  TFR_CODE 0
+  DIR  ducky 0
+SD write/read: r1 180357

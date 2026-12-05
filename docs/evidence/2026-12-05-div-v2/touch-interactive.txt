@@ -1,0 +1,18 @@
+> touch
+[tft] TOUCH TOP-LEFT
+TOUCH: touch TOP-LEFT (waiting for z>300)
+TOUCH TOP-LEFT: no samples (timeout)
+[tft] TOUCH TOP-RIGHT
+TOUCH: touch TOP-RIGHT (waiting for z>300)
+TOUCH TOP-RIGHT: no samples (timeout)
+[tft] TOUCH BOTTOM-RIGHT
+TOUCH: touch BOTTOM-RIGHT (waiting for z>300)
+TOUCH BOTTOM-RIGHT: n=59 raw_x=124..371 raw_y=196..246
+[tft] TOUCH BOTTOM-LEFT
+TOUCH: touch BOTTOM-LEFT (waiting for z>300)
+TOUCH BOTTOM-LEFT: n=95 raw_x=64..466 raw_y=209..238
+[tft] TOUCH CENTER
+TOUCH: touch CENTER (waiting for z>300)
+TOUCH CENTER: n=138 raw_x=5..517 raw_y=194..277
+TOUCH summary: raw_x=5..517 raw_y=194..277 (span 512/83)
+[tft] TOUCH done

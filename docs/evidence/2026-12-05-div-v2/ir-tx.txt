@@ -1,0 +1,10 @@
+> irtx
+IR TX NEC 0x20DF10EF on GPIO14 (watch phone camera)
+> irtx
+IR TX NEC 0x20DF10EF on GPIO14 (watch phone camera)
+> irtx
+IR TX NEC 0x20DF10EF on GPIO14 (watch phone camera)
+> irtx
+IR TX NEC 0x20DF10EF on GPIO14 (watch phone camera)
+> irtx
+IR TX NEC 0x20DF10EF on GPIO14 (watch phone camera)

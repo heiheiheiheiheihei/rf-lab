@@ -74,6 +74,8 @@ static void printHelp() {
   Serial.println("  pcf [sec]          PCF8574 monitor (default 60s)");
   Serial.println("  pcftest            PCF8574 write 00/FF readback self-test");
   Serial.println("  touch              guided raw touch capture (TL/TR/BR/BL/C)");
+  Serial.println("  touchcal           TFT_eSPI arrow calibration + mapped test");
+  Serial.println("  touchmap           mapped x/y test using calibrated values");
   Serial.println("  sd | sdhot         SD mount/list/rw | card-detect monitor");
   Serial.println("  cc1101             PARTNUM/VERSION/FREQ/RSSI");
   Serial.println("  cc1101rx [sec]     OOK raw RX on GDO0(GPIO6), capture edges");
@@ -259,14 +261,85 @@ static void cmdTouch() {
   showMsg("TOUCH done");
 }
 
+static void cmdTouchCal() {
+  tftInit();
+  tft.fillScreen(TFT_BLACK);
+  tft.setCursor(10, 10);
+  tft.setTextColor(TFT_WHITE, TFT_BLACK);
+  tft.setTextSize(2);
+  tft.println("Touch the arrows");
+  tft.setTextSize(1);
+  tft.println("hold until the next arrow appears");
+  Serial.println("TOUCHCAL: follow the on-screen arrows (4 points)");
+  uint16_t cal[5] = {0};
+  tft.calibrateTouch(cal, TFT_MAGENTA, TFT_BLACK, 15);
+  Serial.printf("TOUCHCAL: data=%u,%u,%u,%u,%u\n", cal[0], cal[1], cal[2], cal[3], cal[4]);
+  tft.setTouch(cal);
+  tft.fillScreen(TFT_BLACK);
+  tft.setCursor(10, 10);
+  tft.setTextSize(2);
+  tft.println("Calibration OK");
+  tft.setTextSize(1);
+  tft.println("touch points for mapped output (10s)");
+  Serial.println("TOUCHCAL: mapped output 10s; touch TL/TR/BR/BL/C");
+  unsigned long t0 = millis();
+  unsigned long last = 0;
+  while (millis() - t0 < 10000) {
+    uint16_t x = 0, y = 0;
+    if (tft.getTouch(&x, &y, 600) && millis() - last > 150) {
+      Serial.printf("TOUCHCAL map t=%lu x=%u y=%u\n", (unsigned long)(millis() - t0), x, y);
+      last = millis();
+    }
+    delay(20);
+  }
+  Serial.println("TOUCHCAL done");
+}
+
+static void cmdTouchMap() {
+  tftInit();
+  uint16_t cal[5] = {276, 3523, 217, 3467, 6};
+  tft.setTouch(cal);
+  tft.fillScreen(TFT_BLACK);
+  tft.setCursor(10, 10);
+  tft.setTextColor(TFT_WHITE, TFT_BLACK);
+  tft.setTextSize(2);
+  tft.println("TOUCHMAP");
+  tft.setTextSize(1);
+  tft.println("touch TL TR BR BL C (25s)");
+  Serial.println("TOUCHMAP: touch TL/TR/BR/BL/C (25s), mapped 0..319 x 0..239");
+  unsigned long t0 = millis();
+  unsigned long last = 0;
+  while (millis() - t0 < 25000) {
+    uint16_t x = 0, y = 0;
+    if (tft.getTouch(&x, &y, 300) && millis() - last > 120) {
+      Serial.printf("TOUCHMAP t=%lu x=%u y=%u\n", (unsigned long)(millis() - t0), x, y);
+      last = millis();
+    }
+    delay(20);
+  }
+  Serial.println("TOUCHMAP done");
+}
+
 static void cmdSd() {
   pinMode(PIN_SD_CD, INPUT_PULLUP);
   Serial.printf("SD CD(GPIO38)=%d\n", digitalRead(PIN_SD_CD));
+  // Deselect every other device on the shared SPI bus before mounting SD.
+  pinMode(PIN_CC_CS, OUTPUT);   digitalWrite(PIN_CC_CS, HIGH);
+  pinMode(PIN_TOUCH_CS, OUTPUT); digitalWrite(PIN_TOUCH_CS, HIGH);
+  pinMode(PIN_SD_CS, OUTPUT);
+  digitalWrite(PIN_SD_CS, HIGH);
   SPI.begin(PIN_CC_SCK, PIN_CC_MISO, PIN_CC_MOSI, PIN_SD_CS);
-  bool ok = SD.begin(PIN_SD_CS, SPI, 4000000);
-  Serial.printf("SD.begin=%d cardType=%d cardSize=%llu sectorCount=%lu\n", (int)ok,
-                (int)SD.cardType(), (unsigned long long)SD.cardSize(),
-                (unsigned long)SD.numSectors());
+  bool ok = false;
+  const uint32_t speeds[] = {1000000, 4000000, 10000000, 20000000};
+  for (uint32_t hz : speeds) {
+    ok = SD.begin(PIN_SD_CS, SPI, hz);
+    Serial.printf("SD.begin @%lu Hz=%d cardType=%d cardSize=%llu sectorCount=%lu\n",
+                  (unsigned long)hz, (int)ok, (int)SD.cardType(),
+                  (unsigned long long)SD.cardSize(), (unsigned long)SD.numSectors());
+    if (ok) break;
+    SD.end();
+    delay(50);
+  }
   if (!ok) { SPI.end(); return; }
   File root = SD.open("/");
   int listed = 0;
@@ -779,6 +852,8 @@ static void dispatch(String line) {
   else if (cmd == "pcf") { cmdPcf(arg.length() ? arg.toInt() : 60); }
   else if (cmd == "pcftest") { cmdPcfTest(); }
   else if (cmd == "touch") { cmdTouch(); }
+  else if (cmd == "touchcal") { cmdTouchCal(); }
+  else if (cmd == "touchmap") { cmdTouchMap(); }
   else if (cmd == "sd") { cmdSd(); }
   else if (cmd == "sdhot") { cmdSdHot(); }
   else if (cmd == "cc1101") { cmdCc1101(); }

@@ -1,0 +1,6 @@
+> sd
+SD CD(GPIO38)=1
+SD.begin @1000000 Hz=0 cardType=0 cardSize=0 sectorCount=0
+SD.begin @4000000 Hz=0 cardType=0 cardSize=0 sectorCount=0
+SD.begin @10000000 Hz=0 cardType=0 cardSize=0 sectorCount=0
+SD.begin @20000000 Hz=0 cardType=0 cardSize=0 sectorCount=0

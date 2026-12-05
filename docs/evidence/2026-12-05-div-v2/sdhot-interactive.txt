@@ -1,0 +1,5 @@
+> sdhot
+SD hotplug monitor 30s: CD=0 (remove/insert card)
+SD CD 0 -> 1 at t=3841
+SD CD 1 -> 0 at t=22041
+SD hotplug monitor done

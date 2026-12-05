@@ -1,0 +1,205 @@
+> irrx 30
+IR RX on GPIO21 for 30s
+IR RX: Protocol  : NEC
+Code      : 0xFD00FF (32 Bits)
+
+IR RX: Protocol  : NEC (Repeat)
+Code      : 0xFFFFFFFFFFFFFFFF (0 Bits)
+
+IR RX: Protocol  : NEC
+Code      : 0xFD00FF (32 Bits)
+
+IR RX: Protocol  : NEC (Repeat)
+Code      : 0xFFFFFFFFFFFFFFFF (0 Bits)
+
+IR RX: Protocol  : NEC
+Code      : 0xFD00FF (32 Bits)
+
+IR RX: Protocol  : NEC (Repeat)
+Code      : 0xFFFFFFFFFFFFFFFF (0 Bits)
+
+IR RX: Protocol  : NEC
+Code      : 0xFD00FF (32 Bits)
+
+IR RX: Protocol  : NEC (Repeat)
+Code      : 0xFFFFFFFFFFFFFFFF (0 Bits)
+
+IR RX: Protocol  : NEC
+Code      : 0xFD00FF (32 Bits)
+
+IR RX: Protocol  : NEC (Repeat)
+Code      : 0xFFFFFFFFFFFFFFFF (0 Bits)
+
+IR RX: Protocol  : NEC
+Code      : 0xFD00FF (32 Bits)
+
+IR RX: Protocol  : NEC (Repeat)
+Code      : 0xFFFFFFFFFFFFFFFF (0 Bits)
+
+IR RX: Protocol  : UNKNOWN
+Code      : 0xB2EEDF3D (34 Bits)
+
+IR RX: Protocol  : NEC (Repeat)
+Code      : 0xFFFFFFFFFFFFFFFF (0 Bits)
+
+IR RX: Protocol  : UNKNOWN
+Code      : 0xB2EEDF3D (34 Bits)
+
+IR RX: Protocol  : NEC (Repeat)
+Code      : 0xFFFFFFFFFFFFFFFF (0 Bits)
+
+IR RX: Protocol  : UNKNOWN
+Code      : 0xB2EEDF3D (34 Bits)
+
+IR RX: Protocol  : NEC (Repeat)
+Code      : 0xFFFFFFFFFFFFFFFF (0 Bits)
+
+IR RX: Protocol  : NEC
+Code      : 0xFD08F7 (32 Bits)
+
+IR RX: Protocol  : NEC (Repeat)
+Code      : 0xFFFFFFFFFFFFFFFF (0 Bits)
+
+IR RX: Protocol  : NEC
+Code      : 0xFD08F7 (32 Bits)
+
+IR RX: Protocol  : NEC (Repeat)
+Code      : 0xFFFFFFFFFFFFFFFF (0 Bits)
+
+IR RX: Protocol  : NEC
+Code      : 0xFD08F7 (32 Bits)
+
+IR RX: Protocol  : NEC (Repeat)
+Code      : 0xFFFFFFFFFFFFFFFF (0 Bits)
+
+IR RX: Protocol  : NEC
+Code      : 0xFD08F7 (32 Bits)
+
+IR RX: Protocol  : NEC (Repeat)
+Code      : 0xFFFFFFFFFFFFFFFF (0 Bits)
+
+IR RX: Protocol  : NEC
+Code      : 0xFD08F7 (32 Bits)
+
+IR RX: Protocol  : NEC (Repeat)
+Code      : 0xFFFFFFFFFFFFFFFF (0 Bits)
+
+IR RX: Protocol  : NEC
+Code      : 0xFD08F7 (32 Bits)
+
+IR RX: Protocol  : NEC (Repeat)
+Code      : 0xFFFFFFFFFFFFFFFF (0 Bits)
+
+IR RX: Protocol  : NEC
+Code      : 0xFD08F7 (32 Bits)
+
+IR RX: Protocol  : NEC (Repeat)
+Code      : 0xFFFFFFFFFFFFFFFF (0 Bits)
+
+IR RX: Protocol  : NEC
+Code      : 0xFD08F7 (32 Bits)
+
+IR RX: Protocol  : NEC (Repeat)
+Code      : 0xFFFFFFFFFFFFFFFF (0 Bits)
+
+IR RX: Protocol  : UNKNOWN
+Code      : 0xDEE522C1 (34 Bits)
+
+IR RX: Protocol  : NEC (Repeat)
+Code      : 0xFFFFFFFFFFFFFFFF (0 Bits)
+
+IR RX: Protocol  : NEC
+Code      : 0xFD08F7 (32 Bits)
+
+IR RX: Protocol  : NEC (Repeat)
+Code      : 0xFFFFFFFFFFFFFFFF (0 Bits)
+
+IR RX: Protocol  : NEC
+Code      : 0xFD08F7 (32 Bits)
+
+IR RX: Protocol  : NEC (Repeat)
+Code      : 0xFFFFFFFFFFFFFFFF (0 Bits)
+
+IR RX: Protocol  : NEC
+Code      : 0xFD08F7 (32 Bits)
+
+IR RX: Protocol  : NEC (Repeat)
+Code      : 0xFFFFFFFFFFFFFFFF (0 Bits)
+
+IR RX: Protocol  : NEC
+Code      : 0xFD08F7 (32 Bits)
+
+IR RX: Protocol  : NEC (Repeat)
+Code      : 0xFFFFFFFFFFFFFFFF (0 Bits)
+
+IR RX: Protocol  : NEC
+Code      : 0xFD08F7 (32 Bits)
+
+IR RX: Protocol  : NEC (Repeat)
+Code      : 0xFFFFFFFFFFFFFFFF (0 Bits)
+
+IR RX: Protocol  : NEC
+Code      : 0xFD08F7 (32 Bits)
+
+IR RX: Protocol  : NEC (Repeat)
+Code      : 0xFFFFFFFFFFFFFFFF (0 Bits)
+
+IR RX: Protocol  : NEC
+Code      : 0xFD08F7 (32 Bits)
+
+IR RX: Protocol  : NEC (Repeat)
+Code      : 0xFFFFFFFFFFFFFFFF (0 Bits)
+
+IR RX: Protocol  : NEC
+Code      : 0xFD08F7 (32 Bits)
+
+IR RX: Protocol  : NEC (Repeat)
+Code      : 0xFFFFFFFFFFFFFFFF (0 Bits)
+
+IR RX: Protocol  : NEC
+Code      : 0xFD08F7 (32 Bits)
+
+IR RX: Protocol  : NEC (Repeat)
+Code      : 0xFFFFFFFFFFFFFFFF (0 Bits)
+
+IR RX: Protocol  : NEC
+Code      : 0xFD08F7 (32 Bits)
+
+IR RX: Protocol  : NEC (Repeat)
+Code      : 0xFFFFFFFFFFFFFFFF (0 Bits)
+
+IR RX: Protocol  : UNKNOWN
+Code      : 0xB9581C8E (21 Bits)
+
+IR RX: Protocol  : UNKNOWN
+Code      : 0x4E0940E8 (6 Bits)
+
+IR RX: Protocol  : UNKNOWN
+Code      : 0xDEE522C1 (34 Bits)
+
+IR RX: Protocol  : NEC (Repeat)
+Code      : 0xFFFFFFFFFFFFFFFF (0 Bits)
+
+IR RX: Protocol  : UNKNOWN
+Code      : 0xDEE522C1 (34 Bits)
+
+IR RX: Protocol  : NEC (Repeat)
+Code      : 0xFFFFFFFFFFFFFFFF (0 Bits)
+
+IR RX: Protocol  : UNKNOWN
+Code      : 0xDEE522C1 (34 Bits)
+
+IR RX: Protocol  : NEC (Repeat)
+Code      : 0xFFFFFFFFFFFFFFFF (0 Bits)
+
+IR RX: Protocol  : NEC
+Code      : 0xFD08F7 (32 Bits)
+
+IR RX: Protocol  : NEC (Repeat)
+Code      : 0xFFFFFFFFFFFFFFFF (0 Bits)
+
+IR RX done
+E (52666) timer_group: timer_set_alarm(179): HW TIMER NEVER INIT ERROR
+E (52667) timer_group: timer_isr_callback_remove(246): HW TIMER NEVER INIT ERROR
+E (52670) timer_group: timer_deinit(312): HW TIMER NEVER INIT ERROR
+E (52676) timer_group: timer_deinit(312): HW TIMER NEVER INIT ERROR

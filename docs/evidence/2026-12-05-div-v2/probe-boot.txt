@@ -1,0 +1,37 @@
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0xa (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce3808,len:0x3ac
+load:0x403c9700,len:0x9b4
+load:0x403cc700,len:0x2908
+entry 0x403c98bc
+
+=== RF-Lab DIV V2 R1 probe ===
+reset reason=1
+[tft] init ok
+[tft] R1 PROBE READY
+ready_ms=912
+commands:
+  id                 chip/flash/psram/mac/heap
+  i2c                scan candidate pin pairs 0x08..0x77
+  pcf [sec]          PCF8574 monitor (default 60s)
+  pcftest            PCF8574 write 00/FF readback self-test
+  touch              guided raw touch capture (TL/TR/BR/BL/C)
+  sd | sdhot         SD mount/list/rw | card-detect monitor
+  cc1101             PARTNUM/VERSION/FREQ/RSSI
+  cc1101rx [sec]     OOK raw RX on GDO0(GPIO6), capture edges
+  cc1101replay       replay last captured edges via OOK TX
+  cc1101rxreplay [s] capture then immediately replay (C3 mutual test)
+  nrf 1|2|3          RF24 CONFIG/STATUS
+  nrfpair [n]        #2<->#3 2.4GHz TX/RX loop (default 50)
+  batt               ADC mV/raw on GPIO2 (not battery divider on V2)
+  ip5306             read IP5306 0x75 regs 0x70..0x7F
+  irrx [sec]         IR receive/decode (GPIO21)
+  irtx               IR NEC test TX (GPIO14)
+  led r g b          WS2812 (GPIO1)
+  beep [ms]          buzzer (GPIO2, shares with ADC)
+  wifi [ssid pass]   start AP (default DIV-R1/r1test1234)
+  ble                BLE adv/GATT + MTU + 5-wrong-PIN test
+  heap               free heap / psram

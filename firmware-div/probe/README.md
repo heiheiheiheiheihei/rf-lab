@@ -30,14 +30,17 @@ esptool.py -p /dev/ttyUSB0 -b 921600 write_flash 0x0 \
 ## 串口命令
 
 ```
-id / i2c / pcf [sec] / pcftest / touch / sd / sdhot
+id / i2c / pcf [sec] / pcftest / touch / touchcal / touchmap / sd / sdhot
 cc1101 / cc1101rx [sec] / cc1101replay / cc1101rxreplay [sec]
 nrf 1|2|3 / batt / ip5306 / irrx [sec] / irtx
 led r g b / beep [ms] / wifi [ssid pass] / ble / heap
 ```
 
 - `pcf` 会先扫 8/9、0/1、5/6、4/5、1/2、2/3、15/16、47/48,找到 0x20–0x27 后打印 raw。
-- `touch` 用 TFT 提示五个位置,打印 raw x/y/z 范围。
+- `touch` 用 TFT 提示五个位置,打印 raw x/y/z 范围;`touchcal` 跑 TFT_eSPI 四点箭头校准并打印
+  `calData[5]`;`touchmap` 用校准值连续打印映射坐标。
+- `sd` 会先把 CC1101/触摸 CS 拉高,再依次试 1/4/10/20 MHz;2026-12-05 实测 **1 MHz** 才能挂载
+  (stock v1.9.1 的 4 MHz 初始化失败)。
 - `ble` 广播 `DIV-R1`,PIN=1234,5 次错 PIN 断开;需要手机 nRF Connect。
 - `cc1101rx` 用 CC1101 OOK 异步模式在 GDO0(GPIO6) 抓边沿;`cc1101replay` 原样回放;
   `cc1101rxreplay` 抓完立即回放(C3 互测用)。
@@ -51,6 +54,7 @@ led r g b / beep [ms] / wifi [ssid pass] / ble / heap
 - I²C 8/9:**0x20 PCF8574** + **0x75 IP5306**;没有 0x55。
 - 电池走 IP5306,GPIO2 不是电池 ADC(上游 V2 `BATTERY_ADC_PIN=-1`)。
 - NRF #2/#3 正常,**#1(CE15/CSN4)未响应**。
-- PCF 自检通过,但按键监视恒 `0xFF`;待确认 touch-only。
+- PCF 五键实测 **各 20/20**(LEFT/RIGHT/DOWN/SELECT/UP);早先恒 `0xFF` 是未按时/未插卡,不是总线故障。
+- 触摸校准 `276,3523,217,3467,6`;240×320 角点误差约 ±4 px。
 
-证据见 [`../../docs/evidence/2026-12-05-div-v2-bringup.md`](../../docs/evidence/2026-12-05-div-v2-bringup.md) §3.1。
+证据见 [`../../docs/evidence/2026-12-05-div-v2-bringup.md`](../../docs/evidence/2026-12-05-div-v2-bringup.md) §1.10/§1.11。

@@ -1,0 +1,444 @@
+> pcf 120
+PCF: sda=8 scl=9 addr=0x20
+PCF raw=0xFF t=0
+PCF raw=0xFF t=501
+PCF raw=0xFF t=1011
+PCF raw=0xFF t=1521
+PCF raw=0xFF t=2031
+PCF t=2431 raw=0xF7 [3:LEFT PRESS]
+PCF t=2511 raw=0xFF [3:LEFT release]
+PCF raw=0xFF t=2541
+PCF t=2671 raw=0xF7 [3:LEFT PRESS]
+PCF t=2741 raw=0xFF [3:LEFT release]
+PCF t=2911 raw=0xF7 [3:LEFT PRESS]
+PCF t=2991 raw=0xFF [3:LEFT release]
+PCF raw=0xFF t=3051
+PCF t=3171 raw=0xF7 [3:LEFT PRESS]
+PCF t=3241 raw=0xFF [3:LEFT release]
+PCF t=3421 raw=0xF7 [3:LEFT PRESS]
+PCF t=3501 raw=0xFF [3:LEFT release]
+PCF raw=0xFF t=3561
+PCF t=3671 raw=0xF7 [3:LEFT PRESS]
+PCF t=3741 raw=0xFF [3:LEFT release]
+PCF t=3901 raw=0xF7 [3:LEFT PRESS]
+PCF t=3981 raw=0xFF [3:LEFT release]
+PCF raw=0xFF t=4071
+PCF t=4131 raw=0xF7 [3:LEFT PRESS]
+PCF t=4231 raw=0xFF [3:LEFT release]
+PCF t=4371 raw=0xF7 [3:LEFT PRESS]
+PCF t=4471 raw=0xFF [3:LEFT release]
+PCF raw=0xFF t=4581
+PCF t=4621 raw=0xF7 [3:LEFT PRESS]
+PCF t=4701 raw=0xFF [3:LEFT release]
+PCF t=4891 raw=0xF7 [3:LEFT PRESS]
+PCF t=4991 raw=0xFF [3:LEFT release]
+PCF raw=0xFF t=5091
+PCF t=5141 raw=0xF7 [3:LEFT PRESS]
+PCF t=5221 raw=0xFF [3:LEFT release]
+PCF t=5371 raw=0xF7 [3:LEFT PRESS]
+PCF t=5441 raw=0xFF [3:LEFT release]
+PCF t=5591 raw=0xF7 [3:LEFT PRESS]
+PCF raw=0xF7 t=5601
+PCF t=5661 raw=0xFF [3:LEFT release]
+PCF t=5801 raw=0xF7 [3:LEFT PRESS]
+PCF t=5871 raw=0xFF [3:LEFT release]
+PCF t=6021 raw=0xF7 [3:LEFT PRESS]
+PCF t=6091 raw=0xFF [3:LEFT release]
+PCF raw=0xFF t=6111
+PCF t=6241 raw=0xF7 [3:LEFT PRESS]
+PCF t=6321 raw=0xFF [3:LEFT release]
+PCF t=6461 raw=0xF7 [3:LEFT PRESS]
+PCF t=6561 raw=0xFF [3:LEFT release]
+PCF raw=0xFF t=6621
+PCF t=6711 raw=0xF7 [3:LEFT PRESS]
+PCF t=6801 raw=0xFF [3:LEFT release]
+PCF t=6931 raw=0xF7 [3:LEFT PRESS]
+PCF t=7011 raw=0xFF [3:LEFT release]
+PCF raw=0xFF t=7131
+PCF t=7361 raw=0x7F [7:UP PRESS]
+PCF t=7481 raw=0xFF [7:UP release]
+PCF t=7621 raw=0x7F [7:UP PRESS]
+PCF raw=0x7F t=7641
+PCF t=7701 raw=0xFF [7:UP release]
+PCF t=7871 raw=0x7F [7:UP PRESS]
+PCF t=7901 raw=0xFF [7:UP release]
+PCF t=8081 raw=0x7F [7:UP PRESS]
+PCF raw=0xFF t=8151
+PCF t=8151 raw=0xFF [7:UP release]
+PCF t=8311 raw=0x7F [7:UP PRESS]
+PCF t=8391 raw=0xFF [7:UP release]
+PCF t=8561 raw=0x7F [7:UP PRESS]
+PCF t=8641 raw=0xFF [7:UP release]
+PCF raw=0xFF t=8661
+PCF t=8791 raw=0x7F [7:UP PRESS]
+PCF t=8871 raw=0xFF [7:UP release]
+PCF t=9031 raw=0x7F [7:UP PRESS]
+PCF t=9101 raw=0xFF [7:UP release]
+PCF raw=0xFF t=9171
+PCF t=9261 raw=0x7F [7:UP PRESS]
+PCF t=9331 raw=0xFF [7:UP release]
+PCF t=9491 raw=0x7F [7:UP PRESS]
+PCF t=9561 raw=0xFF [7:UP release]
+PCF raw=0xFF t=9681
+PCF t=9731 raw=0x7F [7:UP PRESS]
+PCF t=9811 raw=0xFF [7:UP release]
+PCF t=9951 raw=0x7F [7:UP PRESS]
+PCF t=10031 raw=0xFF [7:UP release]
+PCF t=10151 raw=0x7F [7:UP PRESS]
+PCF raw=0x7F t=10191
+PCF t=10271 raw=0xFF [7:UP release]
+PCF t=10421 raw=0x7F [7:UP PRESS]
+PCF t=10531 raw=0xFF [7:UP release]
+PCF t=10681 raw=0x7F [7:UP PRESS]
+PCF raw=0x7F t=10701
+PCF t=10801 raw=0xFF [7:UP release]
+PCF t=10921 raw=0x7F [7:UP PRESS]
+PCF t=11021 raw=0xFF [7:UP release]
+PCF t=11171 raw=0x7F [7:UP PRESS]
+PCF raw=0x7F t=11211
+PCF t=11241 raw=0xFF [7:UP release]
+PCF t=11391 raw=0x7F [7:UP PRESS]
+PCF t=11471 raw=0xFF [7:UP release]
+PCF t=11611 raw=0x7F [7:UP PRESS]
+PCF t=11711 raw=0xFF [7:UP release]
+PCF raw=0xFF t=11721
+PCF t=11861 raw=0x7F [7:UP PRESS]
+PCF t=11961 raw=0xFF [7:UP release]
+PCF raw=0xFF t=12231
+PCF t=12341 raw=0xBF [6:SELECT PRESS]
+PCF t=12451 raw=0xFF [6:SELECT release]
+PCF t=12591 raw=0xBF [6:SELECT PRESS]
+PCF t=12701 raw=0xFF [6:SELECT release]
+PCF raw=0xFF t=12741
+PCF t=12841 raw=0xBF [6:SELECT PRESS]
+PCF t=12911 raw=0xFF [6:SELECT release]
+PCF t=13071 raw=0xBF [6:SELECT PRESS]
+PCF t=13161 raw=0xFF [6:SELECT release]
+PCF raw=0xFF t=13251
+PCF t=13331 raw=0xBF [6:SELECT PRESS]
+PCF t=13441 raw=0xFF [6:SELECT release]
+PCF t=13621 raw=0xBF [6:SELECT PRESS]
+PCF t=13681 raw=0xFF [6:SELECT release]
+PCF raw=0xFF t=13761
+PCF t=13851 raw=0xBF [6:SELECT PRESS]
+PCF t=13931 raw=0xFF [6:SELECT release]
+PCF t=14081 raw=0xBF [6:SELECT PRESS]
+PCF t=14181 raw=0xFF [6:SELECT release]
+PCF raw=0xFF t=14271
+PCF t=14331 raw=0xBF [6:SELECT PRESS]
+PCF t=14421 raw=0xFF [6:SELECT release]
+PCF t=14571 raw=0xBF [6:SELECT PRESS]
+PCF t=14691 raw=0xFF [6:SELECT release]
+PCF raw=0xFF t=14781
+PCF t=14971 raw=0xBF [6:SELECT PRESS]
+PCF t=15051 raw=0xFF [6:SELECT release]
+PCF t=15191 raw=0xBF [6:SELECT PRESS]
+PCF t=15281 raw=0xFF [6:SELECT release]
+PCF raw=0xFF t=15291
+PCF t=15431 raw=0xBF [6:SELECT PRESS]
+PCF t=15531 raw=0xFF [6:SELECT release]
+PCF t=15681 raw=0xBF [6:SELECT PRESS]
+PCF t=15791 raw=0xFF [6:SELECT release]
+PCF raw=0xFF t=15801
+PCF t=15961 raw=0xBF [6:SELECT PRESS]
+PCF t=16071 raw=0xFF [6:SELECT release]
+PCF t=16221 raw=0xBF [6:SELECT PRESS]
+PCF raw=0xFF t=16311
+PCF t=16311 raw=0xFF [6:SELECT release]
+PCF t=16461 raw=0xBF [6:SELECT PRESS]
+PCF t=16551 raw=0xFF [6:SELECT release]
+PCF t=16691 raw=0xBF [6:SELECT PRESS]
+PCF t=16801 raw=0xFF [6:SELECT release]
+PCF raw=0xFF t=16821
+PCF t=16951 raw=0xBF [6:SELECT PRESS]
+PCF t=17031 raw=0xFF [6:SELECT release]
+PCF t=17181 raw=0xBF [6:SELECT PRESS]
+PCF raw=0xFF t=17331
+PCF t=17331 raw=0xFF [6:SELECT release]
+PCF t=17711 raw=0xDF [5:DOWN PRESS]
+PCF t=17821 raw=0xFF [5:DOWN release]
+PCF raw=0xFF t=17841
+PCF t=17971 raw=0xDF [5:DOWN PRESS]
+PCF t=18051 raw=0xFF [5:DOWN release]
+PCF t=18201 raw=0xDF [5:DOWN PRESS]
+PCF t=18271 raw=0xFF [5:DOWN release]
+PCF raw=0xFF t=18351
+PCF t=18431 raw=0xDF [5:DOWN PRESS]
+PCF t=18521 raw=0xFF [5:DOWN release]
+PCF t=18681 raw=0xDF [5:DOWN PRESS]
+PCF t=18761 raw=0xFF [5:DOWN release]
+PCF raw=0xFF t=18861
+PCF t=18931 raw=0xDF [5:DOWN PRESS]
+PCF t=18991 raw=0xFF [5:DOWN release]
+PCF t=19141 raw=0xDF [5:DOWN PRESS]
+PCF t=19241 raw=0xFF [5:DOWN release]
+PCF raw=0xFF t=19371
+PCF t=19391 raw=0xDF [5:DOWN PRESS]
+PCF t=19501 raw=0xFF [5:DOWN release]
+PCF t=19641 raw=0xDF [5:DOWN PRESS]
+PCF t=19741 raw=0xFF [5:DOWN release]
+PCF raw=0xDF t=19881
+PCF t=19881 raw=0xDF [5:DOWN PRESS]
+PCF t=19961 raw=0xFF [5:DOWN release]
+PCF t=20211 raw=0xDF [5:DOWN PRESS]
+PCF t=20291 raw=0xFF [5:DOWN release]
+PCF raw=0xFF t=20391
+PCF t=20441 raw=0xDF [5:DOWN PRESS]
+PCF t=20531 raw=0xFF [5:DOWN release]
+PCF t=20691 raw=0xDF [5:DOWN PRESS]
+PCF t=20751 raw=0xFF [5:DOWN release]
+PCF raw=0xDF t=20901
+PCF t=20901 raw=0xDF [5:DOWN PRESS]
+PCF t=20981 raw=0xFF [5:DOWN release]
+PCF t=21131 raw=0xDF [5:DOWN PRESS]
+PCF t=21231 raw=0xFF [5:DOWN release]
+PCF t=21351 raw=0xDF [5:DOWN PRESS]
+PCF raw=0xDF t=21411
+PCF t=21441 raw=0xFF [5:DOWN release]
+PCF t=21591 raw=0xDF [5:DOWN PRESS]
+PCF t=21681 raw=0xFF [5:DOWN release]
+PCF t=21831 raw=0xDF [5:DOWN PRESS]
+PCF raw=0xFF t=21921
+PCF t=21921 raw=0xFF [5:DOWN release]
+PCF t=22061 raw=0xDF [5:DOWN PRESS]
+PCF t=22161 raw=0xFF [5:DOWN release]
+PCF t=22311 raw=0xDF [5:DOWN PRESS]
+PCF t=22401 raw=0xFF [5:DOWN release]
+PCF raw=0xFF t=22431
+PCF t=22801 raw=0xEF [4:RIGHT PRESS]
+PCF t=22881 raw=0xFF [4:RIGHT release]
+PCF raw=0xFF t=22941
+PCF t=23041 raw=0xEF [4:RIGHT PRESS]
+PCF t=23111 raw=0xFF [4:RIGHT release]
+PCF t=23261 raw=0xEF [4:RIGHT PRESS]
+PCF t=23341 raw=0xFF [4:RIGHT release]
+PCF raw=0xFF t=23451
+PCF t=23501 raw=0xEF [4:RIGHT PRESS]
+PCF t=23571 raw=0xFF [4:RIGHT release]
+PCF t=23731 raw=0xEF [4:RIGHT PRESS]
+PCF t=23821 raw=0xFF [4:RIGHT release]
+PCF raw=0xFF t=23961
+PCF t=23991 raw=0xEF [4:RIGHT PRESS]
+PCF t=24051 raw=0xFF [4:RIGHT release]
+PCF t=24211 raw=0xEF [4:RIGHT PRESS]
+PCF t=24291 raw=0xFF [4:RIGHT release]
+PCF t=24451 raw=0xEF [4:RIGHT PRESS]
+PCF raw=0xEF t=24471
+PCF t=24541 raw=0xFF [4:RIGHT release]
+PCF t=24701 raw=0xEF [4:RIGHT PRESS]
+PCF t=24761 raw=0xFF [4:RIGHT release]
+PCF t=24931 raw=0xEF [4:RIGHT PRESS]
+PCF raw=0xEF t=24981
+PCF t=25011 raw=0xFF [4:RIGHT release]
+PCF t=25181 raw=0xEF [4:RIGHT PRESS]
+PCF t=25281 raw=0xFF [4:RIGHT release]
+PCF t=25431 raw=0xEF [4:RIGHT PRESS]
+PCF t=25471 raw=0xFF [4:RIGHT release]
+PCF raw=0xFF t=25491
+PCF t=25631 raw=0xEF [4:RIGHT PRESS]
+PCF t=25711 raw=0xFF [4:RIGHT release]
+PCF t=25861 raw=0xEF [4:RIGHT PRESS]
+PCF t=25981 raw=0xFF [4:RIGHT release]
+PCF raw=0xFF t=26001
+PCF t=26121 raw=0xEF [4:RIGHT PRESS]
+PCF t=26211 raw=0xFF [4:RIGHT release]
+PCF t=26361 raw=0xEF [4:RIGHT PRESS]
+PCF t=26441 raw=0xFF [4:RIGHT release]
+PCF raw=0xFF t=26511
+PCF t=26611 raw=0xEF [4:RIGHT PRESS]
+PCF t=26681 raw=0xFF [4:RIGHT release]
+PCF t=26821 raw=0xEF [4:RIGHT PRESS]
+PCF t=26921 raw=0xFF [4:RIGHT release]
+PCF raw=0xFF t=27021
+PCF t=27071 raw=0xEF [4:RIGHT PRESS]
+PCF t=27171 raw=0xFF [4:RIGHT release]
+PCF t=27301 raw=0xEF [4:RIGHT PRESS]
+PCF t=27421 raw=0xFF [4:RIGHT release]
+PCF raw=0xFF t=27531
+PCF raw=0xFF t=28041
+PCF raw=0xFF t=28551
+PCF raw=0xFF t=29061
+PCF raw=0xFF t=29571
+PCF raw=0xFF t=30081
+PCF raw=0xFF t=30591
+PCF raw=0xFF t=31101
+PCF raw=0xFF t=31611
+PCF raw=0xFF t=32121
+PCF raw=0xFF t=32631
+PCF raw=0xFF t=33141
+PCF raw=0xFF t=33651
+PCF raw=0xFF t=34161
+PCF raw=0xFF t=34671
+PCF raw=0xFF t=35181
+PCF raw=0xFF t=35691
+PCF raw=0xFF t=36201
+PCF raw=0xFF t=36711
+PCF raw=0xFF t=37221
+PCF raw=0xFF t=37731
+PCF raw=0xFF t=38241
+PCF raw=0xFF t=38751
+PCF raw=0xFF t=39261
+PCF raw=0xFF t=39771
+PCF raw=0xFF t=40281
+PCF raw=0xFF t=40791
+PCF raw=0xFF t=41301
+PCF raw=0xFF t=41811
+PCF raw=0xFF t=42321
+PCF raw=0xFF t=42831
+PCF raw=0xFF t=43341
+PCF raw=0xFF t=43851
+PCF raw=0xFF t=44361
+PCF raw=0xFF t=44871
+PCF raw=0xFF t=45381
+PCF raw=0xFF t=45891
+PCF raw=0xFF t=46401
+PCF raw=0xFF t=46911
+PCF raw=0xFF t=47421
+PCF raw=0xFF t=47931
+PCF raw=0xFF t=48441
+PCF raw=0xFF t=48951
+PCF raw=0xFF t=49461
+PCF raw=0xFF t=49971
+PCF raw=0xFF t=50481
+PCF raw=0xFF t=50991
+PCF raw=0xFF t=51501
+PCF raw=0xFF t=52011
+PCF raw=0xFF t=52521
+PCF raw=0xFF t=53031
+PCF raw=0xFF t=53541
+PCF raw=0xFF t=54051
+PCF raw=0xFF t=54561
+PCF raw=0xFF t=55071
+PCF raw=0xFF t=55581
+PCF raw=0xFF t=56091
+PCF raw=0xFF t=56601
+PCF raw=0xFF t=57111
+PCF raw=0xFF t=57621
+PCF raw=0xFF t=58131
+PCF raw=0xFF t=58641
+PCF raw=0xFF t=59151
+PCF raw=0xFF t=59661
+PCF raw=0xFF t=60171
+PCF raw=0xFF t=60681
+PCF raw=0xFF t=61191
+PCF raw=0xFF t=61701
+PCF raw=0xFF t=62211
+PCF raw=0xFF t=62721
+PCF raw=0xFF t=63231
+PCF raw=0xFF t=63741
+PCF raw=0xFF t=64251
+PCF raw=0xFF t=64761
+PCF raw=0xFF t=65271
+PCF raw=0xFF t=65781
+PCF raw=0xFF t=66291
+PCF raw=0xFF t=66801
+PCF raw=0xFF t=67311
+PCF raw=0xFF t=67821
+PCF raw=0xFF t=68331
+PCF raw=0xFF t=68841
+PCF raw=0xFF t=69351
+PCF raw=0xFF t=69861
+PCF raw=0xFF t=70371
+PCF raw=0xFF t=70881
+PCF raw=0xFF t=71391
+PCF raw=0xFF t=71901
+PCF raw=0xFF t=72411
+PCF raw=0xFF t=72921
+PCF raw=0xFF t=73431
+PCF raw=0xFF t=73941
+PCF raw=0xFF t=74451
+PCF raw=0xFF t=74961
+PCF raw=0xFF t=75471
+PCF raw=0xFF t=75981
+PCF raw=0xFF t=76491
+PCF raw=0xFF t=77001
+PCF raw=0xFF t=77511
+PCF raw=0xFF t=78021
+PCF raw=0xFF t=78531
+PCF raw=0xFF t=79041
+PCF raw=0xFF t=79551
+PCF raw=0xFF t=80061
+PCF raw=0xFF t=80571
+PCF raw=0xFF t=81081
+PCF raw=0xFF t=81591
+PCF raw=0xFF t=82101
+PCF raw=0xFF t=82611
+PCF raw=0xFF t=83121
+PCF raw=0xFF t=83631
+PCF raw=0xFF t=84141
+PCF raw=0xFF t=84651
+PCF raw=0xFF t=85161
+PCF raw=0xFF t=85671
+PCF raw=0xFF t=86181
+PCF raw=0xFF t=86691
+PCF raw=0xFF t=87201
+PCF raw=0xFF t=87711
+PCF raw=0xFF t=88221
+PCF raw=0xFF t=88731
+PCF raw=0xFF t=89241
+PCF raw=0xFF t=89751
+PCF raw=0xFF t=90261
+PCF raw=0xFF t=90771
+PCF raw=0xFF t=91281
+PCF raw=0xFF t=91791
+PCF raw=0xFF t=92301
+PCF raw=0xFF t=92811
+PCF raw=0xFF t=93321
+PCF raw=0xFF t=93831
+PCF raw=0xFF t=94341
+PCF raw=0xFF t=94851
+PCF raw=0xFF t=95361
+PCF raw=0xFF t=95871
+PCF raw=0xFF t=96381
+PCF raw=0xFF t=96891
+PCF raw=0xFF t=97401
+PCF raw=0xFF t=97911
+PCF raw=0xFF t=98421
+PCF raw=0xFF t=98931
+PCF raw=0xFF t=99441
+PCF raw=0xFF t=99951
+PCF raw=0xFF t=100461
+PCF raw=0xFF t=100971
+PCF raw=0xFF t=101481
+PCF raw=0xFF t=101991
+PCF raw=0xFF t=102501
+PCF raw=0xFF t=103011
+PCF raw=0xFF t=103521
+PCF raw=0xFF t=104031
+PCF raw=0xFF t=104541
+PCF raw=0xFF t=105051
+PCF raw=0xFF t=105561
+PCF raw=0xFF t=106071
+PCF raw=0xFF t=106581
+PCF raw=0xFF t=107091
+PCF raw=0xFF t=107601
+PCF raw=0xFF t=108111
+PCF raw=0xFF t=108621
+PCF raw=0xFF t=109131
+PCF raw=0xFF t=109641
+PCF raw=0xFF t=110151
+PCF raw=0xFF t=110661
+PCF raw=0xFF t=111171
+PCF raw=0xFF t=111681
+PCF raw=0xFF t=112191
+PCF raw=0xFF t=112701
+PCF raw=0xFF t=113211
+PCF raw=0xFF t=113721
+PCF raw=0xFF t=114231
+PCF raw=0xFF t=114741
+PCF raw=0xFF t=115251
+PCF raw=0xFF t=115761
+PCF raw=0xFF t=116271
+PCF raw=0xFF t=116781
+PCF raw=0xFF t=117291
+PCF raw=0xFF t=117801
+PCF raw=0xFF t=118311
+PCF raw=0xFF t=118821
+PCF raw=0xFF t=119331
+PCF raw=0xFF t=119841
+PCF counts (falling edge):
+  bit3 LEFT   = 20
+  bit4 RIGHT  = 20
+  bit5 DOWN   = 20
+  bit6 SELECT = 20
+  bit7 UP     = 20

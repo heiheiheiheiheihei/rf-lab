@@ -1,0 +1,47 @@
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0xa (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce3808,len:0x3ac
+load:0x403c9700,len:0x9b4
+load:0x403cc700,len:0x2908
+entry 0x403c98bc
+[boot] start
+[sysboot] boot mode=0 (0=DIV, 1=DroneX)
+[rid-lock] MAC=80456B43C1E4 RID features: LOCKED (hidden)
+==================================
+ESP32-DIV
+Developed by: cifertech
+Version:      v1.9.1
+Contact:      btbt520@gmail.com
+GitHub:       github.com/silentfox2023
+Modified:     SilentFOX
+==================================
+SD Card detected
+[PCF8574] auto-detected at 0x20
+Button 0: Pressed
+Button 1: Pressed
+Button 2: Pressed
+Button 3: Released
+Button 4: Released
+Button 5: Released
+Button 6: Released
+Button 7: Released
+[ble] init begin, free heap=176184
+[ble] init done, free heap=127968
+[SD] ensure: try=1 dt=103ms ret=0
+[SD] probe(after-begin-fail#1): idle=0xFF r1=0x01
+[SD] diag: post-fail vfs=259 heap=127936 block=118772
+[SD] ensure: try=2 dt=3ms ret=0
+==================================
+[Battery Monitor] Detailed Status
+==================================
+  Voltage:          4.20 V
+  Battery Level Reg: 1
+  Charge Status Reg: 10011001
+  Full Flag Reg:     1110000
+  Charging:          YES
+  Battery Full:      NO
+==================================
+[boot] ready

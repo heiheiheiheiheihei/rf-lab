@@ -1,0 +1,5 @@
+> touchcal
+TOUCHCAL: follow the on-screen arrows (4 points)
+TOUCHCAL: data=276,3523,217,3467,6
+TOUCHCAL: mapped output 10s; touch TL/TR/BR/BL/C
+TOUCHCAL done
