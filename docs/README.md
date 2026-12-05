@@ -8,6 +8,7 @@
 | [`03-execution.md`](03-execution.md) | ✅ **薄交接页**:锁定决策、当前队列、新会话启动提示、禁止事项;不维护状态,状态以 `02-plan.md` 为准 |
 | [`04-ref-mynova.md`](04-ref-mynova.md) | 📎 **外部参考台账**:MYNOVA RFC V2 的 CC1101/RAW/.sub/HA/打包/测试 seam 可复用事实与许可边界;**不是规格也不是计划**,冲突以 00/01/02 为准 |
 | [`05-ref-esp32div.md`](05-ref-esp32div.md) | 📎 **硬件分支方案**:ESP32-DIV V2.0 作为 RF-Lab 的 `hw/esp32div` 硬件分支;C3 主线与原方案保留;A++ 全量三端方案(TFT 重皮 + 工具描述符/通用面板 + BLE 控制 + 高频专用面板,Web/Android/Watch;不做远程镜像)、R1–R11 路线与许可/授权边界;**调研稿,非规格非计划** |
+| [`06-div-ui-contract.md`](06-div-ui-contract.md) | ✅ **DIV UI 契约(R3,草案 v1 待评审)**:`hello.target="div"`、caps 实测矩阵(2026-12-05)、`hello/state/event/cmd/ack`、工具描述符 schema(V1–V12 + JSON Schema)、49 工具验收、版本/兼容/安全与未决项;**只写规格,不含桥接/TFT 外壳实现** |
 | [`adr/`](adr/README.md) | 🧭 **架构决策记录**:ADR-001 射频 HAL/CC1101 接入边界(干净室规则)、ADR-003 码库/RAW 存储;每篇只回答「为什么这样定」,状态与索引见 [`adr/README.md`](adr/README.md) |
 | [`evidence/`](evidence/) | 现场证据:串口/波特率、0.4–0.6 上机、0.7.1 码库、0.7.2 Release/设备 OTA、BLE/手表、2026-11-24 radio HAL;索引见 [`evidence/README.md`](evidence/README.md) |
 | [`../hardware/README.md`](../hardware/README.md) | 接线 JSON/生成图、引脚、上电检查表、风险 |
