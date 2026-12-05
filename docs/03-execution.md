@@ -44,6 +44,18 @@
 | 5 | 0.7.3 M1(arm/status/BOOT/SHA-256/IP 绑定) | A+U | 0.7.2 gate 关闭后 |
 | 6 | 0.8.0 M1b 接收解析迁入 backend;M2 背板 rev A | A+U | M1b 无;M2 需背板/ADR-002 |
 
+**ESP32-DIV 硬件分支(2026-12-05,v4)**:DIV 是 RF-Lab 的 `hw/esp32div` 硬件分支,
+**不占 0.7.2 gate**,C3 主线与原方案不变;全量 49 工具进新 UI,三端(Web/Android/Watch)同契约;
+方案 A++(TFT 重皮 + 工具描述符/通用面板 + BLE 控制 + 高频专用面板),**不做远程镜像**;
+共享 `web/`/客户端以 `master` 为准,先合 `master` 再 merge 分支。路线见
+[`05-ref-esp32div.md`](05-ref-esp32div.md),计划摘要见 `02-plan.md` §5.7。
+R1 未完成前不写桥接代码。
+
+**DIV 分支启动(已定)**:分支 `hw/esp32div`;版本 `v<ver>-div.<n>`(如 `v0.8.0-div.1`);
+`hello.target="div"`,OTA manifest 按 target 分开;共享 `web/`/客户端先合 `master`,再 merge 分支。
+开工顺序 R1→R2→R3→R4→R5→R6→R7→R8→R9→R10→R11;先做 R1 体检(含 R1-12 BLE 基线)。
+**当前未切分支**,避免把未提交的 CC1101/文档改动带过去;开工时再 `git switch -c hw/esp32div`。
+
 **不要**在本页维护状态:设备版本、测试计数、已关闭项都写在 [`02-plan.md`](02-plan.md) §2–§3。
 
 ## 3. 新会话启动提示(可直接粘贴)
