@@ -384,7 +384,12 @@ M1a 已落地;M2/M3 的驱动代码等背板与 0.7.2 gate。外部参考只做*
   **R2 构建/备份/烧写闸已实测;首个 TFT shell preview `0.8.0-div.1` 已上机(1,809,792 B / 54.1%)**。
   **R3 可开工;桥接/TFT 外壳代码在 R3 规格评审通过前不写**,当前判定见
   `docs/evidence/2026-12-05-div-v2-bringup.md` §1.12–§1.14 与 §6。
-  未改任何 C3 gate。
+  **R4/R5 MVP-1 已上机(2026-12-06,`0.8.0-div.3`,commit `e01755d`)**:共享 `web/` 内的
+  DIV 控制台(49 工具/8 分类/6 个专用面板)、12 个服务工具(wifi/ble/nrf/subghz/ir/sys)、
+  HTTP/SSE(chunked hello/tools)、TFT 通用面板 + ARM/confirm + STOP 幂等;**设备验收
+  0 failures,13 张快照**,证据 [`evidence/2026-12-06-div-mvp1.md`](evidence/2026-12-06-div-mvp1.md)。
+  **未闭环**:空口回放闭环(C3 未解回)、IR 发射、BLE GATT、`/api/profiles`、37 个 LEGACY
+  工具的命令桥;公开 Release 仍因许可冲突 NO-GO。未改任何 C3 gate。
 - **顺序**:R1 体检 → R2 构建/分区对齐 → R3 设计系统/外壳/描述符 → R4 TFT 重皮 wave 1 →
   R5 通用面板 + 核心服务 → R6 BLE 控制通道 → R7 Android APP → R8 手表 APP →
   R9–R10 重皮/描述符 wave 2 → R11 发布。

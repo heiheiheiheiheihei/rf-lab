@@ -1,8 +1,10 @@
 # firmware-div — ESP32-DIV V2.0 固件分支
 
-状态:**R2 构建基线通过 + `env:div` 上机启动 PASS(2026-12-05)** · 上游源码 vendored ·
-**首个 TFT shell preview `0.8.0-div.1` 已上机**;R1 已 GO(无电芯、NRF 三路在位)
-(`battery=unsupported`)、SD 1 MHz 挂载;构建数字不等于整机 UI 验证
+状态:**MVP-1 已上机(0.8.0-div.3,2026-12-06)** · 上游源码 vendored ·
+HTTP/SSE 控制台 + 12 个服务工具 + TFT 通用/6 个专用面板 + 49 条描述符;
+R1 已 GO(无电芯、NRF 三路在位,`battery=unsupported`)、SD 1 MHz 挂载;
+**设备验收 0 failures(13 张快照)**,但空口回放/IR 发射仍未闭环,见
+[`../docs/evidence/2026-12-06-div-mvp1.md`](../docs/evidence/2026-12-06-div-mvp1.md)
 
 > 这不是独立产品,是 RF-Lab 的 `hw/esp32div` 分支固件;C3 主线与 `firmware/` 不受影响。
 > 方案与边界见 [`../docs/05-ref-esp32div.md`](../docs/05-ref-esp32div.md),计划见
@@ -29,7 +31,15 @@ SmartRC-CC1101 驱动按上游 zip vendored 到 `lib/SmartRC-CC1101-Driver-Lib/`
 
 | 路径 | 作用 |
 |---|---|
-| `src/` | 上游 v1.7.2 源码 + V2 适配补丁(`patches/0002`/`0003`);后续 `console/`/`ui_kit/`/`services/` 也放这里 |
+| `src/` | 上游 v1.7.2 源码 + V2 适配补丁 + DIV 增量(下列) |
+| `src/div_core.*` | 49 描述符注册表、JSON 信封、cmd 校验、LED/事件(纯 C++,可主机测试) |
+| `src/div_rt.*` | caps/state/事件环、资源组(radio/spi/ir)、SD 在线状态、控制台 tick |
+| `src/div_services.*` + `div_svc_*.cpp` | 服务派发与 12 个工具实现(wifi/ble/nrf/subghz/ir/sys) |
+| `src/div_http.*` | `WiFiServer` 上的最小 HTTP/1.1 + SSE(`/api/hello|state|tools|events|sse|cmd`) |
+| `src/ui_shell.*` + `ui_tool.*` | TFT 外壳与通用/专用面板(ARM/confirm、STOP、LEGACY 交接) |
+| `src/div_debug.*` | 串口测试钩子:`UI …` / `HTTP …` / `NET …` |
+| `tools/` | `tools.json`(注册表源)、`gen_tools_header.py`、契约测试、`div_host_test.sh`、`div_ui.py`、`div_device_check.py` |
+| `scripts/embed_web.py` | 构建前由 `web/` 生成 `src/web/index.html.gz` + `div_web_asset.h` |
 | `lib/SmartRC-CC1101-Driver-Lib/` | 上游随附驱动(仅 `spi` 改名,见 `patches/`) |
 | `patches/0001-smartrc-rename-spi.patch` | 与 TFT_eSPI `SPIClass spi` 重名的兼容补丁 |
 | `platformio.ini` | `env:div`;锁 `espressif32@7.1.3`(Arduino core 2.0.17)与依赖版本 |
@@ -51,15 +61,15 @@ python3 scripts/check_size.py
 
 | 项 | 值 |
 |---|---|
-| RAM | 135,680 / 327,680 B = **41.4%** |
-| Flash | 1,800,912 / **3,342,336 B** = **53.9%** |
-| firmware.bin | 1,800,912 B |
-| sha256 | `7d1deea5e8a4ce61e40e116246d3ab9b3229758963040d2c53f1beb4ae421687` |
-| 体积门 | `scripts/check_size.py` 1,800,912 / 3,342,336 = **53.9%**,上限 70% |
+| RAM | 181,456 / 327,680 B = **55.4%** |
+| Flash | 1,949,213 / **3,342,336 B** = **58.3%** |
+| firmware.bin | 1,949,584 B |
+| sha256 | `fab8ba9631e76e9538602aaff316262a479afa6084d15e3be8a31417c3fefd45` |
+| 体积门 | `scripts/check_size.py` 1,949,584 / 3,342,336 = **58.3%**,上限 70% |
 
 增量与 clean 构建 sha256 相同;分区表由 `scripts/check_partitions.py` 在 `buildprog` 前校验。
-**8 MB 表 app 槽 3,264 KB,当前余 1,541,424 B(~1505 KiB)**;全量 + 三端(+110–180 KB)
-先放得下,2×4 MB app + 8 MB data 的重分区仍是 R5 前的可选项。
+**8 MB 表 app 槽 3,264 KB,当前余 1,392,752 B(~1360 KiB)**;全量 + 三端(+110–180 KB)
+先放得下,2×4 MB app + 8 MB data 的重分区仍是后续可选项。
 完整记录见 [`../docs/evidence/2026-12-05-div-v2-bringup.md`](../docs/evidence/2026-12-05-div-v2-bringup.md)。
 
 ### 3.1 备份 / 恢复 / 预检(需设备)
@@ -117,11 +127,42 @@ R2 基线锁 `espressif32@7.1.3`(core 2.0.17);升级 core 3.x 是单独移植,�
    先拉高 CC1101/触摸/nRF CS,1 MHz 首挂,失败回退 4 MHz;补丁
    `patches/0003-sd-1mhz-retry.patch`。
 
-## 5. 还没做
+## 5. MVP-1 控制台(2026-12-06)
 
-- 除 `patches/0002`/`0003` 的 V2 启动/SD 修复外,未改上游 `src/`;未做 TFT 重皮/桥接/描述符。
-- 已对齐设备 **8 MB 表**(app0/app1 各 3,264 KB);`0x800000` 后的 8 MB 未分配;未做 2×4 MB app 重分区;CI `.github/workflows/div.yml` 已推送并 **PASS**(run 47525438290,只构建不烧写)。
-- R1 全部 **PASS 或 N/A**(2026-12-05 21:30,evidence §1.10–§1.14):**R1-9=N/A(无电芯)**;
-  NRF 三路在位(#2 发射弱);SD 1 MHz 挂载(补丁 0003);R1 gate = **GO(有条件)**。
-- **`env:div` 已上机启动通过**(补丁后 `[boot] ready`,无 panic);已恢复 `v1.9.1` 原片并 verify。
-- 许可冲突未解决(RF24 GPL-2.0-only × arduinoFFT GPL-3.0),公开 Release 前必须处理。
+设备启动后 AP `DIV-R1`(`192.168.4.1`),同一页面按 `/api/hello` 的 `target` 自动切到 DIV
+控制台;C3 路径不变。C3/DIV 共用 `web/` 单一源,`tools/build_web.py --target div` 生成 gzip
+页面并由 `scripts/embed_web.py` 注入 `-DDIV_BUILD/-DDIV_UI`。
+
+| 入口 | 说明 |
+|---|---|
+| `GET /` | 内嵌 gzip 页面(49,482 B,gz) |
+| `GET /api/hello` | chunked 流式(49 条摘要 + caps/limits;不占 16 KB 堆) |
+| `GET /api/state` / `/api/events?since=` | 状态与事件环回放(支持 `Last-Event-ID`) |
+| `GET /api/tools` | chunked 49 条完整描述符;附加 `?page=&n=` 供小堆客户端 |
+| `GET /api/sse` | 未命名 `data:` 帧:hello → state(≤5 Hz 唤醒/1 Hz 空闲)→ event → ping |
+| `POST /api/cmd` | 校验 → 资源组/ARM/confirm → 派发;`ack.accepted` 只表示受理 |
+
+串口测试钩子(115200):`UI INFO|PING|HOME|TOOL <id>|KEY UP|DOWN|LEFT|RIGHT|SELECT|TAP x y|SNAP`、
+`HTTP GET|POST|SSE`、`NET INFO|JOIN`;客户端 `tools/div_ui.py`、`tools/div_device_check.py`。
+
+主机守门:
+
+```bash
+./tools/div_host_test.sh                # 契约 + ASan div_core 表遍历 + 信封 JSON
+python3 tools/gen_tools_header.py --check
+python3 tools/gen_ui_tokens.py --check
+python3 scripts/check_partitions.py
+python3 scripts/check_size.py
+```
+
+### 5.1 已知边界(不是回归)
+
+- `/api/profiles` 未实现(404);Web 对 `ref` 参数回落自由输入。
+- 37 个 LEGACY 工具没有命令桥:`/api/cmd` 返回 `UNSUPPORTED`;TFT 提供 `OPEN LEGACY`(端口 80
+  交还旧菜单,单向,重启回控制台)。
+- `subghz.replay` 捕获在无外部信号时也会被噪声填满 4096 边(CC1101 OOK 灵敏度高);
+  "捕获到的是信号还是噪声"由 UI 的 pulses/RSSI 呈现,不自动判定。
+- 空口闭环未完成:C3 `SEND 1` 可发(ACK 0xF0 811 ms),DIV 能抓边并回放,但 C3 未解回同一码;
+  IR 发射未接真实家电验证。
+- 捕获自动存盘在**保留 SD 挂载**后连续两次成功;若卡在运行中被拔,仍会 `saved:0`(诚实报告)。
+- 许可冲突(RF24 GPL-2.0-only × arduinoFFT GPL-3.0)仍在,公开 Release 前处理。

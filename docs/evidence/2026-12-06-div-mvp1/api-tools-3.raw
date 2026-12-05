@@ -1,0 +1,11 @@
+HTTP BEGIN
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Cache-Control: no-store
+Content-Type: application/json; charset=utf-8
+X-Accel-Buffering: no
+Transfer-Encoding: chunked
+Connection: close
+
+{"t":"tools","v":1,"seq":43,"items":[{"id":"sys.settings","name":"Settings","cat":"sys","caps":["touch","sd","led"],"actions":[{"k":"apply","danger":0,"arm":0,"confirm":0},{"k":"refresh","danger":0,"arm":0,"confirm":0}],"params":[{"k":"brightness","t":"range","min":10.00,"max":100.00,"step":5.00,"d":80.00,"unit":"%"},{"k":"theme","t":"enum","v":["dark","light"],"d":"dark"},{"k":"accent","t":"enum","v":["amber","green","cyan","red"],"d":"amber"}],"status":[{"k":"state","t":"enum","v":["idle","applied","error"]},{"k":"heap","t":"u32","unit":"B"},{"k":"sd","t":"bool"},{"k":"fw","t":"text"}],"stream":{"k":"log","max":50},"limits":{"max_hz":1,"buf":512,"timeout_ms":5000},"danger":0,"phone_only":0,"legacy":0,"gate":"ok"}]}
+HTTP END 942 bytes

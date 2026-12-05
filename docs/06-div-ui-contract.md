@@ -1,6 +1,6 @@
 # 06 · DIV UI 契约(R3)
 
-状态:**草案 v1(2026-12-05),待评审** · 适用分支 `hw/esp32div` · 目标 `hello.target="div"`
+状态:**v1.1(2026-12-06)已实现(0.8.0-div.3)** · 适用分支 `hw/esp32div` · 目标 `hello.target="div"`
 范围:**只写规格,不含实现**。桥接/TFT 外壳/服务代码在本文评审通过前不写(evidence §1.14/§1.15)。
 上位文档:[`05-ref-esp32div.md`](05-ref-esp32div.md)(方案与路线)、[`00-mvp.md`](00-mvp.md)(射频)、
 [`01-ui.md`](01-ui.md)(C3 的 UI/协议/安全口径)。**冲突时**:射频行为以 00 为准、C3 既有契约以 01 为准、
@@ -20,10 +20,14 @@
    `cap_missing` 并禁用,**不隐藏、不画假按钮**;无专用面板的工具一律走通用面板。
 6. **版本 `v<ver>-div.<n>`**(如 `v0.8.0-div.1`),`proto` 只增不减;PIN 是应用层门、HTTP 无登录、
    ARM 只是防误触、OTA 按 `target` 分离 —— 不写成"加密/鉴权/硬门控"。
-7. **现状:本规格 100% 未实现。** `firmware-div/src` 目前只有上游 v1.7.2 vendored 源码 + 3 个补丁
-   (`0001` SPI 改名兼容、`0002` V2 电池/statusBar、`0003` SD 1 MHz 重试),
-   **没有** `/api/*`、没有工具注册表、没有新 GATT 控制服务、没有 `services/`/`console/`/`ui_kit/`。
-   R3 交付的是契约与校验,不是功能。
+7. **现状:HTTP/SSE + TFT 已完成 MVP-1(0.8.0-div.3,2026-12-06 上机)。**
+   已实现:49 条描述符(`tools.json` → `div_tools.h`)、`hello/state/event/cmd/ack`、
+   `/api/hello`(chunked 流式)、`/api/tools`(chunked,兼容 `?page=&n=`)、`/api/events`、
+   `/api/sse`、`POST /api/cmd`、TFT 通用面板 + 6 个专用面板、ARM/confirm、STOP 幂等、
+   资源组 BUSY、SD/IR/CC1101/nRF24/WiFi/BLE 服务。**未实现**:`/api/profiles`(404,客户端回落
+   自由输入)、BLE 控制通道(GATT)、37 个 LEGACY 工具的命令桥(`divsvc::dispatch` 返回
+   `UNSUPPORTED`,由 TFT 一键 `OPEN LEGACY` 进旧菜单)。证据见
+   [`evidence/2026-12-06-div-mvp1.md`](evidence/2026-12-06-div-mvp1.md)。
 
 ## 1. 定位与边界
 
@@ -343,7 +347,7 @@ HTTP:`GET /api/hello` · SSE:首帧 · BLE:连接后首行。
 | `board` | enum | 是 | `esp32-div-v2` / `esp32-c3` / … |
 | `caps` | object | 是 | §2;**对象,含 `list`**——与 05 §5.2 的 `caps:[...]` 字面不同,见 D2 |
 | `tools_meta` | object | 是 | `n`=工具数(恒 49)、`ver`=描述符 schema 版本、`hash`=描述符集合 hash |
-| `tools[]` | array | HTTP 是,BLE 否 | **摘要**:`id/name/cat/caps/actions/phone_only/legacy/gate`;完整参数见 §3.7 `tools` |
+| `tools[]` | array | HTTP 是,BLE 否 | **摘要**:`id/name/cat/caps/actions/danger/phone_only/legacy/gate`(`danger` 为 v1.1 增量,= 工具最高动作危险级);完整参数见 §3.7 `tools` |
 | `limits` | object | 是 | §3.10 |
 | `pin_required` | 0/1 | 是 | BLE 是否需要 PIN(HTTP 无登录,此字段对 HTTP 无意义) |
 | `auth` | 0/1 | 是 | 当前连接是否已鉴权;HTTP 恒 `0` 且不参与判定 |
@@ -492,13 +496,22 @@ Watch 800 ms 长按;TFT 长按/确认页)。设备只校验字段是否存在且
 **两阶段语义(写死)**:`ack` = 受理;`event` = 结果。客户端不得把 `accepted=1` 显示成"已完成";
 `tool.state=running` 才算进行中。`stop`/`disarm` 是**幂等**动作:idle 时也回 `ok=1,accepted=0`。
 
+**实现(v1.1)**:任何 `stop=1` 的动作都返回 `accepted=0`;`stop` 本身不产生 `event`。
+若它终止了一个正在运行的动作,该动作的 `done` 事件仍用**运行动作的 `cseq`**,由服务在
+`stop` 处理后发出(例如 `ble.sniffer sniff` 的 done、`subghz.replay capture` 的 done)。
+`divsvc::dispatch()` 对 `stop` 跳过资源组预检查,保证运行中也能停下。
+
 ### 3.7 查询消息 `get` / `tools` / `profiles`(additive)
 
 | 消息 | HTTP | BLE | 说明 |
 |---|---|---|---|
 | `get` | — | `{"t":"get","v":1,"cseq":9,"what":"tools","page":0,"page_size":8}` | 分页取完整描述符/资料 |
 | `tools` | `GET /api/tools` → `{"t":"tools","seq":N,"items":[...]}` | `{"t":"tools","seq":N,"cseq":9,"page":0,"pages":7,"items":[...]}` | `items` 元素 = §4 完整描述符 |
-| `profiles` | `GET /api/profiles?kind=subghz\|ir` → `{"t":"profiles",...}` | `get.what="profiles"` | 给 `t:"ref"` 参数的选择器用 |
+| `profiles` | `GET /api/profiles?kind=subghz\|ir` → `{"t":"profiles",...}` | `get.what="profiles"` | **未实现(MVP-1)**:404,客户端对 `ref` 参数回落自由输入;R6 补 |
+
+**实现(v1.1)**:`GET /api/tools` 用 chunked 逐条输出,并接受**附加**查询
+`?page=<n>&n=<1-16>`;缺省仍是一次返回 49 条。`GET /api/hello` 也用 chunked 分片输出
+(49 条摘要逐条写),设备空闲堆 ~40 KB,一次性 16 KB 缓冲会失败。
 
 `what` 枚举:`tools`/`profiles`;未知 `what` → `BAD_PARAM`。`page_size` 1–12,BLE 默认 8。
 `tools` 的 `hash` 必须与 `hello.tools_meta.hash` 一致;不一致时客户端**重新** `get` 全量(说明描述符变了)。
@@ -659,6 +672,8 @@ DISARMED --arm(显式 UI 操作)--> ARMED --cmd(危险动作, 带 confirm)--> RU
 | `unit` | text | ≤8 B,可选 |
 
 通用面板把 `status[]` 渲染成 ≤8 格 key-value;`event.data` 只准带这些键(未知键忽略)。
+**已批准的增量键(v1.1)**:`nrf.esb_sniff` 的 `last`(最后捕获的 payload hex)、
+`ble.sniffer` 的 `drop`(丢弃计数);客户端按"未知键忽略"处理。
 
 ### 4.6 流(`stream`)
 

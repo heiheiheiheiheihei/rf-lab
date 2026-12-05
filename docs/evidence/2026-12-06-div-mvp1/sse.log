@@ -1,0 +1,34 @@
+SSE BEGIN
+SSE HTTP/1.1 200 OK
+SSE Access-Control-Allow-Origin: *
+SSE Cache-Control: no-store
+SSE Content-Type: text/event-stream
+SSE X-Accel-Buffering: no
+SSE Transfer-Encoding: chunked
+SSE Connection: keep-alive
+SSE 
+SSE 6
+SSE data: 
+SSE c5
+SSE {"t":"hello","v":1,"seq":59,"fw":"0.8.0-div.3","build":"e01755d","ui":"97a3d3fc","proto":1,"target":"div","board":"esp32-div-v2","tools_meta":{"n":49,"ver":1,"hash":"v1"},"pin_required":1,"auth":0}
+SSE 2
+SSE 
+SSE 6
+SSE data: 
+SSE 278
+SSE {"t":"state","v":1,"seq":60,"data":{"uptime_ms":75371,"target":"div","board":"esp32-div-v2","net":{"mode":"ap","ap_on":1,"has_creds":0,"ap_ssid":"DIV-R1","ap_ip":"192.168.4.1","sta_connected":0,"sta_ip":"","rssi":0},"ble":{"on":1,"conn":0,"name":"DIV-R1","pin_set":1},"sys":{"heap_free_b":36188,"heap_min_b":5448,"heap_max_block_b":18420,"psram_b":0,"sd_mounted":1,"sd_mount_hz":1000000,"boot_ms":4031},"rf":{"groups":[],"busy":0,"owner":""},"tool":{"id":"ir.record","state":"idle","armed":0,"progress":0,"elapsed_ms":223},"counters":{"event_drop":0,"conn_drop":1,"cmd_reject":6},"last":{"kind":"done","tool":"ir.record","ms":223}}}
+SSE 2
+SSE 
+SSE 6
+SSE data: 
+SSE 278
+SSE {"t":"state","v":1,"seq":61,"data":{"uptime_ms":75371,"target":"div","board":"esp32-div-v2","net":{"mode":"ap","ap_on":1,"has_creds":0,"ap_ssid":"DIV-R1","ap_ip":"192.168.4.1","sta_connected":0,"sta_ip":"","rssi":0},"ble":{"on":1,"conn":0,"name":"DIV-R1","pin_set":1},"sys":{"heap_free_b":36188,"heap_min_b":5448,"heap_max_block_b":18420,"psram_b":0,"sd_mounted":1,"sd_mount_hz":1000000,"boot_ms":4031},"rf":{"groups":[],"busy":0,"owner":""},"tool":{"id":"ir.record","state":"idle","armed":0,"progress":0,"elapsed_ms":223},"counters":{"event_drop":0,"conn_drop":1,"cmd_reject":6},"last":{"kind":"done","tool":"ir.record","ms":223}}}
+SSE 2
+SSE 
+SSE 6
+SSE data: 
+SSE 278
+SSE {"t":"state","v":1,"seq":62,"data":{"uptime_ms":75371,"target":"div","board":"esp32-div-v2","net":{"mode":"ap","ap_on":1,"has_creds":0,"ap_ssid":"DIV-R1","ap_ip":"192.168.4.1","sta_connected":0,"sta_ip":"","rssi":0},"ble":{"on":1,"conn":0,"name":"DIV-R1","pin_set":1},"sys":{"heap_free_b":36188,"heap_min_b":5448,"heap_max_block_b":18420,"psram_b":0,"sd_mounted":1,"sd_mount_hz":1000000,"boot_ms":4031},"rf":{"groups":[],"busy":0,"owner":""},"tool":{"id":"ir.record","state":"idle","armed":0,"progress":0,"elapsed_ms":223},"counters":{"event_drop":0,"conn_drop":1,"cmd_reject":6},"last":{"kind":"done","tool":"ir.record","ms":223}}}
+SSE 2
+SSE 
+SSE END
