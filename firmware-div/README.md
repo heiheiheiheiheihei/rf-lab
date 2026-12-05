@@ -120,7 +120,7 @@ R2 基线锁 `espressif32@7.1.3`(core 2.0.17);升级 core 3.x 是单独移植,�
 ## 5. 还没做
 
 - 除 `patches/0002`/`0003` 的 V2 启动/SD 修复外,未改上游 `src/`;未做 TFT 重皮/桥接/描述符。
-- 已对齐设备 **8 MB 表**(app0/app1 各 3,264 KB);`0x800000` 后的 8 MB 未分配;未做 2×4 MB app 重分区;CI 已加 `.github/workflows/div.yml`(未推送/未跑,只构建不烧写)。
+- 已对齐设备 **8 MB 表**(app0/app1 各 3,264 KB);`0x800000` 后的 8 MB 未分配;未做 2×4 MB app 重分区;CI `.github/workflows/div.yml` 已推送并 **PASS**(run 47525438290,只构建不烧写)。
 - R1 全部 **PASS 或 N/A**(2026-12-05 21:30,evidence §1.10–§1.14):**R1-9=N/A(无电芯)**;
   NRF 三路在位(#2 发射弱);SD 1 MHz 挂载(补丁 0003);R1 gate = **GO(有条件)**。
 - **`env:div` 已上机启动通过**(补丁后 `[boot] ready`,无 panic);已恢复 `v1.9.1` 原片并 verify。

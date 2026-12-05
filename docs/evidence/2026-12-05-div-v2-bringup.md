@@ -251,6 +251,16 @@ stock 4 MHz SD 初始化失败是 R2/R3 要修的产品问题(探针 1 MHz 证�
 
 边界:**R3 可开工**;但**桥接/TFT 外壳代码在 R3 规格评审通过前不写**(这是下一步边界,不是本次动作)。
 
+### 1.15 R1 gate GO + CI 首跑(2026-12-05 21:35)
+
+| 项 | 结果 |
+|---|---|
+| 电池存在性 | 用户拔 USB 后设备**立即断电** → 本机**无电芯**;R1-9 记 **N/A**,`caps.battery=unsupported` |
+| R1 gate | **GO(有条件)**:R1 全部 PASS 或 N/A;caps = `nrf24=present(#2 tx weak)`、`battery=unsupported`、`sd=1mhz-mount` |
+| 推送 | `ba492de` → `origin/hw/esp32div`(远端分支已建) |
+| CI | **DIV build run 47525438290 PASS**,2m22s;Host tests / 8MB 表 / build / size 全绿 |
+| 设备 | 原片 `v1.9.1` 已恢复并 verify;SD 卡仍在槽内(stock 4 MHz 仍挂载失败,`env:div` 已由 0003 修复) |
+
 ## 2. Host
 
 - 独立 worktree:`/home/myf/DSH/Dev/rf-lab-div`(`hw/esp32div @ 68b2bf5`);
@@ -260,7 +270,7 @@ stock 4 MHz SD 初始化失败是 R2/R3 要修的产品问题(探针 1 MHz 证�
 - 本仓库主机测试(`tools/host_test.sh`)面向 C3,未用于 DIV;上游无主机测试/CI。
 - 未做:分区分区门脚本、`div.yml` CI、体积门阈值。
   > **17:20 更新:** 三项已补(见 §1.6):`check_partitions.py`、`check_size.py`、
-  > `.github/workflows/div.yml`;均未推送、未跑 CI。
+  > `.github/workflows/div.yml`;均未推送、未跑 CI(**21:35 更新:已推送 `ba492de`,CI PASS**)。
 
 ## 3. Device
 
@@ -555,6 +565,6 @@ R1-6 SD → R1-10 IR/R1-11 WS2812 → R1-12 BLE 手机 → R1-9 万用表 → �
 |---|---|
 | R1 分项 | R1-1…R1-13 全部 **PASS 或 N/A**(R1-9=N/A 无电芯;R1-13 基线 PASS,背景扫描并入 C3 共存证据) |
 | R1 gate | **GO(有条件,21:30)**:caps = `nrf24=present(#2 tx weak)`、`battery=unsupported`、`sd=1mhz-mount`;**R3 可开工,桥接/TFT 外壳代码待 R3 规格评审通过** |
-| R2 | **GO(仅 Build / 上机启动)**:8 MB 表 `firmware.bin` 1,800,912 / 3,342,336 = 53.9%;备份/恢复/烧写闸已实测(§1.7/§1.8/§1.9/§1.12);`div.yml` 未推送未跑 |
+| R2 | **GO(仅 Build / 上机启动)**:8 MB 表 `firmware.bin` 1,800,912 / 3,342,336 = 53.9%;备份/恢复/烧写闸已实测(§1.7/§1.8/§1.9/§1.12);`div.yml` 已推送并 PASS(run 47525438290) |
 | 公开 Release | **NO-GO**:RF24(GPL-2.0-only)× arduinoFFT(GPL-3.0),见 §5/`THIRD_PARTY_NOTICES.md` |
 | 最小动作 | R3 规格评审(描述符 schema / caps / 契约);R1 已无剩余设备动作 |
