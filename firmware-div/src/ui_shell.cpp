@@ -14,6 +14,7 @@
 #include "div_tools.h"
 #include "shared.h"
 #include "ui_shell.h"
+#include "ui_tool.h"
 #include "ui_tokens.h"
 #include "utils.h"
 
@@ -147,36 +148,71 @@ int rowOfTool(int idx) {
   return 0;
 }
 
-// Known-missing modules are hard-coded false (no caps service yet); SD follows
-// the board latch. Everything else in DIV_TOOLS.caps is assumed present.
-bool capPresent(const char* cap, size_t len) {
-  if (len == 2 && strncmp(cap, "sd", 2) == 0) return sdCardPresent;
-  if (len == 3 && strncmp(cap, "gps", 3) == 0) return false;
-  if (len == 4 && strncmp(cap, "rfid", 4) == 0) return false;
-  if (len == 7 && strncmp(cap, "battery", 7) == 0) return false;
+// Point s_cat/s_page at the page that holds tool `idx` (serial UI TOOL hook).
+void locateTool(int idx) {
+  for (int c = 0; c < kCatCount; ++c) {
+    if (strcmp(DIV_TOOLS[idx].cat, kCats[c].id) != 0) continue;
+    int slot = 0;
+    for (int i = 0; i < DIV_TOOL_COUNT; ++i) {
+      if (strcmp(DIV_TOOLS[i].cat, kCats[c].id) != 0) continue;
+      if (i == idx) {
+        s_cat = c;
+        s_page = slot / kRowsPerPage;
+        return;
+      }
+      ++slot;
+    }
+  }
+}
+
+// Cap names in bit order (divcore::Cap); kept local so the shell only needs
+// the mask, not the generated table.
+const char* const kCapNames[] = {
+    "display", "touch", "pcf", "i2c", "sd", "ir", "led", "cc1101",
+    "nrf24", "wifi", "ble", "http", "sse", "serial", "gps", "rfid",
+    "battery"};
+
+// Known-missing modules stay false until new evidence lands; SD follows the
+// board latch. Everything else is present per R1.
+bool capPresentBit(uint32_t bit) {
+  if (bit == divcore::CAP_SD) return sdCardPresent;
+  if (bit == divcore::CAP_GPS || bit == divcore::CAP_RFID ||
+      bit == divcore::CAP_BATTERY) return false;
   return true;
 }
 
 // True when a cap is missing; `out` lists missing ids for the detail page.
-bool capsMissing(const char* caps, char* out, size_t outLen) {
+bool capsMissing(uint32_t mask, char* out, size_t outLen) {
   bool missing = false;
   out[0] = '\0';
-  const char* p = caps;
-  while (p && *p) {
-    const char* comma = strchr(p, ',');
-    const size_t len = comma ? static_cast<size_t>(comma - p) : strlen(p);
-    if (!capPresent(p, len)) {
-      missing = true;
-      size_t used = strlen(out);
-      if (used + len + 2 < outLen) {
-        if (used) out[used++] = ' ';
-        memcpy(out + used, p, len);
-        out[used + len] = '\0';
-      }
+  for (int i = 0; i < 17; ++i) {
+    const uint32_t bit = 1u << i;
+    if (!(mask & bit) || capPresentBit(bit)) continue;
+    missing = true;
+    const char* name = kCapNames[i];
+    const size_t len = strlen(name);
+    size_t used = strlen(out);
+    if (used + len + 2 < outLen) {
+      if (used) out[used++] = ' ';
+      memcpy(out + used, name, len);
+      out[used + len] = '\0';
     }
-    p = comma ? comma + 1 : nullptr;
   }
   return missing;
+}
+
+// "wifi,sd" for the detail page.
+void capsText(uint32_t mask, char* out, size_t outLen) {
+  out[0] = '\0';
+  for (int i = 0; i < 17; ++i) {
+    if (!(mask & (1u << i))) continue;
+    size_t used = strlen(out);
+    const size_t len = strlen(kCapNames[i]);
+    if (used + len + 2 >= outLen) break;
+    if (used) out[used++] = ',';
+    memcpy(out + used, kCapNames[i], len);
+    out[used + len] = '\0';
+  }
 }
 
 // ── geometry ────────────────────────────────────────────────────────────────
@@ -193,6 +229,9 @@ Rect detailFooter(int b) {
   static const int16_t xs[2] = {4, 122};
   return Rect{xs[b], kFooterY, 114, kFooterH};
 }
+
+// Defined next to the detail actions below; declared here for drawDetail().
+const char* detailActionLabel();
 
 // ── screens ─────────────────────────────────────────────────────────────────
 
@@ -224,7 +263,7 @@ void drawHome() {
 void drawCategoryRow(int r, bool focused) {
   const int idx = toolIndexAt(s_cat, s_page, r);
   if (idx < 0) return;
-  const DivToolDef& t = DIV_TOOLS[idx];
+  const divcore::ToolDef& t = DIV_TOOLS[idx];
   const Rect rr = catRow(r);
   const uint16_t fill = focused ? DIV_COLOR_PANEL_2 : DIV_COLOR_PANEL;
   panel(rr, focused ? DIV_COLOR_AMBER : DIV_COLOR_LINE, fill);
@@ -255,7 +294,7 @@ void drawCategory() {
 }
 
 void drawDetail() {
-  const DivToolDef& t = DIV_TOOLS[s_tool];
+  const divcore::ToolDef& t = DIV_TOOLS[s_tool];
   tft.fillScreen(DIV_COLOR_BASE);
   drawStatusRow();
   textAt(6, 22, 2, t.danger >= 2 ? DIV_COLOR_RED : DIV_COLOR_BONE, DIV_COLOR_BASE, TL_DATUM, t.name);
@@ -264,7 +303,9 @@ void drawDetail() {
   char buf[48];
   snprintf(buf, sizeof buf, "CAT  %s", t.cat);
   textAt(6, 58, 1, DIV_COLOR_KHAKI, DIV_COLOR_BASE, TL_DATUM, buf);
-  snprintf(buf, sizeof buf, "CAPS %s", t.caps);
+  char caps[64];
+  capsText(t.caps, caps, sizeof caps);
+  snprintf(buf, sizeof buf, "CAPS %s", caps);
   textAt(6, 70, 1, DIV_COLOR_KHAKI, DIV_COLOR_BASE, TL_DATUM, buf);
 
   char missing[40];
@@ -285,11 +326,20 @@ void drawDetail() {
     textAt(6, 124, 1, DIV_COLOR_MUTED, DIV_COLOR_BASE, TL_DATUM, "DANGER 0 / READ ONLY");
   }
 
-  textAt(6, 152, 1, DIV_COLOR_AMBER, DIV_COLOR_BASE, TL_DATUM, "LEGACY PANEL - RUN IN OLD MENU");
-  textAt(6, 166, 1, DIV_COLOR_MUTED, DIV_COLOR_BASE, TL_DATUM, "OPEN LEGACY IS ONE-WAY;");
-  textAt(6, 178, 1, DIV_COLOR_MUTED, DIV_COLOR_BASE, TL_DATUM, "REBOOT TO RETURN TO SHELL");
+  if (t.legacy) {
+    textAt(6, 152, 1, DIV_COLOR_AMBER, DIV_COLOR_BASE, TL_DATUM,
+           "LEGACY PANEL - RUN IN OLD MENU");
+    textAt(6, 166, 1, DIV_COLOR_MUTED, DIV_COLOR_BASE, TL_DATUM, "OPEN LEGACY IS ONE-WAY;");
+    textAt(6, 178, 1, DIV_COLOR_MUTED, DIV_COLOR_BASE, TL_DATUM, "REBOOT TO RETURN TO SHELL");
+  } else {
+    textAt(6, 152, 1, DIV_COLOR_AMBER, DIV_COLOR_BASE, TL_DATUM,
+           "NATIVE TFT PANEL (DESCRIPTOR)");
+    textAt(6, 166, 1, DIV_COLOR_MUTED, DIV_COLOR_BASE, TL_DATUM,
+           "PARAMS / ACTIONS / STATUS IN PANEL;");
+    textAt(6, 178, 1, DIV_COLOR_MUTED, DIV_COLOR_BASE, TL_DATUM, "BACK RETURNS TO THIS LIST");
+  }
 
-  footerButton(detailFooter(0), "OPEN LEGACY", true, s_focus == 0);
+  footerButton(detailFooter(0), detailActionLabel(), true, s_focus == 0);
   footerButton(detailFooter(1), "BACK", true, s_focus == 1);
 }
 
@@ -538,7 +588,9 @@ void openLegacy() {
 
 void openTool(int idx) {
   s_tool = idx;
-  s_focus = 1;  // default focus on BACK: OPEN LEGACY is deliberately one-way
+  // Legacy handoff is deliberately one-way, so default focus is BACK there;
+  // the native panel is reversible, so SELECT opens it directly.
+  s_focus = (DIV_TOOLS[idx].legacy == 0) ? 0 : 1;
   s_screen = Screen::Detail;
   drawDetail();
 }
@@ -585,8 +637,28 @@ void homeFocusStep(int dc, int dr) {
 void detailFocus(int f) {
   if (s_focus == f) return;
   s_focus = f;
-  footerButton(detailFooter(0), "OPEN LEGACY", true, s_focus == 0);
+  footerButton(detailFooter(0), detailActionLabel(), true, s_focus == 0);
   footerButton(detailFooter(1), "BACK", true, s_focus == 1);
+}
+
+// Detail footer label: service-backed tools (legacy == 0) open the native
+// ui_tool panel; the rest keep the one-way legacy handoff.
+const char* detailActionLabel() {
+  if (s_tool >= 0 && DIV_TOOLS[s_tool].legacy == 0) return "OPEN PANEL";
+  return "OPEN LEGACY";
+}
+
+// One entry point for both SELECT and the detail footer tap.
+void openDetailAction() {
+  if (s_tool < 0) return;
+  const divcore::ToolDef& t = DIV_TOOLS[s_tool];
+  if (strcmp(t.id, "tools.touch_calib") == 0) {
+    runCalibration();
+    return;
+  }
+  if (t.legacy == 0 && uitool::open(s_tool)) return;  // native panel owns the TFT
+  if (launchDirect(t.id)) return;
+  openLegacy();
 }
 
 void activateFocused() {
@@ -602,16 +674,7 @@ void activateFocused() {
     const int idx = toolIndexAt(s_cat, s_page, s_focus);
     if (idx >= 0) openTool(idx);
   } else {
-    if (s_focus == 0) {
-      if (s_tool >= 0) {
-        if (strcmp(DIV_TOOLS[s_tool].id, "tools.touch_calib") == 0) {
-          runCalibration();
-          return;
-        }
-        if (launchDirect(DIV_TOOLS[s_tool].id)) return;
-      }
-      return openLegacy();
-    }
+    if (s_focus == 0) return openDetailAction();
     backToCategory();
   }
 }
@@ -633,16 +696,7 @@ void handleTouch(int16_t x, int16_t y) {
     if (catFooter(1).hit(x, y)) return categoryPageDelta(1);
     if (catFooter(2).hit(x, y)) return backToHome();
   } else {
-    if (detailFooter(0).hit(x, y)) {
-      if (s_tool >= 0) {
-        if (strcmp(DIV_TOOLS[s_tool].id, "tools.touch_calib") == 0) {
-          runCalibration();
-          return;
-        }
-        if (launchDirect(DIV_TOOLS[s_tool].id)) return;
-      }
-      return openLegacy();
-    }
+    if (detailFooter(0).hit(x, y)) return openDetailAction();
     if (detailFooter(1).hit(x, y)) return backToCategory();
   }
 }
@@ -652,6 +706,89 @@ void handleTouch(int16_t x, int16_t y) {
 // ── public API ──────────────────────────────────────────────────────────────
 
 bool shellActive() { return s_active; }
+
+void shellReturnFromTool() {
+  s_active = true;
+  s_touchHeld = false;
+  s_touchUpAt = 0;
+  s_lastAction = millis();
+  if (s_tool < 0) {
+    s_screen = Screen::Home;
+    s_focus = 0;
+    drawHome();
+    return;
+  }
+  s_screen = Screen::Category;
+  s_focus = rowOfTool(s_tool);
+  drawCategory();
+}
+
+namespace {
+uint8_t s_inject = 0;  // bit0 U, bit1 D, bit2 L, bit3 R, bit4 S
+}
+
+void shellInjectKey(char key) {
+  switch (key) {
+    case 'U': s_inject |= 1u << 0; break;
+    case 'D': s_inject |= 1u << 1; break;
+    case 'L': s_inject |= 1u << 2; break;
+    case 'R': s_inject |= 1u << 3; break;
+    case 'S': s_inject |= 1u << 4; break;
+    default: break;
+  }
+}
+
+void shellInjectTap(int16_t x, int16_t y) {
+  if (!s_active) return;
+  if (uitool::active()) {
+    uitool::injectTap(x, y);
+    s_lastAction = millis();
+    return;
+  }
+  handleTouch(x, y);
+  s_lastAction = millis();
+}
+
+bool shellOpenTool(const char* id) {
+  for (int i = 0; i < DIV_TOOL_COUNT; ++i) {
+    if (strcmp(DIV_TOOLS[i].id, id) != 0) continue;
+    s_active = true;
+    locateTool(i);
+    s_tool = i;
+    s_screen = Screen::Detail;
+    s_focus = (DIV_TOOLS[i].legacy == 0) ? 0 : 1;
+    // Serial hook + tap share the native panel path for service-backed tools.
+    if (DIV_TOOLS[i].legacy == 0 && uitool::open(i)) return true;
+    drawDetail();
+    return true;
+  }
+  return false;
+}
+
+void shellHome() {
+  if (!s_active) return;
+  if (uitool::active()) uitool::close();  // repaints the category first
+  s_screen = Screen::Home;
+  s_cat = 0;
+  s_page = 0;
+  s_focus = 0;
+  s_tool = -1;
+  drawHome();
+}
+
+void shellInfo(char* out, size_t n) {
+  if (!out || !n) return;
+  if (uitool::active()) {
+    snprintf(out, n, "active=1 screen=tool cat=%d page=%d %s heap=%u", s_cat, s_page,
+             uitool::info(), static_cast<unsigned>(ESP.getFreeHeap()));
+    return;
+  }
+  const char* scr = s_screen == Screen::Home ? "home" : (s_screen == Screen::Category ? "category" : "detail");
+  const char* tool = (s_screen == Screen::Detail && s_tool >= 0) ? DIV_TOOLS[s_tool].id : "";
+  snprintf(out, n, "active=%d screen=%s focus=%d cat=%d page=%d tool=%s heap=%u",
+           s_active ? 1 : 0, scr, s_focus, s_cat, s_page, tool,
+           static_cast<unsigned>(ESP.getFreeHeap()));
+}
 
 void shellSetup() {
   // TFT_eSPI calibration: raw range from settings(), portrait 240x320, Y
@@ -679,6 +816,24 @@ void shellLoop() {
   if (!s_active) return;
   const uint32_t now = millis();
 
+  // A native tool panel owns the TFT: forward serial-injected keys and let
+  // ui_tool drive its own touch/key handling + repaint pacing.
+  if (uitool::active()) {
+    if (s_inject & (1u << 0)) uitool::injectKey('U');
+    if (s_inject & (1u << 1)) uitool::injectKey('D');
+    if (s_inject & (1u << 2)) uitool::injectKey('L');
+    if (s_inject & (1u << 3)) uitool::injectKey('R');
+    if (s_inject & (1u << 4)) uitool::injectKey('S');
+    s_inject = 0;
+    uitool::loop();
+    return;
+  }
+  static uint32_t lastStatus = 0;
+  if (now - lastStatus >= 2000) {  // AP/BLE start after the first paint
+    lastStatus = now;
+    if (s_screen == Screen::Home || s_screen == Screen::Category) drawStatusRow();
+  }
+
   int tx = 0, ty = 0;
   const bool down = touchDownAt(tx, ty);
   if (down) {
@@ -704,11 +859,12 @@ void shellLoop() {
   if (!s_active) return;  // OPEN LEGACY already handed off
 
   // Read every edge each pass so a quick tap is not lost to the debounce gate.
-  const bool up = isButtonPressedEdge(BTN_UP);
-  const bool dn = isButtonPressedEdge(BTN_DOWN);
-  const bool lf = isButtonPressedEdge(BTN_LEFT);
-  const bool rt = isButtonPressedEdge(BTN_RIGHT);
-  const bool ok = isButtonPressedEdge(BTN_SELECT);
+  const bool up = (s_inject & (1u << 0)) || isButtonPressedEdge(BTN_UP);
+  const bool dn = (s_inject & (1u << 1)) || isButtonPressedEdge(BTN_DOWN);
+  const bool lf = (s_inject & (1u << 2)) || isButtonPressedEdge(BTN_LEFT);
+  const bool rt = (s_inject & (1u << 3)) || isButtonPressedEdge(BTN_RIGHT);
+  const bool ok = (s_inject & (1u << 4)) || isButtonPressedEdge(BTN_SELECT);
+  s_inject = 0;
   if (now - s_lastAction < kBtnDebounceMs || !(up || dn || lf || rt || ok)) return;
   s_lastAction = now;
 

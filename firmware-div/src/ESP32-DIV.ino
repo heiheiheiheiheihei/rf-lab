@@ -5,6 +5,9 @@
 #include "SettingsStore.h"
 #include "Touchscreen.h"
 #include "config.h"
+#include "div_debug.h"
+#include "div_http.h"
+#include "div_rt.h"
 #include "ducky.h"
 #include "icon.h"
 #include "ir.h"
@@ -1170,6 +1173,10 @@ const uint16_t icon_colors[NUM_MENU_ITEMS] = {
 // reset the legacy paint/cursor state, repaint the vendored main menu, and let
 // the original loop() take over handleButtons()/updateStatusBar() again.
 void divShellLegacyHandoff() {
+    // The legacy features own port 80 through their own WebServer; release the
+    // console sockets first so their begin() can bind. The shell is one-way, so
+    // the console comes back with the next reboot (documented in the contract).
+    divhttp::stop();
     feature_active = false;
     feature_exit_requested = false;
     in_sub_menu = false;
@@ -4570,7 +4577,13 @@ void setup() {
 #endif
 
 #if BOARD_HAS_ESP32S3
+  // NimBLE must be initialised while the heap is still large: doing it lazily on
+  // the first ble.* command failed with "BLE_INIT: Malloc failed" at ~37 KB free
+  // (2026-12-06) and panicked. The upstream *background scanners* stay off -
+  // they cost another ~65 KB and fragmented the heap enough that the 16 KB hello
+  // buffer could not be allocated (measured: 33 KB free, hello "oom").
   ensureBleStackReady();
+  Serial.println("[boot] BLE up, background scanners deferred to features");
 #else
   // Classic ESP32: defer NimBLE; also skip boot-time WiFi scan task (heap/WDT).
   Serial.println("[boot] BLE/WiFi-bg deferred (v1)");
@@ -4581,8 +4594,6 @@ void setup() {
 #endif
 
 #if BOARD_HAS_ESP32S3
-  WifiScan::startBackgroundScanner();
-  BleScan::startBackgroundScanner();
   startStatusBarTask();
 #else
   // Keep boot lightweight on ESP32 — status bar updates from loop() instead.
@@ -4599,12 +4610,17 @@ void setup() {
   // stays built and is re-entered through OPEN LEGACY / the LEGACY tile.
   shellSetup();
 
+  // DIV console (HTTP/SSE), services and caps snapshot (MVP-1 R4/R5).
+  divrt::begin();
+
   last_interaction_time = millis();
   Serial.println("[boot] ready");
 }
 
 void loop() {
   applyThemeToPalette(settings().theme);
+  divdebug::tick();
+  divrt::tick();
   if (shellActive()) {
     shellLoop();
     return;

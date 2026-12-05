@@ -1,0 +1,1274 @@
+// subghz.replay / subghz.saved / subghz.jam_detect — Sub-GHz edge service.
+//
+// Hardware (evidence 2026-12-05-div-v2-bringup.md §1.14, §3.1.4, §3.1.11):
+//   CC1101 on the shared HSPI bus (SCK12 / MISO13 / MOSI11, CS5), PARTNUM 0x00,
+//   VERSION 0x14, FREQ regs 10 B0 71 = 433.920 MHz, OOK raw RX/TX on GDO0 =
+//   GPIO6 (SUBGHZ_TX_PIN on DIV V2). GDO2 = GPIO3 is not used by this service.
+//
+// WHY a local bounded SPI layer instead of ELECHOUSE_cc1101 / SmartRC:
+//   every register helper in the vendored library starts with a busy-wait on MISO
+//   and no timeout - `while (digitalRead(MISO_PIN));` in SpiWriteReg (line 175),
+//   SpiWriteBurstReg (199), SpiStrobe (226), SpiReadReg (241), SpiReadBurstReg
+//   (253), SpiReadStatus (269) of
+//   lib/SmartRC-CC1101-Driver-Lib/ELECHOUSE_CC1101_SRC_DRV.cpp. Evidence §3.1.4:
+//   the first R1 probe hung on the very first CC1101 command because MISO was not
+//   driven. A stuck `while` inside divrt::tick() would freeze the shell, the HTTP
+//   console and the task watchdog, so this service re-implements *the same*
+//   register sequence with a bounded MISO wait per transfer. The sequence and the
+//   GDO0 OOK framing are copied from the R1 probe
+//   (firmware-div/probe/src/main.cpp -> cc1101OokConfig(), cmdCc1101Rx(),
+//   cmdCc1101Replay()), which is the only CC1101 OOK path measured working on this
+//   unit: 748 edges C3->DIV in an 8 s window and a replay the C3 received again.
+//   The upstream RCSwitch-based replayat code (src/subghz.cpp sendSignal()) is NOT
+//   reused: it only keeps a lossy protocol/value pair, while this service stores
+//   raw edge durations so replay is waveform-level.
+//
+// CAPTURE is edge-timestamped by a GDO0 CHANGE interrupt, not by polling inside
+// divrt::tick(). One OOK pulse is 380 us / 1013 us (evidence §3.1.11) while the
+// gap between two tick() calls contains shell touch + PCF reads + HTTP work
+// (hundreds of us .. ms), so a polled sampler would drop edges and record
+// gap-stretched durations. The probe only ever captured correctly because it
+// polled in a busy loop for the whole window - not an option for a console
+// service. The ISR keeps capture non-blocking and gap-free; tick() only enforces
+// the 10 s / 4096-edge bound and finalises. Timestamps come from micros() with
+// ~2-5 us ISR latency, which is still coarse for waveforms whose pulses are below
+// ~100 us (some 868 MHz encodings); pulses/frames are exported so the UI can show
+// what was actually captured.
+//
+// REPLAY is bit-banged on GDO0 through the CC1101 TX path (IOCFG0 = 0x0E, STX),
+// one captured frame per tick, bounded to 90 ms of signal per tick. A frame
+// longer than that (or a capture with no detectable idle gap) is split across
+// ticks; each split charges the boundary pulse with the loop latency, which is
+// reported as "chunked":1 in the done data. Inter-frame idle captured in the
+// recording is reproduced, so repeated frames keep their original spacing.
+//
+// File format written to /subghz/cap_<millis>.bin (little-endian), 14-byte header:
+//   0..5  "DIVSG1"
+//   6     version (1)
+//   7     flags: bit0 = level of the first recorded segment (1 = HIGH)
+//   8..9  edge count, u16 LE (<= 4096)
+//   10..13 carrier, u32 LE (433920000)
+// then edge_count x u16 LE durations in microseconds (capped at 65535). Levels
+// alternate from flags.bit0 because only level *changes* are recorded. A file with
+// no DIVSG1 header whose size is even and <= 8192 B is accepted as bare u16
+// durations with the first level assumed HIGH (documented fallback); anything else
+// is rejected with BAD_PARAM instead of replaying garbage.
+//
+// `capture` auto-saves when a card is present: the descriptor for subghz.replay
+// has no `save` action, so this is the only way `/subghz/*.bin` (subghz.saved)
+// ever gets a file. The done data reports saved:0|1.
+//
+// STOP: every session is stoppable. div_services.cpp lets actions with stop=1
+// bypass the resource-group gate, so a stop is handled *before* the busy check
+// here and terminates the running action with a terminal `done` event attributed
+// to that action (its stored cseq), per contract §3.9. Sessions also self-limit
+// (capture 10 s, jam_detect 30 s) so a lost link cannot leave the radio keyed.
+
+#include <Arduino.h>
+#include <SD.h>
+#include <SPI.h>
+#include <stdio.h>
+#include <string.h>
+
+#include "div_rt.h"
+#include "div_services.h"
+#include "div_svc.h"
+#include "div_svc_sys.h"
+#include "shared.h"
+#include "utils.h"
+
+namespace divsvc {
+namespace {
+
+// ── pins / radio constants ────────────────────────────────────────────────
+constexpr uint8_t kCcSck = CC1101_SCK;
+constexpr uint8_t kCcMiso = CC1101_MISO;
+constexpr uint8_t kCcMosi = CC1101_MOSI;
+constexpr uint8_t kCcCs = CC1101_CS;
+constexpr uint8_t kGdo0 = SUBGHZ_TX_PIN;  // GPIO6: CC1101 async serial data pin
+constexpr float kOokMhz = 433.92f;
+constexpr uint32_t kOokFreqHz = 433920000UL;
+
+constexpr uint16_t kMaxEdges = 4096;
+constexpr uint32_t kCaptureMaxMs = 10000;
+constexpr uint16_t kIdleGapUs = 3000;       // >= this ends a captured frame
+constexpr uint8_t kMaxFrames = 32;
+constexpr uint32_t kReplayChunkUs = 90000;  // signal time per tick
+constexpr uint32_t kJamSessionMs = 30000;   // self-limits (see header note)
+constexpr uint32_t kJamPeriodMs = 100;
+constexpr uint32_t kJamEventMs = 200;       // keeps rx events <= 5 Hz
+constexpr int kJamWindow = 50;              // 50 x 100 ms = 5 s window
+constexpr int kJamFloorDbm = -85;           // fixed floor reference (not calibrated)
+constexpr uint32_t kTimeoutInitMs = 20;     // bring-up transfers
+constexpr uint32_t kTimeoutFastMs = 3;      // per-sample status reads
+
+constexpr char kSubDir[] = "/subghz";
+constexpr size_t kHdrSize = 14;
+static const char kMagic[6] = {'D', 'I', 'V', 'S', 'G', '1'};
+
+// ── captured waveform (8 KB durations + 512 B level bits, static by design) ─
+volatile uint16_t s_edgeUs[kMaxEdges];
+volatile uint8_t s_edgeLvl[kMaxEdges / 8];
+volatile uint16_t s_edgeCount = 0;
+volatile uint32_t s_edgeLastUs = 0;
+volatile uint8_t s_segLvl = 0;  // level of the segment currently being timed
+
+inline uint16_t edgeDur(uint16_t i) { return s_edgeUs[i]; }
+inline uint8_t edgeLvl(uint16_t i) { return (s_edgeLvl[i >> 3] >> (i & 7)) & 1u; }
+
+// The ISR describes the segment that just ended (level + duration) and remembers
+// the new level for the next one. Only level changes are recorded, so levels
+// alternate from the first stored entry.
+void IRAM_ATTR gdo0EdgeIsr() {
+  const uint32_t now = micros();
+  const uint32_t d = now - s_edgeLastUs;
+  s_edgeLastUs = now;
+  const uint8_t lvl = digitalRead(kGdo0) ? 1 : 0;
+  const uint16_t n = s_edgeCount;
+  if (n >= kMaxEdges) { s_segLvl = lvl; return; }
+  // Drop the leading idle segment (capture armed while the carrier is quiet).
+  if (n == 0 && d > 10000) { s_segLvl = lvl; return; }
+  s_edgeUs[n] = static_cast<uint16_t>(d > 65535UL ? 65535UL : d);
+  if (s_segLvl) s_edgeLvl[n >> 3] = static_cast<uint8_t>(s_edgeLvl[n >> 3] | (1u << (n & 7)));
+  s_segLvl = lvl;
+  s_edgeCount = static_cast<uint16_t>(n + 1);
+}
+
+// ── bounded CC1101 SPI ────────────────────────────────────────────────────
+bool s_misoTimeout = false;
+
+bool ccWaitMiso(uint32_t ms) {
+  const uint32_t t0 = micros();
+  while (digitalRead(kCcMiso)) {
+    if (micros() - t0 > ms * 1000UL) {
+      s_misoTimeout = true;
+      return false;
+    }
+  }
+  return true;
+}
+
+bool ccStrobe(uint8_t cmd, uint32_t toMs = kTimeoutInitMs) {
+  s_misoTimeout = false;
+  SPI.beginTransaction(SPISettings(1000000, MSBFIRST, SPI_MODE0));
+  digitalWrite(kCcCs, LOW);
+  const bool ok = ccWaitMiso(toMs);
+  if (ok) SPI.transfer(cmd);
+  digitalWrite(kCcCs, HIGH);
+  SPI.endTransaction();
+  return ok;
+}
+
+bool ccWriteReg(uint8_t addr, uint8_t val, uint32_t toMs = kTimeoutInitMs) {
+  s_misoTimeout = false;
+  SPI.beginTransaction(SPISettings(1000000, MSBFIRST, SPI_MODE0));
+  digitalWrite(kCcCs, LOW);
+  const bool ok = ccWaitMiso(toMs);
+  if (ok) {
+    SPI.transfer(static_cast<uint8_t>(addr & 0x3F));
+    SPI.transfer(val);
+  }
+  digitalWrite(kCcCs, HIGH);
+  SPI.endTransaction();
+  return ok;
+}
+
+bool ccWriteBurst(uint8_t addr, const uint8_t* data, int n,
+                  uint32_t toMs = kTimeoutInitMs) {
+  s_misoTimeout = false;
+  SPI.beginTransaction(SPISettings(1000000, MSBFIRST, SPI_MODE0));
+  digitalWrite(kCcCs, LOW);
+  const bool ok = ccWaitMiso(toMs);
+  if (ok) {
+    SPI.transfer(static_cast<uint8_t>(addr | 0x40));
+    for (int i = 0; i < n; ++i) SPI.transfer(data[i]);
+  }
+  digitalWrite(kCcCs, HIGH);
+  SPI.endTransaction();
+  return ok;
+}
+
+bool ccReadRaw(uint8_t addr, uint8_t* out, uint32_t toMs = kTimeoutInitMs) {
+  s_misoTimeout = false;
+  SPI.beginTransaction(SPISettings(1000000, MSBFIRST, SPI_MODE0));
+  digitalWrite(kCcCs, LOW);
+  const bool ok = ccWaitMiso(toMs);
+  if (ok) {
+    SPI.transfer(addr);
+    *out = SPI.transfer(0);
+  }
+  digitalWrite(kCcCs, HIGH);
+  SPI.endTransaction();
+  return ok;
+}
+
+bool ccReadStatus(uint8_t addr, uint8_t* out, uint32_t toMs = kTimeoutInitMs) {
+  return ccReadRaw(static_cast<uint8_t>(addr | 0xC0), out, toMs);
+}
+
+// RSSI in dBm (CC1101 status 0x34: (int8)raw / 2 - 74).
+int16_t ccRssiDbm(uint32_t toMs = kTimeoutFastMs) {
+  uint8_t raw = 0;
+  if (!ccReadStatus(0x34, &raw, toMs)) return 0;
+  return static_cast<int16_t>(static_cast<int8_t>(raw) / 2 - 74);
+}
+
+// R1 probe OOK register set, byte-for-byte. ASK/OOK, no sync word, async serial
+// with infinite packet length, PA table entry 0 = 0xC0 for TX.
+const uint8_t kOokRegs[][2] = {
+    {0x0B, 0x06}, {0x13, 0x02}, {0x14, 0xF8}, {0x0A, 0x00}, {0x15, 0x47},
+    {0x21, 0x56}, {0x18, 0x18}, {0x19, 0x16}, {0x1A, 0x1C}, {0x1B, 0xC7},
+    {0x1C, 0x00}, {0x1D, 0xB2}, {0x23, 0xE9}, {0x24, 0x2A}, {0x25, 0x00},
+    {0x26, 0x1F}, {0x29, 0x59}, {0x2C, 0x81}, {0x2D, 0x35}, {0x2E, 0x09},
+    {0x07, 0x04}, {0x09, 0x00}, {0x06, 0x00},
+};
+constexpr int kOokRegCount = static_cast<int>(sizeof(kOokRegs) / sizeof(kOokRegs[0]));
+
+uint8_t s_ccVersion = 0;
+
+void radioBusBegin() {
+  // Keep the microSD mounted: an SD.end()/SD.begin() cycle per capture broke the
+  // second auto-save on the shared HSPI (esp_vfs_fat_register 0x101, measured
+  // 2026-12-06). CC1101 frames are SPI transactions with CS5 asserted, so the
+  // card (CS10 high) is inert while the radio is active.
+  holdSdInactiveOnSharedSpi();
+  pinMode(kCcCs, OUTPUT);
+  digitalWrite(kCcCs, HIGH);
+  delay(2);
+}
+
+void radioIdle() {
+  ccStrobe(0x36, kTimeoutFastMs);  // SIDLE
+  pinMode(kGdo0, INPUT);
+}
+
+enum class St : uint8_t { Busy, Ok, Fail };
+
+// Staged CC1101 bring-up so no single tick() call sleeps the console for 30+ ms.
+// stage 0 = SRES, 1 = VERSION check + config, 2 = frequency/modulation/PA,
+// 3 = wait for SCAL (2 ms).
+St radioBringUp(uint8_t& stage, bool tx, uint32_t& tPhase, char* lineOut,
+                size_t lineN) {
+  switch (stage) {
+    case 0:
+      radioBusBegin();
+      ccStrobe(0x30);  // SRES
+      tPhase = millis();
+      stage = 1;
+      return St::Busy;
+    case 1: {
+      if (millis() - tPhase < 35) return St::Busy;
+      uint8_t ver = 0;
+      if (!ccReadStatus(0x31, &ver)) {
+        snprintf(lineOut, lineN, "CC1101 NO RESPONSE (miso timeout)");
+        return St::Fail;
+      }
+      s_ccVersion = ver;
+      for (int i = 0; i < kOokRegCount; ++i) {
+        if (!ccWriteReg(kOokRegs[i][0], kOokRegs[i][1])) {
+          snprintf(lineOut, lineN, "CC1101 REG WRITE FAIL");
+          return St::Fail;
+        }
+      }
+      stage = 2;
+      return St::Busy;
+    }
+    case 2: {
+      const uint32_t f = static_cast<uint32_t>(kOokMhz * 65536.0f / 26.0f) & 0xFFFFFFu;
+      const uint8_t pa[8] = {0x00, 0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+      const uint8_t iocfg0 = tx ? 0x0E : 0x0D;  // TX data in / RX async data out
+      if (!ccWriteReg(0x0D, static_cast<uint8_t>((f >> 16) & 0xFF)) ||
+          !ccWriteReg(0x0E, static_cast<uint8_t>((f >> 8) & 0xFF)) ||
+          !ccWriteReg(0x0F, static_cast<uint8_t>(f & 0xFF)) ||
+          !ccWriteReg(0x12, 0x30) ||  // MDMCFG2: ASK/OOK, no preamble/sync
+          !ccWriteReg(0x08, 0x32) ||  // PKTCTRL0: async serial, infinite length
+          !ccWriteReg(0x22, 0x11) ||  // FREND0: ASK PA table index 0
+          !ccWriteBurst(0x3E, pa, 8) ||
+          !ccWriteReg(0x02, iocfg0)) {
+        snprintf(lineOut, lineN, "CC1101 CONFIG FAIL");
+        return St::Fail;
+      }
+      ccStrobe(0x33);  // SCAL
+      tPhase = millis();
+      stage = 3;
+      return St::Busy;
+    }
+    case 3:
+      if (millis() - tPhase < 2) return St::Busy;
+      return St::Ok;
+  }
+  return St::Fail;
+}
+
+// ── captured frames (split at idle gaps) ──────────────────────────────────
+struct Frame {
+  uint16_t start;
+  uint16_t count;
+};
+Frame s_frames[kMaxFrames];
+uint8_t s_frameCount = 0;
+
+void buildFrames() {
+  s_frameCount = 0;
+  const uint16_t n = s_edgeCount;
+  uint16_t i = 0;
+  while (i < n && s_frameCount < kMaxFrames) {
+    const uint16_t start = i;
+    while (i < n) {
+      const uint16_t d = edgeDur(i);
+      ++i;
+      if (d >= kIdleGapUs) break;  // the idle entry terminates this frame
+    }
+    if (i - start < 2) continue;  // isolated idle/noise entry: no waveform
+    s_frames[s_frameCount].start = start;
+    s_frames[s_frameCount].count = static_cast<uint16_t>(i - start);
+    ++s_frameCount;
+  }
+}
+
+void setEdgesFromAlternatingLevels(uint16_t count, uint8_t firstLvl) {
+  memset(const_cast<uint8_t*>(s_edgeLvl), 0, sizeof s_edgeLvl);
+  uint8_t lvl = firstLvl ? 1 : 0;
+  for (uint16_t i = 0; i < count; ++i) {
+    if (lvl) s_edgeLvl[i >> 3] = static_cast<uint8_t>(s_edgeLvl[i >> 3] | (1u << (i & 7)));
+    lvl ^= 1u;
+  }
+}
+
+void waitUs(uint32_t us) {
+  // Precision matters for the pulses (<3 ms); long captured idle gaps use delay()
+  // so the WiFi/HTTP tasks keep running instead of a multi-ms busy loop.
+  if (us >= 3000) {
+    delay(us / 1000);
+    const uint32_t rem = us % 1000;
+    if (rem) delayMicroseconds(rem);
+  } else {
+    delayMicroseconds(us);
+  }
+}
+
+// Defined with the chunked profile I/O below; armJob() clears it up front.
+void ioReset();
+
+const divcore::ParamVal* findParam(const divcore::CmdIn& c, const char* k) {
+  for (int i = 0; i < c.nparams; ++i)
+    if (strcmp(c.params[i].k, k) == 0) return &c.params[i];
+  return nullptr;
+}
+
+// ── service state ─────────────────────────────────────────────────────────
+enum class Job : uint8_t {
+  None,
+  Capture,
+  Replay,
+  ListSaved,
+  FileReplay,
+  DeleteSaved,
+  JamStart,
+};
+
+Job g_job = Job::None;
+uint8_t s_stage = 0;
+uint8_t s_radioStage = 0;
+uint32_t s_tPhase = 0;
+uint32_t s_jobStartMs = 0;
+uint32_t s_captureStartMs = 0;
+char g_jobTool[24] = "";
+char g_jobAction[16] = "";
+uint32_t g_jobCseq = 0;
+char s_owner[24] = "";
+bool s_groupHeld = false;
+
+// status enums are exactly the descriptor enums (contract §5.3.1)
+const char* s_replayState = "idle";  // idle|capturing|ready|replaying|error
+const char* s_savedState = "idle";   // idle|listing|ready|error
+int16_t s_lastRssi = 0;
+uint16_t s_repeat = 3;
+char s_fileName[36] = "";
+char s_saveName[36] = "";
+
+// replay cursor
+uint8_t s_rep = 0;
+uint8_t s_frameIdx = 0;
+uint16_t s_entryIdx = 0;
+uint16_t s_entryRemUs = 0;
+bool s_replayChunked = false;
+
+// jam detector
+bool s_jamRunning = false;
+uint32_t s_jamCseq = 0;
+uint32_t s_jamStartMs = 0;
+uint32_t s_jamLastSampleMs = 0;
+uint32_t s_jamLastEventMs = 0;
+int16_t s_jamRssi = 0;
+uint16_t s_jamDuty = 0;
+uint8_t s_jamWin[kJamWindow] = {0};
+uint8_t s_jamIdx = 0;
+uint8_t s_jamCount = 0;
+
+bool holdGroup(const char* tool) {
+  if (!divrt::acquire(divrt::GRP_SPI, tool)) return false;
+  snprintf(s_owner, sizeof s_owner, "%s", tool);
+  s_groupHeld = true;
+  return true;
+}
+
+void releaseGroup() {
+  if (!s_groupHeld) return;
+  divrt::release(s_owner);
+  s_groupHeld = false;
+}
+
+void clearJob() {
+  g_job = Job::None;
+  s_stage = 0;
+  s_radioStage = 0;
+}
+
+void armJob(Job j, const divcore::CmdIn& c) {
+  g_job = j;
+  s_stage = 0;
+  s_radioStage = 0;
+  ioReset();
+  s_tPhase = 0;
+  g_jobCseq = c.cseq;
+  s_jobStartMs = millis();
+  snprintf(g_jobTool, sizeof g_jobTool, "%s", c.tool);
+  snprintf(g_jobAction, sizeof g_jobAction, "%s", c.action);
+}
+
+// Terminal event for the action that just finished. `ok` + code + line + data.
+// keepGroup is used by subghz.jam_detect: its `start` completes while the radio
+// session (and therefore GRP_SPI) must stay held until stop/timeout.
+void finishJob(bool ok, uint16_t code, const char* line, const char* data,
+               bool keepGroup = false) {
+  divrt::emitDone(g_jobTool, g_jobAction, g_jobCseq, ok ? 1 : 0, code, line, data,
+                  millis() - s_jobStartMs);
+  clearJob();
+  if (!keepGroup) releaseGroup();
+}
+
+// ── profile file I/O (only called from tick()) ────────────────────────────
+bool validProfileName(const char* s) {
+  if (!s) return false;
+  const size_t n = strlen(s);
+  if (n < 5 || n > 32) return false;
+  if (strchr(s, '/') || strstr(s, "..")) return false;
+  if (strcmp(s + n - 4, ".bin") != 0) return false;
+  for (size_t i = 0; i < n; ++i) {
+    const char c = s[i];
+    if (c < 0x20 || c > 0x7e) return false;
+  }
+  return true;
+}
+
+void buildProfilePath(char* out, size_t n, const char* name) {
+  snprintf(out, n, "%s/%s", kSubDir, name);
+}
+
+// ── chunked profile I/O ───────────────────────────────────────────────────
+// The card only mounts reliably at 1 MHz on this unit (patch 0003), so touching a
+// whole 8 KB profile in one go would block divrt::tick() for tens of ms. Both
+// directions therefore move one small block per tick and keep no File handle open
+// between ticks (another service may legitimately remount SD in between).
+constexpr uint16_t kIoEdgesPerTick = 128;  // 256 B per open/append/close
+
+struct ProfileIo {
+  char path[48];
+  uint16_t total;    // edge slots to transfer
+  uint16_t done;     // edge slots transferred so far
+  uint32_t offset0;  // byte offset of the first duration
+  uint8_t firstLvl;  // DIVSG1 flags bit0 / 1 for the bare fallback
+  bool header;       // true when the first block also carries the header (save)
+  char err[32];
+};
+
+ProfileIo s_io{};
+
+void ioReset() {
+  memset(&s_io, 0, sizeof s_io);
+  s_io.firstLvl = 1;
+}
+
+bool ioBeginSave(const char* name, char* errLine, size_t errN) {
+  ioReset();
+  if (!divrt::sdPresent()) { snprintf(errLine, errN, "no sd"); return false; }
+  // Mounting is the one inherently blocking step (~100 ms worst case); it happens
+  // once per action, before any data is moved.
+  if (sdio::ensureDir(kSubDir) != sdio::E_OK) {
+    snprintf(errLine, errN, "sd mount failed");
+    return false;
+  }
+  snprintf(s_io.path, sizeof s_io.path, "%s/%s", kSubDir, name);
+  const uint16_t count = s_edgeCount;
+  uint8_t hdr[kHdrSize];
+  memset(hdr, 0, sizeof hdr);
+  memcpy(hdr, kMagic, sizeof kMagic);
+  hdr[6] = 1;
+  hdr[7] = count ? edgeLvl(0) : 0;
+  hdr[8] = static_cast<uint8_t>(count & 0xFF);
+  hdr[9] = static_cast<uint8_t>((count >> 8) & 0xFF);
+  hdr[10] = static_cast<uint8_t>(kOokFreqHz & 0xFF);
+  hdr[11] = static_cast<uint8_t>((kOokFreqHz >> 8) & 0xFF);
+  hdr[12] = static_cast<uint8_t>((kOokFreqHz >> 16) & 0xFF);
+  hdr[13] = static_cast<uint8_t>((kOokFreqHz >> 24) & 0xFF);
+  File f = SD.open(s_io.path, FILE_WRITE);
+  if (!f) { snprintf(errLine, errN, "open failed"); return false; }
+  const bool ok = (f.write(hdr, sizeof hdr) == sizeof hdr);
+  f.close();
+  if (!ok) {
+    snprintf(errLine, errN, "write failed");
+    SD.remove(s_io.path);
+    return false;
+  }
+  s_io.total = count;
+  s_io.done = 0;
+  return true;
+}
+
+// Returns 1 = more to do, 0 = finished, -1 = failed (see s_io.err).
+int ioPumpSave() {
+  if (s_io.done >= s_io.total) return 0;
+  uint16_t chunk = static_cast<uint16_t>(s_io.total - s_io.done);
+  if (chunk > kIoEdgesPerTick) chunk = kIoEdgesPerTick;
+  uint8_t blk[2 * kIoEdgesPerTick];
+  for (uint16_t i = 0; i < chunk; ++i) {
+    const uint16_t d = edgeDur(static_cast<uint16_t>(s_io.done + i));
+    blk[i * 2] = static_cast<uint8_t>(d & 0xFF);
+    blk[i * 2 + 1] = static_cast<uint8_t>((d >> 8) & 0xFF);
+  }
+  File f = SD.open(s_io.path, FILE_APPEND);
+  if (!f) { snprintf(s_io.err, sizeof s_io.err, "append failed"); return -1; }
+  const size_t want = static_cast<size_t>(chunk) * 2;
+  const bool ok = (f.write(blk, want) == want);
+  f.close();
+  if (!ok) { snprintf(s_io.err, sizeof s_io.err, "write failed"); return -1; }
+  s_io.done = static_cast<uint16_t>(s_io.done + chunk);
+  return (s_io.done >= s_io.total) ? 0 : 1;
+}
+
+// Parse the header and set up the chunked load. Returns false with errLine set.
+bool ioBeginLoad(const char* name, char* errLine, size_t errN) {
+  ioReset();
+  snprintf(s_io.path, sizeof s_io.path, "%s/%s", kSubDir, name);
+  if (!divrt::sdPresent()) { snprintf(errLine, errN, "sd absent"); return false; }
+  if (sdio::ensureDir(kSubDir) != sdio::E_OK) {
+    snprintf(errLine, errN, "sd mount failed");
+    return false;
+  }
+  File f = SD.open(s_io.path, FILE_READ);
+  if (!f) { snprintf(errLine, errN, "no file"); return false; }
+  const size_t fsize = static_cast<size_t>(f.size());
+  uint8_t hdr[kHdrSize];
+  bool haveHdr = false;
+  if (fsize >= kHdrSize && f.read(hdr, kHdrSize) == kHdrSize) {
+    haveHdr = (memcmp(hdr, kMagic, sizeof kMagic) == 0) && hdr[6] == 1;
+  }
+  f.close();
+
+  uint16_t count = 0;
+  uint32_t offset0 = kHdrSize;
+  uint8_t firstLvl = 1;
+  if (haveHdr) {
+    count = static_cast<uint16_t>(hdr[8] | (hdr[9] << 8));
+    firstLvl = static_cast<uint8_t>(hdr[7] & 1u);
+    if (count == 0 || count > kMaxEdges ||
+        fsize != kHdrSize + static_cast<size_t>(count) * 2) {
+      snprintf(errLine, errN, "bad header");
+      return false;
+    }
+  } else {
+    // Documented fallback: bare u16 LE durations, first level assumed HIGH.
+    if (fsize < 4 || (fsize % 2) != 0 || fsize > kMaxEdges * 2) {
+      snprintf(errLine, errN, "no compatible file");
+      return false;
+    }
+    count = static_cast<uint16_t>(fsize / 2);
+    offset0 = 0;
+  }
+  s_io.total = count;
+  s_io.offset0 = offset0;
+  s_io.firstLvl = firstLvl;
+  return true;
+}
+
+// Returns 1 = more to do, 0 = finished, -1 = failed.
+int ioPumpLoad() {
+  if (s_io.done >= s_io.total) return 0;
+  uint16_t chunk = static_cast<uint16_t>(s_io.total - s_io.done);
+  if (chunk > kIoEdgesPerTick) chunk = kIoEdgesPerTick;
+  File f = SD.open(s_io.path, FILE_READ);
+  if (!f) { snprintf(s_io.err, sizeof s_io.err, "open failed"); return -1; }
+  const uint32_t off = s_io.offset0 + static_cast<uint32_t>(s_io.done) * 2u;
+  uint8_t blk[2 * kIoEdgesPerTick];
+  bool ok = f.seek(off);
+  const size_t want = static_cast<size_t>(chunk) * 2;
+  if (ok) ok = (f.read(blk, want) == want);
+  f.close();
+  if (!ok) { snprintf(s_io.err, sizeof s_io.err, "read failed"); return -1; }
+  for (uint16_t i = 0; i < chunk; ++i) {
+    s_edgeUs[s_io.done + i] = static_cast<uint16_t>(blk[i * 2] | (blk[i * 2 + 1] << 8));
+  }
+  s_io.done = static_cast<uint16_t>(s_io.done + chunk);
+  return (s_io.done >= s_io.total) ? 0 : 1;
+}
+
+// ── replay ────────────────────────────────────────────────────────────────
+void replayStartCursor() {
+  s_rep = 0;
+  s_frameIdx = 0;
+  s_entryIdx = 0;
+  s_entryRemUs = 0;
+  s_replayChunked = false;
+}
+
+// One tick of bit-banging: play whole entries until the per-tick signal budget is
+// used up, then hold the current level and continue in the next tick. Returns true
+// when every repetition has been sent.
+bool replayStep() {
+  const uint32_t t0 = micros();
+  for (;;) {
+    if (s_frameIdx >= s_frameCount) {
+      s_frameIdx = 0;
+      s_entryIdx = 0;
+      s_entryRemUs = 0;
+      if (++s_rep >= s_repeat) {
+        digitalWrite(kGdo0, LOW);
+        return true;
+      }
+      continue;
+    }
+    const Frame& f = s_frames[s_frameIdx];
+    if (s_entryIdx < f.start) s_entryIdx = f.start;
+    const uint16_t end = static_cast<uint16_t>(f.start + f.count);
+    if (s_entryIdx >= end) {
+      ++s_frameIdx;
+      s_entryIdx = 0;
+      s_entryRemUs = 0;
+      continue;
+    }
+    const uint16_t d = s_entryRemUs ? s_entryRemUs : edgeDur(s_entryIdx);
+    const uint32_t used = micros() - t0;
+    if (used + d > kReplayChunkUs) {
+      if (used >= kReplayChunkUs) {
+        s_replayChunked = true;  // already out of budget: resume next tick
+        return false;
+      }
+      if (!s_entryRemUs) digitalWrite(kGdo0, edgeLvl(s_entryIdx));
+      const uint32_t w = kReplayChunkUs - used;
+      const uint16_t wait = static_cast<uint16_t>(w > d ? d : w);
+      waitUs(wait);
+      s_entryRemUs = static_cast<uint16_t>(d - wait);
+      s_replayChunked = true;
+      return false;
+    }
+    if (!s_entryRemUs) digitalWrite(kGdo0, edgeLvl(s_entryIdx));
+    waitUs(d);
+    s_entryRemUs = 0;
+    ++s_entryIdx;
+  }
+}
+
+// Replay-side radio bring-up. Keeps its progress in s_radioStage so the job
+// phase counter (s_stage) stays independent. Returns true once STX is issued and
+// the 2 ms settle has elapsed; on failure the job is finished and false returned.
+bool replayRadio(uint32_t now) {
+  if (s_radioStage <= 3) {
+    char errLine[48];
+    const St st = radioBringUp(s_radioStage, true, s_tPhase, errLine, sizeof errLine);
+    if (st == St::Fail) {
+      s_replayState = "error";
+      s_fileName[0] = '\0';
+      finishJob(false, divcore::HW_FAULT, errLine, "{\"pulses\":0}");
+      return false;
+    }
+    if (st == St::Busy) return false;
+    s_radioStage = 10;
+    return false;
+  }
+  if (s_radioStage == 10) {
+    pinMode(kGdo0, OUTPUT);
+    digitalWrite(kGdo0, LOW);
+    ccStrobe(0x35);  // STX
+    s_tPhase = millis();
+    s_radioStage = 11;
+    return false;
+  }
+  if (s_radioStage == 11) {
+    if (now - s_tPhase < 2) return false;
+    s_radioStage = 12;
+  }
+  return true;
+}
+
+// ── jam detector ──────────────────────────────────────────────────────────
+void jamReset() {
+  memset(s_jamWin, 0, sizeof s_jamWin);
+  s_jamIdx = 0;
+  s_jamCount = 0;
+  s_jamDuty = 0;
+  s_jamRssi = 0;
+}
+
+void jamSample(uint32_t now) {
+  if (now - s_jamLastSampleMs < kJamPeriodMs) return;
+  s_jamLastSampleMs = now;
+  s_jamRssi = ccRssiDbm();
+  const uint8_t above = (s_jamRssi > kJamFloorDbm) ? 1 : 0;
+  s_jamWin[s_jamIdx] = above;  // oldest slot is overwritten once the window is full
+  if (s_jamCount < kJamWindow) ++s_jamCount;
+  s_jamIdx = static_cast<uint8_t>((s_jamIdx + 1) % kJamWindow);
+  uint16_t hits = 0;
+  for (int i = 0; i < s_jamCount; ++i) hits = static_cast<uint16_t>(hits + s_jamWin[i]);
+  s_jamDuty = s_jamCount ? static_cast<uint16_t>(hits * 100u / s_jamCount) : 0;
+
+  if (now - s_jamLastEventMs >= kJamEventMs) {
+    s_jamLastEventMs = now;
+    char line[121];
+    char data[96];
+    snprintf(line, sizeof line, "RX jam rssi=%d duty=%u%%", s_jamRssi, s_jamDuty);
+    snprintf(data, sizeof data, "{\"rssi\":%d,\"duty\":%u}", s_jamRssi, s_jamDuty);
+    divrt::emit("rx", "subghz.jam_detect", "start", s_jamCseq, 1, 0, line, data);
+  }
+}
+
+// End the jam session. The terminal event belongs to the running `start` action
+// (its stored cseq), so a client waiting on that cseq sees the session end.
+void jamStop(const char* why) {
+  radioIdle();
+  s_jamRunning = false;
+  clearJob();  // a stop during JamStart's bring-up must not keep configuring
+  char line[121];
+  char data[96];
+  snprintf(line, sizeof line, "OK jam_detect stopped (%s)", why);
+  snprintf(data, sizeof data, "{\"state\":\"idle\",\"duty\":%u}", s_jamDuty);
+  divrt::emitDone("subghz.jam_detect", "start", s_jamCseq, 1, divcore::OK, line, data,
+                  millis() - s_jamStartMs);
+  releaseGroup();
+}
+
+// ── stop (handled before the busy gate, contract §3.9) ────────────────────
+uint16_t handleStop(const divcore::CmdIn& c) {
+  char line[121];
+
+  if (strcmp(c.tool, "subghz.jam_detect") == 0) {
+    if (s_jamRunning) {
+      jamStop("client stop");
+    } else {
+      snprintf(line, sizeof line, "OK stop (idle)");
+      divrt::emitDone("subghz.jam_detect", c.action, c.cseq, 1, divcore::OK, line,
+                      "{\"state\":\"idle\"}", 0);
+    }
+    return divcore::OK;
+  }
+
+  // subghz.replay (subghz.saved declares no stop action)
+  if (g_job == Job::Capture) {
+    detachInterrupt(digitalPinToInterrupt(kGdo0));
+    radioIdle();
+    if (s_stage >= 4 && s_io.path[0]) SD.remove(s_io.path);  // drop partial file
+    buildFrames();
+    s_replayState = (s_edgeCount && s_frameCount) ? "ready" : "idle";
+    snprintf(line, sizeof line, "OK capture stopped pulses=%u", s_edgeCount);
+    char data[96];
+    snprintf(data, sizeof data, "{\"stopped\":1,\"pulses\":%u}", s_edgeCount);
+    finishJob(true, divcore::OK, line, data);
+    return divcore::OK;
+  }
+  if (g_job == Job::Replay || g_job == Job::FileReplay) {
+    digitalWrite(kGdo0, LOW);
+    radioIdle();
+    s_replayState = "ready";
+    snprintf(line, sizeof line, "OK replay stopped pulses=%u", s_edgeCount);
+    char data[96];
+    snprintf(data, sizeof data, "{\"stopped\":1,\"pulses\":%u}", s_edgeCount);
+    finishJob(true, divcore::OK, line, data);
+    return divcore::OK;
+  }
+  snprintf(line, sizeof line, "OK stop (idle)");
+  divrt::emitDone("subghz.replay", c.action, c.cseq, 1, divcore::OK, line,
+                  "{\"stopped\":1}", 0);
+  return divcore::OK;
+}
+
+// ── dispatch / tick / status ──────────────────────────────────────────────
+bool owns_(const char* tool) { return strncmp(tool, "subghz.", 7) == 0; }
+
+void begin_() {}
+
+SubghzInfo g_info{};
+
+uint16_t dispatch_(const divcore::CmdIn& c, char* why, size_t whyN,
+                   const char** busyGroup) {
+  // STOP first: div_services.cpp lets stop=1 bypass the group gate, and stop must
+  // terminate a running session instead of being rejected as BUSY.
+  if (strcmp(c.action, "stop") == 0) return handleStop(c);
+
+  if (g_job != Job::None || s_jamRunning) {
+    if (busyGroup) *busyGroup = divrt::heldNames();
+    if (why && whyN) snprintf(why, whyN, "subghz busy");
+    return divcore::BUSY;
+  }
+
+  // Legacy while()-loop tools (contract §5.3.1): the shell opens them through
+  // OPEN LEGACY. Refuse instead of pretending the console drives them.
+  if (strcmp(c.tool, "subghz.jammer") == 0 || strcmp(c.tool, "subghz.brute") == 0) {
+    if (why && whyN) snprintf(why, whyN, "legacy");
+    return divcore::UNSUPPORTED;
+  }
+
+  if (strcmp(c.tool, "subghz.replay") == 0) {
+    if (!holdGroup(c.tool)) {
+      if (busyGroup) *busyGroup = divrt::heldNames();
+      return divcore::BUSY;
+    }
+    if (strcmp(c.action, "capture") == 0) {
+      s_replayState = "capturing";
+      armJob(Job::Capture, c);
+      divrt::setTool(c.tool, "running", 0, 0, 0);
+      return divcore::OK;
+    }
+    if (strcmp(c.action, "replay") == 0) {
+      if (s_edgeCount == 0) {
+        releaseGroup();
+        if (why && whyN) snprintf(why, whyN, "no capture");
+        return divcore::BAD_PARAM;
+      }
+      s_repeat = 3;
+      const divcore::ParamVal* rp = findParam(c, "repeat");
+      if (rp && rp->is_num) {
+        const int v = static_cast<int>(rp->num);
+        if (v >= 1 && v <= 10) s_repeat = static_cast<uint16_t>(v);
+      }
+      buildFrames();
+      if (s_frameCount == 0) {
+        releaseGroup();
+        if (why && whyN) snprintf(why, whyN, "no frame");
+        return divcore::BAD_PARAM;
+      }
+      s_fileName[0] = '\0';
+      s_replayState = "replaying";
+      armJob(Job::Replay, c);
+      divrt::setTool(c.tool, "running", 1, 0, 0);
+      return divcore::OK;
+    }
+    releaseGroup();
+    if (why && whyN) snprintf(why, whyN, "action");
+    return divcore::UNSUPPORTED;
+  }
+
+  if (strcmp(c.tool, "subghz.saved") == 0) {
+    if (strcmp(c.action, "list") == 0) {
+      s_savedState = "listing";
+      armJob(Job::ListSaved, c);
+      return divcore::OK;
+    }
+    const divcore::ParamVal* p = findParam(c, "profile");
+    if (!p || !p->is_str || !validProfileName(p->s)) {
+      if (why && whyN) snprintf(why, whyN, "param:profile");
+      return divcore::BAD_PARAM;
+    }
+    snprintf(s_fileName, sizeof s_fileName, "%s", p->s);
+    if (strcmp(c.action, "replay") == 0) {
+      if (!holdGroup(c.tool)) {
+        s_fileName[0] = '\0';
+        if (busyGroup) *busyGroup = divrt::heldNames();
+        return divcore::BUSY;
+      }
+      s_replayState = "replaying";
+      armJob(Job::FileReplay, c);
+      divrt::setTool(c.tool, "running", 1, 0, 0);
+      return divcore::OK;
+    }
+    if (strcmp(c.action, "delete") == 0) {
+      armJob(Job::DeleteSaved, c);
+      return divcore::OK;
+    }
+    s_fileName[0] = '\0';
+    if (why && whyN) snprintf(why, whyN, "action");
+    return divcore::UNSUPPORTED;
+  }
+
+  if (strcmp(c.tool, "subghz.jam_detect") == 0) {
+    if (strcmp(c.action, "start") != 0) {
+      if (why && whyN) snprintf(why, whyN, "action");
+      return divcore::UNSUPPORTED;
+    }
+    if (!holdGroup(c.tool)) {
+      if (busyGroup) *busyGroup = divrt::heldNames();
+      return divcore::BUSY;
+    }
+    jamReset();
+    s_jamRunning = true;
+    s_jamCseq = c.cseq;
+    s_jamStartMs = millis();
+    s_jamLastSampleMs = 0;
+    s_jamLastEventMs = 0;
+    armJob(Job::JamStart, c);
+    divrt::setTool(c.tool, "running", 0, 0, 0);
+    return divcore::OK;
+  }
+
+  if (why && whyN) snprintf(why, whyN, "tool");
+  return divcore::UNSUPPORTED;
+}
+
+void tick_(uint32_t now) {
+  // A running jam session keeps ticking after its `start` action completed.
+  if (s_jamRunning && g_job == Job::None) {
+    if (now - s_jamStartMs >= kJamSessionMs) {
+      jamStop("30s limit");
+      return;
+    }
+    jamSample(now);
+    return;
+  }
+  if (g_job == Job::None) return;
+
+  char errLine[48] = "";
+
+  switch (g_job) {
+    // ── subghz.replay capture ────────────────────────────────────────────
+    case Job::Capture: {
+      switch (s_stage) {
+        case 0: {  // CC1101 OOK bring-up (RX)
+          const St st = radioBringUp(s_radioStage, false, s_tPhase, errLine, sizeof errLine);
+          if (st == St::Fail) {
+            s_replayState = "error";
+            finishJob(false, divcore::HW_FAULT, errLine, "{\"pulses\":0}");
+            return;
+          }
+          if (st == St::Busy) return;
+          s_radioStage = 10;
+          s_stage = 1;
+          return;
+        }
+        case 1:
+          pinMode(kGdo0, INPUT);
+          ccStrobe(0x34);  // SRX
+          s_tPhase = millis();
+          s_stage = 2;
+          return;
+        case 2:
+          if (millis() - s_tPhase < 5) return;
+          s_edgeCount = 0;
+          memset(const_cast<uint8_t*>(s_edgeLvl), 0, sizeof s_edgeLvl);
+          s_edgeLastUs = micros();
+          s_segLvl = digitalRead(kGdo0) ? 1 : 0;
+          attachInterrupt(digitalPinToInterrupt(kGdo0), gdo0EdgeIsr, CHANGE);
+          s_captureStartMs = millis();
+          s_replayState = "capturing";
+          s_stage = 3;
+          return;
+        case 3: {
+          const uint16_t edges = s_edgeCount;
+          const bool full = (edges >= kMaxEdges);
+          const bool timedOut = (millis() - s_captureStartMs >= kCaptureMaxMs);
+          divrt::setTool("subghz.replay", "running", 0,
+                         static_cast<uint16_t>((edges * 100u) / kMaxEdges),
+                         millis() - s_jobStartMs);
+          if (!full && !timedOut) return;
+          detachInterrupt(digitalPinToInterrupt(kGdo0));
+          radioIdle();
+          s_lastRssi = ccRssiDbm();
+          buildFrames();
+          s_replayState = (s_edgeCount && s_frameCount) ? "ready" : "error";
+          snprintf(s_saveName, sizeof s_saveName, "cap_%lu.bin",
+                   static_cast<unsigned long>(millis()));
+          s_stage = 4;
+          return;
+        }
+        case 4: {  // create + header (the SD mount happens here, once)
+          char why[40] = "";
+          if (!ioBeginSave(s_saveName, why, sizeof why)) {
+            // The radio capture itself succeeded; only the auto-save side effect
+            // failed. Report done with saved:0 instead of pretending the capture
+            // failed, and keep the RAM capture replayable.
+            s_replayState = "ready";
+            char line[121];
+            char data[110];
+            snprintf(line, sizeof line, "OK capture pulses=%u (save failed: %s)",
+                     s_edgeCount, why);
+            snprintf(data, sizeof data,
+                     "{\"pulses\":%u,\"freq_hz\":%lu,\"rssi\":%d,\"frames\":%u,"
+                     "\"saved\":0}",
+                     s_edgeCount, static_cast<unsigned long>(kOokFreqHz), s_lastRssi,
+                     static_cast<unsigned>(s_frameCount));
+            finishJob(true, divcore::OK, line, data);
+            return;
+          }
+          s_stage = 5;
+          return;
+        }
+        case 5: {
+          const int r = ioPumpSave();
+          if (r < 0) {
+            SD.remove(s_io.path);  // never leave a half-written profile behind
+            s_replayState = "ready";
+            char line[121];
+            char data[110];
+            snprintf(line, sizeof line, "OK capture pulses=%u (save failed: %s)",
+                     s_edgeCount, s_io.err);
+            snprintf(data, sizeof data,
+                     "{\"pulses\":%u,\"freq_hz\":%lu,\"rssi\":%d,\"frames\":%u,"
+                     "\"saved\":0}",
+                     s_edgeCount, static_cast<unsigned long>(kOokFreqHz), s_lastRssi,
+                     static_cast<unsigned>(s_frameCount));
+            finishJob(true, divcore::OK, line, data);
+            return;
+          }
+          if (r > 0) return;
+          s_replayState = "ready";
+          s_stage = 6;
+          return;
+        }
+        case 6: {
+          const uint16_t edges = s_edgeCount;
+          char line[121];
+          char data[190];
+          snprintf(line, sizeof line, "OK capture pulses=%u frames=%u saved=%s", edges,
+                   static_cast<unsigned>(s_frameCount), s_saveName);
+          snprintf(data, sizeof data,
+                   "{\"pulses\":%u,\"freq_hz\":%lu,\"rssi\":%d,\"frames\":%u,"
+                   "\"saved\":1,\"file\":\"%s\"}",
+                   edges, static_cast<unsigned long>(kOokFreqHz), s_lastRssi,
+                   static_cast<unsigned>(s_frameCount), s_saveName);
+          finishJob(true, divcore::OK, line, data);
+          return;
+        }
+        default:
+          finishJob(false, divcore::HW_FAULT, "capture state error", "{\"pulses\":0}");
+          return;
+      }
+    }
+
+    // ── subghz.replay replay (RAM capture) ───────────────────────────────
+    case Job::Replay: {
+      if (!replayRadio(now)) return;
+      if (s_stage == 10) {
+        if (!replayStep()) return;
+        s_stage = 11;
+        s_tPhase = millis();
+        return;
+      }
+      if (s_stage == 11) {
+        if (millis() - s_tPhase < 10) return;
+        radioIdle();
+        char line[121];
+        char data[190];
+        snprintf(line, sizeof line, "OK replay pulses=%u freq=433.920 x%u%s", s_edgeCount,
+                 static_cast<unsigned>(s_repeat), s_replayChunked ? " chunked" : "");
+        snprintf(data, sizeof data,
+                 "{\"pulses\":%u,\"freq_hz\":%lu,\"repeat\":%u,\"frames\":%u,"
+                 "\"chunked\":%u}",
+                 s_edgeCount, static_cast<unsigned long>(kOokFreqHz),
+                 static_cast<unsigned>(s_repeat), static_cast<unsigned>(s_frameCount),
+                 s_replayChunked ? 1u : 0u);
+        s_replayState = "ready";
+        finishJob(true, divcore::OK, line, data);
+        return;
+      }
+      return;
+    }
+
+    // ── subghz.saved replay ──────────────────────────────────────────────
+    case Job::FileReplay: {
+      switch (s_stage) {
+        case 0: {
+          char why[40] = "";
+          if (!ioBeginLoad(s_fileName, why, sizeof why)) {
+            s_replayState = "error";
+            char line[121];
+            snprintf(line, sizeof line, "LOAD FAIL %s", why);
+            s_fileName[0] = '\0';
+            finishJob(false, divcore::BAD_PARAM, line, "{\"pulses\":0}");
+            return;
+          }
+          s_stage = 1;
+          return;
+        }
+        case 1: {
+          const int r = ioPumpLoad();
+          if (r < 0) {
+            s_replayState = "error";
+            s_fileName[0] = '\0';
+            finishJob(false, divcore::BAD_PARAM, s_io.err, "{\"pulses\":0}");
+            return;
+          }
+          if (r > 0) return;
+          setEdgesFromAlternatingLevels(s_io.total, s_io.firstLvl);
+          buildFrames();
+          if (s_frameCount == 0) {
+            s_replayState = "error";
+            s_fileName[0] = '\0';
+            finishJob(false, divcore::BAD_PARAM, "NO FRAME IN FILE", "{\"pulses\":0}");
+            return;
+          }
+          s_repeat = 3;
+          replayStartCursor();
+          s_radioStage = 0;
+          s_stage = 10;
+          return;
+        }
+        case 10:
+          if (!replayRadio(now)) return;
+          if (!replayStep()) return;
+          s_stage = 11;
+          s_tPhase = millis();
+          return;
+        case 11: {
+          if (millis() - s_tPhase < 10) return;
+          radioIdle();
+          char line[121];
+          char data[190];
+          snprintf(line, sizeof line, "OK replay %s pulses=%u x%u%s", s_fileName, s_edgeCount,
+                   static_cast<unsigned>(s_repeat), s_replayChunked ? " chunked" : "");
+          snprintf(data, sizeof data,
+                   "{\"pulses\":%u,\"freq_hz\":%lu,\"repeat\":%u,\"frames\":%u,"
+                   "\"chunked\":%u,\"file\":\"%s\"}",
+                   s_edgeCount, static_cast<unsigned long>(kOokFreqHz),
+                   static_cast<unsigned>(s_repeat), static_cast<unsigned>(s_frameCount),
+                   s_replayChunked ? 1u : 0u, s_fileName);
+          s_replayState = "ready";
+          s_fileName[0] = '\0';
+          finishJob(true, divcore::OK, line, data);
+          return;
+        }
+        default:
+          s_fileName[0] = '\0';
+          finishJob(false, divcore::HW_FAULT, "replay state error", "{\"pulses\":0}");
+          return;
+      }
+    }
+
+    // ── subghz.saved list / delete ───────────────────────────────────────
+    case Job::ListSaved: {
+      const int cnt = sdio::list(kSubDir, 32, ".bin");
+      if (cnt < 0) {
+        const sdio::Err e = sdio::lastErr();
+        if (e == sdio::E_NOCARD) {
+          s_savedState = "error";
+          finishJob(false, divcore::HW_FAULT, "SD ABSENT", "{\"count\":0}");
+        } else if (e == sdio::E_NODIR) {
+          s_savedState = "idle";
+          finishJob(true, divcore::OK, "OK /subghz empty (no dir)", "{\"count\":0}");
+        } else {
+          s_savedState = "error";
+          finishJob(false, divcore::HW_FAULT, "SD LIST FAILED", "{\"count\":0}");
+        }
+        return;
+      }
+      s_savedState = cnt ? "ready" : "idle";
+      char line[121];
+      char data[64];
+      snprintf(line, sizeof line, "OK /subghz files=%d", cnt);
+      snprintf(data, sizeof data, "{\"count\":%d}", cnt);
+      finishJob(true, divcore::OK, line, data);
+      return;
+    }
+
+    case Job::DeleteSaved: {
+      char path[48];
+      buildProfilePath(path, sizeof path, s_fileName);
+      const sdio::Err e = sdio::removeFile(path);
+      char line[121];
+      char data[96];
+      if (e == sdio::E_OK) {
+        snprintf(line, sizeof line, "OK delete %s", s_fileName);
+        snprintf(data, sizeof data, "{\"deleted\":1,\"file\":\"%s\"}", s_fileName);
+        s_fileName[0] = '\0';
+        finishJob(true, divcore::OK, line, data);
+        return;
+      }
+      snprintf(line, sizeof line, "DELETE FAIL %s (%s)", s_fileName, sdio::errName(e));
+      s_fileName[0] = '\0';
+      finishJob(false, divcore::BAD_PARAM, line, "{\"deleted\":0}");
+      return;
+    }
+
+    // ── subghz.jam_detect start ──────────────────────────────────────────
+    case Job::JamStart: {
+      switch (s_stage) {
+        case 0: {
+          const St st = radioBringUp(s_radioStage, false, s_tPhase, errLine, sizeof errLine);
+          if (st == St::Fail) {
+            s_jamRunning = false;
+            finishJob(false, divcore::HW_FAULT, errLine, "{\"state\":\"idle\"}");
+            return;
+          }
+          if (st == St::Busy) return;
+          s_radioStage = 10;
+          s_stage = 1;
+          return;
+        }
+        case 1:
+          pinMode(kGdo0, INPUT);
+          ccStrobe(0x34);  // SRX
+          s_tPhase = millis();
+          s_stage = 2;
+          return;
+        case 2:
+          if (millis() - s_tPhase < 5) return;
+          s_jamLastSampleMs = millis();
+          s_jamLastEventMs = millis();
+          s_jamStartMs = millis();
+          // `start` completes here; the session keeps GRP_SPI (keepGroup=true) and
+          // continues in the tick() branch above, ending with a terminal event on
+          // this same action/cseq.
+          finishJob(true, divcore::OK, "OK jam_detect running (30s)",
+                    "{\"state\":\"running\"}", /*keepGroup=*/true);
+          divrt::setTool("subghz.jam_detect", "running", 0, 0, 0);
+          return;
+        default:
+          s_jamRunning = false;
+          finishJob(false, divcore::HW_FAULT, "jam state error", "{\"state\":\"idle\"}");
+          return;
+      }
+    }
+
+    default:
+      clearJob();
+      return;
+  }
+}
+
+size_t status_(const char* tool, char* out, size_t n) {
+  if (!n) return 0;
+  divcore::Json j(out, n);
+  if (strcmp(tool, "subghz.replay") == 0) {
+    j.ch('{');
+    j.key("state"); j.str(s_replayState);
+    j.raw(",\"rssi\":"); j.num(s_lastRssi);
+    j.raw(",\"pulses\":"); j.unum(static_cast<unsigned long long>(s_edgeCount));
+    j.ch('}');
+  } else if (strcmp(tool, "subghz.saved") == 0) {
+    j.ch('{');
+    j.key("state"); j.str(s_savedState);
+    j.raw(",\"count\":"); j.unum(static_cast<unsigned long long>(sdRows()));
+    j.ch('}');
+  } else if (strcmp(tool, "subghz.jam_detect") == 0) {
+    j.ch('{');
+    j.key("state"); j.str(s_jamRunning ? "running" : "idle");
+    j.raw(",\"rssi\":"); j.num(s_jamRssi);
+    j.raw(",\"duty\":"); j.unum(static_cast<unsigned long long>(s_jamDuty));
+    j.ch('}');
+  } else {
+    j.raw("{}");
+  }
+  j.size();
+  return j.len;
+}
+
+}  // namespace
+
+const Service kSubghzService = {"subghz", owns_, begin_, tick_, dispatch_, status_};
+
+const SubghzInfo& subghzInfo() {
+  g_info.pulses = s_edgeCount;
+  g_info.rssi = s_lastRssi;
+  g_info.ready = (s_edgeCount && s_frameCount) ? 1 : 0;
+  g_info.replaying = (g_job == Job::Replay || g_job == Job::FileReplay) ? 1 : 0;
+  return g_info;
+}
+
+}  // namespace divsvc

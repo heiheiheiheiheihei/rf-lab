@@ -61,3 +61,6 @@ watch/app/build/
 # KiCad 本地状态(工程文件本身入库;锁/用户偏好不入库)
 hardware/pcb/*.kicad_prl
 hardware/pcb/~*.lck
+
+# PlatformIO/g++ scratch from .ino preprocessing
+firmware-div/src/*.ino.cpp

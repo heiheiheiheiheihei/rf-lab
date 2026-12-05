@@ -1,0 +1,1059 @@
+// DIV console transport: a minimal HTTP/1.1 + SSE server on port 80 built only
+// from the Arduino-ESP32 core (WiFiServer/WiFiClient). It deliberately does not
+// use the global WebServer so the legacy upstream features keep their own
+// server and port 80 is owned solely while the console runs.
+//
+// Contract: docs/06-div-ui-contract.md §3; design: docs/mvp1-design.md §1-§2.
+//
+// Endpoints
+//   GET  /                 embedded DIV page (gzip when div_web_asset.h exists)
+//   GET  /favicon.ico      204
+//   GET  /api/hello        full hello (16 KB transient buffer, 49 tool summaries)
+//   GET  /api/state        state snapshot (2 KB transient buffer)
+//   GET  /api/tools        chunked stream of the 49 full descriptors, one by one
+//   GET  /api/events?since=N  ring replay (8 KB transient, Last-Event-ID honored)
+//   GET  /api/sse          SSE: hello + state (<=1 Hz / on wake) + events + ping
+//   POST /api/cmd          parse -> validate -> dispatch, ack in the body
+//   OPTIONS *              CORS preflight
+//
+// The request path is a per-tick state machine: bytes are only read while the
+// socket reports them, so a slow client cannot stall loop(). Response writes use
+// lwIP MSG_DONTWAIT with a small bounded retry budget; if a peer stops reading,
+// its connection is dropped instead of blocking the UI loop.
+#include "div_http.h"
+
+#include <Arduino.h>
+#include <WiFi.h>
+#include <errno.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include <lwip/sockets.h>
+
+#include "div_core.h"
+#include "div_rt.h"
+#include "div_services.h"
+
+// The Web agent's generated page, when present. Absent until then, so the root
+// endpoint serves a small built-in placeholder instead of a 404.
+#if defined(__has_include)
+#if __has_include("div_web_asset.h")
+#include "div_web_asset.h"
+#define DIVHTTP_HAS_WEB_ASSET 1
+#ifndef DIV_WEB_GZ_LEN
+#define DIV_WEB_GZ_LEN (sizeof(DIV_WEB_GZ))
+#endif
+#endif
+#endif
+
+namespace divhttp {
+namespace {
+
+constexpr int kMaxReq = 4;      // concurrent ordinary HTTP clients
+constexpr int kMaxSse = 2;      // contract §3.11
+constexpr size_t kHdrMax = 1536;   // request line + headers
+constexpr size_t kBodyMax = 2048;  // POST /api/cmd body
+constexpr size_t kReqBuf = kHdrMax + kBodyMax + 1;  // + NUL for parseCmd()
+
+constexpr uint32_t kIdleTimeoutMs = 5000;   // nothing received at all
+constexpr uint32_t kReadTimeoutMs = 3000;   // stalled mid-request
+constexpr uint32_t kTickBudgetUs = 12000;   // request handling per tick
+constexpr uint32_t kWriteBudgetMs = 50;     // bounded socket write
+constexpr uint32_t kChunkBudgetMs = 10;
+constexpr uint32_t kTickEventMs = 50;   // <=20 event frames/s
+constexpr int kMaxEventFrames = 20;     // hard cap per flush (contract §3.4)
+constexpr uint32_t kStateMinMs = 200;   // <=5 state frames/s
+constexpr uint32_t kStateIdleMs = 1000; // idle heartbeat
+constexpr uint32_t kPingMs = 10000;
+
+// ── socket writes ───────────────────────────────────────────────────────────
+// WiFiClient::write() retries for up to 10 s when the peer stops reading. That
+// is fine for one request but not for a loop() that also drives the TFT, so the
+// transport writes with lwIP directly and gives each response a hard budget.
+bool sockWrite(WiFiClient& c, const void* data, size_t len, uint32_t budgetMs) {
+  if (len == 0) return true;
+  const int fd = c.fd();
+  if (fd < 0) return false;
+  const uint8_t* p = static_cast<const uint8_t*>(data);
+  size_t off = 0;
+  const uint32_t start = millis();
+  while (off < len) {
+    const int n = lwip_send(fd, p + off, len - off, MSG_DONTWAIT);
+    if (n > 0) {
+      off += static_cast<size_t>(n);
+      continue;
+    }
+    if (n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK)) {
+      if (millis() - start >= budgetMs) return false;
+      delay(1);
+      continue;
+    }
+    return false;
+  }
+  return true;
+}
+
+bool chunkWrite(WiFiClient& c, const void* data, size_t len, uint32_t budgetMs) {
+  char head[16];
+  const int n = snprintf(head, sizeof head, "%lx\r\n", static_cast<unsigned long>(len));
+  if (n <= 0) return false;
+  return sockWrite(c, head, static_cast<size_t>(n), budgetMs) &&
+         sockWrite(c, data, len, budgetMs) &&
+         sockWrite(c, "\r\n", 2, budgetMs);
+}
+
+const char* statusText(int status) {
+  switch (status) {
+    case 200: return "OK";
+    case 202: return "Accepted";
+    case 204: return "No Content";
+    case 400: return "Bad Request";
+    case 403: return "Forbidden";
+    case 404: return "Not Found";
+    case 405: return "Method Not Allowed";
+    case 408: return "Request Timeout";
+    case 409: return "Conflict";
+    case 413: return "Payload Too Large";
+    case 429: return "Too Many Requests";
+    case 431: return "Request Header Fields Too Large";
+    case 500: return "Internal Server Error";
+    case 501: return "Not Implemented";
+    case 503: return "Service Unavailable";
+    case 504: return "Gateway Timeout";
+    default: return "Error";
+  }
+}
+
+bool sendHead(WiFiClient& c, int status, const char* ctype, size_t contentLen,
+              const char* extra, bool keepAlive) {
+  char hdr[384];
+  const int n = snprintf(hdr, sizeof hdr,
+                         "HTTP/1.1 %d %s\r\n"
+                         "Access-Control-Allow-Origin: *\r\n"
+                         "Cache-Control: no-store\r\n"
+                         "Content-Type: %s\r\n"
+                         "%s"
+                         "Content-Length: %u\r\n"
+                         "Connection: %s\r\n"
+                         "\r\n",
+                         status, statusText(status), ctype ? ctype : "text/plain",
+                         extra ? extra : "", static_cast<unsigned>(contentLen),
+                         keepAlive ? "keep-alive" : "close");
+  if (n <= 0 || n >= static_cast<int>(sizeof hdr)) return false;
+  return sockWrite(c, hdr, static_cast<size_t>(n), 20);
+}
+
+bool sendChunkedHead(WiFiClient& c, const char* ctype, bool keepAlive) {
+  char hdr[320];
+  const int n = snprintf(hdr, sizeof hdr,
+                         "HTTP/1.1 200 OK\r\n"
+                         "Access-Control-Allow-Origin: *\r\n"
+                         "Cache-Control: no-store\r\n"
+                         "Content-Type: %s\r\n"
+                         "X-Accel-Buffering: no\r\n"
+                         "Transfer-Encoding: chunked\r\n"
+                         "Connection: %s\r\n"
+                         "\r\n",
+                         ctype ? ctype : "application/json; charset=utf-8",
+                         keepAlive ? "keep-alive" : "close");
+  if (n <= 0 || n >= static_cast<int>(sizeof hdr)) return false;
+  return sockWrite(c, hdr, static_cast<size_t>(n), 20);
+}
+
+// ── small JSON / header helpers ─────────────────────────────────────────────
+char lowerAscii(char c) {
+  return (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c;
+}
+
+bool headerValue(const char* b, size_t n, const char* name, char* out, size_t outN) {
+  size_t i = 0;
+  while (i + 1 < n && !(b[i] == '\r' && b[i + 1] == '\n')) ++i;
+  if (i + 1 >= n) return false;
+  i += 2;
+  const size_t nl = strlen(name);
+  while (i + 1 < n) {
+    size_t e = i;
+    while (e + 1 < n && !(b[e] == '\r' && b[e + 1] == '\n')) ++e;
+    size_t c = i;
+    while (c < e && b[c] != ':') ++c;
+    if (c < e && c - i == nl) {
+      bool match = true;
+      for (size_t k = 0; k < nl && match; ++k)
+        match = lowerAscii(b[i + k]) == lowerAscii(name[k]);
+      if (match) {
+        size_t v = c + 1;
+        while (v < e && (b[v] == ' ' || b[v] == '\t')) ++v;
+        size_t vn = e - v;
+        while (vn && (b[v + vn - 1] == ' ' || b[v + vn - 1] == '\t')) --vn;
+        if (vn >= outN) vn = outN - 1;
+        memcpy(out, b + v, vn);
+        out[vn] = '\0';
+        return true;
+      }
+    }
+    i = e + 2;
+  }
+  return false;
+}
+
+bool queryU32(const char* query, const char* key, uint32_t* out) {
+  const size_t kl = strlen(key);
+  const char* p = query;
+  while (p && *p) {
+    if (strncmp(p, key, kl) == 0 && p[kl] == '=') {
+      char* end = nullptr;
+      const unsigned long v = strtoul(p + kl + 1, &end, 10);
+      if (end != p + kl + 1) {
+        *out = static_cast<uint32_t>(v);
+        return true;
+      }
+      return false;
+    }
+    p = strchr(p, '&');
+    if (p) ++p;
+  }
+  return false;
+}
+
+// Last "key":<digits> in a JSON scan (top-level fields are written first, so
+// this avoids matching a same-named key inside a nested data object).
+uint32_t jsonU32FieldLast(const char* p, const char* end, const char* key) {
+  const size_t kl = strlen(key);
+  uint32_t last = 0;
+  for (const char* q = p; q + kl + 2 < end; ++q) {
+    if (q[0] != '"' || strncmp(q + 1, key, kl) != 0 || q[kl + 1] != '"' ||
+        q[kl + 2] != ':')
+      continue;
+    const char* v = q + kl + 3;
+    while (v < end && (*v == ' ' || *v == '\t')) ++v;
+    uint32_t out = 0;
+    bool any = false;
+    while (v < end && *v >= '0' && *v <= '9') {
+      out = out * 10u + static_cast<uint32_t>(*v - '0');
+      any = true;
+      ++v;
+    }
+    if (any) last = out;
+  }
+  return last;
+}
+
+// First "key":<digits> in a JSON object scan (event seq is written first).
+uint32_t jsonU32Field(const char* p, const char* end, const char* key) {
+  const size_t kl = strlen(key);
+  for (const char* q = p; q + kl + 2 < end; ++q) {
+    if (q[0] == '"' && strncmp(q + 1, key, kl) == 0 && q[kl + 1] == '"' &&
+        q[kl + 2] == ':') {
+      const char* v = q + kl + 3;
+      while (v < end && (*v == ' ' || *v == '\t')) ++v;
+      uint32_t out = 0;
+      bool any = false;
+      while (v < end && *v >= '0' && *v <= '9') {
+        out = out * 10u + static_cast<uint32_t>(*v - '0');
+        any = true;
+        ++v;
+      }
+      if (any) return out;
+      return 0;
+    }
+  }
+  return 0;
+}
+
+// ── per-client state ────────────────────────────────────────────────────────
+struct ReqSlot {
+  WiFiClient c;
+  uint8_t state;  // 0 free, 1 reading
+  uint32_t startMs;
+  uint32_t lastRxMs;
+  size_t len;
+  char buf[kReqBuf];
+};
+
+struct SseSlot {
+  WiFiClient c;
+  uint8_t used;
+  uint32_t connectMs;
+  uint32_t lastStateMs;
+  uint32_t lastEventMs;
+  uint32_t lastPingMs;
+  uint32_t cursor;
+};
+
+struct Parsed {
+  char method[8];
+  char path[96];
+  char query[96];
+  size_t hdrEnd;
+  size_t contentLen;
+};
+
+WiFiServer s_server(80, kMaxReq + kMaxSse);
+ReqSlot s_req[kMaxReq];
+SseSlot s_sse[kMaxSse];
+uint8_t s_sseCount = 0;
+bool s_listening = false;
+volatile bool s_wake = false;
+
+void closeReq(ReqSlot& s) {
+  s.c.stop();
+  s.c = WiFiClient();
+  s.state = 0;
+  s.len = 0;
+}
+
+void sendRawJson(ReqSlot& s, int status, const char* body, size_t len,
+                 const char* extra) {
+  const bool ok = sendHead(s.c, status, "application/json; charset=utf-8", len, extra,
+                           false) &&
+                  sockWrite(s.c, body, len, kWriteBudgetMs);
+  if (!ok) Serial.printf("[http] response write failed (%d)\n", status);
+  closeReq(s);
+}
+
+void sendError(ReqSlot& s, int status, const char* msg) {
+  char body[96];
+  const int n = snprintf(body, sizeof body, "{\"error\":\"%s\"}", msg);
+  sendRawJson(s, status, body, n > 0 ? static_cast<size_t>(n) : 0, nullptr);
+}
+
+void sendOptions(ReqSlot& s) {
+  static const char kHdr[] =
+      "HTTP/1.1 204 No Content\r\n"
+      "Access-Control-Allow-Origin: *\r\n"
+      "Access-Control-Allow-Methods: GET, POST, OPTIONS\r\n"
+      "Access-Control-Allow-Headers: Content-Type, Last-Event-ID\r\n"
+      "Access-Control-Max-Age: 3600\r\n"
+      "Cache-Control: no-store\r\n"
+      "Content-Length: 0\r\n"
+      "Connection: close\r\n"
+      "\r\n";
+  sockWrite(s.c, kHdr, sizeof(kHdr) - 1, 20);
+  closeReq(s);
+}
+
+// ── SSE ─────────────────────────────────────────────────────────────────────
+bool sseFrame(SseSlot& s, const char* json, size_t len) {
+  return chunkWrite(s.c, "data: ", 6, kChunkBudgetMs) &&
+         chunkWrite(s.c, json, len, 20) &&
+         chunkWrite(s.c, "\n\n", 2, kChunkBudgetMs);
+}
+
+void closeSse(SseSlot& s, bool dropped) {
+  if (!s.used) return;
+  s.c.stop();
+  s.c = WiFiClient();
+  s.used = 0;
+  if (s_sseCount) --s_sseCount;
+  divrt::setTransportClient(-1);
+  if (dropped) divrt::noteConnDrop();
+}
+
+void evictOldestSse() {
+  int victim = -1;
+  for (int i = 0; i < kMaxSse; ++i) {
+    if (!s_sse[i].used) continue;
+    if (victim < 0 || s_sse[i].connectMs < s_sse[victim].connectMs) victim = i;
+  }
+  if (victim >= 0) {
+    Serial.printf("[http] sse evict oldest (max %d)\n", kMaxSse);
+    closeSse(s_sse[victim], true);
+  }
+}
+
+size_t compactHello(char* out, size_t cap) {
+  const divcore::HelloInfo h = divrt::hello();
+  divcore::Json j(out, cap);
+  j.raw("{\"t\":\"hello\",\"v\":1,\"seq\":");
+  j.unum(divcore::nextSeq());
+  j.raw(",\"fw\":");
+  j.str(h.fw);
+  j.raw(",\"build\":");
+  j.str(h.build);
+  j.raw(",\"ui\":");
+  j.str(h.ui);
+  j.raw(",\"proto\":1,\"target\":");
+  j.str(h.target);
+  j.raw(",\"board\":");
+  j.str(h.board);
+  j.raw(",\"tools_meta\":{\"n\":");
+  j.unum(static_cast<unsigned long long>(divcore::toolCount()));
+  j.raw(",\"ver\":1,\"hash\":\"v1\"}");
+  j.raw(",\"pin_required\":");
+  j.unum(h.pin_required);
+  j.raw(",\"auth\":0}");
+  j.size();
+  return j.ok ? j.len : 0;
+}
+
+// Highest event seq currently in the ring (0 when empty).
+uint32_t latestEventSeq() {
+  char* buf = static_cast<char*>(malloc(16384));
+  if (!buf) return 0;
+  divcore::Json j(buf, 16384);
+  uint8_t tooOld = 0;
+  divcore::eventsJson(j, 0, &tooOld);
+  uint32_t cursor = 0;
+  if (j.ok) cursor = jsonU32FieldLast(buf, buf + j.len, "cursor");
+  free(buf);
+  return cursor;
+}
+
+bool sseFlushEvents(SseSlot& s, uint32_t now) {
+  if (now - s.lastEventMs < kTickEventMs) return true;
+  s.lastEventMs = now;
+  char* buf = static_cast<char*>(malloc(16384));
+  if (!buf) return true;  // transient OOM: retry on the next tick
+  divcore::Json j(buf, 16384);
+  uint8_t tooOld = 0;
+  divcore::eventsJson(j, s.cursor, &tooOld);
+  if (tooOld) s.lastStateMs = 0;  // client missed events: force a state snapshot
+
+  bool ok = true;
+  int frames = 0;
+  const char* items = strstr(buf, "\"items\":[");
+  if (items) {
+    const char* p = items + 9;  // strlen("\"items\":[")
+    while (ok && frames < kMaxEventFrames) {
+      while (*p == ' ') ++p;
+      if (*p != '{') break;
+      // Find the end of this object, tracking strings and nested objects.
+      const char* q = p;
+      int depth = 0;
+      bool inStr = false;
+      bool esc = false;
+      for (; *q; ++q) {
+        const char c = *q;
+        if (inStr) {
+          if (esc) {
+            esc = false;
+          } else if (c == '\\') {
+            esc = true;
+          } else if (c == '"') {
+            inStr = false;
+          }
+        } else if (c == '"') {
+          inStr = true;
+        } else if (c == '{') {
+          ++depth;
+        } else if (c == '}') {
+          --depth;
+          if (depth == 0) {
+            ++q;
+            break;
+          }
+        }
+      }
+      if (depth != 0) break;  // buffer cut mid-object: send it on the next tick
+      if (!sseFrame(s, p, static_cast<size_t>(q - p))) {
+        ok = false;
+        break;
+      }
+      const uint32_t seq = jsonU32Field(p, q, "seq");
+      if (seq) s.cursor = seq;
+      ++frames;
+      p = q;
+      if (*p == ',') {
+        ++p;
+      } else {
+        break;
+      }
+    }
+  }
+  free(buf);
+  return ok;
+}
+
+bool ssePushState(SseSlot& s, const char* json, size_t len) {
+  return sseFrame(s, json, len);
+}
+
+bool stateDue(const SseSlot& s, uint32_t now) {
+  if (now - s.lastStateMs >= kStateIdleMs) return true;
+  // wake() flushes "immediately" but never above the 5 Hz contract ceiling.
+  return s_wake && now - s.lastStateMs >= kStateMinMs;
+}
+
+void sseTick(uint32_t now) {
+  for (int i = 0; i < kMaxSse; ++i) {
+    SseSlot& s = s_sse[i];
+    if (!s.used) continue;
+    if (!s.c.connected()) {
+      closeSse(s, true);
+      continue;
+    }
+    if (!sseFlushEvents(s, now)) {
+      closeSse(s, true);
+      continue;
+    }
+  }
+
+  bool needState = false;
+  for (int i = 0; i < kMaxSse; ++i)
+    if (s_sse[i].used && stateDue(s_sse[i], now)) needState = true;
+
+  bool stateSent = false;
+  if (needState && s_sseCount) {
+    char* buf = static_cast<char*>(malloc(2048));
+    if (buf) {
+      divcore::Json j(buf, 2048);
+      const size_t n = divcore::stateJson(j, divcore::state());
+      if (j.ok) {
+        for (int i = 0; i < kMaxSse; ++i) {
+          SseSlot& s = s_sse[i];
+          if (!s.used || !stateDue(s, now)) continue;
+          if (ssePushState(s, buf, n)) {
+            s.lastStateMs = now;
+            stateSent = true;
+          } else {
+            closeSse(s, true);
+          }
+        }
+      } else {
+        Serial.printf("[http] state json overflow\n");
+      }
+      free(buf);
+    }
+  }
+
+  for (int i = 0; i < kMaxSse; ++i) {
+    SseSlot& s = s_sse[i];
+    if (!s.used) continue;
+    if (now - s.lastPingMs < kPingMs) continue;
+    if (chunkWrite(s.c, ": ping\n\n", 8, kChunkBudgetMs)) {
+      s.lastPingMs = now;
+    } else {
+      closeSse(s, true);
+    }
+  }
+
+  // wake() may arrive inside the 5 Hz window: keep it pending until a state
+  // frame is actually sent (or drop it when no stream is connected).
+  if (!s_sseCount || stateSent) s_wake = false;
+}
+
+bool sinceOf(const Parsed& r, const char* hdrs, uint32_t* out) {
+  if (queryU32(r.query, "since", out)) return true;
+  char val[24];
+  if (headerValue(hdrs, r.hdrEnd, "last-event-id", val, sizeof val)) {
+    char* end = nullptr;
+    const unsigned long v = strtoul(val, &end, 10);
+    if (end != val && *end == '\0') {
+      *out = static_cast<uint32_t>(v);
+      return true;
+    }
+  }
+  return false;
+}
+
+void serveSse(ReqSlot& s, const Parsed& r);
+void serveCmd(ReqSlot& s, const Parsed& r);
+
+// ── GET handlers ────────────────────────────────────────────────────────────
+void servePage(ReqSlot& s) {
+#ifdef DIVHTTP_HAS_WEB_ASSET
+  const size_t len = static_cast<size_t>(DIV_WEB_GZ_LEN);
+  const bool ok = sendHead(s.c, 200, "text/html; charset=utf-8", len,
+                           "Content-Encoding: gzip\r\n", false) &&
+                  sockWrite(s.c, DIV_WEB_GZ, len, kWriteBudgetMs);
+  if (!ok) Serial.printf("[http] page write failed\n");
+  closeReq(s);
+#else
+  static const char kPage[] =
+      "<!doctype html><html><head><meta charset=\"utf-8\">"
+      "<title>DIV console</title>"
+      "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+      "<style>body{font-family:system-ui,sans-serif;background:#0b0f14;color:#e6edf3;"
+      "display:grid;place-items:center;min-height:100vh;margin:0}"
+      "main{text-align:center;padding:2rem}code{color:#7ee787}"
+      "a{color:#79c0ff}</style></head><body><main>"
+      "<h1>DIV console</h1><p>DIV console: API ready, page pending.</p>"
+      "<p><code>GET /api/hello</code> - <code>GET /api/state</code> - "
+      "<code>GET /api/tools</code> - <code>GET /api/events</code> - "
+      "<code>GET /api/sse</code> - <code>POST /api/cmd</code></p>"
+      "</main></body></html>";
+  const size_t n = sizeof(kPage) - 1;
+  const bool ok = sendHead(s.c, 200, "text/html; charset=utf-8", n, nullptr, false) &&
+                  sockWrite(s.c, kPage, n, kChunkBudgetMs);
+  if (!ok) Serial.printf("[http] placeholder write failed\n");
+  closeReq(s);
+#endif
+}
+
+void serveHello(ReqSlot& s) {
+  // Streamed chunk by chunk: the full hello is ~12.4 KB and the idle heap is
+  // ~40 KB, so a single 16 KB malloc fails once the AP + NimBLE are up
+  // (measured 2026-12-06: {"error":"oom"} with a 30 KB largest block).
+  if (!sendChunkedHead(s.c, "application/json; charset=utf-8", false)) {
+    closeReq(s);
+    return;
+  }
+  const divcore::HelloInfo h = divrt::hello();
+  char buf[3072];  // hello head is 2.4 KB; one summary <= 291 B
+  bool ok;
+  {
+    divcore::Json j(buf, sizeof buf);
+    const size_t n = divcore::helloHeadJson(j, h);
+    if (!j.ok || n == 0) {
+      Serial.println("[http] hello head overflow");
+      closeReq(s);
+      return;
+    }
+    ok = chunkWrite(s.c, buf, n, kChunkBudgetMs);
+  }
+  const int count = divcore::toolCount();
+  for (int i = 0; ok && i < count; ++i) {
+    divcore::Json j(buf, sizeof buf);
+    const divcore::ToolDef* t = divcore::toolAt(i);
+    const size_t n = t ? divcore::helloToolJson(j, *t, h, i > 0) : 0;
+    if (!j.ok || n == 0) {
+      Serial.printf("[http] hello tool %d overflow\n", i);
+      ok = false;
+      break;
+    }
+    ok = chunkWrite(s.c, buf, n, kChunkBudgetMs);
+  }
+  if (ok) {
+    divcore::Json j(buf, sizeof buf);
+    const size_t n = divcore::helloTailJson(j, h);
+    ok = j.ok && n > 0 && chunkWrite(s.c, buf, n, kChunkBudgetMs);
+  }
+  if (ok) ok = sockWrite(s.c, "0\r\n\r\n", 5, kChunkBudgetMs);
+  if (!ok) Serial.println("[http] hello stream aborted");
+  closeReq(s);
+}
+
+void serveState(ReqSlot& s) {
+  char* buf = static_cast<char*>(malloc(2048));
+  if (!buf) {
+    sendError(s, 500, "oom");
+    return;
+  }
+  divcore::Json j(buf, 2048);
+  const size_t n = divcore::stateJson(j, divcore::state());
+  if (!j.ok) {
+    free(buf);
+    sendError(s, 500, "state_overflow");
+    return;
+  }
+  sendRawJson(s, 200, buf, n, nullptr);
+  free(buf);
+}
+
+// 49 descriptors are streamed one at a time: no ~20 KB transient buffer.
+void serveTools(ReqSlot& s, const Parsed& r) {
+  if (!sendChunkedHead(s.c, "application/json; charset=utf-8", false)) {
+    closeReq(s);
+    return;
+  }
+  const uint32_t seq = divcore::nextSeq();
+  char head[96];
+  const int hn = snprintf(head, sizeof head,
+                         "{\"t\":\"tools\",\"v\":1,\"seq\":%lu,\"items\":[",
+                         static_cast<unsigned long>(seq));
+  bool ok = hn > 0 && chunkWrite(s.c, head, static_cast<size_t>(hn), kChunkBudgetMs);
+
+  char* item = static_cast<char*>(malloc(1536));
+  if (!ok || !item) {
+    free(item);
+    closeReq(s);
+    return;
+  }
+  // Additive paging for clients with a small heap: /api/tools?page=0&n=16.
+  // Default (no page/n) is the full 49-item list, unchanged.
+  uint32_t page = 0, per = 0;
+  const bool paged = queryU32(r.query, "n", &per) && per > 0 &&
+                     queryU32(r.query, "page", &page);
+  const int first = paged ? static_cast<int>(page * per) : 0;
+  int count = divcore::toolCount();
+  if (paged) {
+    count = (first < count) ? static_cast<int>(per) : 0;
+    if (first + count > divcore::toolCount()) count = divcore::toolCount() - first;
+  }
+  for (int k = 0; ok && k < count; ++k) {
+    const int i = first + k;
+    if (k) ok = chunkWrite(s.c, ",", 1, kChunkBudgetMs);
+    if (!ok) break;
+    divcore::Json j(item, 1536);
+    const size_t n = divcore::toolJsonAt(j, i, divrt::caps(), 1);
+    if (!j.ok) {
+      Serial.printf("[http] descriptor %d overflow\n", i);
+      ok = false;
+      break;
+    }
+    if (n == 0) {
+      ok = false;
+      break;
+    }
+    ok = chunkWrite(s.c, item, n, kChunkBudgetMs);
+  }
+  if (ok) ok = chunkWrite(s.c, "]}", 2, kChunkBudgetMs);
+  if (ok) ok = sockWrite(s.c, "0\r\n\r\n", 5, kChunkBudgetMs);
+  if (!ok) Serial.printf("[http] tools stream aborted\n");
+  free(item);
+  closeReq(s);
+}
+
+void serveEvents(ReqSlot& s, const Parsed& r) {
+  uint32_t since = 0;
+  if (!sinceOf(r, s.buf, &since)) since = 0;
+  size_t cap = 8192;
+  char* buf = static_cast<char*>(malloc(cap));
+  if (!buf) {
+    sendError(s, 500, "oom");
+    return;
+  }
+  divcore::Json j(buf, cap);
+  uint8_t tooOld = 0;
+  size_t n = divcore::eventsJson(j, since, &tooOld);
+  if (!j.ok) {
+    // Only a full 32-event ring can exceed 8 KB; keep the reply valid.
+    free(buf);
+    cap = 24576;  // measured worst-case 32-event ring is ~16.5 KB
+    buf = static_cast<char*>(malloc(cap));
+    if (!buf) {
+      sendError(s, 500, "oom");
+      return;
+    }
+    divcore::Json big(buf, cap);
+    n = divcore::eventsJson(big, since, &tooOld);
+    if (!big.ok) {
+      free(buf);
+      sendError(s, 500, "events_overflow");
+      return;
+    }
+  }
+  sendRawJson(s, 200, buf, n, nullptr);
+  free(buf);
+}
+
+// ── POST /api/cmd ───────────────────────────────────────────────────────────
+int httpStatusFor(uint16_t code) {
+  switch (code) {
+    case divcore::OK: return 202;
+    case divcore::BAD_JSON:
+    case divcore::BAD_VERSION:
+    case divcore::UNKNOWN_ACTION:
+    case divcore::BAD_PARAM: return 400;
+    case divcore::UNKNOWN_TOOL: return 404;
+    case divcore::NOT_ARMED:
+    case divcore::DANGER_CONFIRM: return 403;
+    case divcore::CAP_MISSING:
+    case divcore::BUSY:
+    case divcore::OTA_TARGET: return 409;
+    case divcore::QUEUE_FULL: return 503;
+    case divcore::AUTH_REQUIRED:
+    case divcore::PIN_WRONG: return 401;
+    case divcore::TIMEOUT: return 504;
+    case divcore::HW_FAULT: return 500;
+    case divcore::UNSUPPORTED: return 501;
+    case divcore::RATE_LIMIT: return 429;
+    default: return 400;
+  }
+}
+
+void serveCmd(ReqSlot& s, const Parsed& r) {
+  const uint32_t t0 = millis();
+  divcore::CmdIn* cmd = static_cast<divcore::CmdIn*>(malloc(sizeof(divcore::CmdIn)));
+  if (!cmd) {
+    sendError(s, 500, "oom");
+    return;
+  }
+  char why[64];
+  why[0] = '\0';
+  const char* body = s.buf + r.hdrEnd;
+  uint16_t code = divcore::parseCmd(body, cmd, why, sizeof why);
+  const char* what = "";
+  if (code == divcore::OK)
+    code = divcore::validateCmd(*cmd, divrt::caps(), &what, why, sizeof why);
+
+  const char* busyGroup = "";
+  if (code == divcore::OK) {
+    const char* owner = divrt::owner();
+    if (owner && strcmp(owner, "legacy") == 0) {
+      code = divcore::BUSY;
+      busyGroup = "legacy";
+      snprintf(why, sizeof why, "legacy");
+    }
+  }
+  if (code == divcore::OK)
+    code = divsvc::dispatch(*cmd, why, sizeof why, &busyGroup);
+  if (code != divcore::OK) ++divcore::state().counters.cmd_reject;
+
+  // Contract §3.6: STOP is idempotent and always answers ok=1 accepted=0 -
+  // even when it succeeds, and whether or not a session was running.
+  const divcore::ToolDef* td = divcore::findTool(cmd->tool);
+  const divcore::ActionDef* ad = td ? divcore::findAction(*td, cmd->action) : nullptr;
+  const int accepted = (!(ad && ad->stop) && code == divcore::OK) ? 1 : 0;
+
+  const uint32_t ms = millis() - t0;
+  char body2[768];
+  divcore::Json j(body2, sizeof body2);
+  const size_t n = divcore::ackJson(j, *cmd, code, accepted,
+                                    busyGroup, ms, why);
+  sendRawJson(s, httpStatusFor(code), body2, n, nullptr);
+  if (code == divcore::OK) wake();
+  free(cmd);
+}
+
+// ── routing ─────────────────────────────────────────────────────────────────
+void serveSse(ReqSlot& s, const Parsed& r) {
+  uint32_t since = 0;
+  const bool hasSince = sinceOf(r, s.buf, &since);
+  if (s_sseCount >= kMaxSse) evictOldestSse();
+
+  int idx = -1;
+  for (int i = 0; i < kMaxSse; ++i)
+    if (!s_sse[i].used) {
+      idx = i;
+      break;
+    }
+  if (idx < 0) {
+    sendError(s, 503, "sse_full");
+    return;
+  }
+
+  if (!sendChunkedHead(s.c, "text/event-stream", true)) {
+    closeReq(s);
+    return;
+  }
+
+  char hello[512];
+  const size_t hn = compactHello(hello, sizeof hello);
+  if (!hn) {
+    closeReq(s);
+    return;
+  }
+
+  SseSlot& ss = s_sse[idx];
+  ss.c = s.c;
+  s.c = WiFiClient();  // hand the socket to the SSE slot without closing it
+  s.state = 0;
+  s.len = 0;
+  ss.used = 1;
+  ++s_sseCount;
+  divrt::setTransportClient(1);
+  const uint32_t now = millis();
+  ss.connectMs = now;
+  ss.lastStateMs = now - kStateIdleMs;  // initial snapshot on the next tick
+  ss.lastEventMs = now - kTickEventMs;
+  ss.lastPingMs = now;
+  ss.cursor = hasSince ? since : latestEventSeq();
+
+  if (!sseFrame(ss, hello, hn)) closeSse(ss, true);
+}
+
+void handleRequest(ReqSlot& s, const Parsed& r) {
+  const bool isGet = strcmp(r.method, "GET") == 0;
+  const bool isPost = strcmp(r.method, "POST") == 0;
+  const bool isOptions = strcmp(r.method, "OPTIONS") == 0;
+
+  if (isOptions) {
+    sendOptions(s);
+    return;
+  }
+  if (isGet) {
+    if (strcmp(r.path, "/") == 0) return servePage(s);
+    if (strcmp(r.path, "/favicon.ico") == 0) {
+      sendHead(s.c, 204, "text/plain", 0, nullptr, false);
+      closeReq(s);
+      return;
+    }
+    if (strcmp(r.path, "/api/hello") == 0) return serveHello(s);
+    if (strcmp(r.path, "/api/state") == 0) return serveState(s);
+    if (strcmp(r.path, "/api/tools") == 0) return serveTools(s, r);
+    if (strcmp(r.path, "/api/events") == 0) return serveEvents(s, r);
+    if (strcmp(r.path, "/api/sse") == 0) return serveSse(s, r);
+  }
+  if (isPost && strcmp(r.path, "/api/cmd") == 0) return serveCmd(s, r);
+
+  const bool knownApi = strncmp(r.path, "/api/", 5) == 0;
+  const bool knownSse = strcmp(r.path, "/api/sse") == 0;
+  if (knownApi && !knownSse && !isGet && !isPost && !isOptions) {
+    sendError(s, 405, "method");
+    return;
+  }
+  sendError(s, 404, "not_found");
+}
+
+// ── request parsing ─────────────────────────────────────────────────────────
+size_t findHeaderEnd(const char* b, size_t n) {
+  for (size_t i = 3; i < n; ++i) {
+    if (b[i - 3] == '\r' && b[i - 2] == '\n' && b[i - 1] == '\r' && b[i] == '\n')
+      return i + 1;
+  }
+  return 0;
+}
+
+bool parseHead(const char* b, size_t n, Parsed* p) {
+  memset(p, 0, sizeof *p);
+  size_t i = 0;
+  while (i < n && b[i] == ' ') ++i;
+  size_t m = 0;
+  while (i < n && b[i] != ' ' && b[i] != '\r' && m + 1 < sizeof p->method)
+    p->method[m++] = b[i++];
+  p->method[m] = '\0';
+  while (i < n && b[i] == ' ') ++i;
+  char target[192];
+  size_t t = 0;
+  while (i < n && b[i] != ' ' && b[i] != '\r' && t + 1 < sizeof target)
+    target[t++] = b[i++];
+  target[t] = '\0';
+  if (!m || !t) return false;
+  const char* q = strchr(target, '?');
+  const size_t plen = q ? static_cast<size_t>(q - target) : t;
+  if (plen + 1 >= sizeof p->path) return false;
+  memcpy(p->path, target, plen);
+  p->path[plen] = '\0';
+  if (q) {
+    size_t qn = strlen(q + 1);
+    if (qn + 1 >= sizeof p->query) qn = sizeof p->query - 2;
+    memcpy(p->query, q + 1, qn);
+    p->query[qn] = '\0';
+  }
+  p->hdrEnd = n;
+  return true;
+}
+
+// 0 = ok, otherwise an HTTP status.
+int parseContentLength(const char* b, size_t hdrEnd, size_t* out) {
+  char v[16];
+  if (!headerValue(b, hdrEnd, "content-length", v, sizeof v)) {
+    *out = 0;
+    return 0;
+  }
+  if (!v[0]) return 400;
+  char* end = nullptr;
+  const unsigned long n = strtoul(v, &end, 10);
+  if (end == v || *end != '\0') return 400;
+  if (n > kBodyMax) return 413;
+  *out = static_cast<size_t>(n);
+  return 0;
+}
+
+void readAndHandle(ReqSlot& s, uint32_t now) {
+  if (s.state != 1) return;
+
+  const int avail = s.c.available();
+  if (avail > 0) {
+    size_t want = static_cast<size_t>(avail);
+    if (want > 512) want = 512;
+    const size_t room = sizeof(s.buf) - s.len;
+    if (want > room) want = room;
+    if (want) {
+      const int got = s.c.read(reinterpret_cast<uint8_t*>(s.buf) + s.len, want);
+      if (got > 0) {
+        s.len += static_cast<size_t>(got);
+        s.lastRxMs = now;
+      }
+    }
+  }
+
+  if (s.len == 0) {
+    if (now - s.startMs > kIdleTimeoutMs) closeReq(s);
+    return;
+  }
+
+  const size_t hdrEnd = findHeaderEnd(s.buf, s.len);
+  if (!hdrEnd) {
+    if (s.len >= kHdrMax) {
+      sendError(s, 431, "header_too_large");
+    } else if (now - s.lastRxMs > kReadTimeoutMs) {
+      sendError(s, 408, "timeout");
+    }
+    return;
+  }
+  if (hdrEnd > kHdrMax) {
+    sendError(s, 431, "header_too_large");
+    return;
+  }
+
+  Parsed r;
+  if (!parseHead(s.buf, hdrEnd, &r)) {
+    sendError(s, 400, "bad_request");
+    return;
+  }
+  size_t bodyLen = 0;
+  const int clErr = parseContentLength(s.buf, hdrEnd, &bodyLen);
+  if (clErr) {
+    sendError(s, clErr, clErr == 413 ? "body_too_large" : "bad_content_length");
+    return;
+  }
+  const size_t total = hdrEnd + bodyLen;
+  if (total > sizeof(s.buf) - 1) {
+    sendError(s, 413, "body_too_large");
+    return;
+  }
+  if (s.len < total) {
+    if (now - s.lastRxMs > kReadTimeoutMs) sendError(s, 408, "timeout");
+    return;
+  }
+  s.buf[total] = '\0';
+  r.contentLen = bodyLen;
+  handleRequest(s, r);
+}
+
+void acceptClients(uint32_t now) {
+  for (;;) {
+    int slot = -1;
+    for (int i = 0; i < kMaxReq; ++i)
+      if (s_req[i].state == 0) {
+        slot = i;
+        break;
+      }
+    if (slot < 0) return;
+    WiFiClient c = s_server.available();
+    if (c.fd() < 0) return;
+    ReqSlot& s = s_req[slot];
+    s.c = c;
+    s.c.setNoDelay(true);
+    s.state = 1;
+    s.startMs = now;
+    s.lastRxMs = now;
+    s.len = 0;
+  }
+}
+
+}  // namespace
+
+void begin() {
+  if (s_listening) return;
+  s_server.begin();
+  if (!s_server) {
+    Serial.printf("[http] listen :80 failed\n");
+    return;
+  }
+  s_listening = true;
+  Serial.printf("[http] listening :80 (max %d req, %d sse)\n", kMaxReq, kMaxSse);
+}
+
+void tick() {
+  if (!s_listening) return;
+  const uint32_t now = millis();
+  const uint32_t start = micros();
+
+  sseTick(now);
+  acceptClients(now);
+
+  for (int i = 0; i < kMaxReq; ++i) {
+    readAndHandle(s_req[i], now);
+    if (static_cast<uint32_t>(micros() - start) > kTickBudgetUs) break;
+  }
+}
+
+void stop() {
+  for (int i = 0; i < kMaxReq; ++i) closeReq(s_req[i]);
+  for (int i = 0; i < kMaxSse; ++i) closeSse(s_sse[i], false);
+  s_sseCount = 0;
+  s_server.stop();
+  s_listening = false;
+  s_wake = false;
+  Serial.printf("[http] stopped\n");
+}
+
+void wake() { s_wake = true; }
+
+int sseClients() { return s_sseCount; }
+
+}  // namespace divhttp

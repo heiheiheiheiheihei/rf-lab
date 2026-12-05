@@ -1,0 +1,44 @@
+// DIV services: six non-blocking classes for the descriptor-backed panels
+// (wifi/ble/nrf/subghz/ir/sys). Implemented in div_svc_*.cpp.
+#pragma once
+#include <stdint.h>
+#include <stddef.h>
+
+#include "div_core.h"
+
+namespace divsvc {
+
+void beginAll();
+void tickAll(uint32_t now);
+
+// Validate + queue an action. Returns divcore::OK when accepted; otherwise a
+// code (BUSY/CAP_MISSING/UNSUPPORTED/...) and fills why/busyGroup.
+uint16_t dispatch(const divcore::CmdIn& cmd, char* why, size_t whyN,
+                  const char** busyGroup);
+
+// Live status object body for a tool ("{"state":"idle",...}") or "{}".
+size_t statusJson(const char* tool, char* out, size_t n);
+
+// Snapshot rows for TFT/Web specialized panels.
+struct ApRow { char ssid[33]; int16_t rssi; uint16_t ch; char auth[10]; };
+int wifiRows();
+const ApRow* wifiRow(int i);
+
+struct BleRow { char name[24]; char mac[18]; int16_t rssi; };
+int bleRows();
+const BleRow* bleRow(int i);
+
+struct NrfInfo { uint16_t hits[128]; uint8_t running; };
+const NrfInfo& nrfInfo();
+
+struct IrInfo { char proto[16]; uint16_t bits; uint32_t value; uint8_t valid; };
+const IrInfo& irInfo();
+
+struct SubghzInfo { uint32_t pulses; int16_t rssi; uint8_t ready; uint8_t replaying; };
+const SubghzInfo& subghzInfo();
+
+struct SdRow { char name[40]; uint32_t size; };
+int sdRows();
+const SdRow* sdRow(int i);
+
+}  // namespace divsvc

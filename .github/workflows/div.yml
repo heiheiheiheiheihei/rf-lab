@@ -47,7 +47,7 @@ jobs:
       - name: Install PlatformIO
         run: python3 -m pip install "platformio>=6.1,<7"
 
-      - name: Host tests (DIV tooling)
+      - name: Host tests (DIV scripts)
         run: python3 -m unittest discover -s firmware-div/scripts -p 'test_*.py' -v
 
       - name: Contract + token gates
@@ -56,6 +56,9 @@ jobs:
           python3 firmware-div/tools/gen_ui_tokens.py --check
           python3 firmware-div/tools/gen_tools_header.py --check
           python3 -m unittest firmware-div/tools/test_ui_tokens.py -v
+
+      - name: Core host tests (portable C++ + envelopes)
+        run: ./firmware-div/tools/div_host_test.sh
 
       - name: Check partition table (8 MB, device-measured)
         run: python3 firmware-div/scripts/check_partitions.py

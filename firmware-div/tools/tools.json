@@ -1,6 +1,6 @@
 {
   "ver": 1,
-  "source": "docs/06-div-ui-contract.md §5.3.1",
+  "source": "docs/06-div-ui-contract.md \u00a75.3.1",
   "tools": [
     {
       "id": "wifi.packet_monitor",
@@ -16,20 +16,20 @@
           "k": "open",
           "danger": 0,
           "arm": false,
-          "confirm": false
+          "confirm": false,
+          "result": "none"
         }
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "SD 可选;PCAP 流",
+      "note": "SD \u53ef\u9009;PCAP \u6d41",
       "params": [],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle",
-            "running"
+            "idle"
           ]
         }
       ],
@@ -49,22 +49,22 @@
       "actions": [
         {
           "k": "open",
-          "danger": 2,
-          "arm": true,
-          "confirm": true
+          "danger": 0,
+          "arm": false,
+          "confirm": false,
+          "result": "none"
         }
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "37 个内置 SSID,不可新增",
+      "note": "37 \u4e2a\u5185\u7f6e SSID,\u4e0d\u53ef\u65b0\u589e",
       "params": [],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle",
-            "running"
+            "idle"
           ]
         }
       ],
@@ -84,22 +84,22 @@
       "actions": [
         {
           "k": "open",
-          "danger": 2,
-          "arm": true,
-          "confirm": true
+          "danger": 0,
+          "arm": false,
+          "confirm": false,
+          "result": "none"
         }
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "目标 AP 选择",
+      "note": "\u76ee\u6807 AP \u9009\u62e9",
       "params": [],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle",
-            "running"
+            "idle"
           ]
         }
       ],
@@ -119,22 +119,22 @@
       "actions": [
         {
           "k": "open",
-          "danger": 2,
-          "arm": true,
-          "confirm": true
+          "danger": 0,
+          "arm": false,
+          "confirm": false,
+          "result": "none"
         }
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "随机 MAC",
+      "note": "\u968f\u673a MAC",
       "params": [],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle",
-            "running"
+            "idle"
           ]
         }
       ],
@@ -156,20 +156,20 @@
           "k": "open",
           "danger": 0,
           "arm": false,
-          "confirm": false
+          "confirm": false,
+          "result": "none"
         }
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "监听/事件",
+      "note": "\u76d1\u542c/\u4e8b\u4ef6",
       "params": [],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle",
-            "running"
+            "idle"
           ]
         }
       ],
@@ -188,15 +188,23 @@
       "danger": 0,
       "actions": [
         {
-          "k": "open",
+          "k": "scan",
           "danger": 0,
           "arm": false,
           "confirm": false
+        },
+        {
+          "k": "stop",
+          "danger": 0,
+          "arm": false,
+          "confirm": false,
+          "stop": true,
+          "result": "none"
         }
       ],
-      "legacy": true,
+      "legacy": false,
       "phone_only": false,
-      "note": "表格+详情",
+      "note": "\u8868\u683c+\u8be6\u60c5",
       "params": [],
       "status": [
         {
@@ -204,13 +212,46 @@
           "t": "enum",
           "v": [
             "idle",
-            "running"
+            "scanning",
+            "done",
+            "error"
           ]
+        },
+        {
+          "k": "aps",
+          "t": "u16"
+        },
+        {
+          "k": "ch",
+          "t": "u16"
         }
       ],
       "stream": {
-        "k": "log",
-        "max": 100
+        "k": "table",
+        "max": 32,
+        "fields": [
+          {
+            "k": "ssid",
+            "t": "text"
+          },
+          {
+            "k": "rssi",
+            "t": "i16"
+          },
+          {
+            "k": "ch",
+            "t": "u16"
+          },
+          {
+            "k": "auth",
+            "t": "text"
+          }
+        ]
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 2048,
+        "timeout_ms": 30000
       }
     },
     {
@@ -225,22 +266,22 @@
       "actions": [
         {
           "k": "open",
-          "danger": 2,
-          "arm": true,
-          "confirm": true
+          "danger": 0,
+          "arm": false,
+          "confirm": false,
+          "result": "none"
         }
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "凭据表/导出",
+      "note": "\u51ed\u636e\u8868/\u5bfc\u51fa",
       "params": [],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle",
-            "running"
+            "idle"
           ]
         }
       ],
@@ -260,22 +301,22 @@
       "actions": [
         {
           "k": "open",
-          "danger": 2,
-          "arm": true,
-          "confirm": true
+          "danger": 0,
+          "arm": false,
+          "confirm": false,
+          "result": "none"
         }
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "仅 Force 发 deauth",
+      "note": "\u4ec5 Force \u53d1 deauth",
       "params": [],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle",
-            "running"
+            "idle"
           ]
         }
       ],
@@ -297,20 +338,20 @@
           "k": "open",
           "danger": 0,
           "arm": false,
-          "confirm": false
+          "confirm": false,
+          "result": "none"
         }
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "只扫描",
+      "note": "\u53ea\u626b\u63cf",
       "params": [],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle",
-            "running"
+            "idle"
           ]
         }
       ],
@@ -330,22 +371,22 @@
       "actions": [
         {
           "k": "open",
-          "danger": 1,
-          "arm": true,
-          "confirm": true
+          "danger": 0,
+          "arm": false,
+          "confirm": false,
+          "result": "none"
         }
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "需加入目标网络",
+      "note": "\u9700\u52a0\u5165\u76ee\u6807\u7f51\u7edc",
       "params": [],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle",
-            "running"
+            "idle"
           ]
         }
       ],
@@ -365,22 +406,22 @@
       "actions": [
         {
           "k": "open",
-          "danger": 2,
-          "arm": true,
-          "confirm": true
+          "danger": 0,
+          "arm": false,
+          "confirm": false,
+          "result": "none"
         }
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "学习/门户",
+      "note": "\u5b66\u4e60/\u95e8\u6237",
       "params": [],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle",
-            "running"
+            "idle"
           ]
         }
       ],
@@ -400,22 +441,22 @@
       "actions": [
         {
           "k": "open",
-          "danger": 2,
-          "arm": true,
-          "confirm": true
+          "danger": 0,
+          "arm": false,
+          "confirm": false,
+          "result": "none"
         }
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "实际 3×NRF24;不要写 ble",
+      "note": "\u5b9e\u9645 3\u00d7NRF24;\u4e0d\u8981\u5199 ble",
       "params": [],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle",
-            "running"
+            "idle"
           ]
         }
       ],
@@ -435,22 +476,22 @@
       "actions": [
         {
           "k": "open",
-          "danger": 1,
-          "arm": true,
-          "confirm": true
+          "danger": 0,
+          "arm": false,
+          "confirm": false,
+          "result": "none"
         }
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "21 设备名/5 广播型",
+      "note": "21 \u8bbe\u5907\u540d/5 \u5e7f\u64ad\u578b",
       "params": [],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle",
-            "running"
+            "idle"
           ]
         }
       ],
@@ -470,22 +511,22 @@
       "actions": [
         {
           "k": "open",
-          "danger": 2,
-          "arm": true,
-          "confirm": true
+          "danger": 0,
+          "arm": false,
+          "confirm": false,
+          "result": "none"
         }
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "自动循环",
+      "note": "\u81ea\u52a8\u5faa\u73af",
       "params": [],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle",
-            "running"
+            "idle"
           ]
         }
       ],
@@ -505,22 +546,22 @@
       "actions": [
         {
           "k": "open",
-          "danger": 2,
-          "arm": true,
-          "confirm": true
+          "danger": 0,
+          "arm": false,
+          "confirm": false,
+          "result": "none"
         }
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "两型号",
+      "note": "\u4e24\u578b\u53f7",
       "params": [],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle",
-            "running"
+            "idle"
           ]
         }
       ],
@@ -542,20 +583,20 @@
           "k": "open",
           "danger": 0,
           "arm": false,
-          "confirm": false
+          "confirm": false,
+          "result": "none"
         }
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "列表",
+      "note": "\u5217\u8868",
       "params": [],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle",
-            "running"
+            "idle"
           ]
         }
       ],
@@ -574,15 +615,23 @@
       "danger": 0,
       "actions": [
         {
-          "k": "open",
+          "k": "sniff",
           "danger": 0,
           "arm": false,
           "confirm": false
+        },
+        {
+          "k": "stop",
+          "danger": 0,
+          "arm": false,
+          "confirm": false,
+          "stop": true,
+          "result": "none"
         }
       ],
-      "legacy": true,
+      "legacy": false,
       "phone_only": false,
-      "note": "异常事件",
+      "note": "\u5f02\u5e38\u4e8b\u4ef6",
       "params": [],
       "status": [
         {
@@ -592,11 +641,20 @@
             "idle",
             "running"
           ]
+        },
+        {
+          "k": "events",
+          "t": "u32"
         }
       ],
       "stream": {
         "k": "log",
         "max": 100
+      },
+      "limits": {
+        "max_hz": 5,
+        "buf": 1024,
+        "timeout_ms": 30000
       }
     },
     {
@@ -609,15 +667,23 @@
       "danger": 0,
       "actions": [
         {
-          "k": "open",
+          "k": "scan",
           "danger": 0,
           "arm": false,
           "confirm": false
+        },
+        {
+          "k": "stop",
+          "danger": 0,
+          "arm": false,
+          "confirm": false,
+          "stop": true,
+          "result": "none"
         }
       ],
-      "legacy": true,
+      "legacy": false,
       "phone_only": false,
-      "note": "表格+详情",
+      "note": "\u8868\u683c+\u8be6\u60c5",
       "params": [],
       "status": [
         {
@@ -625,13 +691,38 @@
           "t": "enum",
           "v": [
             "idle",
-            "running"
+            "scanning",
+            "done",
+            "error"
           ]
+        },
+        {
+          "k": "devices",
+          "t": "u16"
         }
       ],
       "stream": {
-        "k": "log",
-        "max": 100
+        "k": "table",
+        "max": 32,
+        "fields": [
+          {
+            "k": "name",
+            "t": "text"
+          },
+          {
+            "k": "rssi",
+            "t": "i16"
+          },
+          {
+            "k": "mac",
+            "t": "text"
+          }
+        ]
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 2048,
+        "timeout_ms": 30000
       }
     },
     {
@@ -646,22 +737,22 @@
       "actions": [
         {
           "k": "open",
-          "danger": 1,
-          "arm": true,
-          "confirm": true
+          "danger": 0,
+          "arm": false,
+          "confirm": false,
+          "result": "none"
         }
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "S3-only;脚本在 SD",
+      "note": "S3-only;\u811a\u672c\u5728 SD",
       "params": [],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle",
-            "running"
+            "idle"
           ]
         }
       ],
@@ -683,20 +774,20 @@
           "k": "open",
           "danger": 0,
           "arm": false,
-          "confirm": false
+          "confirm": false,
+          "result": "none"
         }
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "可疑模块名",
+      "note": "\u53ef\u7591\u6a21\u5757\u540d",
       "params": [],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle",
-            "running"
+            "idle"
           ]
         }
       ],
@@ -715,15 +806,23 @@
       "danger": 0,
       "actions": [
         {
-          "k": "open",
+          "k": "start",
           "danger": 0,
           "arm": false,
           "confirm": false
+        },
+        {
+          "k": "stop",
+          "danger": 0,
+          "arm": false,
+          "confirm": false,
+          "stop": true,
+          "result": "none"
         }
       ],
-      "legacy": true,
+      "legacy": false,
       "phone_only": false,
-      "note": "128 信道频谱",
+      "note": "128 \u4fe1\u9053\u9891\u8c31",
       "params": [],
       "status": [
         {
@@ -733,11 +832,34 @@
             "idle",
             "running"
           ]
+        },
+        {
+          "k": "ch",
+          "t": "u16"
+        },
+        {
+          "k": "peak",
+          "t": "u32"
         }
       ],
       "stream": {
-        "k": "log",
-        "max": 100
+        "k": "table",
+        "max": 128,
+        "fields": [
+          {
+            "k": "ch",
+            "t": "u16"
+          },
+          {
+            "k": "hits",
+            "t": "u32"
+          }
+        ]
+      },
+      "limits": {
+        "max_hz": 10,
+        "buf": 512,
+        "timeout_ms": 30000
       }
     },
     {
@@ -751,22 +873,22 @@
       "actions": [
         {
           "k": "open",
-          "danger": 2,
-          "arm": true,
-          "confirm": true
+          "danger": 0,
+          "arm": false,
+          "confirm": false,
+          "result": "none"
         }
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "实际 3×NRF24",
+      "note": "\u5b9e\u9645 3\u00d7NRF24",
       "params": [],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle",
-            "running"
+            "idle"
           ]
         }
       ],
@@ -786,15 +908,23 @@
       "danger": 0,
       "actions": [
         {
-          "k": "open",
+          "k": "sniff",
           "danger": 0,
           "arm": false,
           "confirm": false
+        },
+        {
+          "k": "stop",
+          "danger": 0,
+          "arm": false,
+          "confirm": false,
+          "stop": true,
+          "result": "none"
         }
       ],
-      "legacy": true,
+      "legacy": false,
       "phone_only": false,
-      "note": "日志可选",
+      "note": "\u65e5\u5fd7\u53ef\u9009",
       "params": [],
       "status": [
         {
@@ -804,11 +934,20 @@
             "idle",
             "running"
           ]
+        },
+        {
+          "k": "packets",
+          "t": "u32"
         }
       ],
       "stream": {
         "k": "log",
         "max": 100
+      },
+      "limits": {
+        "max_hz": 10,
+        "buf": 512,
+        "timeout_ms": 30000
       }
     },
     {
@@ -822,22 +961,22 @@
       "actions": [
         {
           "k": "open",
-          "danger": 1,
-          "arm": true,
-          "confirm": true
+          "danger": 0,
+          "arm": false,
+          "confirm": false,
+          "result": "none"
         }
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "捕获/重放",
+      "note": "\u6355\u83b7/\u91cd\u653e",
       "params": [],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle",
-            "running"
+            "idle"
           ]
         }
       ],
@@ -859,20 +998,20 @@
           "k": "open",
           "danger": 0,
           "arm": false,
-          "confirm": false
+          "confirm": false,
+          "result": "none"
         }
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "需目标接收器",
+      "note": "\u9700\u76ee\u6807\u63a5\u6536\u5668",
       "params": [],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle",
-            "running"
+            "idle"
           ]
         }
       ],
@@ -892,22 +1031,22 @@
       "actions": [
         {
           "k": "open",
-          "danger": 2,
-          "arm": true,
-          "confirm": true
+          "danger": 0,
+          "arm": false,
+          "confirm": false,
+          "result": "none"
         }
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "6 条内置 payload",
+      "note": "6 \u6761\u5185\u7f6e payload",
       "params": [],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle",
-            "running"
+            "idle"
           ]
         }
       ],
@@ -927,29 +1066,78 @@
       "danger": 1,
       "actions": [
         {
-          "k": "open",
+          "k": "capture",
+          "danger": 0,
+          "arm": false,
+          "confirm": false
+        },
+        {
+          "k": "replay",
           "danger": 1,
           "arm": true,
           "confirm": true
+        },
+        {
+          "k": "stop",
+          "danger": 0,
+          "arm": false,
+          "confirm": false,
+          "stop": true,
+          "result": "none"
         }
       ],
-      "legacy": true,
+      "legacy": false,
       "phone_only": false,
-      "note": "18 频点;profile 存 SD",
-      "params": [],
+      "note": "18 \u9891\u70b9;profile \u5b58 SD",
+      "params": [
+        {
+          "k": "freq",
+          "t": "enum",
+          "v": [
+            433.92
+          ],
+          "d": 433.92,
+          "unit": "MHz"
+        },
+        {
+          "k": "repeat",
+          "t": "range",
+          "min": 1,
+          "max": 10,
+          "step": 1,
+          "d": 3
+        }
+      ],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
             "idle",
-            "running"
+            "capturing",
+            "ready",
+            "replaying",
+            "error"
           ]
+        },
+        {
+          "k": "rssi",
+          "t": "i16",
+          "unit": "dBm"
+        },
+        {
+          "k": "pulses",
+          "t": "u32"
         }
       ],
       "stream": {
         "k": "log",
         "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 2048,
+        "timeout_ms": 60000
       }
     },
     {
@@ -963,9 +1151,10 @@
       "actions": [
         {
           "k": "open",
-          "danger": 2,
-          "arm": true,
-          "confirm": true
+          "danger": 0,
+          "arm": false,
+          "confirm": false,
+          "result": "none"
         }
       ],
       "legacy": true,
@@ -977,8 +1166,7 @@
           "k": "state",
           "t": "enum",
           "v": [
-            "idle",
-            "running"
+            "idle"
           ]
         }
       ],
@@ -998,9 +1186,10 @@
       "actions": [
         {
           "k": "open",
-          "danger": 2,
-          "arm": true,
-          "confirm": true
+          "danger": 0,
+          "arm": false,
+          "confirm": false,
+          "result": "none"
         }
       ],
       "legacy": true,
@@ -1012,8 +1201,7 @@
           "k": "state",
           "t": "enum",
           "v": [
-            "idle",
-            "running"
+            "idle"
           ]
         }
       ],
@@ -1033,13 +1221,21 @@
       "danger": 0,
       "actions": [
         {
-          "k": "open",
+          "k": "start",
           "danger": 0,
           "arm": false,
           "confirm": false
+        },
+        {
+          "k": "stop",
+          "danger": 0,
+          "arm": false,
+          "confirm": false,
+          "stop": true,
+          "result": "none"
         }
       ],
-      "legacy": true,
+      "legacy": false,
       "phone_only": false,
       "note": "RSSI/Duty",
       "params": [],
@@ -1051,11 +1247,26 @@
             "idle",
             "running"
           ]
+        },
+        {
+          "k": "rssi",
+          "t": "i16",
+          "unit": "dBm"
+        },
+        {
+          "k": "duty",
+          "t": "u16",
+          "unit": "%"
         }
       ],
       "stream": {
         "k": "log",
         "max": 100
+      },
+      "limits": {
+        "max_hz": 5,
+        "buf": 512,
+        "timeout_ms": 30000
       }
     },
     {
@@ -1069,29 +1280,68 @@
       "danger": 1,
       "actions": [
         {
-          "k": "open",
+          "k": "list",
+          "danger": 0,
+          "arm": false,
+          "confirm": false
+        },
+        {
+          "k": "replay",
+          "danger": 1,
+          "arm": true,
+          "confirm": true
+        },
+        {
+          "k": "delete",
           "danger": 1,
           "arm": true,
           "confirm": true
         }
       ],
-      "legacy": true,
+      "legacy": false,
       "phone_only": false,
       "note": "`/subghz/*.bin`",
-      "params": [],
+      "params": [
+        {
+          "k": "profile",
+          "t": "ref",
+          "kind": "subghz"
+        }
+      ],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
             "idle",
-            "running"
+            "listing",
+            "ready",
+            "error"
           ]
+        },
+        {
+          "k": "count",
+          "t": "u16"
         }
       ],
       "stream": {
-        "k": "log",
-        "max": 100
+        "k": "table",
+        "max": 32,
+        "fields": [
+          {
+            "k": "name",
+            "t": "text"
+          },
+          {
+            "k": "size",
+            "t": "u32"
+          }
+        ]
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 1024,
+        "timeout_ms": 30000
       }
     },
     {
@@ -1105,15 +1355,29 @@
       "danger": 1,
       "actions": [
         {
-          "k": "open",
+          "k": "record",
+          "danger": 0,
+          "arm": false,
+          "confirm": false
+        },
+        {
+          "k": "save",
           "danger": 1,
           "arm": true,
           "confirm": true
+        },
+        {
+          "k": "stop",
+          "danger": 0,
+          "arm": false,
+          "confirm": false,
+          "stop": true,
+          "result": "none"
         }
       ],
-      "legacy": true,
+      "legacy": false,
       "phone_only": false,
-      "note": "采样/保存/重放",
+      "note": "\u91c7\u6837/\u4fdd\u5b58/\u91cd\u653e",
       "params": [],
       "status": [
         {
@@ -1121,13 +1385,28 @@
           "t": "enum",
           "v": [
             "idle",
-            "running"
+            "recording",
+            "ready",
+            "error"
           ]
+        },
+        {
+          "k": "proto",
+          "t": "text"
+        },
+        {
+          "k": "bits",
+          "t": "u16"
         }
       ],
       "stream": {
         "k": "log",
         "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 512,
+        "timeout_ms": 30000
       }
     },
     {
@@ -1142,9 +1421,10 @@
       "actions": [
         {
           "k": "open",
-          "danger": 1,
-          "arm": true,
-          "confirm": true
+          "danger": 0,
+          "arm": false,
+          "confirm": false,
+          "result": "none"
         }
       ],
       "legacy": true,
@@ -1156,8 +1436,7 @@
           "k": "state",
           "t": "enum",
           "v": [
-            "idle",
-            "running"
+            "idle"
           ]
         }
       ],
@@ -1177,29 +1456,52 @@
       "danger": 1,
       "actions": [
         {
-          "k": "open",
+          "k": "send",
           "danger": 1,
           "arm": true,
           "confirm": true
+        },
+        {
+          "k": "stop",
+          "danger": 0,
+          "arm": false,
+          "confirm": false,
+          "stop": true,
+          "result": "none"
         }
       ],
-      "legacy": true,
+      "legacy": false,
       "phone_only": false,
-      "note": "内置+`/ir_profiles.json`",
-      "params": [],
+      "note": "\u5185\u7f6e+`/ir_profiles.json`",
+      "params": [
+        {
+          "k": "profile",
+          "t": "ref",
+          "kind": "ir"
+        }
+      ],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
             "idle",
-            "running"
+            "sending"
           ]
+        },
+        {
+          "k": "last",
+          "t": "text"
         }
       ],
       "stream": {
         "k": "log",
         "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 512,
+        "timeout_ms": 10000
       }
     },
     {
@@ -1215,20 +1517,20 @@
           "k": "open",
           "danger": 0,
           "arm": false,
-          "confirm": false
+          "confirm": false,
+          "result": "none"
         }
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "无 PN532 → cap_missing",
+      "note": "\u65e0 PN532 \u2192 cap_missing",
       "params": [],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle",
-            "running"
+            "idle"
           ]
         }
       ],
@@ -1248,22 +1550,22 @@
       "actions": [
         {
           "k": "open",
-          "danger": 1,
-          "arm": true,
-          "confirm": true
+          "danger": 0,
+          "arm": false,
+          "confirm": false,
+          "result": "none"
         }
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "源卡+空白卡",
+      "note": "\u6e90\u5361+\u7a7a\u767d\u5361",
       "params": [],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle",
-            "running"
+            "idle"
           ]
         }
       ],
@@ -1283,9 +1585,10 @@
       "actions": [
         {
           "k": "open",
-          "danger": 1,
-          "arm": true,
-          "confirm": true
+          "danger": 0,
+          "arm": false,
+          "confirm": false,
+          "result": "none"
         }
       ],
       "legacy": true,
@@ -1297,8 +1600,7 @@
           "k": "state",
           "t": "enum",
           "v": [
-            "idle",
-            "running"
+            "idle"
           ]
         }
       ],
@@ -1320,7 +1622,8 @@
           "k": "open",
           "danger": 0,
           "arm": false,
-          "confirm": false
+          "confirm": false,
+          "result": "none"
         }
       ],
       "legacy": true,
@@ -1332,8 +1635,7 @@
           "k": "state",
           "t": "enum",
           "v": [
-            "idle",
-            "running"
+            "idle"
           ]
         }
       ],
@@ -1355,7 +1657,8 @@
           "k": "open",
           "danger": 0,
           "arm": false,
-          "confirm": false
+          "confirm": false,
+          "result": "none"
         }
       ],
       "legacy": true,
@@ -1367,8 +1670,7 @@
           "k": "state",
           "t": "enum",
           "v": [
-            "idle",
-            "running"
+            "idle"
           ]
         }
       ],
@@ -1388,22 +1690,22 @@
       "actions": [
         {
           "k": "open",
-          "danger": 2,
-          "arm": true,
-          "confirm": true
+          "danger": 0,
+          "arm": false,
+          "confirm": false,
+          "result": "none"
         }
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "干扰外部 reader",
+      "note": "\u5e72\u6270\u5916\u90e8 reader",
       "params": [],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle",
-            "running"
+            "idle"
           ]
         }
       ],
@@ -1423,22 +1725,22 @@
       "actions": [
         {
           "k": "open",
-          "danger": 2,
-          "arm": true,
-          "confirm": true
+          "danger": 0,
+          "arm": false,
+          "confirm": false,
+          "result": "none"
         }
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "可 brick 卡",
+      "note": "\u53ef brick \u5361",
       "params": [],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle",
-            "running"
+            "idle"
           ]
         }
       ],
@@ -1458,9 +1760,10 @@
       "actions": [
         {
           "k": "open",
-          "danger": 2,
-          "arm": true,
-          "confirm": true
+          "danger": 0,
+          "arm": false,
+          "confirm": false,
+          "result": "none"
         }
       ],
       "legacy": true,
@@ -1472,8 +1775,7 @@
           "k": "state",
           "t": "enum",
           "v": [
-            "idle",
-            "running"
+            "idle"
           ]
         }
       ],
@@ -1498,20 +1800,20 @@
           "k": "open",
           "danger": 0,
           "arm": false,
-          "confirm": false
+          "confirm": false,
+          "result": "none"
         }
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "无 SD/模块直接退",
+      "note": "\u65e0 SD/\u6a21\u5757\u76f4\u63a5\u9000",
       "params": [],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle",
-            "running"
+            "idle"
           ]
         }
       ],
@@ -1533,20 +1835,20 @@
           "k": "open",
           "danger": 0,
           "arm": false,
-          "confirm": false
+          "confirm": false,
+          "result": "none"
         }
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "NMEA 诊断",
+      "note": "NMEA \u8bca\u65ad",
       "params": [],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle",
-            "running"
+            "idle"
           ]
         }
       ],
@@ -1568,20 +1870,20 @@
           "k": "open",
           "danger": 0,
           "arm": false,
-          "confirm": false
+          "confirm": false,
+          "result": "none"
         }
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "5 档波特率",
+      "note": "5 \u6863\u6ce2\u7279\u7387",
       "params": [],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle",
-            "running"
+            "idle"
           ]
         }
       ],
@@ -1602,22 +1904,22 @@
       "actions": [
         {
           "k": "open",
-          "danger": 1,
-          "arm": true,
-          "confirm": true
+          "danger": 0,
+          "arm": false,
+          "confirm": false,
+          "result": "none"
         }
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "SD/Web OTA;不可逆",
+      "note": "SD/Web OTA;\u4e0d\u53ef\u9006",
       "params": [],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle",
-            "running"
+            "idle"
           ]
         }
       ],
@@ -1640,20 +1942,20 @@
           "k": "open",
           "danger": 0,
           "arm": false,
-          "confirm": false
+          "confirm": false,
+          "result": "none"
         }
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "四点校准",
+      "note": "\u56db\u70b9\u6821\u51c6",
       "params": [],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle",
-            "running"
+            "idle"
           ]
         }
       ],
@@ -1672,29 +1974,56 @@
       "danger": 0,
       "actions": [
         {
-          "k": "open",
+          "k": "list",
           "danger": 0,
           "arm": false,
           "confirm": false
         }
       ],
-      "legacy": true,
+      "legacy": false,
       "phone_only": false,
-      "note": "浏览/删除",
-      "params": [],
+      "note": "\u6d4f\u89c8/\u5220\u9664",
+      "params": [
+        {
+          "k": "path",
+          "t": "text",
+          "maxlen": 32,
+          "d": "/"
+        }
+      ],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
             "idle",
-            "running"
+            "listing",
+            "error"
           ]
+        },
+        {
+          "k": "files",
+          "t": "u16"
         }
       ],
       "stream": {
-        "k": "log",
-        "max": 100
+        "k": "table",
+        "max": 32,
+        "fields": [
+          {
+            "k": "name",
+            "t": "text"
+          },
+          {
+            "k": "size",
+            "t": "u32"
+          }
+        ]
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 1024,
+        "timeout_ms": 15000
       }
     },
     {
@@ -1709,29 +2038,84 @@
       "danger": 0,
       "actions": [
         {
-          "k": "open",
+          "k": "apply",
+          "danger": 0,
+          "arm": false,
+          "confirm": false
+        },
+        {
+          "k": "refresh",
           "danger": 0,
           "arm": false,
           "confirm": false
         }
       ],
-      "legacy": true,
+      "legacy": false,
       "phone_only": false,
       "note": "Brightness/Theme/Accent/NeoPixel/Auto Scan",
-      "params": [],
+      "params": [
+        {
+          "k": "brightness",
+          "t": "range",
+          "min": 10,
+          "max": 100,
+          "step": 5,
+          "d": 80,
+          "unit": "%"
+        },
+        {
+          "k": "theme",
+          "t": "enum",
+          "v": [
+            "dark",
+            "light"
+          ],
+          "d": "dark"
+        },
+        {
+          "k": "accent",
+          "t": "enum",
+          "v": [
+            "amber",
+            "green",
+            "cyan",
+            "red"
+          ],
+          "d": "amber"
+        }
+      ],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
             "idle",
-            "running"
+            "applied",
+            "error"
           ]
+        },
+        {
+          "k": "heap",
+          "t": "u32",
+          "unit": "B"
+        },
+        {
+          "k": "sd",
+          "t": "bool"
+        },
+        {
+          "k": "fw",
+          "t": "text"
         }
       ],
       "stream": {
         "k": "log",
-        "max": 100
+        "max": 50
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 512,
+        "timeout_ms": 5000
       }
     }
   ]
