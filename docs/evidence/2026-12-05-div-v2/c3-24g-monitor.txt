@@ -1,0 +1,14 @@
+t=2s total=79 mgmt=59 data=20 beacon=54 ssid=DIV-R1
+t=4s total=144 mgmt=119 data=25 beacon=112 ssid=DIV-R1
+t=6s total=208 mgmt=176 data=32 beacon=164 ssid=DIV-R1
+t=8s total=273 mgmt=235 data=38 beacon=221 ssid=DIV-R1
+t=10s total=338 mgmt=292 data=46 beacon=278 ssid=DIV-R1
+t=12s total=407 mgmt=352 data=55 beacon=335 ssid=DIV-R1
+t=14s total=481 mgmt=416 data=65 beacon=392 ssid=DIV-R1
+t=16s total=543 mgmt=472 data=71 beacon=448 ssid=DIV-R1
+t=18s total=636 mgmt=531 data=105 beacon=506 ssid=DIV-R1
+DIV AP: ssid=DIV-R1 bssid=82:45:6b:43:c1:e4 rssi=-50
+DIV BLE: 80:45:6b:43:c1:e5 rssi=-58
+done heap=158944
+
+[C3 24G monitor done]

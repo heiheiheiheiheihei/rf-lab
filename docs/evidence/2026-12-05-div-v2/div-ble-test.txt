@@ -1,0 +1,8 @@
+> wifi
+WIFI AP DIV-R1 = 1 ip=192.168.4.1 heap=254964
+> ble
+BLE: adv as DIV-R1, PIN=1234, char ...0002 (5 wrong pin -> disconnect)
+BLE: connect with nRF Connect; Enter to stop, 120s timeout
+BLE probe done
+
+[DIV capture done]

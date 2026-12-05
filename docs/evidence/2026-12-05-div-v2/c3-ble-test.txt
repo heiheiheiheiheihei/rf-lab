@@ -1,0 +1,47 @@
+starting in 7...
+starting in 6...
+starting in 5...
+starting in 4...
+starting in 3...
+starting in 2...
+starting in 1...
+WiFi STA connecting to DIV-R1...
+BLE scan #1 for DIV-R1...
+found DIV-R1 80:45:6b:43:c1:e5 rssi=-58
+BLE connected, mtu=247
+BLE MTU after connect = 247
+BLE subscribe=1
+BLE notify: OK
+PIN correct write=1 connected=1
+BLE notify: ERR
+PIN wrong #1 write=1 connected=1
+BLE notify: ERR
+PIN wrong #2 write=1 connected=1
+BLE notify: ERR
+PIN wrong #3 write=1 connected=1
+BLE notify: ERR
+PIN wrong #4 write=1 connected=1
+BLE disconnected by peer
+PIN wrong #5 write=0 connected=0
+after 5 wrong: connected=0 mtu=0
+WiFi status=3 ip=192.168.4.2 rssi=-50 heap=157260
+state: wifi=3 ble=0 heap=157260
+state: wifi=3 ble=0 heap=157260
+state: wifi=3 ble=0 heap=157260
+state: wifi=3 ble=0 heap=157260
+state: wifi=3 ble=0 heap=157260
+state: wifi=3 ble=0 heap=157260
+state: wifi=3 ble=0 heap=157260
+state: wifi=3 ble=0 heap=157260
+state: wifi=3 ble=0 heap=157260
+state: wifi=3 ble=0 heap=157260
+state: wifi=3 ble=0 heap=157260
+state: wifi=3 ble=0 heap=157260
+state: wifi=3 ble=0 heap=157260
+state: wifi=3 ble=0 heap=157260
+state: wifi=3 ble=0 heap=157260
+state: wifi=3 ble=0 heap=157260
+state: wifi=3 ble=0 heap=157260
+state: wifi=3 ble=0 heap=157260
+
+[C3 capture done]

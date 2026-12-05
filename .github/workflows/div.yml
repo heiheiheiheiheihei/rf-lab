@@ -1,0 +1,57 @@
+name: DIV build
+
+# 只证明 DIV 分支能在锁定工具链上编译、分区表正确;不烧写、不代表上机验证。
+# 见 docs/05-ref-esp32div.md §6/§7 与 docs/02-plan.md §5.7。
+
+on:
+  push:
+    branches: [hw/esp32div]
+    paths:
+      - 'firmware-div/**'
+      - '.github/workflows/div.yml'
+  pull_request:
+    paths:
+      - 'firmware-div/**'
+      - '.github/workflows/div.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: div-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: div build (esp32s3 / core 2.0.17)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache PlatformIO
+        uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-div-${{ runner.os }}-${{ hashFiles('firmware-div/platformio.ini') }}
+          restore-keys: |
+            pio-div-${{ runner.os }}-
+
+      - name: Install PlatformIO
+        run: python3 -m pip install "platformio>=6.1,<7"
+
+      - name: Check partition table (8 MB, device-measured)
+        run: python3 firmware-div/scripts/check_partitions.py
+
+      - name: Build env:div
+        run: pio run -d firmware-div -e div
+
+      - name: App size budget (<=70%)
+        run: python3 firmware-div/scripts/check_size.py

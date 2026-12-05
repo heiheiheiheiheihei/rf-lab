@@ -1,0 +1,80 @@
+esptool.py v4.11.0
+Serial port /dev/ttyUSB0
+Connecting...
+Detecting chip type... ESP32-S3
+Chip is ESP32-S3 (QFN56) (revision v0.2)
+Features: WiFi, BLE
+Crystal is 40MHz
+MAC: 80:45:6b:43:c1:e4
+Uploading stub...
+Running stub...
+Stub running...
+Changing baud rate to 921600
+Changed.
+Configuring flash size...
+Flash will be erased from 0x00010000 to 0x00118fff...
+Compressed 1083744 bytes to 693261...
+Writing at 0x00010000... (2 %)
+Writing at 0x0001965d... (4 %)
+Writing at 0x00025155... (6 %)
+Writing at 0x0002e089... (9 %)
+Writing at 0x00042335... (11 %)
+Writing at 0x00047b03... (13 %)
+Writing at 0x0004d5ed... (16 %)
+Writing at 0x00053373... (18 %)
+Writing at 0x00058b52... (20 %)
+Writing at 0x0005e1a9... (23 %)
+Writing at 0x00063a19... (25 %)
+Writing at 0x000693a6... (27 %)
+Writing at 0x0006f37e... (30 %)
+Writing at 0x00074cd2... (32 %)
+Writing at 0x0007a62c... (34 %)
+Writing at 0x0007f82a... (37 %)
+Writing at 0x00084e93... (39 %)
+Writing at 0x00089d44... (41 %)
+Writing at 0x0008ece2... (44 %)
+Writing at 0x00093bf4... (46 %)
+Writing at 0x00098b3e... (48 %)
+Writing at 0x0009deff... (51 %)
+Writing at 0x000a37dc... (53 %)
+Writing at 0x000a8d1b... (55 %)
+Writing at 0x000adce5... (58 %)
+Writing at 0x000b34a8... (60 %)
+Writing at 0x000b8c8f... (62 %)
+Writing at 0x000bd9b6... (65 %)
+Writing at 0x000c2af8... (67 %)
+Writing at 0x000c7a62... (69 %)
+Writing at 0x000ccec6... (72 %)
+Writing at 0x000d22de... (74 %)
+Writing at 0x000d7aef... (76 %)
+Writing at 0x000dd3de... (79 %)
+Writing at 0x000e2ebb... (81 %)
+Writing at 0x000e8dfb... (83 %)
+Writing at 0x000f0ea9... (86 %)
+Writing at 0x000f94dd... (88 %)
+Writing at 0x000fed2a... (90 %)
+Writing at 0x0010627d... (93 %)
+Writing at 0x0010b71f... (95 %)
+Writing at 0x00110f1e... (97 %)
+Writing at 0x00116adb... (100 %)
+Wrote 1083744 bytes (693261 compressed) at 0x00010000 in 10.5 seconds (effective 826.2 kbit/s)...
+Hash of data verified.
+
+Leaving...
+Hard resetting via RTS pin...
+esptool.py v4.11.0
+Serial port /dev/ttyUSB0
+Connecting...
+Detecting chip type... ESP32-S3
+Chip is ESP32-S3 (QFN56) (revision v0.2)
+Features: WiFi, BLE
+Crystal is 40MHz
+MAC: 80:45:6b:43:c1:e4
+Uploading stub...
+Running stub...
+Stub running...
+Changing baud rate to 921600
+Changed.
+Erasing region (may be slow depending on size)...
+Erase completed successfully in 0.0 seconds.
+Hard resetting via RTS pin...

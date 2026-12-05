@@ -1,0 +1,5 @@
+ACK 0xF0 TX_OK
+OK send id=1 band=433M code=5555034B (0xF0, 813ms)
+RX id=1 band=433M code=55550345
+
+[C3 send+capture done]

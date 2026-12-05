@@ -1,0 +1,16 @@
+esptool.py v4.11.0
+Serial port /dev/ttyACM0
+Connecting...
+Detecting chip type... ESP32-C3
+Chip is ESP32-C3 (QFN32) (revision v0.4)
+Features: WiFi, BLE, Embedded Flash 4MB (XMC)
+Crystal is 40MHz
+USB mode: USB-Serial/JTAG
+MAC: 50:78:7d:62:1b:58
+Uploading stub...
+Running stub...
+Stub running...
+Manufacturer: 20
+Device: 4016
+Detected flash size: 4MB
+Hard resetting via RTS pin...

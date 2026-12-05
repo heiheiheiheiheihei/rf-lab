@@ -1,0 +1,56 @@
+> cc1101rxreplay 8
+CC1101 RX OOK 8s, GDO0=GPIO6
+CC1101 RX edges=748
+  LOW  1808884 us
+  HIGH 385 us
+  LOW  1009 us
+  HIGH 1016 us
+  LOW  381 us
+  HIGH 383 us
+  LOW  1011 us
+  HIGH 1014 us
+  LOW  382 us
+  HIGH 382 us
+  LOW  1010 us
+  HIGH 1014 us
+  LOW  382 us
+  HIGH 382 us
+  LOW  1011 us
+  HIGH 1015 us
+  LOW  383 us
+  HIGH 384 us
+  LOW  1008 us
+  HIGH 1017 us
+  LOW  380 us
+  HIGH 384 us
+  LOW  1012 us
+  HIGH 1015 us
+  LOW  382 us
+  HIGH 381 us
+  LOW  1010 us
+  HIGH 1016 us
+  LOW  383 us
+  HIGH 390 us
+  LOW  1003 us
+  HIGH 1017 us
+  LOW  381 us
+  HIGH 382 us
+  LOW  1011 us
+  HIGH 383 us
+  LOW  1012 us
+  HIGH 384 us
+  LOW  1010 us
+  HIGH 385 us
+  LOW  1011 us
+  HIGH 382 us
+  LOW  1012 us
+  HIGH 383 us
+  LOW  1011 us
+  HIGH 1016 us
+  LOW  382 us
+  HIGH 1012 us
+  range 378..1808884 us
+CC1101 RX done; replaying captured edges now...
+CC1101 replay: 748 edges sent
+
+[DIV OOK rxreplay2 done]

@@ -1,0 +1,30 @@
+# module UART1 9600 8N1 TX=GPIO3 RX=GPIO4
+# console uart0:on usb:on 115200 8N1
+# oled 72x40 @0x3C i2c400000 sda=GPIO5 scl=GPIO6: ok
+# stored 20 code(s)
+# build=9f958f8+dirty ui=d0824ba5 ota_slot=0 pending_verify=0
+# net mode=connecting ap=RF-Lab-1B59 pass=rflab1234 ap_ip=192.168.4.1 sta=- sta_ip=
+# ble name=RF-Lab-1B59 pin=8729 (serial PIN; also OLED 5s)
+# web: STA connecting; AP fallback opens after 15s if it fails
+# press a remote button to learn; HELP for commands
+# net LAN OK 192.168.5.139
+ 1  433M 5555034B
+ 2  433M 1555304B
+ 3  433M B6A56252
+ 4  433M 85D7384B
+ 5  433M 8556304A
+ 6  433M 8556344A
+ 7  433M 8556384A
+ 8  433M 8F76304A
+ 9  433M 855E304A
+10  433M 2F0B0E4A
+11  433M 52BB184A
+12  433M 7477304A
+13  433M E50D9A63
+14  433M 8F7E744A
+15  433M 7FE6624A
+16  433M ADB9514A
+17  433M 15550C46
+18  433M D0C70146
+19  433M 6BB04146
+20  433M 6BB04846

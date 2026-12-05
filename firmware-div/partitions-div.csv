@@ -1,0 +1,14 @@
+# RF-Lab ESP32-DIV V2.0 分区表 — 设备实测 8 MB 标准表
+#
+# 来源:2026-12-05 R1 从设备 0x8000 读出的分区表,并与 boot log 交叉核对。
+# 不是上游 v1.7.2 发布物的 4 MB 表;两者 app 槽/偏移不同,不能混用。
+#
+# 8 MB 布局;N16 的另外 8 MB(0x800000 之后)仍未分配。
+# 以后若要 2×4 MB app + 8 MB data,必须 USB 重烧并单独验证 OTA 迁移。
+# name,     type, subtype,  offset,   size
+nvs,        data, nvs,      0x9000,   0x5000
+otadata,    data, ota,      0xE000,   0x2000
+app0,       app,  ota_0,    0x10000,  0x330000
+app1,       app,  ota_1,    0x340000, 0x330000
+spiffs,     data, spiffs,   0x670000, 0x180000
+coredump,   data, coredump, 0x7F0000, 0x10000

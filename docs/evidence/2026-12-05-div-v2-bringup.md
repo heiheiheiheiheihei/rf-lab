@@ -1,0 +1,381 @@
+# 2026-12-05 · ESP32-DIV V2.0 bring-up(R1 前置 + R2 构建基线)
+
+状态:**Build 基线通过(非上机验证)· Device 部分完成(2026-12-05 13:50,见 §3.1;原 BLOCKED 记录保留在 §3)**
+基线:`hw/esp32div @ 68b2bf5` + `firmware-div/`(未提交);上游 `cifertech/ESP32-DIV v1.7.2`
+关联:[`05-ref-esp32div.md`](../05-ref-esp32div.md) §1.4/§1.5/§13、[`02-plan.md`](../02-plan.md) §5.7
+
+> **2026-12-05 13:45 更新(硬件已接):** R1 非交互项已完成并落数;交互项(PCF 按键、触摸、IR、
+> WS2812、SD 插卡、BLE 手机连接、电池万用表)因用户暂不在设备旁**待补**。旧的 Device BLOCKED
+> 记录保留在 §3 作为历史,实测见 **§3.1**。原固件已整片备份并恢复,回滚验证通过。
+
+> **以下 Build 段写于无硬件时。** 当时本机没有 `/dev/ttyACM*` / `/dev/ttyUSB*`,R1-1…R1-13
+> 一项都没做;那段只证明「上游基线能在本机复现编译」,**不代表板子能启动、外设能用**。
+> 实际 R1 上机结果见 **§3.1**。
+
+## 1. Build(R2 基线)
+
+### 1.1 工具链(与上游对齐)
+
+| 项 | 值 |
+|---|---|
+| PlatformIO | 6.2.0(`~/.platformio/penv/bin/pio`) |
+| platform | `espressif32@7.1.3` |
+| Arduino core | **2.0.17**(`framework-arduinoespressif32@4.20017.260907+sha.dcc1105b`) |
+| ESP-IDF | 4.4.x(core 2.0.17 自带 SDK) |
+| 编译器 | `toolchain-xtensa-esp32s3@8.4.0+2021r2-patch5` |
+| 板级定义 | `esp32-s3-devkitc-1`(8 MB 定义,`board_upload.flash_size=16MB` 覆盖;无 PSRAM) |
+| 分区 | `firmware-div/partitions-div.csv`,上游 4 MB 布局 |
+
+**为什么不是本机已装的 core 3.3.12:** 上游 v1.7.2 用 core 2.0.17(IDF 4.4.5)编译,
+源码依赖 `ledcSetup`/`ledcAttachPin`、`esp_event_loop.h`、`NimBLE-Arduino 1.4.2`;
+core 3.x 已删除/不兼容。R2 基线必须锁 2.0.17;升级 3.x 是单独移植,不是 R2。
+
+### 1.2 命令与结果
+
+```bash
+export PATH="$HOME/.platformio/penv/bin:$PATH"
+cd firmware-div
+pio run -t clean -e div
+pio run -e div
+```
+
+| 项 | 实测 |
+|---|---|
+| 结果 | **SUCCESS**(clean build 113.43 s;增量 113.03 s) |
+| RAM | **135,680 B / 327,680 B = 41.4%** |
+| Flash(app) | **1,802,961 B / 1,966,080 B = 91.7%** |
+| firmware.bin | **1,803,328 B** |
+| sha256(firmware.bin) | `c7f76322becf49b8a6774e98e35ceead4306a30ff898262fd850f978f13e4744` |
+| sha256(partitions.bin) | `0a8b5720e7b77ff11f1462458c3a509dee79224e5279898f26d6a2e3ae0517b7` |
+| image_info | ESP32-S3,5 segments,Checksum/Validation Hash 均 valid |
+| 可复现 | 增量与 clean 构建 **sha256 相同**(`c7f76322…4744`) |
+
+分区解析(`.pio/build/div/partitions.bin`):nvs `0x9000/0x5000`、otadata `0xe000/0x2000`、
+app0 `0x10000/0x1E0000`、app1 `0x1F0000/0x1E0000`、spiffs `0x3D0000/0x20000`、
+coredump `0x3F0000/0x10000` — 与上游表一致。
+
+### 1.3 与上游发布物 / 文档的差异
+
+| 项 | 上游 v1.7.2 发布物 | 本次构建 | 差异 |
+|---|---:|---:|---|
+| app 镜像 | 1,743,424 B | 1,803,328 B | **+59,904 B(+3.4%)** |
+| 槽占用 | 88.7% | **91.7%** | +3.0 个百分点 |
+| 槽余量 | ~217 KiB | **~158.9 KiB(162,752 B)** | 少约 58 KiB |
+
+差异来自依赖 pin(TFT_eSPI 2.5.43、IRremoteESP8266 2.8.6、NimBLE 1.4.2、RF24 1.4.11 等)
+与上游「master 手装库」不完全一致;`ESP32DIV_VERSION` 仍为 `v1.7.2`。
+**含义:全量 + 三端再加 +110–180 KB 会贴槽顶甚至超出 1,966,080 B;R2 的重分区建议从
+「可选」升为「R5 前必须」。**
+
+### 1.4 为编译通过做的两处改动(不改业务逻辑)
+
+1. **链接允许重复定义**:上游 `wifi.cpp` 覆盖 IDF 的 `ieee80211_raw_frame_sanity_check()`;
+   Arduino core 2.0.17 的 esp32s3 链接行带 `-zmuldefs`(上游 `Libraries/platform.txt`),
+   PlatformIO 不传。`platformio.ini` 显式加 `-Wl,--allow-multiple-definition`。
+2. **SmartRC 全局变量改名**:SmartRC 2.5.7 的 `bool spi` 与 TFT_eSPI 的 `SPIClass spi`
+   全局重名(上游靠 `-zmuldefs` 掩盖,存在写坏 SPI 对象的隐患)。vendored 驱动里把
+   `bool spi` → `bool smartrc_spi_mode`(4 处,纯改名),见
+   [`patches/0001-smartrc-rename-spi.patch`](../../firmware-div/patches/0001-smartrc-rename-spi.patch)。
+
+### 1.5 依赖 pin
+
+| 依赖 | 版本 |
+|---|---|
+| TFT_eSPI | 2.5.43 |
+| NimBLE-Arduino | 1.4.2 |
+| IRremoteESP8266 | 2.8.6 |
+| PCF8574 library | 2.4.0 |
+| XPT2046_Touchscreen | `1.4.0+sha.f956c5d`(GitHub commit `f956c5d8…`) |
+| RF24 | 1.4.11 |
+| rc-switch | 2.6.4 |
+| arduinoFFT | 1.6.2 |
+| ArduinoJson | 6.18.0 |
+| Adafruit PN532 | 1.3.4 |
+| SmartRC-CC1101 | 2.5.7(vendored + 改名补丁) |
+
+### 1.6 R2 8 MB 分区对齐(2026-12-05 17:15,当前)
+
+设备实测是 **8 MB 标准表**,原 §1.2 的 4 MB 表是上游假设,已不再用于构建。
+`firmware-div/partitions-div.csv` 改为设备实测表:
+
+| 分区 | 偏移/大小 |
+|---|---|
+| nvs | 0x9000/0x5000 |
+| otadata | 0xE000/0x2000 |
+| app0 | 0x10000/0x330000(3264 KB) |
+| app1 | 0x340000/0x330000 |
+| spiffs | 0x670000/0x180000(1536 KB) |
+| coredump | 0x7F0000/0x10000 |
+
+- `firmware-div/scripts/check_partitions.py` 逐项校验,并作为 `buildprog` 前置动作
+  (`extra_scripts = pre:scripts/pio_check_partitions.py`);
+- clean build:**RAM 135,680/327,680(41.4%)、Flash 1,802,961/3,342,336(53.9%)**,
+  `firmware.bin` 1,803,328 B、sha256 `c7f76322…e4744`(app 镜像未变);
+- 体积门 `scripts/check_size.py`:1,803,328 / 3,342,336 = **54.0%**,上限 70%;
+- 0x800000 之后 8 MB 仍未分配;未做 2×4 MB app 重分区;
+- 旧 §1.2/§1.3 的 4 MB 数字**保留为历史**,以本节为当前构建基线。
+
+## 2. Host
+
+- 独立 worktree:`/home/myf/DSH/Dev/rf-lab-div`(`hw/esp32div @ 68b2bf5`);
+  master 主工作区 `/home/myf/DSH/Dev/rf-lab` 的 CC1101 未提交改动**原样保留**,未 commit/stash/删除。
+- 上游来源:`https://codeload.github.com/cifertech/ESP32-DIV/tar.gz/refs/tags/v1.7.2`,
+  sha256 `42017528b6f501ff3fbc3675b31da8bf5d7522d36409c480c921c96814096bb8`。
+- 本仓库主机测试(`tools/host_test.sh`)面向 C3,未用于 DIV;上游无主机测试/CI。
+- 未做:分区分区门脚本、`div.yml` CI、体积门阈值。
+  > **17:20 更新:** 三项已补(见 §1.6):`check_partitions.py`、`check_size.py`、
+  > `.github/workflows/div.yml`;均未推送、未跑 CI。
+
+## 3. Device
+
+**BLOCKED。** 2026-12-05 09:21 检查:
+
+| 检查 | 结果 |
+|---|---|
+| `/dev/ttyACM*` | 不存在 |
+| `/dev/ttyUSB*` | 不存在 |
+| `/dev/serial/by-id` | 不存在 |
+| `lsusb` | 仅两个 root hub,无 USB 设备 |
+| `dmesg`(cp210x/ch341/ftdi) | 无记录 |
+
+DIV V2.0 走 CP2102,正常应出现 `/dev/ttyUSB0`。因此:
+
+- **R1-1 备份/回滚**、R1-2 Flash/PSRAM/MAC、R1-3 I²C、R1-4 PCF、R1-5 触摸、R1-6 SD、
+  R1-7 CC1101、R1-8 NRF24、R1-9 电池、R1-10 IR、R1-11 灯/蜂鸣、R1-12 BLE、R1-13 基线:
+  **全部未执行**,没有任何实测值。
+- 未烧写、未读分区、未写 `0x8000`。
+- `docs/05` §1.4/§1.5 **没有回写**:没有上机值,不能把「待确认」改成猜测值。
+
+## 3.1 R1 上机实测(2026-12-05 12:58–13:50,CP2102 `/dev/ttyUSB0`)
+
+设备:ESP32-S3 QFN56 rev0.2,MAC `80:45:6B:43:C1:E4`,**16 MB Flash,无 PSRAM**,
+SDK `v4.4.7-dirty`(platform 7.1.3 / core 2.0.17)。
+
+**原固件不是上游 v1.7.2。** boot log 明示 `Version: v1.9.1`、`Modified: SilentFOX`、
+`github.com/silentfox2023`,并带 `boot mode=0 (DIV/DroneX)`、`rid-lock`、IP5306 电池监控。
+因此 R1 的“原固件”按 **v1.9.1 SilentFOX 整片 16 MB** 处理,不再假设是 cifertech 原版。
+
+### 3.1.1 备份 / 回滚(R1-1)
+
+| 项 | 实测 |
+|---|---|
+| 备份文件 | `/home/myf/DSH/Dev/div-backups/div-v2-original-2026-12-05.bin` |
+| 大小 | **16,777,216 B** |
+| sha256 | `224577fac7a178fa284362dc18ff11e27999f601a450e12b107b63015fe17098` |
+| 回读校验 | `verify_flash` **OK(digest matched)** |
+| 恢复 | `write_flash 0x0` 16 MB,Hash verified,56.9 s |
+| 回滚启动 | **v1.9.1** 正常启动;PCF 0x20、SD 无卡、电池 4.20V,与备份前 boot log 一致 |
+| C3 备份 | `/home/myf/DSH/Dev/div-backups/c3-original-2026-12-05.bin`,**4,194,304 B**,sha256 `76dc167dc3df76a0788e4da1544ea82045597628cf7120546278c9c44dfcc331`;verify OK |
+| C3 恢复启动 | RF-Lab `build=9f958f8+dirty`,OLED ok、20 个码库、`net LAN OK 192.168.5.139` |
+| 恢复后回读 | DIV `verify_flash` **OK**;C3 `verify_flash` **OK**(`verify-restored.txt` / `c3-verify-restored.txt`) |
+
+### 3.1.2 Flash / 分区 / PSRAM(R1-2)
+
+| 项 | 实测 |
+|---|---|
+| Flash | 16 MB(esptool `Detected flash size: 16MB`;probe `flash=16777216`) |
+| PSRAM | **无**(`psramFound=0`,`psram=0 B`) |
+| MAC | `80:45:6B:43:C1:E4` |
+| 芯片 | ESP32-S3(QFN56)rev0.2,2 核 |
+
+设备实际分区(与 docs/05 §1.2 的 4 MB 表**不同**):
+
+| 分区 | 偏移 | 大小 |
+|---|---:|---:|
+| nvs | 0x009000 | 20 KB |
+| otadata | 0x00E000 | 8 KB |
+| app0 | 0x010000 | **3264 KB(0x330000)** |
+| app1 | 0x340000 | **3264 KB(0x330000)** |
+| spiffs | 0x670000 | **1536 KB(0x180000)** |
+| coredump | 0x7F0000 | 64 KB |
+
+这是标准 8 MB Arduino 布局,16 MB 只用了前 8 MB。R2 的 `partitions-div.csv`(4 MB 表)
+与此不同,**重分区/R2 烧写前必须先定表**。
+
+### 3.1.3 I²C / PCF(R1-3、R1-4 部分)
+
+- `SDA=8 / SCL=9`:发现 **0x20(PCF8574)** 与 **0x75(IP5306)**;
+- 0/1、5/6、4/5、1/2、2/3、15/16、47/48:无其他设备;
+- **没有 0x55**;文档里的“0x55 疑似 EEPROM”在本机不成立,实际是 **0x75 电源管理**;
+- PCF 自检:写 `0x00` 读 `0x00`、写 `0xFF` 读 `0xFF` → 总线/芯片正常;
+- 两轮按键监视(300 s + 120 s)原始值恒 `0xFF`,**无任何位变化**(300 s 轮次日志被后续 120 s 轮次覆盖,结论相同;`pcf.txt` 保留 120 s + `pcftest`);用户暂不在设备旁,
+  尚不能区分“没有物理键/touch-only”与“按键未接/坏”。**待补**:用户确认按键存在后复测。
+
+### 3.1.4 CC1101(R1-7)
+
+- SRES 成功;PARTNUM `0x00`、**VERSION `0x14`**、MARC `0x01`;
+- 写 433.92 MHz 后 FREQ 回读 `10 B0 71` → **433.920 MHz**;
+- SRX 后 MARC `0x0D`、RSSI raw `-45` → **-96.5 dBm**;
+- **风险记录**:上游 SmartRC 的 `SpiReadStatus/SpiWriteReg` 用 `while(digitalRead(MISO))`
+  死等,首次探针在 CC1101 命令上直接挂死;R1 探针已改为带 20 ms 超时的裸 SPI。
+  桥接/主固件不能直接沿用这个阻塞实现。
+
+### 3.1.5 NRF24(R1-8)
+
+| 路 | CE/CSN | 结果 |
+|---|---|---|
+| #1 | 15/4 | **FAIL**:16 MHz 与 4 MHz 均 `begin=0` / `isChipConnected=0`;疑似模块未插/坏 |
+| #2 | 47/48 | PASS:`isChipConnected=1`,CONFIG/STATUS 可读,nRF24L01+ |
+| #3 | 14/21 | PASS:同上;与 IR TX14 / RX21 互斥 |
+
+**待补**:#1 实物是否在位;若在位再查焊接/CS。
+
+### 3.1.6 电池(R1-9 部分)
+
+- GPIO2:`raw=777, mv=674`;上游 V2 的 `BATTERY_ADC_PIN` 默认 **-1**(没有 ADC);
+- 原固件通过 **IP5306 0x75** 报 4.20 V / Charging YES / 未充满;
+- 探针读 IP5306 0x70..0x7F:`0x70=0x99,0x71=0x70,0x72=0x61,0x73=0xF6,0x78=0x00,
+  0x79=0xC8,0x7A=0x00…`;具体电压换算待 datasheet/万用表对照;
+- **结论:docs/05 的“电池 ADC 2 / 蜂鸣器共用 GPIO2”在本机不成立**,电池遥测走 IP5306。
+- **待补**:万用表实测电芯电压;确认是否装电池(当前 USB 供电,Charging YES)。
+
+### 3.1.7 SD(R1-6)
+
+- CD38=1、`SD.begin=0`,未挂载;用户尚未插卡。**待补**:插 FAT32 microSD 后重测挂载/读写/热插拔。
+
+### 3.1.8 BLE / WiFi(R1-12)— C3 互测 **PASS**
+
+用另一台 ESP32-C3(USB `/dev/ttyACM0`,4 MB,原 RF-Lab 固件)做 BLE central + WiFi STA,
+DIV 烧探针并跑 `wifi` + `ble`;两台都先整片备份,测完各自恢复。
+
+| 项 | 实测 |
+|---|---|
+| C3 识别 | ESP32-C3 QFN32 rev0.4,4 MB embedded,USB-Serial/JTAG,MAC `50:78:7d:62:1b:58` |
+| C3 备份/恢复 | 4 MB sha256 `76dc167d…c331`;恢复后 `build=9f958f8+dirty`、OLED/20 码库/LAN 均正常 |
+| BLE 发现 | C3 找到 `DIV-R1`(BLE MAC `80:45:6b:43:c1:e5`),RSSI **-58 / -60 dBm** |
+| 连接 + MTU | 连接成功;client 侧 `getMTU()` = **247** |
+| 服务器侧 MTU 打印 | DIV `onConnect` 里 `getPeerMTU()` 打印 **23** — 这是 MTU exchange 前的默认值,不是最终值;R6 的服务器代码要用 `onMTUChange`/交换后读取 |
+| 正确 PIN | `write "1234"` → notify `OK`,连接保持 |
+| 5 次错误 PIN | `wrong_pin=1..5`;第 5 次 C3 `write=0`,DIV `conn=0`,对端确认断开 → **策略可做(应用层)** |
+| WiFi AP + BLE 共存 | C3 `coexist: wifi=3 ip=192.168.4.2 rssi=-50` 时 BLE 仍连接;DIV AP `192.168.4.1`、DIV BLE conn heap 203,296 |
+| C3 heap | 连接期间 157,548;断开后 157,256 |
+
+原始日志:`c3-ble-test2.txt`、`div-ble-test2.txt`;C3 备份/恢复见 `c3-*.txt`、`restore-both.txt`。
+
+DIV 原固件对照:BLE init 176,184 → 127,968。
+
+### 3.1.9 基线(R1-13 部分)
+
+- 探针 `ready_ms=911`,空 heap ≈309,700;
+- 原固件 banner 在 1 s 内出现,完整 boot log 见 `boot-original.txt`;
+- 原固件启动时 PCF 打印 Button 0–2 Pressed、3–7 Released(读数不代表物理按键)。
+
+### 3.1.10 探针与原始日志
+
+- 独立工程 `firmware-div/probe/`(不并入 `env:div`,不碰 `src/`);
+- `firmware.bin` **1,082,416 B**,sha256 `c8988d0dc099007c20f31b9684bd0f673fc5f94367bfa29aadbdbb3a85f3482c`;
+- 烧写:app0 `0x10000` + 擦 otadata `0xE000`(不动 bootloader/分区表);已恢复原片;
+- 日志目录:`docs/evidence/2026-12-05-div-v2/`(`flash_id.txt`、`boot-original.txt`、
+  `read_flash_16mb.txt`、`verify_flash_16mb.txt`、`restore_16mb.txt`、`boot-restored.txt`、
+  `probe-batch1/2.txt`、`pcf.txt`、`ble-wifi-partial.txt`、`boot-probe.txt`、`flash_probe.txt`)。
+
+### 3.1.11 RF 收发互测(C3 YS-RF34DL ↔ DIV CC1101)— **PASS**
+
+用 C3 的 RF-Lab 原固件(YS-RF34DL,433M 码库)与 DIV 探针的 CC1101 OOK 裸收/发做闭环。
+C3 码库 `LIST` 显示 **20 条全是 433M**;取 `SEND 1`(`5555034B`)作测试码。
+DIV 探针新增 `cc1101rx` / `cc1101replay` / `cc1101rxreplay`(GDO0=GPIO6,ASK/OOK 异步模式)。
+
+| 方向 | 实测 |
+|---|---|
+| C3 TX | `SEND 1` → `ACK 0xF0`、`OK send id=1 band=433M code=5555034B (0xF0, 813/862ms)` |
+| DIV RX | `cc1101rx 8` 抓到 **748 个边沿**;两种脉宽 **HIGH 380us / LOW 1013us**(另 HIGH 1014us / LOW 382us);初始空闲 LOW 2.5s |
+| DIV TX | `cc1101rxreplay 8` 抓完立即回放 **748 edges** |
+| C3 RX | 回放后 C3 打印 **`RX id=1 band=433M code=55550345`** |
+| 结论 | **C3→DIV 接收、DIV→C3 接收都成立**;双向射频链路可用 |
+
+**注意:** 回读码最后一字节 `0x4B → 0x45`,前 3 字节 `55 55 03` 一致。差异在 osc/帧尾字段,
+说明“原始回放”在脉宽/帧尾上有轻微差别;R6 的控制面应按“收到有效帧”而不是“逐字节相等”断言,
+或在重放后做标准码归一化。
+
+原始日志:`c3-list.txt`、`c3-send1.txt`、`div-ook-rx.txt`、`div-ook-rxreplay2.txt`、
+`c3-ook-rx2.txt`;DIV 测完已恢复 v1.9.1(`boot-div-after-rf.txt`),C3 未改动。
+
+### 3.1.12 2.4GHz 能力(C3 WiFi/BLE 监听 + DIV NRF24 对测)
+
+**边界先写清:** ESP32-C3 的 2.4GHz 是 WiFi/BLE 基带,**没有可导出 IQ 的宽带 SDR**;
+它能做 WiFi promiscuous 计数/解析、BLE 扫描/连接,但**不能解 NRF24 的 GFSK 包**。
+所以 NRF24 只用 DIV 自己的 #2/#3 做对测,C3 负责 DIV S3 的 WiFi/BLE 2.4GHz 监听。
+
+#### C3 监听 DIV 的 ESP32-S3 2.4GHz
+
+C3 独立工程 `firmware-div/probe-c3-24g/`(`env:c3sniff`):WiFi promiscuous(channel 1)
++ BLE 扫描。DIV 探针同时开 `wifi` AP 与 `ble` 广播。
+
+| 项 | 实测 |
+|---|---|
+| C3 WiFi 监听 | 20s:total 636、mgmt 531、data 105、**beacon 506(~10/s)** |
+| DIV AP | SSID **DIV-R1**,BSSID `82:45:6b:43:c1:e4`,RSSI **-50 dBm** |
+| DIV BLE | `80:45:6b:43:c1:e5`,RSSI **-58 dBm** |
+| C3 heap | 158,944 |
+| 结论 | DIV 的 S3 WiFi/BLE **2.4GHz 发射成立**;C3 可做 WiFi/BLE 监听,但不是 NRF24 接收机 |
+
+#### DIV NRF24 #2 ↔ #3 对测(#1 不参与)
+
+同一块 shield 上 #2(CE47/CSN48)与 #3(CE14/CSN21),channel 76,1Mbps,自动 ACK,
+`nrfpair` 双向各 50/100 包:
+
+| 方向 | PA_MIN | PA_MAX |
+|---|---|---|
+| #2→#3 | **33/100**(两轮一致) | `sent=0, recv=5`(包被 #3 收到但 ACK 回不到 #2) |
+| #3→#2 | **100/100** | **50/50** |
+
+**判读:**
+
+- #3 的 TX/RX 都正常(#3→#2 100/100);
+- #2 的 RX 正常(#3→#2 100/100),但 **#2→#3 只有 ~33%**,PA_MAX 反而 ACK 失败;
+- 两模块天线距离只有几厘米,PA_MAX 可能把 #3 前端/ACK 压饱和;但 PA_MIN 下 33% 仍偏低,
+  更像 **#2 模块 TX/PA 或天线问题**,不是纯测试设置;
+- **#1(15/4)仍完全失败**(16/4MHz `begin=0`),需要换模块/换位复测才能区分“模块坏”还是“座子坏”。
+
+**结论:DIV 2.4GHz 能力“部分通过”** — S3 WiFi/BLE 发射已验证;NRF24 #3 链路可用,
+#2 TX 边缘,#1 不可用。C3 不能替代 NRF24 接收机;要定位 #2 需物理换位或加衰减器。
+
+原始日志:`c3-24g-monitor.txt`、`div-wifi-ble-for-c3.txt`、`div-nrf24-pair.txt`、
+`div-nrf24-pair2.txt`、`div-nrf24-pair-pamax.txt`;两台设备测完均已恢复并 verify OK
+(`restore-both-24g.txt`、`boot-both-after-24g.txt`)。
+
+## 4. Unverified
+
+1. 上游镜像在本板能否启动(`原功能启动`);boot log/分区/PSRAM 实值。
+2. R1-1…R1-13 全部;尤其 PCF 地址/引脚、0x55 设备、触摸校准、三路 NRF、CC1101 VERSION。
+3. 16 MB 重分区与从上游 4 MB 表迁移的可行性(未做)。
+4. 双槽 OTA/回滚(DIV 自带 `Update.h` 的 SD 升级;RF-Lab 的 token/HTTP 方案未接)。
+5. BLE 基线(NimBLE 广播/连接、MTU 247、WiFi AP 共存、5 次错误 PIN)。
+6. 许可冲突未解决(见 §5),公开分发前必须处理。
+
+## 5. GO / NO-GO
+
+| 判定 | 结论 |
+|---|---|
+| **R1 体检** | **NO-GO / BLOCKED**:无硬件,矩阵空白,原固件未备份。**不能开始桥接/TFT 外壳。** |
+| **R2 构建基线** | **GO(仅 Build)**:clean 可复现、sha 固定、镜像放得下 1,966,080 B 槽;但「原功能启动」未验,R2 gate 未闭合。 |
+| **公开 Release** | **NO-GO**:RF24(GPL-2.0-only)与 arduinoFFT(GPL-3.0)许可不兼容,见 `firmware-div/THIRD_PARTY_NOTICES.md`。 |
+
+**下一步(顺序):** 接上 DIV V2 的 CP2102 USB → `/dev/ttyUSB0` 出现 → R1-1 整片 16 MB 备份
++ sha256 → 回滚验证 → 再跑 §13 矩阵。备份前不烧写。
+
+### 4.1 仍未验证(2026-12-05 13:50 更新)
+
+1. **R1-4 按键**:PCF 总线自检通过,但两轮监视恒 `0xFF`;需用户确认是否有物理键,再决定 touch-only。
+2. **R1-5 触摸**:四角+中心 raw 范围/死区/漂移、`settings.json` 原值 — 未做。
+3. **R1-6 SD**:插卡后的挂载/读写/热插拔 — 未做(当前无卡)。
+4. **R1-8 NRF #1**:CE15/CSN4 未响应;需确认模块是否在位,再定“坏/未插”。
+5. **R1-9 电池**:IP5306 原始寄存器已读,电压换算与万用表对照、充/拔电行为 — 未做。
+6. **R1-10 IR**:已知遥控器接收 + 手机摄像头看 TX — 未做。
+7. **R1-11 WS2812**:三色目视 — 未做。
+8. **R1-12 BLE**:已用 C3 互测 **PASS**(MTU 247 / 5 次错 PIN 断开 / AP 共存);手机侧未测,但协议侧已覆盖。
+9. 16 MB 重分区、从实际 8 MB 表迁移、R2 `env:div` 在本机启动 — 未做。
+10. 双槽 OTA/回滚(DIV 自带 SD 升级;RF-Lab token/HTTP 方案)— 未接。
+11. 许可冲突(RF24 GPL-2.0-only × arduinoFFT GPL-3.0)— 未解决。
+
+### 5.1 更新后的判定(2026-12-05 13:50)
+
+| 判定 | 结论 |
+|---|---|
+| **R1 体检** | **NO-GO(部分通过,更接近完成)**:R1-1/2/3/7/8(#2/#3)/**12(完整 PASS)**/13(部分)有实测;按键、触摸、SD、IR、WS2812、电池万用表仍待补;NRF #1 失败未定性。**继续不写桥接/TFT 外壳。** |
+| **R2 构建基线** | **GO(仅 Build)**:已对齐设备 8 MB 表,clean build 1,802,961/3,342,336=**53.9%**,余 1,539,375 B;sha256 不变。烧写仍需 R1 gate。 |
+| **公开 Release** | **NO-GO 不变**:RF24(GPL-2.0-only)与 arduinoFFT(GPL-3.0)许可不兼容。 |
+
+**下一步(顺序):** 用户回到设备旁 → R1-4 按键复测(或确认 touch-only)→ R1-5 触摸 →
+R1-6 SD → R1-10 IR/R1-11 WS2812 → R1-12 BLE 手机 → R1-9 万用表 → 确认 NRF #1 实物 →
+再评估 R2 分区/烧写。原固件已恢复,备份与回滚路径可用。

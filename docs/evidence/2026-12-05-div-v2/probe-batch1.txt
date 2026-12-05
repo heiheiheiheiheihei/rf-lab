@@ -1,0 +1,28 @@
+
+===== id =====
+> id
+chip=ESP32-S3 rev=0 cores=2
+flash=16777216 bytes  psram=0 bytes  psramFound=0
+sdk=v4.4.7-dirty
+mac=80:45:6B:43:C1:E4
+boot_ms=11799  free_heap=309940  min_free=304744
+
+===== i2c =====
+> i2c
+I2C scan (skip 19/20 USB, 43/44 UART0):
+  I2C  sda=8 scl=9 addr=0x20
+  I2C  sda=8 scl=9 addr=0x75
+
+===== cc1101 =====
+
+===== nrf 1 =====
+
+===== nrf 2 =====
+
+===== nrf 3 =====
+
+===== batt =====
+
+===== sd =====
+
+===== heap =====

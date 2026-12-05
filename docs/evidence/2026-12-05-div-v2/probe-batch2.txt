@@ -1,0 +1,125 @@
+
+===== id =====
+> id
+chip=ESP32-S3 rev=0 cores=2
+flash=16777216 bytes  psram=0 bytes  psramFound=0
+sdk=v4.4.7-dirty
+mac=80:45:6B:43:C1:E4
+boot_ms=7934  free_heap=310020  min_free=304824
+
+===== cc1101 =====
+> cc1101
+CC1101 strobe=1 part=0x00 ver=0x14 marc=0x01 miso_timeout=0
+CC1101 FREQ regs=10 B0 71 -> 433.920 MHz
+CC1101 RX marc=0x0D rssi_raw=-45 -> -96.5 dBm
+
+===== nrf 1 =====
+> nrf 1
+NRF1 ce=15 csn=4 begin=0 connected=0 channel=0 rate=0
+
+===== nrf 2 =====
+> nrf 2
+NRF2 ce=47 csn=48 begin=1 connected=1 channel=76 rate=0
+SPI Frequency		= 16 Mhz
+Channel			= 76 (~ 2476 MHz)
+Model			= nRF24L01+
+RF Data Rate		= 1 MBPS
+RF Power Amplifier	= PA_MAX
+RF Low Noise Amplifier	= Enabled
+CRC Length		= 16 bits
+Address Length		= 5 bytes
+Static Payload Length	= 32 bytes
+Auto Retry Delay	= 1500 microseconds
+Auto Retry Attempts	= 15 maximum
+Packets lost on
+    current channel	= 0
+Retry attempts made for
+    last transmission	= 0
+Multicast		= Disabled
+Custom ACK Payload	= Disabled
+Dynamic Payloads	= Disabled
+Auto Acknowledgment	= Enabled
+Primary Mode		= TX
+TX address		= 0xe7e7e7e7e7
+pipe 0 ( open ) bound	= 0xe7e7e7e7e7
+pipe 1 ( open ) bound	= 0xc2c2c2c2c2
+pipe 2 (closed) bound	= 0xc3
+pipe 3 (closed) bound	= 0xc4
+pipe 4 (closed) bound	= 0xc5
+pipe 5 (closed) bound	= 0xc6
+
+===== nrf 3 =====
+> nrf 3
+NRF3 ce=14 csn=21 begin=1 connected=1 channel=76 rate=0
+SPI Frequency		= 16 Mhz
+Channel			= 76 (~ 2476 MHz)
+Model			= nRF24L01+
+RF Data Rate		= 1 MBPS
+RF Power Amplifier	= PA_MAX
+RF Low Noise Amplifier	= Enabled
+CRC Length		= 16 bits
+Address Length		= 5 bytes
+Static Payload Length	= 32 bytes
+Auto Retry Delay	= 1500 microseconds
+Auto Retry Attempts	= 15 maximum
+Packets lost on
+    current channel	= 0
+Retry attempts made for
+    last transmission	= 0
+Multicast		= Disabled
+Custom ACK Payload	= Disabled
+Dynamic Payloads	= Disabled
+Auto Acknowledgment	= Enabled
+Primary Mode		= TX
+TX address		= 0xe7e7e7e7e7
+pipe 0 ( open ) bound	= 0xe7e7e7e7e7
+pipe 1 ( open ) bound	= 0xc2c2c2c2c2
+pipe 2 (closed) bound	= 0xc3
+pipe 3 (closed) bound	= 0xc4
+pipe 4 (closed) bound	= 0xc5
+pipe 5 (closed) bound	= 0xc6
+
+===== batt =====
+> batt
+BATT gpio2 raw=777 mv=674
+
+===== sd =====
+> sd
+SD CD(GPIO38)=1
+SD.begin=0 cardType=0 cardSize=0 sectorCount=0
+
+===== heap =====
+> heap
+heap free=309456 min=276916 maxblock=278516 psram=0
+
+===== nrf 1 =====
+> nrf 1
+NRF1 retry@4MHz begin=0 connected=0
+NRF1 ce=15 csn=4 begin=0 connected=0 channel=0 rate=0
+
+===== ip5306 =====
+> ip5306
+IP5306 reg0x70=0x99
+IP5306 reg0x71=0x70
+IP5306 reg0x72=0x61
+IP5306 reg0x73=0xF6
+IP5306 reg0x74=0x00
+IP5306 reg0x75=0x00
+IP5306 reg0x76=0x00
+IP5306 reg0x77=0x80
+IP5306 reg0x78=0x00
+IP5306 reg0x79=0xC8
+IP5306 reg0x7A=0x00
+IP5306 reg0x7B=0x06
+IP5306 reg0x7C=0x23
+IP5306 reg0x7D=0x00
+IP5306 reg0x7E=0x0A
+IP5306 reg0x7F=0x00
+
+===== id =====
+> id
+chip=ESP32-S3 rev=0 cores=2
+flash=16777216 bytes  psram=0 bytes  psramFound=0
+sdk=v4.4.7-dirty
+mac=80:45:6B:43:C1:E4
+boot_ms=10785  free_heap=309692  min_free=303812

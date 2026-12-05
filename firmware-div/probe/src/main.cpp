@@ -1,0 +1,830 @@
+// RF-Lab · ESP32-DIV V2.0 R1 探针
+// 仅用于 R1 体检:通过 CP2102/UART0 115200 逐项量硬件,不做 UI/桥接。
+// 不依赖上游 src/;引脚与 docs/05 §1.4/§1.5 的 V2 定义一致。
+#include <Arduino.h>
+#include <esp_system.h>
+#include <Wire.h>
+#include <SPI.h>
+#include <SD.h>
+#include <WiFi.h>
+#include <TFT_eSPI.h>
+#include <RF24.h>
+#include <IRremoteESP8266.h>
+#include <IRrecv.h>
+#include <IRsend.h>
+#include <IRutils.h>
+#include <NimBLEDevice.h>
+
+// ── V2.0 pins(与上游 shared.h 一致)────────────────────────────────
+static const int PIN_TFT_BL   = 7;
+static const int PIN_SD_CS    = 10;
+static const int PIN_SD_CD    = 38;
+static const int PIN_CC_SCK   = 12;
+static const int PIN_CC_MISO  = 13;
+static const int PIN_CC_MOSI  = 11;
+static const int PIN_CC_CS    = 5;
+static const int PIN_CC_GDO0  = 6;
+static const int PIN_IR_RX    = 21;
+static const int PIN_IR_TX    = 14;
+static const int PIN_LED      = 1;
+static const int PIN_BATT     = 2;
+static const int PIN_TOUCH_CS = 18;
+
+static TFT_eSPI tft;
+static bool s_tftReady = false;
+
+// PCF8574 V2 key bits(shared.h):UP=7 DOWN=5 LEFT=3 RIGHT=4 SELECT=6
+static const char* pcfBitName(int b) {
+  switch (b) {
+    case 3: return "LEFT";
+    case 4: return "RIGHT";
+    case 5: return "DOWN";
+    case 6: return "SELECT";
+    case 7: return "UP";
+    default: return "-";
+  }
+}
+
+static void showMsg(const char* msg) {
+  Serial.printf("[tft] %s\n", msg);
+  if (!s_tftReady) return;
+  tft.fillRect(0, 0, 320, 36, TFT_BLACK);
+  tft.setCursor(4, 4);
+  tft.setTextColor(TFT_WHITE, TFT_BLACK);
+  tft.setTextSize(2);
+  tft.print(msg);
+}
+
+static void tftInit() {
+  if (s_tftReady) return;
+  pinMode(PIN_TFT_BL, OUTPUT);
+  digitalWrite(PIN_TFT_BL, HIGH);
+  tft.init();
+  tft.setRotation(2);
+  tft.fillScreen(TFT_BLACK);
+  tft.setTextColor(TFT_WHITE, TFT_BLACK);
+  s_tftReady = true;
+  Serial.println("[tft] init ok");
+}
+
+static void printHelp() {
+  Serial.println("commands:");
+  Serial.println("  id                 chip/flash/psram/mac/heap");
+  Serial.println("  i2c                scan candidate pin pairs 0x08..0x77");
+  Serial.println("  pcf [sec]          PCF8574 monitor (default 60s)");
+  Serial.println("  pcftest            PCF8574 write 00/FF readback self-test");
+  Serial.println("  touch              guided raw touch capture (TL/TR/BR/BL/C)");
+  Serial.println("  sd | sdhot         SD mount/list/rw | card-detect monitor");
+  Serial.println("  cc1101             PARTNUM/VERSION/FREQ/RSSI");
+  Serial.println("  cc1101rx [sec]     OOK raw RX on GDO0(GPIO6), capture edges");
+  Serial.println("  cc1101replay       replay last captured edges via OOK TX");
+  Serial.println("  cc1101rxreplay [s] capture then immediately replay (C3 mutual test)");
+  Serial.println("  nrf 1|2|3          RF24 CONFIG/STATUS");
+  Serial.println("  nrfpair [n]        #2<->#3 2.4GHz TX/RX loop (default 50)");
+  Serial.println("  batt               ADC mV/raw on GPIO2 (not battery divider on V2)");
+  Serial.println("  ip5306             read IP5306 0x75 regs 0x70..0x7F");
+  Serial.println("  irrx [sec]         IR receive/decode (GPIO21)");
+  Serial.println("  irtx               IR NEC test TX (GPIO14)");
+  Serial.println("  led r g b          WS2812 (GPIO1)");
+  Serial.println("  beep [ms]          buzzer (GPIO2, shares with ADC)");
+  Serial.println("  wifi [ssid pass]   start AP (default DIV-R1/r1test1234)");
+  Serial.println("  ble                BLE adv/GATT + MTU + 5-wrong-PIN test");
+  Serial.println("  heap               free heap / psram");
+}
+
+static void cmdId() {
+  Serial.printf("chip=%s rev=%d cores=%d\n", ESP.getChipModel(), ESP.getChipRevision(),
+                ESP.getChipCores());
+  Serial.printf("flash=%u bytes  psram=%u bytes  psramFound=%d\n",
+                (unsigned)ESP.getFlashChipSize(), (unsigned)ESP.getPsramSize(),
+                (int)psramFound());
+  Serial.printf("sdk=%s\n", ESP.getSdkVersion());
+  Serial.printf("mac=%s\n", WiFi.macAddress().c_str());
+  Serial.printf("boot_ms=%lu  free_heap=%u  min_free=%u\n", (unsigned long)millis(),
+                (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getMinFreeHeap());
+}
+
+static bool i2cProbePair(uint8_t sda, uint8_t scl, bool* pcf, bool* eep) {
+  Wire.begin(sda, scl);
+  Wire.setClock(100000);
+  delay(20);
+  for (uint8_t a = 0x08; a <= 0x77; ++a) {
+    Wire.beginTransmission(a);
+    if (Wire.endTransmission() == 0) {
+      Serial.printf("  I2C  sda=%u scl=%u addr=0x%02X\n", sda, scl, a);
+      if (a >= 0x20 && a <= 0x27) *pcf = true;
+      if (a == 0x55) *eep = true;
+    }
+  }
+  Wire.end();
+  pinMode(sda, INPUT_PULLUP);
+  pinMode(scl, INPUT_PULLUP);
+  return true;
+}
+
+static void cmdI2c() {
+  static const uint8_t pairs[][2] = {
+      {8, 9}, {0, 1}, {5, 6}, {4, 5}, {1, 2}, {2, 3}, {15, 16}, {47, 48}};
+  bool pcf = false, eep = false;
+  Serial.println("I2C scan (skip 19/20 USB, 43/44 UART0):");
+  for (auto& p : pairs) i2cProbePair(p[0], p[1], &pcf, &eep);
+  Serial.printf("I2C summary: pcf(0x20-0x27)=%d 0x55=%d\n", (int)pcf, (int)eep);
+}
+
+static bool pcfFind(uint8_t* sda, uint8_t* scl, uint8_t* addr) {
+  static const uint8_t pairs[][2] = {
+      {8, 9}, {0, 1}, {5, 6}, {4, 5}, {1, 2}, {2, 3}, {15, 16}, {47, 48}};
+  for (auto& p : pairs) {
+    Wire.begin(p[0], p[1]);
+    Wire.setClock(100000);
+    delay(20);
+    for (uint8_t a = 0x20; a <= 0x27; ++a) {
+      Wire.beginTransmission(a);
+      if (Wire.endTransmission() == 0) {
+        *sda = p[0];
+        *scl = p[1];
+        *addr = a;
+        Wire.end();
+        return true;
+      }
+    }
+    Wire.end();
+  }
+  return false;
+}
+
+static void cmdPcfTest() {
+  Wire.begin(8, 9);
+  Wire.setClock(100000);
+  auto wr = [](uint8_t v) {
+    Wire.beginTransmission(0x20); Wire.write(v); return Wire.endTransmission();
+  };
+  auto rd = []() -> int {
+    Wire.requestFrom((uint8_t)0x20, (uint8_t)1);
+    return Wire.available() ? Wire.read() : -1;
+  };
+  int e1 = wr(0x00); delay(5); int r0 = rd();
+  int e2 = wr(0xFF); delay(5); int r1 = rd();
+  Serial.printf("PCF self-test: write00=%d read=0x%02X  writeFF=%d read=0x%02X\n", e1, r0, e2, r1);
+  Wire.end();
+}
+
+static void cmdPcf(uint32_t sec) {
+  uint8_t sda = 0, scl = 0, addr = 0;
+  if (!pcfFind(&sda, &scl, &addr)) {
+    Serial.println("PCF: not found on 0x20-0x27 (touch-only?)");
+    return;
+  }
+  Serial.printf("PCF: sda=%u scl=%u addr=0x%02X\n", sda, scl, addr);
+  Wire.begin(sda, scl);
+  Wire.setClock(100000);
+  Wire.beginTransmission(addr);
+  Wire.write(0xFF);
+  Wire.endTransmission();
+  uint8_t prev = 0xFF;
+  int presses[8] = {0};
+  unsigned long t0 = millis();
+  unsigned long lastRaw = 0;
+  while (millis() - t0 < sec * 1000UL) {
+    Wire.requestFrom(addr, (uint8_t)1);
+    if (!Wire.available()) { delay(5); continue; }
+    uint8_t b = Wire.read();
+    if (millis() - lastRaw > 500) {
+      Serial.printf("PCF raw=0x%02X t=%lu\n", b, (unsigned long)(millis() - t0));
+      lastRaw = millis();
+    }
+    if (b != prev) {
+      Serial.printf("PCF t=%lu raw=0x%02X", (unsigned long)(millis() - t0), b);
+      for (int i = 0; i < 8; ++i) {
+        bool now = (b >> i) & 1;
+        bool was = (prev >> i) & 1;
+        if (was && !now) {
+          presses[i]++;
+          Serial.printf(" [%d:%s PRESS]", i, pcfBitName(i));
+        } else if (!was && now) {
+          Serial.printf(" [%d:%s release]", i, pcfBitName(i));
+        }
+      }
+      Serial.println();
+      prev = b;
+    }
+    delay(10);
+  }
+  Serial.println("PCF counts (falling edge):");
+  for (int i = 0; i < 8; ++i)
+    if (presses[i]) Serial.printf("  bit%d %-6s = %d\n", i, pcfBitName(i), presses[i]);
+  Wire.end();
+}
+
+static void cmdTouch() {
+  tftInit();
+  const char* names[5] = {"TOP-LEFT", "TOP-RIGHT", "BOTTOM-RIGHT", "BOTTOM-LEFT", "CENTER"};
+  uint16_t allMinX = 4095, allMaxX = 0, allMinY = 4095, allMaxY = 0;
+  for (int ph = 0; ph < 5; ++ph) {
+    char msg[48];
+    snprintf(msg, sizeof(msg), "TOUCH %s", names[ph]);
+    showMsg(msg);
+    Serial.printf("TOUCH: touch %s (waiting for z>300)\n", names[ph]);
+    unsigned long wait0 = millis();
+    while (millis() - wait0 < 30000) {
+      if (tft.getTouchRawZ() > 300) break;
+      delay(10);
+    }
+    uint16_t mnx = 4095, mxx = 0, mny = 4095, mxy = 0;
+    int n = 0;
+    unsigned long t0 = millis();
+    while (millis() - t0 < 1500) {
+      uint16_t z = tft.getTouchRawZ();
+      if (z > 250) {
+        uint16_t x = 0, y = 0;
+        tft.getTouchRaw(&x, &y);
+        mnx = min(mnx, x); mxx = max(mxx, x);
+        mny = min(mny, y); mxy = max(mxy, y);
+        n++;
+      }
+      delay(10);
+    }
+    if (n == 0) {
+      Serial.printf("TOUCH %s: no samples (timeout)\n", names[ph]);
+      continue;
+    }
+    allMinX = min(allMinX, mnx); allMaxX = max(allMaxX, mxx);
+    allMinY = min(allMinY, mny); allMaxY = max(allMaxY, mxy);
+    Serial.printf("TOUCH %s: n=%d raw_x=%u..%u raw_y=%u..%u\n", names[ph], n, mnx, mxx, mny, mxy);
+    unsigned long rel0 = millis();
+    while (millis() - rel0 < 3000 && tft.getTouchRawZ() > 150) delay(10);
+  }
+  Serial.printf("TOUCH summary: raw_x=%u..%u raw_y=%u..%u (span %u/%u)\n", allMinX, allMaxX,
+                allMinY, allMaxY, allMaxX - allMinX, allMaxY - allMinY);
+  showMsg("TOUCH done");
+}
+
+static void cmdSd() {
+  pinMode(PIN_SD_CD, INPUT_PULLUP);
+  Serial.printf("SD CD(GPIO38)=%d\n", digitalRead(PIN_SD_CD));
+  SPI.begin(PIN_CC_SCK, PIN_CC_MISO, PIN_CC_MOSI, PIN_SD_CS);
+  bool ok = SD.begin(PIN_SD_CS, SPI, 4000000);
+  Serial.printf("SD.begin=%d cardType=%d cardSize=%llu sectorCount=%lu\n", (int)ok,
+                (int)SD.cardType(), (unsigned long long)SD.cardSize(),
+                (unsigned long)SD.numSectors());
+  if (!ok) { SPI.end(); return; }
+  File root = SD.open("/");
+  int listed = 0;
+  if (root) {
+    for (File f = root.openNextFile(); f && listed < 20; f = root.openNextFile()) {
+      Serial.printf("  %s %s %u\n", f.isDirectory() ? "DIR " : "FILE", f.name(),
+                    (unsigned)f.size());
+      listed++;
+    }
+    root.close();
+  }
+  File sj = SD.open("/settings.json");
+  if (sj) {
+    Serial.println("settings.json:");
+    char buf[257];
+    size_t n;
+    int total = 0;
+    while ((n = sj.readBytes(buf, sizeof(buf) - 1)) > 0 && total < 2048) {
+      buf[n] = 0;
+      Serial.write((const uint8_t*)buf, n);
+      total += n;
+    }
+    Serial.println();
+    sj.close();
+  }
+  File w = SD.open("/r1test.txt", FILE_WRITE);
+  if (w) {
+    w.printf("r1 %lu\n", (unsigned long)millis());
+    w.close();
+    File r = SD.open("/r1test.txt");
+    if (r) {
+      Serial.print("SD write/read: ");
+      while (r.available()) Serial.write(r.read());
+      r.close();
+    }
+  } else {
+    Serial.println("SD write failed");
+  }
+  SD.end();
+  SPI.end();
+}
+
+static void cmdSdHot() {
+  pinMode(PIN_SD_CD, INPUT_PULLUP);
+  int prev = digitalRead(PIN_SD_CD);
+  Serial.printf("SD hotplug monitor 30s: CD=%d (remove/insert card)\n", prev);
+  unsigned long t0 = millis();
+  while (millis() - t0 < 30000) {
+    int v = digitalRead(PIN_SD_CD);
+    if (v != prev) {
+      Serial.printf("SD CD %d -> %d at t=%lu\n", prev, v, (unsigned long)(millis() - t0));
+      prev = v;
+    }
+    delay(20);
+  }
+  Serial.println("SD hotplug monitor done");
+}
+
+static bool s_ccMisoTimeout = false;
+
+static bool cc1101WaitMiso(uint32_t ms) {
+  uint32_t t = millis();
+  while (digitalRead(PIN_CC_MISO)) {
+    if (millis() - t > ms) { s_ccMisoTimeout = true; return false; }
+  }
+  return true;
+}
+
+static bool cc1101Strobe(uint8_t cmd) {
+  s_ccMisoTimeout = false;
+  SPI.beginTransaction(SPISettings(1000000, MSBFIRST, SPI_MODE0));
+  digitalWrite(PIN_CC_CS, LOW);
+  bool ok = cc1101WaitMiso(20);
+  if (ok) SPI.transfer(cmd);
+  digitalWrite(PIN_CC_CS, HIGH);
+  SPI.endTransaction();
+  return ok;
+}
+
+static bool cc1101Write(uint8_t addr, uint8_t val) {
+  s_ccMisoTimeout = false;
+  SPI.beginTransaction(SPISettings(1000000, MSBFIRST, SPI_MODE0));
+  digitalWrite(PIN_CC_CS, LOW);
+  bool ok = cc1101WaitMiso(20);
+  if (ok) { SPI.transfer(addr & 0x3F); SPI.transfer(val); }
+  digitalWrite(PIN_CC_CS, HIGH);
+  SPI.endTransaction();
+  return ok;
+}
+
+static bool cc1101ReadRaw(uint8_t addr, uint8_t* out) {
+  s_ccMisoTimeout = false;
+  SPI.beginTransaction(SPISettings(1000000, MSBFIRST, SPI_MODE0));
+  digitalWrite(PIN_CC_CS, LOW);
+  bool ok = cc1101WaitMiso(20);
+  if (ok) { SPI.transfer(addr); *out = SPI.transfer(0); }
+  digitalWrite(PIN_CC_CS, HIGH);
+  SPI.endTransaction();
+  return ok;
+}
+
+static bool cc1101ReadStatus(uint8_t addr, uint8_t* out) { return cc1101ReadRaw(addr | 0xC0, out); }
+static bool cc1101ReadReg(uint8_t addr, uint8_t* out) { return cc1101ReadRaw(addr | 0x80, out); }
+
+static void cmdCc1101() {
+  // 不用 SmartRC 的 SpiReadStatus:它用 while(digitalRead(MISO)) 死等,
+  // 无 CC1101/MISO 不拉低时会把固件挂死。这里全部带 20ms 超时。
+  SPI.begin(PIN_CC_SCK, PIN_CC_MISO, PIN_CC_MOSI, PIN_CC_CS);
+  pinMode(PIN_CC_CS, OUTPUT);
+  digitalWrite(PIN_CC_CS, HIGH);
+  delay(20);
+  bool ok = cc1101Strobe(0x30);  // SRES
+  delay(30);
+  uint8_t part = 0xFF, ver = 0xFF, marc = 0xFF, rssi = 0xFF;
+  bool r1 = cc1101ReadStatus(0x30, &part);
+  bool r2 = cc1101ReadStatus(0x31, &ver);
+  cc1101ReadStatus(0x35, &marc);
+  Serial.printf("CC1101 strobe=%d part=0x%02X ver=0x%02X marc=0x%02X miso_timeout=%d\n",
+                (int)ok, part, ver, marc, (int)s_ccMisoTimeout);
+  if (!r1 || !r2) {
+    Serial.println("CC1101: no response (MISO not driven / no module / wrong pins)");
+    SPI.end();
+    return;
+  }
+  uint32_t f = (uint32_t)(433.92 * 65536.0 / 26.0) & 0xFFFFFF;
+  cc1101Write(0x0D, (f >> 16) & 0xFF);
+  cc1101Write(0x0E, (f >> 8) & 0xFF);
+  cc1101Write(0x0F, f & 0xFF);
+  uint8_t f2 = 0, f1 = 0, f0 = 0;
+  cc1101ReadReg(0x0D, &f2);
+  cc1101ReadReg(0x0E, &f1);
+  cc1101ReadReg(0x0F, &f0);
+  double mhz = (((uint32_t)f2 << 16) | ((uint32_t)f1 << 8) | f0) * 26.0 / 65536.0;
+  Serial.printf("CC1101 FREQ regs=%02X %02X %02X -> %.3f MHz\n", f2, f1, f0, mhz);
+  cc1101Strobe(0x34);  // SRX
+  delay(30);
+  cc1101ReadStatus(0x35, &marc);
+  cc1101ReadStatus(0x34, &rssi);
+  int8_t r = (int8_t)rssi;
+  double dbm = r / 2.0 - 74.0;
+  Serial.printf("CC1101 RX marc=0x%02X rssi_raw=%d -> %.1f dBm\n", marc, (int)r, dbm);
+  cc1101Strobe(0x36);  // SIDLE
+  SPI.end();
+}
+
+// ── CC1101 OOK raw RX/TX (for C3 mutual test) ─────────────────────────
+static uint32_t s_edgeUs[4096];
+static uint8_t s_edgeLevel[4096];
+static int s_edgeCount = 0;
+
+static bool cc1101WriteBurst(uint8_t addr, const uint8_t* data, int n) {
+  s_ccMisoTimeout = false;
+  SPI.beginTransaction(SPISettings(1000000, MSBFIRST, SPI_MODE0));
+  digitalWrite(PIN_CC_CS, LOW);
+  bool ok = cc1101WaitMiso(20);
+  if (ok) {
+    SPI.transfer(addr | 0x40);
+    for (int i = 0; i < n; ++i) SPI.transfer(data[i]);
+  }
+  digitalWrite(PIN_CC_CS, HIGH);
+  SPI.endTransaction();
+  return ok;
+}
+
+static void cc1101OokConfig(bool tx) {
+  SPI.begin(PIN_CC_SCK, PIN_CC_MISO, PIN_CC_MOSI, PIN_CC_CS);
+  pinMode(PIN_CC_CS, OUTPUT);
+  digitalWrite(PIN_CC_CS, HIGH);
+  delay(10);
+  cc1101Strobe(0x30);  // SRES
+  delay(20);
+
+  static const uint8_t regs[][2] = {
+      {0x0B, 0x06}, {0x13, 0x02}, {0x14, 0xF8}, {0x0A, 0x00},
+      {0x15, 0x47}, {0x21, 0x56}, {0x18, 0x18}, {0x19, 0x16},
+      {0x1A, 0x1C}, {0x1B, 0xC7}, {0x1C, 0x00}, {0x1D, 0xB2},
+      {0x23, 0xE9}, {0x24, 0x2A}, {0x25, 0x00}, {0x26, 0x1F},
+      {0x29, 0x59}, {0x2C, 0x81}, {0x2D, 0x35}, {0x2E, 0x09},
+      {0x07, 0x04}, {0x09, 0x00}, {0x06, 0x00},
+  };
+  for (auto& r : regs) cc1101Write(r[0], r[1]);
+  uint32_t f = (uint32_t)(433.92 * 65536.0 / 26.0) & 0xFFFFFF;
+  cc1101Write(0x0D, (f >> 16) & 0xFF);
+  cc1101Write(0x0E, (f >> 8) & 0xFF);
+  cc1101Write(0x0F, f & 0xFF);
+  cc1101Write(0x12, 0x30);  // ASK/OOK, no sync
+  cc1101Write(0x08, 0x32);  // async serial, infinite
+  cc1101Write(0x22, 0x11);  // FREND0: ASK PA
+  uint8_t pa[8] = {0x00, 0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+  cc1101WriteBurst(0x3E, pa, 8);
+  cc1101Write(0x02, tx ? 0x0E : 0x0D);  // IOCFG0: async in/out
+  cc1101Strobe(0x33);  // SCAL
+  delay(2);
+}
+
+static void waitUs(uint32_t us) {
+  if (us >= 2000) delay(us / 1000);
+  else delayMicroseconds(us);
+}
+
+static void cmdCc1101Replay();
+
+static void cmdCc1101Rx(uint32_t sec, bool replayAfter) {
+  cc1101OokConfig(false);
+  pinMode(PIN_CC_GDO0, INPUT);
+  cc1101Strobe(0x34);  // SRX
+  delay(5);
+  Serial.printf("CC1101 RX OOK %lus, GDO0=GPIO%d\n", (unsigned long)sec, PIN_CC_GDO0);
+  s_edgeCount = 0;
+  int last = digitalRead(PIN_CC_GDO0);
+  uint32_t t0 = micros();
+  unsigned long start = millis();
+  while (millis() - start < sec * 1000UL) {
+    int v = digitalRead(PIN_CC_GDO0);
+    if (v != last) {
+      uint32_t d = micros() - t0;
+      if (d > 0 && s_edgeCount < 4096) {
+        s_edgeLevel[s_edgeCount] = (uint8_t)last;
+        s_edgeUs[s_edgeCount] = d;
+        ++s_edgeCount;
+      }
+      last = v;
+      t0 = micros();
+    }
+  }
+  cc1101Strobe(0x36);  // SIDLE
+  Serial.printf("CC1101 RX edges=%d\n", s_edgeCount);
+  for (int i = 0; i < s_edgeCount && i < 48; ++i) {
+    Serial.printf("  %s %lu us\n", s_edgeLevel[i] ? "HIGH" : "LOW ",
+                  (unsigned long)s_edgeUs[i]);
+  }
+  uint32_t mn = 0xFFFFFFFF, mx = 0;
+  for (int i = 0; i < s_edgeCount; ++i) {
+    mn = min(mn, s_edgeUs[i]);
+    mx = max(mx, s_edgeUs[i]);
+  }
+  if (s_edgeCount) Serial.printf("  range %lu..%lu us\n", (unsigned long)mn, (unsigned long)mx);
+  if (replayAfter) {
+    Serial.println("CC1101 RX done; replaying captured edges now...");
+    cmdCc1101Replay();
+  }
+}
+
+static void cmdCc1101Replay() {
+  if (s_edgeCount == 0) {
+    Serial.println("CC1101 replay: no captured edges (run cc1101rx first)");
+    return;
+  }
+  cc1101OokConfig(true);
+  pinMode(PIN_CC_GDO0, OUTPUT);
+  digitalWrite(PIN_CC_GDO0, LOW);
+  delay(2);
+  cc1101Strobe(0x35);  // STX
+  delay(2);
+  for (int i = 0; i < s_edgeCount; ++i) {
+    digitalWrite(PIN_CC_GDO0, s_edgeLevel[i]);
+    waitUs(s_edgeUs[i]);
+  }
+  digitalWrite(PIN_CC_GDO0, LOW);
+  delay(10);
+  cc1101Strobe(0x36);  // SIDLE
+  Serial.printf("CC1101 replay: %d edges sent\n", s_edgeCount);
+}
+
+static void cmdNrf(int n) {
+  uint8_t ce = 0, csn = 0;
+  if (n == 1) { ce = 15; csn = 4; }
+  else if (n == 2) { ce = 47; csn = 48; }
+  else if (n == 3) { ce = 14; csn = 21; }
+  else { Serial.println("nrf 1|2|3"); return; }
+  SPI.begin(PIN_CC_SCK, PIN_CC_MISO, PIN_CC_MOSI, csn);
+  RF24 radio(ce, csn, 16000000);
+  bool ok = radio.begin();
+  bool conn = ok ? radio.isChipConnected() : false;
+  if (!conn) {
+    RF24 low(ce, csn, 4000000);
+    bool ok2 = low.begin();
+    bool conn2 = ok2 ? low.isChipConnected() : false;
+    Serial.printf("NRF%d retry@4MHz begin=%d connected=%d\n", n, (int)ok2, (int)conn2);
+    if (ok2 && conn2) low.printPrettyDetails();
+  }
+  Serial.printf("NRF%d ce=%u csn=%u begin=%d connected=%d channel=%u rate=%d\n", n, ce, csn,
+                (int)ok, (int)conn, radio.getChannel(), (int)radio.getDataRate());
+  if (ok) radio.printPrettyDetails();
+  SPI.end();
+}
+
+static void cmdNrfPair(uint32_t count, uint8_t pa) {
+  // #2 (CE47/CSN48) <-> #3 (CE14/CSN21), same SPI 12/13/11.
+  // 注意 #3 与 IR TX14/RX21 共用;IR 不要同时用。
+  SPI.begin(PIN_CC_SCK, PIN_CC_MISO, PIN_CC_MOSI, 48);
+  RF24 a(47, 48, 16000000);
+  RF24 b(14, 21, 16000000);
+  bool oka = a.begin();
+  bool okb = b.begin();
+  Serial.printf("NRF pair begin: #2=%d #3=%d\n", (int)oka, (int)okb);
+  if (!oka || !okb) { SPI.end(); return; }
+  a.setChannel(76); b.setChannel(76);
+  a.setDataRate(RF24_1MBPS); b.setDataRate(RF24_1MBPS);
+  a.setPALevel(pa); b.setPALevel(pa);
+  a.setAutoAck(true); b.setAutoAck(true);
+  uint8_t addr[6] = {0xE7, 0xE7, 0xE7, 0xE7, 0xE7};
+
+  // A(#2) -> B(#3)
+  a.openWritingPipe(addr); a.stopListening();
+  b.openReadingPipe(1, addr); b.startListening();
+  int sent = 0, recv = 0;
+  for (uint32_t i = 0; i < count; ++i) {
+    uint32_t pkt = 0xA0000000u | i;
+    if (a.write(&pkt, sizeof(pkt))) ++sent;
+    delay(2);
+    while (b.available()) {
+      uint32_t v = 0;
+      b.read(&v, sizeof(v));
+      if (++recv <= 3) Serial.printf("  #2->#3 pkt %08lX rpd=%d\n", (unsigned long)v, (int)b.testRPD());
+    }
+  }
+  Serial.printf("NRF #2->#3: sent=%d recv=%d\n", sent, recv);
+
+  // B(#3) -> A(#2)
+  b.stopListening(); b.openWritingPipe(addr);
+  a.stopListening(); a.openReadingPipe(1, addr); a.startListening();
+  sent = recv = 0;
+  for (uint32_t i = 0; i < count; ++i) {
+    uint32_t pkt = 0xB0000000u | i;
+    if (b.write(&pkt, sizeof(pkt))) ++sent;
+    delay(2);
+    while (a.available()) {
+      uint32_t v = 0;
+      a.read(&v, sizeof(v));
+      if (++recv <= 3) Serial.printf("  #3->#2 pkt %08lX rpd=%d\n", (unsigned long)v, (int)a.testRPD());
+    }
+  }
+  Serial.printf("NRF #3->#2: sent=%d recv=%d\n", sent, recv);
+  a.stopListening(); b.stopListening();
+  SPI.end();
+}
+
+static void cmdBatt() {
+  pinMode(PIN_BATT, INPUT);
+  int raw = analogRead(PIN_BATT);
+  uint32_t mv = analogReadMilliVolts(PIN_BATT);
+  Serial.printf("BATT gpio2 raw=%d mv=%u\n", raw, (unsigned)mv);
+}
+
+static void cmdIp5306() {
+  // IP5306 power management (found at 0x75 on this unit; docs said 0x55)
+  Wire.begin(8, 9);
+  Wire.setClock(100000);
+  for (uint8_t r = 0x70; r <= 0x7F; ++r) {
+    Wire.beginTransmission(0x75);
+    Wire.write(r);
+    if (Wire.endTransmission(false) != 0) { Serial.printf("IP5306 read 0x%02X failed\n", r); continue; }
+    Wire.requestFrom((uint8_t)0x75, (uint8_t)1);
+    if (Wire.available()) Serial.printf("IP5306 reg0x%02X=0x%02X\n", r, Wire.read());
+  }
+  Wire.end();
+}
+
+static void cmdIrRx(uint32_t sec) {
+  IRrecv irrecv(PIN_IR_RX);
+  irrecv.enableIRIn();
+  Serial.printf("IR RX on GPIO%d for %lus\n", PIN_IR_RX, (unsigned long)sec);
+  unsigned long t0 = millis();
+  decode_results results;
+  while (millis() - t0 < sec * 1000UL) {
+    if (irrecv.decode(&results)) {
+      Serial.printf("IR RX: %s", resultToHumanReadableBasic(&results).c_str());
+      Serial.println();
+      irrecv.resume();
+    }
+    delay(10);
+  }
+  irrecv.disableIRIn();
+  Serial.println("IR RX done");
+}
+
+static void cmdIrTx() {
+  IRsend irsend(PIN_IR_TX);
+  irsend.begin();
+  Serial.printf("IR TX NEC 0x20DF10EF on GPIO%d (watch phone camera)\n", PIN_IR_TX);
+  irsend.sendNEC(0x20DF10EF, 32);
+}
+
+static void cmdLed(int r, int g, int b) {
+  neopixelWrite(PIN_LED, r, g, b);
+  Serial.printf("LED GPIO%d = %d,%d,%d\n", PIN_LED, r, g, b);
+}
+
+static void cmdBeep(int ms) {
+  Serial.printf("BEEP GPIO2 %dms (shares battery ADC)\n", ms);
+  tone(PIN_BATT, 4000, ms);
+}
+
+static void cmdHeap() {
+  Serial.printf("heap free=%u min=%u maxblock=%u psram=%u\n", (unsigned)ESP.getFreeHeap(),
+                (unsigned)ESP.getMinFreeHeap(), (unsigned)ESP.getMaxAllocHeap(),
+                (unsigned)ESP.getPsramSize());
+}
+
+static void cmdWifi(const String& ssid, const String& pass) {
+  WiFi.mode(WIFI_AP);
+  bool ok = WiFi.softAP(ssid.c_str(), pass.c_str());
+  Serial.printf("WIFI AP %s = %d ip=%s heap=%u\n", ssid.c_str(), (int)ok,
+                WiFi.softAPIP().toString().c_str(), (unsigned)ESP.getFreeHeap());
+}
+
+// ── BLE minimal control probe ─────────────────────────────────────────
+static NimBLEServer* s_bleServer = nullptr;
+static volatile bool s_bleConn = false;
+static volatile uint16_t s_bleMtu = 0;
+static volatile int s_wrongPin = 0;
+static volatile uint16_t s_connHandle = 0;
+
+class BleServerCB : public NimBLEServerCallbacks {
+  void onConnect(NimBLEServer* srv, ble_gap_conn_desc* desc) override {
+    s_bleConn = true;
+    s_connHandle = desc->conn_handle;
+    s_bleMtu = srv->getPeerMTU(desc->conn_handle);
+  }
+  void onDisconnect(NimBLEServer*) override { s_bleConn = false; NimBLEDevice::startAdvertising(); }
+};
+
+class BlePinCB : public NimBLECharacteristicCallbacks {
+  void onWrite(NimBLECharacteristic* c) override {
+    std::string v = c->getValue();
+    if (v == "1234") {
+      s_wrongPin = 0;
+      c->setValue(std::string("OK"));
+    } else {
+      s_wrongPin++;
+      c->setValue(std::string("ERR"));
+      if (s_wrongPin >= 5 && s_bleServer) s_bleServer->disconnect(s_connHandle);
+    }
+    c->notify();
+  }
+};
+
+static void cmdBle() {
+  if (!s_bleServer) {
+    NimBLEDevice::init("DIV-R1");
+    NimBLEDevice::setMTU(247);
+    s_bleServer = NimBLEDevice::createServer();
+    s_bleServer->setCallbacks(new BleServerCB());
+    NimBLEService* svc = s_bleServer->createService("6e400001-b5a3-f393-e0a9-e50e24dcca9e");
+    NimBLECharacteristic* pin =
+        svc->createCharacteristic("6e400002-b5a3-f393-e0a9-e50e24dcca9e",
+                                  NIMBLE_PROPERTY::WRITE | NIMBLE_PROPERTY::READ |
+                                      NIMBLE_PROPERTY::NOTIFY);
+    pin->setCallbacks(new BlePinCB());
+    pin->setValue(std::string("?"));
+    svc->start();
+    NimBLEAdvertising* adv = NimBLEDevice::getAdvertising();
+    adv->addServiceUUID("6e400001-b5a3-f393-e0a9-e50e24dcca9e");
+    adv->setScanResponse(true);
+    adv->start();
+    Serial.println("BLE: adv as DIV-R1, PIN=1234, char ...0002 (5 wrong pin -> disconnect)");
+  }
+  Serial.println("BLE: connect with nRF Connect; Enter to stop, 120s timeout");
+  unsigned long t0 = millis();
+  bool lastConn = false;
+  int lastWrong = 0;
+  uint16_t lastMtu = 0;
+  while (millis() - t0 < 120000UL) {
+    if (s_bleConn != lastConn) {
+      Serial.printf("BLE conn=%d mtu=%u heap=%u\n", (int)s_bleConn, (unsigned)s_bleMtu,
+                    (unsigned)ESP.getFreeHeap());
+      lastConn = s_bleConn;
+    }
+    if (s_bleMtu != lastMtu) {
+      Serial.printf("BLE MTU=%u\n", (unsigned)s_bleMtu);
+      lastMtu = s_bleMtu;
+    }
+    if (s_wrongPin != lastWrong) {
+      Serial.printf("BLE wrong_pin=%d\n", s_wrongPin);
+      lastWrong = s_wrongPin;
+    }
+    if (Serial.available()) {
+      int c = Serial.read();
+      if (c == 'q' || c == 'Q') break;
+    }
+    delay(20);
+  }
+  Serial.println("BLE probe done");
+}
+
+void setup() {
+  Serial.begin(115200);
+  delay(300);
+  Serial.println();
+  Serial.println("=== RF-Lab DIV V2 R1 probe ===");
+  Serial.printf("reset reason=%d\n", (int)esp_reset_reason());
+  tftInit();
+  showMsg("R1 PROBE READY");
+  Serial.printf("ready_ms=%lu\n", (unsigned long)millis());
+  printHelp();
+}
+
+static void dispatch(String line) {
+  line.trim();
+  if (!line.length()) return;
+  Serial.printf("> %s\n", line.c_str());
+  int sp1 = line.indexOf(' ');
+  String cmd = sp1 < 0 ? line : line.substring(0, sp1);
+  String arg = sp1 < 0 ? "" : line.substring(sp1 + 1);
+  cmd.toLowerCase();
+  if (cmd == "help") { printHelp(); }
+  else if (cmd == "id") { cmdId(); }
+  else if (cmd == "i2c") { cmdI2c(); }
+  else if (cmd == "pcf") { cmdPcf(arg.length() ? arg.toInt() : 60); }
+  else if (cmd == "pcftest") { cmdPcfTest(); }
+  else if (cmd == "touch") { cmdTouch(); }
+  else if (cmd == "sd") { cmdSd(); }
+  else if (cmd == "sdhot") { cmdSdHot(); }
+  else if (cmd == "cc1101") { cmdCc1101(); }
+  else if (cmd == "cc1101rx") { cmdCc1101Rx(arg.length() ? arg.toInt() : 3, false); }
+  else if (cmd == "cc1101rxreplay") { cmdCc1101Rx(arg.length() ? arg.toInt() : 6, true); }
+  else if (cmd == "cc1101replay") { cmdCc1101Replay(); }
+  else if (cmd == "nrf") { cmdNrf(arg.toInt()); }
+  else if (cmd == "nrfpair") {
+    uint32_t c = 50; uint8_t p = RF24_PA_MIN;
+    if (arg.length()) {
+      c = arg.toInt();
+      int sp = arg.indexOf(' ');
+      if (sp > 0) p = arg.substring(sp + 1).toInt();
+    }
+    cmdNrfPair(c, p);
+  }
+  else if (cmd == "batt") { cmdBatt(); }
+  else if (cmd == "ip5306") { cmdIp5306(); }
+  else if (cmd == "irrx") { cmdIrRx(arg.length() ? arg.toInt() : 30); }
+  else if (cmd == "irtx") { cmdIrTx(); }
+  else if (cmd == "led") {
+    int a = 0, b = 0, c = 0;
+    sscanf(arg.c_str(), "%d %d %d", &a, &b, &c);
+    cmdLed(a, b, c);
+  }
+  else if (cmd == "beep") { cmdBeep(arg.length() ? arg.toInt() : 200); }
+  else if (cmd == "ble") { cmdBle(); }
+  else if (cmd == "heap") { cmdHeap(); }
+  else if (cmd == "wifi") {
+    String ssid = "DIV-R1", pass = "r1test1234";
+    int s = arg.indexOf(' ');
+    if (s > 0) { ssid = arg.substring(0, s); pass = arg.substring(s + 1); }
+    cmdWifi(ssid, pass);
+  }
+  else { Serial.printf("unknown: %s (help)\n", cmd.c_str()); }
+}
+
+void loop() {
+  static String buf;
+  while (Serial.available()) {
+    char c = (char)Serial.read();
+    if (c == '\n' || c == '\r') {
+      if (buf.length()) { dispatch(buf); buf = ""; }
+    } else if (buf.length() < 120) {
+      buf += c;
+    }
+  }
+  delay(5);
+}
