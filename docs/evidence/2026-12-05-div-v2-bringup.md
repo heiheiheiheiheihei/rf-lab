@@ -261,6 +261,23 @@ stock 4 MHz SD 初始化失败是 R2/R3 要修的产品问题(探针 1 MHz 证�
 | CI | **DIV build run 47525438290 PASS**,2m22s;Host tests / 8MB 表 / build / size 全绿 |
 | 设备 | 原片 `v1.9.1` 已恢复并 verify;SD 卡仍在槽内(stock 4 MHz 仍挂载失败,`env:div` 已由 0003 修复) |
 
+### 1.16 首个 TFT shell preview(2026-12-05 22:20)
+
+| 项 | 结果 |
+|---|---|
+| 版本 | `[div] version=0.8.0-div.1`;上游 banner 仍 v1.7.2(基线) |
+| 构建 | clean **113.77 s**,`firmware.bin` **1,809,792 B / 3,342,336 = 54.1%**,sha256 `7c3668af…3a6d` |
+| 首页 | 3×3:WiFi/2.4G/BLE/SubGHz/IR/RFID/GPS/SYS/LEGACY;显示 `DIV // SHELL`、SD、HEAP;用户确认正常 |
+| 分类/详情 | 49 工具按 cat 分页;详情显示 id/cat/caps/danger;`CAP MISSING` / `AUTHORIZED DEVICES ONLY`;用户确认可达 |
+| LEGACY | `OPEN LEGACY` 回旧菜单;用户确认正常;PCF 方向/确认可用 |
+| 触摸校准 | 旧 4 点校准把 raw Y 方向存反(顶 3386/底 545);shell 新增 **9 点校准**、均值+中值、按压/释放去抖;用户确认 **SAVED 且位置对准** |
+| 单击防抖 | 单击曾频繁变双击;改为一次按压只触发一次 + 释放稳定 **350 ms** + 动作后 **700 ms** 锁定;用户确认 **3/3 只触发一次** |
+| 旧校准页 | 同一 Y 反转 + 无释放锁已修(`utils.cpp TouchCalib`) |
+| 范围 | 首个可运行 preview:shell + 49 列表 + LEGACY;还没有 12 个专用面板/6 类服务/Web 通用面板 |
+
+日志:`shell-boot.txt`、`shell-touchfix-boot.txt`、`shell-final-boot.txt`;校准 raw 值来自 `/tmp/div-cal-serial.log`
+(x 637..3565,y top 3386 / bottom 545)。
+
 ## 2. Host
 
 - 独立 worktree:`/home/myf/DSH/Dev/rf-lab-div`(`hw/esp32div @ 68b2bf5`);

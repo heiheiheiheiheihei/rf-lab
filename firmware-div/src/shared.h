@@ -84,6 +84,9 @@ uint16_t uiUniversalColor();
 #ifndef ESP32DIV_VERSION
 #define ESP32DIV_VERSION "v1.7.2"
 #endif
+#ifndef DIV_VERSION
+#define DIV_VERSION "0.8.0-div.1"
+#endif
 
 
 static inline constexpr uint8_t k0() { return (uint8_t)('h' - '`'); }

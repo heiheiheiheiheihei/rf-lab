@@ -3137,6 +3137,7 @@ void loop() {
 namespace TouchCalib {
 static int stepIdx = 0;
 static uint16_t xs[4], ys[4];
+static bool s_wasDown = false;
 static const int pts[4][2] = { {20,20}, {TFT_WIDTH-20,20}, {TFT_WIDTH-20,TFT_HEIGHT-20}, {20,TFT_HEIGHT-20} };
 
 static void drawTarget(int x,int y){
@@ -3158,14 +3159,14 @@ void loop(){
   if (stepIdx>=4){
     uint16_t xMin = min(xs[0], xs[3]);
     uint16_t xMax = max(xs[1], xs[2]);
-    uint16_t yMin = min(ys[0], ys[1]);
-    uint16_t yMax = max(ys[2], ys[3]);
+    uint16_t yTop = (ys[0] + ys[1]) / 2;     // raw Y decreases downward on V2
+    uint16_t yBottom = (ys[2] + ys[3]) / 2;
     auto& s = settings();
     s.touchXMin = xMin; s.touchXMax = xMax;
 #if defined(BOARD_CYD)
-    s.touchYMin = yMin; s.touchYMax = yMax;
+    s.touchYMin = yTop; s.touchYMax = yBottom;
 #else
-    s.touchYMin = yMax; s.touchYMax = yMin;
+    s.touchYMax = yTop; s.touchYMin = yBottom;
 #endif
 
     bool ok = settingsSave();
@@ -3177,7 +3178,7 @@ void loop(){
 
     tft.setTextColor(UI_TEXT, UI_BG);
     tft.setCursor(70,28);
-    tft.printf("X:[%u..%u] Y:[%u..%u]", xMin,xMax,yMin,yMax);
+    tft.printf("X:[%u..%u] Ytop:%u Ybot:%u", xMin,xMax,yTop,yBottom);
 
     delay(1200);
     feature_exit_requested = true;
@@ -3186,10 +3187,15 @@ void loop(){
 
   int16_t rx = 0, ry = 0;
   if (readTouchRawXY(rx, ry)) {
-    xs[stepIdx] = (uint16_t)rx;
-    ys[stepIdx] = (uint16_t)ry;
-    stepIdx++;
-    if (stepIdx<4) drawTarget(pts[stepIdx][0], pts[stepIdx][1]);
+    if (!s_wasDown) {
+      s_wasDown = true;
+      xs[stepIdx] = (uint16_t)rx;
+      ys[stepIdx] = (uint16_t)ry;
+      stepIdx++;
+      if (stepIdx<4) drawTarget(pts[stepIdx][0], pts[stepIdx][1]);
+    }
+  } else {
+    s_wasDown = false;
   }
   delay(100);
 }

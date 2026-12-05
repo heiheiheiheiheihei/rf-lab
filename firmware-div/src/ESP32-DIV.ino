@@ -11,6 +11,7 @@
 #include "gps.h"
 #include "rfid.h"
 #include "shared.h"
+#include "ui_shell.h"
 #include "utils.h"
 
 #if !BOARD_HAS_ESP32S3
@@ -1163,6 +1164,23 @@ const uint16_t icon_colors[NUM_MENU_ITEMS] = {
         last_menu_index = current_menu_index;
     }
     drawStatusBar(currentBatteryVoltage, true);
+}
+
+// Shell -> legacy handoff (declared in ui_shell.h). One-way until reboot:
+// reset the legacy paint/cursor state, repaint the vendored main menu, and let
+// the original loop() take over handleButtons()/updateStatusBar() again.
+void divShellLegacyHandoff() {
+    feature_active = false;
+    feature_exit_requested = false;
+    in_sub_menu = false;
+    is_main_menu = false;
+    submenu_initialized = false;
+    current_menu_index = 0;
+    current_submenu_index = 0;
+    menu_initialized = false;
+    last_menu_index = -1;
+    displayMenu();
+    last_interaction_time = millis();
 }
 
 void handleWiFiSubmenuButtons() {
@@ -4508,6 +4526,7 @@ void setup() {
   Serial.begin(115200);
   delay(50);
   Serial.println("[boot] start");
+  Serial.printf("[div] version=%s\n", DIV_VERSION);
 
 #if !BOARD_HAS_ESP32S3
   // Weak USB / backlight load can brownout classic ESP32 during intro.
@@ -4576,12 +4595,20 @@ void setup() {
 
   setupTouchscreen();
 
+  // New TFT shell takes the screen after touch is ready; the legacy menu above
+  // stays built and is re-entered through OPEN LEGACY / the LEGACY tile.
+  shellSetup();
+
   last_interaction_time = millis();
   Serial.println("[boot] ready");
 }
 
 void loop() {
   applyThemeToPalette(settings().theme);
+  if (shellActive()) {
+    shellLoop();
+    return;
+  }
   handleButtons();
   updateStatusBar();
 }

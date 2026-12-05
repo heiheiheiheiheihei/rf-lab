@@ -54,6 +54,7 @@ jobs:
         run: |
           python3 firmware-div/tools/div_contract_test.py
           python3 firmware-div/tools/gen_ui_tokens.py --check
+          python3 firmware-div/tools/gen_tools_header.py --check
           python3 -m unittest firmware-div/tools/test_ui_tokens.py -v
 
       - name: Check partition table (8 MB, device-measured)

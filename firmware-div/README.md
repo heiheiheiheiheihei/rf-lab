@@ -1,7 +1,7 @@
 # firmware-div — ESP32-DIV V2.0 固件分支
 
 状态:**R2 构建基线通过 + `env:div` 上机启动 PASS(2026-12-05)** · 上游源码 vendored ·
-**R1 gate GO(有条件,21:30)**:无 R1 剩余设备项;NRF 三路在位(#2 发射弱)、无电芯
+**首个 TFT shell preview `0.8.0-div.1` 已上机**;R1 已 GO(无电芯、NRF 三路在位)
 (`battery=unsupported`)、SD 1 MHz 挂载;构建数字不等于整机 UI 验证
 
 > 这不是独立产品,是 RF-Lab 的 `hw/esp32div` 分支固件;C3 主线与 `firmware/` 不受影响。
