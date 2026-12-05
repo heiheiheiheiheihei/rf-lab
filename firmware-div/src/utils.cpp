@@ -897,6 +897,10 @@ static void sdReleaseOtherChipSelects() {
 #if defined(CC1101_CS)
   sdRaiseCsPin(CC1101_CS);
 #endif
+#if defined(TOUCH_CS)
+  // XPT2046 must stay deselected while SD owns the bus.
+  sdRaiseCsPin(TOUCH_CS);
+#endif
 #if defined(PN532_SS)
   sdRaiseCsPin(PN532_SS);
 #endif
@@ -938,12 +942,42 @@ void sdSpiInit() {
 #endif
 }
 
+/** Mount speeds, safest first. DIV V2 shared-SPI wiring is marginal at 4 MHz
+ *  on some cards (probe: 1 MHz mounts, 4 MHz returns 0), so try 1 MHz and only
+ *  fall back to 4 MHz for cards that fail to init at the slow rate. */
+static constexpr uint32_t kSdMountSpeeds[] = {1000000UL, 4000000UL};
+
 bool sdMountChipSelect(uint8_t cs) {
+  static bool s_sdMountFailLogged = false;
+  for (uint32_t hz : kSdMountSpeeds) {
+    // Deselect CC1101 / touch / nRF24 and park SD CS high before every attempt.
+    sdReleaseOtherChipSelects();
+    pinMode(cs, OUTPUT);
+    digitalWrite(cs, HIGH);
+
 #if TOUCH_SHARES_TFT_SPI
-  return SD.begin(cs, s_sdSpi, 4000000);
+    s_sdSpi.setDataMode(SPI_MODE0);
+    s_sdSpi.setBitOrder(MSBFIRST);
+    s_sdSpi.setFrequency(hz);
+    if (SD.begin(cs, s_sdSpi, hz)) {
 #else
-  return SD.begin(cs, SPI, 4000000);
+    SPI.setDataMode(SPI_MODE0);
+    SPI.setBitOrder(MSBFIRST);
+    SPI.setFrequency(hz);
+    if (SD.begin(cs, SPI, hz)) {
 #endif
+      Serial.printf("[SD] mounted cs=%u @%luHz\n", cs, (unsigned long)hz);
+      s_sdMountFailLogged = false;
+      return true;
+    }
+    SD.end();
+    delay(50);
+  }
+  if (!s_sdMountFailLogged) {
+    Serial.printf("[SD] mount failed cs=%u (1MHz/4MHz)\n", cs);
+    s_sdMountFailLogged = true;
+  }
+  return false;
 }
 
 void initSDCard() {

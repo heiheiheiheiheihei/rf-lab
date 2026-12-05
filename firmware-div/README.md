@@ -1,11 +1,12 @@
 # firmware-div — ESP32-DIV V2.0 固件分支
 
-状态:**R2 构建基线通过(2026-12-05)** · 上游源码 vendored · **Device 未验证**:
-本机无串口设备,R1 体检未开始;构建数字不代表上机
+状态:**R2 构建基线通过 + `env:div` 上机启动 PASS(2026-12-05)** · 上游源码 vendored ·
+**R1 gate GO(有条件,21:30)**:无 R1 剩余设备项;NRF 三路在位(#2 发射弱)、无电芯
+(`battery=unsupported`)、SD 1 MHz 挂载;构建数字不等于整机 UI 验证
 
 > 这不是独立产品,是 RF-Lab 的 `hw/esp32div` 分支固件;C3 主线与 `firmware/` 不受影响。
 > 方案与边界见 [`../docs/05-ref-esp32div.md`](../docs/05-ref-esp32div.md),计划见
-> [`../docs/02-plan.md`](../docs/02-plan.md) §5.7。R1 体检完成前不写桥接/TFT 外壳代码。
+> [`../docs/02-plan.md`](../docs/02-plan.md) §5.7。桥接/TFT 外壳代码待 R3 规格评审通过后再写。
 
 ## 1. 上游来源(可复现)
 
@@ -28,7 +29,7 @@ SmartRC-CC1101 驱动按上游 zip vendored 到 `lib/SmartRC-CC1101-Driver-Lib/`
 
 | 路径 | 作用 |
 |---|---|
-| `src/` | 上游 v1.7.2 源码 + V2 适配补丁(`patches/0002`);后续 `console/`/`ui_kit/`/`services/` 也放这里 |
+| `src/` | 上游 v1.7.2 源码 + V2 适配补丁(`patches/0002`/`0003`);后续 `console/`/`ui_kit/`/`services/` 也放这里 |
 | `lib/SmartRC-CC1101-Driver-Lib/` | 上游随附驱动(仅 `spi` 改名,见 `patches/`) |
 | `patches/0001-smartrc-rename-spi.patch` | 与 TFT_eSPI `SPIClass spi` 重名的兼容补丁 |
 | `platformio.ini` | `env:div`;锁 `espressif32@7.1.3`(Arduino core 2.0.17)与依赖版本 |
@@ -46,18 +47,18 @@ pio run -e div
 python3 scripts/check_size.py
 ```
 
-实测(2026-12-05,clean build 122.58 s,8 MB 表 + V2 补丁):
+实测(2026-12-05,clean build 142.71 s,8 MB 表 + V2/SD 补丁):
 
 | 项 | 值 |
 |---|---|
 | RAM | 135,680 / 327,680 B = **41.4%** |
-| Flash | 1,800,672 / **3,342,336 B** = **53.9%** |
-| firmware.bin | 1,800,672 B |
-| sha256 | `b109275fcdb6fa420863b255bd69bea348b5f08be6f7afdc55bcfae3b6f04581` |
-| 体积门 | `scripts/check_size.py` 1,800,672 / 3,342,336 = **53.9%**,上限 70% |
+| Flash | 1,800,912 / **3,342,336 B** = **53.9%** |
+| firmware.bin | 1,800,912 B |
+| sha256 | `7d1deea5e8a4ce61e40e116246d3ab9b3229758963040d2c53f1beb4ae421687` |
+| 体积门 | `scripts/check_size.py` 1,800,912 / 3,342,336 = **53.9%**,上限 70% |
 
 增量与 clean 构建 sha256 相同;分区表由 `scripts/check_partitions.py` 在 `buildprog` 前校验。
-**8 MB 表 app 槽 3,264 KB,当前余 1,541,664 B(~1505 KiB)**;全量 + 三端(+110–180 KB)
+**8 MB 表 app 槽 3,264 KB,当前余 1,541,424 B(~1505 KiB)**;全量 + 三端(+110–180 KB)
 先放得下,2×4 MB app + 8 MB data 的重分区仍是 R5 前的可选项。
 完整记录见 [`../docs/evidence/2026-12-05-div-v2-bringup.md`](../docs/evidence/2026-12-05-div-v2-bringup.md)。
 
@@ -112,11 +113,15 @@ R2 基线锁 `espressif32@7.1.3`(core 2.0.17);升级 core 3.x 是单独移植,�
 3. **V2 启动崩溃修复**:`BATTERY_ADC_PIN=-1` 时仍 `analogRead(-1)`,且 `statusBar` 任务栈
    2048 B 太小;首次 `env:div` 上机在 `[boot] ready` 后 stack canary panic。无 ADC 时返回 0,
    栈 2048→4096;补丁 `patches/0002-v2-battery-statusbar.patch`。
+4. **SD 1 MHz 首挂**:V2 共享 SPI 在 4 MHz 下挂载失败(探针 1 MHz 成功);`sdMountChipSelect()`
+   先拉高 CC1101/触摸/nRF CS,1 MHz 首挂,失败回退 4 MHz;补丁
+   `patches/0003-sd-1mhz-retry.patch`。
 
 ## 5. 还没做
 
-- 除 `patches/0002` 的 V2 启动修复外,未改上游 `src/`;未做 TFT 重皮/桥接/描述符。
+- 除 `patches/0002`/`0003` 的 V2 启动/SD 修复外,未改上游 `src/`;未做 TFT 重皮/桥接/描述符。
 - 已对齐设备 **8 MB 表**(app0/app1 各 3,264 KB);`0x800000` 后的 8 MB 未分配;未做 2×4 MB app 重分区;CI 已加 `.github/workflows/div.yml`(未推送/未跑,只构建不烧写)。
-- R1 非交互项 + 16 MB 备份/回滚已实测;交互项(按键/触摸/SD/IR/WS2812/电池)待补。
+- R1 全部 **PASS 或 N/A**(2026-12-05 21:30,evidence §1.10–§1.14):**R1-9=N/A(无电芯)**;
+  NRF 三路在位(#2 发射弱);SD 1 MHz 挂载(补丁 0003);R1 gate = **GO(有条件)**。
 - **`env:div` 已上机启动通过**(补丁后 `[boot] ready`,无 panic);已恢复 `v1.9.1` 原片并 verify。
 - 许可冲突未解决(RF24 GPL-2.0-only × arduinoFFT GPL-3.0),公开 Release 前必须处理。

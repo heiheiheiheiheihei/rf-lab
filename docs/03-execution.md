@@ -49,13 +49,13 @@
 方案 A++(TFT 重皮 + 工具描述符/通用面板 + BLE 控制 + 高频专用面板),**不做远程镜像**;
 共享 `web/`/客户端以 `master` 为准,先合 `master` 再 merge 分支。路线见
 [`05-ref-esp32div.md`](05-ref-esp32div.md),计划摘要见 `02-plan.md` §5.7。
-R1 未完成前不写桥接代码。
+R1 gate 已 GO(有条件,2026-12-05);桥接/TFT 外壳代码待 R3 规格评审通过后写。
 
 **DIV 分支启动(已定)**:分支 `hw/esp32div`;版本 `v<ver>-div.<n>`(如 `v0.8.0-div.1`);
 `hello.target="div"`,OTA manifest 按 target 分开;共享 `web/`/客户端先合 `master`,再 merge 分支。
 开工顺序 R1→R2→R3→R4→R5→R6→R7→R8→R9→R10→R11;先做 R1 体检(含 R1-12 BLE 基线)。
 **当前在独立 worktree** `/home/myf/DSH/Dev/rf-lab-div` 做 `hw/esp32div`,master 主工作区的
-CC1101 未提交改动没有带过去;R1 交互项完成前不写桥接/TFT 外壳。
+CC1101 未提交改动没有带过去;R1 交互项已完成、R1 gate 已 GO(有条件);桥接/TFT 外壳代码待 R3 规格评审。
 
 **不要**在本页维护状态:设备版本、测试计数、已关闭项都写在 [`02-plan.md`](02-plan.md) §2–§3。
 

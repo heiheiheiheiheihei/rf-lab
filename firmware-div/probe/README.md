@@ -32,7 +32,7 @@ esptool.py -p /dev/ttyUSB0 -b 921600 write_flash 0x0 \
 ```
 id / i2c / pcf [sec] / pcftest / touch / touchcal / touchmap / sd / sdhot
 cc1101 / cc1101rx [sec] / cc1101replay / cc1101rxreplay [sec]
-nrf 1|2|3 / batt / ip5306 / irrx [sec] / irtx
+nrf 1|2|3 / nrfdiag [1|2|3] / nrfpair <tx> <rx> [n] / batt / ip5306 / irrx [sec] / irtx
 led r g b / beep [ms] / wifi [ssid pass] / ble / heap
 ```
 
@@ -53,8 +53,8 @@ led r g b / beep [ms] / wifi [ssid pass] / ble / heap
   `224577fac7a178fa284362dc18ff11e27999f601a450e12b107b63015fe17098`。
 - I²C 8/9:**0x20 PCF8574** + **0x75 IP5306**;没有 0x55。
 - 电池走 IP5306,GPIO2 不是电池 ADC(上游 V2 `BATTERY_ADC_PIN=-1`)。
-- NRF #2/#3 正常,**#1(CE15/CSN4)未响应**。
-- PCF 五键实测 **各 20/20**(LEFT/RIGHT/DOWN/SELECT/UP);早先恒 `0xFF` 是未按时/未插卡,不是总线故障。
+- NRF 三路均在位:`nrfdiag` 1/4/8MHz 全 OK;早期 `nrf 1` FAIL 是其他 CSN 未拉高;#2 发射弱(4/100)。
+- PCF 五键实测 **各 20/20**(LEFT/RIGHT/DOWN/SELECT/UP);早先未按时恒 `0xFF`,20:40 复测正常,原因未进一步隔离。
 - 触摸校准 `276,3523,217,3467,6`;240×320 角点误差约 ±4 px。
 
-证据见 [`../../docs/evidence/2026-12-05-div-v2-bringup.md`](../../docs/evidence/2026-12-05-div-v2-bringup.md) §1.10/§1.11。
+证据见 [`../../docs/evidence/2026-12-05-div-v2-bringup.md`](../../docs/evidence/2026-12-05-div-v2-bringup.md) §1.10/§1.11/§1.14。

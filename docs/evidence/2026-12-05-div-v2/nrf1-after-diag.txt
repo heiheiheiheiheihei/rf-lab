@@ -1,0 +1,29 @@
+> nrf 1
+NRF1 ce=15 csn=4 begin=1 connected=1 channel=76 rate=0
+SPI Frequency		= 16 Mhz
+Channel			= 76 (~ 2476 MHz)
+Model			= nRF24L01+
+RF Data Rate		= 1 MBPS
+RF Power Amplifier	= PA_MAX
+RF Low Noise Amplifier	= Enabled
+CRC Length		= 16 bits
+Address Length		= 5 bytes
+Static Payload Length	= 32 bytes
+Auto Retry Delay	= 1500 microseconds
+Auto Retry Attempts	= 15 maximum
+Packets lost on
+    current channel	= 0
+Retry attempts made for
+    last transmission	= 0
+Multicast		= Disabled
+Custom ACK Payload	= Disabled
+Dynamic Payloads	= Disabled
+Auto Acknowledgment	= Enabled
+Primary Mode		= TX
+TX address		= 0xe7e7e7e7e7
+pipe 0 ( open ) bound	= 0xe7e7e7e7e7
+pipe 1 ( open ) bound	= 0xc2c2c2c2c2
+pipe 2 (closed) bound	= 0xc3
+pipe 3 (closed) bound	= 0xc4
+pipe 4 (closed) bound	= 0xc5
+pipe 5 (closed) bound	= 0xc6

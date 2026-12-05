@@ -5624,18 +5624,19 @@ static bool esbMountSd() {
   if (!esbSwitchToSdSpi()) {
     return false;
   }
+  // Central helper also deselects CC1101/touch and retries at 1 MHz first.
 #ifdef SD_CS
-  if (SD.begin(SD_CS)) {
+  if (sdMountChipSelect(SD_CS)) {
     return true;
   }
 #endif
 #ifdef SD_CS_PIN
 #ifdef CC1101_CS
-  if (SD_CS_PIN != CC1101_CS && SD.begin(SD_CS_PIN)) {
+  if (SD_CS_PIN != CC1101_CS && sdMountChipSelect(SD_CS_PIN)) {
     return true;
   }
 #else
-  if (SD.begin(SD_CS_PIN)) {
+  if (sdMountChipSelect(SD_CS_PIN)) {
     return true;
   }
 #endif

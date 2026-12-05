@@ -1,0 +1,63 @@
+> nrf 1
+NRF1 ce=15 csn=4 begin=1 connected=1 channel=76 rate=0
+SPI Frequency		= 16 Mhz
+Channel			= 76 (~ 2476 MHz)
+Model			= nRF24L01+
+RF Data Rate		= 1 MBPS
+RF Power Amplifier	= PA_MAX
+RF Low Noise Amplifier	= Enabled
+CRC Length		= 16 bits
+Address Length		= 5 bytes
+Static Payload Length	= 32 bytes
+Auto Retry Delay	= 1500 microseconds
+Auto Retry Attempts	= 15 maximum
+Packets lost on
+    current channel	= 0
+Retry attempts made for
+    last transmission	= 0
+Multicast		= Disabled
+Custom ACK Payload	= Disabled
+Dynamic Payloads	= Disabled
+Auto Acknowledgment	= Enabled
+Primary Mode		= TX
+TX address		= 0xe7e7e7e7e7
+pipe 0 ( open ) bound	= 0xe7e7e7e7e7
+pipe 1 ( open ) bound	= 0xc2c2c2c2c2
+pipe 2 (closed) bound	= 0xc3
+pipe 3 (closed) bound	= 0xc4
+pipe 4 (closed) bound	= 0xc5
+pipe 5 (closed) bound	= 0xc6
+> nrfpair 1 2 100
+NRF directed link #1 -> #2, 100 packets, ch76, 1Mbps, PA_MIN
+note: #2 uses CE47/CSN48 (GPS pins must be idle)
+NRF pair begin @16MHz: #1=1 #2=1
+  #1->#2 pkt D1000000 rpd=0
+  #1->#2 pkt D1000001 rpd=0
+  #1->#2 pkt D1000002 rpd=0
+NRF #1->#2 @16MHz: sent=65 recv=100/100
+> nrfpair 2 1 100
+NRF directed link #2 -> #1, 100 packets, ch76, 1Mbps, PA_MIN
+note: #2 uses CE47/CSN48 (GPS pins must be idle)
+NRF pair begin @16MHz: #2=1 #1=1
+  #2->#1 pkt D2000029 rpd=0
+  #2->#1 pkt D200003A rpd=0
+  #2->#1 pkt D200004C rpd=0
+NRF #2->#1 @16MHz: sent=4 recv=4/100
+> nrfpair 3 1 100
+NRF directed link #3 -> #1, 100 packets, ch76, 1Mbps, PA_MIN
+note: #3 uses CE14/CSN21 (IR must be idle)
+NRF pair begin @16MHz: #3=1 #1=1
+  #3->#1 pkt D3000000 rpd=0
+  #3->#1 pkt D3000001 rpd=0
+  #3->#1 pkt D3000002 rpd=0
+NRF #3->#1 @16MHz: sent=100 recv=100/100
+> nrfpair
+NRF pair begin: #2=1 #3=1
+  #2->#3 pkt A0000000 rpd=0
+  #2->#3 pkt A0000001 rpd=0
+  #2->#3 pkt A0000003 rpd=0
+NRF #2->#3: sent=40 recv=45
+  #3->#2 pkt B0000000 rpd=0
+  #3->#2 pkt B0000001 rpd=0
+  #3->#2 pkt B0000002 rpd=0
+NRF #3->#2: sent=50 recv=50

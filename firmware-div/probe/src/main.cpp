@@ -81,8 +81,10 @@ static void printHelp() {
   Serial.println("  cc1101rx [sec]     OOK raw RX on GDO0(GPIO6), capture edges");
   Serial.println("  cc1101replay       replay last captured edges via OOK TX");
   Serial.println("  cc1101rxreplay [s] capture then immediately replay (C3 mutual test)");
-  Serial.println("  nrf 1|2|3          RF24 CONFIG/STATUS");
-  Serial.println("  nrfpair [n]        #2<->#3 2.4GHz TX/RX loop (default 50)");
+  Serial.println("  nrf 1|2|3          RF24 CONFIG/STATUS (all CSN deselected first)");
+  Serial.println("  nrfpair <tx> <rx> [n]  directed 2.4G link (e.g. 1 2 100)");
+  Serial.println("                     no arg: #2<->#3 both ways; 'n' / 'n pa': old style");
+  Serial.println("  nrfdiag [1|2|3]    raw SPI regs @1/4/8MHz + MISO/CSN levels");
   Serial.println("  batt               ADC mV/raw on GPIO2 (not battery divider on V2)");
   Serial.println("  ip5306             read IP5306 0x75 regs 0x70..0x7F");
   Serial.println("  irrx [sec]         IR receive/decode (GPIO21)");
@@ -604,12 +606,26 @@ static void cmdCc1101Replay() {
   Serial.printf("CC1101 replay: %d edges sent\n", s_edgeCount);
 }
 
+// V2 NRF 三路 CE/CSN(与 shared.h 一致)。所有 NRF 命令先走 nrfAllDeselect():
+// 冷启动时三路 CSN 都是悬空输入,若某一路漂低就会选中别的模块、由它驱动共享 MISO,
+// 让被选中那一路读到坏数据(#1 曾因此在 16/4MHz 全 FAIL,跑过 nrfdiag 后才正常)。
+static const int NRF_CE_PINS[3] = {15, 47, 14};
+static const int NRF_CSN_PINS[3] = {4, 48, 21};
+
+static void nrfAllDeselect() {
+  for (int i = 0; i < 3; ++i) {
+    pinMode(NRF_CE_PINS[i], OUTPUT);
+    digitalWrite(NRF_CE_PINS[i], LOW);
+    pinMode(NRF_CSN_PINS[i], OUTPUT);
+    digitalWrite(NRF_CSN_PINS[i], HIGH);
+  }
+}
+
 static void cmdNrf(int n) {
-  uint8_t ce = 0, csn = 0;
-  if (n == 1) { ce = 15; csn = 4; }
-  else if (n == 2) { ce = 47; csn = 48; }
-  else if (n == 3) { ce = 14; csn = 21; }
-  else { Serial.println("nrf 1|2|3"); return; }
+  if (n < 1 || n > 3) { Serial.println("nrf 1|2|3"); return; }
+  const uint8_t ce = (uint8_t)NRF_CE_PINS[n - 1];
+  const uint8_t csn = (uint8_t)NRF_CSN_PINS[n - 1];
+  nrfAllDeselect();  // 关键:先 CE=L / CSN=H,再初始化目标模块
   SPI.begin(PIN_CC_SCK, PIN_CC_MISO, PIN_CC_MOSI, csn);
   RF24 radio(ce, csn, 16000000);
   bool ok = radio.begin();
@@ -625,18 +641,20 @@ static void cmdNrf(int n) {
                 (int)ok, (int)conn, radio.getChannel(), (int)radio.getDataRate());
   if (ok) radio.printPrettyDetails();
   SPI.end();
+  nrfAllDeselect();
 }
 
-static void cmdNrfPair(uint32_t count, uint8_t pa) {
-  // #2 (CE47/CSN48) <-> #3 (CE14/CSN21), same SPI 12/13/11.
-  // 注意 #3 与 IR TX14/RX21 共用;IR 不要同时用。
-  SPI.begin(PIN_CC_SCK, PIN_CC_MISO, PIN_CC_MOSI, 48);
-  RF24 a(47, 48, 16000000);
-  RF24 b(14, 21, 16000000);
+// 无参/单数字的旧式 #2<->#3 双向互测(默认 50 包,PA_MIN)。
+// 注意 #3 与 IR TX14/RX21 共用;IR 不要同时用。
+static void cmdNrfPairDefault(uint32_t count, uint8_t pa = RF24_PA_MIN) {
+  nrfAllDeselect();
+  SPI.begin(PIN_CC_SCK, PIN_CC_MISO, PIN_CC_MOSI, NRF_CSN_PINS[1]);
+  RF24 a(NRF_CE_PINS[1], NRF_CSN_PINS[1], 16000000);
+  RF24 b(NRF_CE_PINS[2], NRF_CSN_PINS[2], 16000000);
   bool oka = a.begin();
   bool okb = b.begin();
   Serial.printf("NRF pair begin: #2=%d #3=%d\n", (int)oka, (int)okb);
-  if (!oka || !okb) { SPI.end(); return; }
+  if (!oka || !okb) { SPI.end(); nrfAllDeselect(); return; }
   a.setChannel(76); b.setChannel(76);
   a.setDataRate(RF24_1MBPS); b.setDataRate(RF24_1MBPS);
   a.setPALevel(pa); b.setPALevel(pa);
@@ -676,6 +694,261 @@ static void cmdNrfPair(uint32_t count, uint8_t pa) {
   Serial.printf("NRF #3->#2: sent=%d recv=%d\n", sent, recv);
   a.stopListening(); b.stopListening();
   SPI.end();
+  nrfAllDeselect();
+}
+
+// 定向链路:#tx -> #rx 单方向 count 包。begin 失败时调用方再降 4MHz 重试一次。
+static bool nrfPairOnce(int tx, int rx, uint32_t count, uint32_t hz) {
+  RF24 a(NRF_CE_PINS[tx - 1], NRF_CSN_PINS[tx - 1], hz);
+  RF24 b(NRF_CE_PINS[rx - 1], NRF_CSN_PINS[rx - 1], hz);
+  bool oka = a.begin();
+  bool okb = b.begin();
+  Serial.printf("NRF pair begin @%luMHz: #%d=%d #%d=%d\n", (unsigned long)(hz / 1000000UL), tx,
+                (int)oka, rx, (int)okb);
+  if (!oka || !okb) return false;
+  a.setChannel(76); b.setChannel(76);
+  a.setDataRate(RF24_1MBPS); b.setDataRate(RF24_1MBPS);
+  a.setPALevel(RF24_PA_MIN); b.setPALevel(RF24_PA_MIN);
+  a.setAutoAck(true); b.setAutoAck(true);
+  uint8_t addr[6] = {0xE7, 0xE7, 0xE7, 0xE7, 0xE7};
+  a.openWritingPipe(addr); a.stopListening();
+  b.openReadingPipe(1, addr); b.startListening();
+  int sent = 0, recv = 0;
+  for (uint32_t i = 0; i < count; ++i) {
+    uint32_t pkt = 0xD0000000u | ((uint32_t)tx << 24) | (i & 0xFFFFFFu);
+    if (a.write(&pkt, sizeof(pkt))) ++sent;
+    delay(2);
+    while (b.available()) {
+      uint32_t v = 0;
+      b.read(&v, sizeof(v));
+      if (++recv <= 3) {
+        Serial.printf("  #%d->#%d pkt %08lX rpd=%d\n", tx, rx, (unsigned long)v,
+                      (int)b.testRPD());
+      }
+    }
+  }
+  Serial.printf("NRF #%d->#%d @%luMHz: sent=%d recv=%d/%lu\n", tx, rx,
+                (unsigned long)(hz / 1000000UL), sent, recv, (unsigned long)count);
+  a.stopListening(); b.stopListening();
+  return true;
+}
+
+static void cmdNrfPairDirected(int tx, int rx, uint32_t count) {
+  if (tx < 1 || tx > 3 || rx < 1 || rx > 3 || tx == rx || count == 0) {
+    Serial.println("usage: nrfpair <tx> <rx> [count]   (1..3, e.g. nrfpair 1 2 100)");
+    return;
+  }
+  Serial.printf("NRF directed link #%d -> #%d, %lu packets, ch76, 1Mbps, PA_MIN\n", tx, rx,
+                (unsigned long)count);
+  if (tx == 2 || rx == 2) Serial.println("note: #2 uses CE47/CSN48 (GPS pins must be idle)");
+  if (tx == 3 || rx == 3) Serial.println("note: #3 uses CE14/CSN21 (IR must be idle)");
+  nrfAllDeselect();
+  SPI.begin(PIN_CC_SCK, PIN_CC_MISO, PIN_CC_MOSI, NRF_CSN_PINS[rx - 1]);
+  if (!nrfPairOnce(tx, rx, count, 16000000UL)) {
+    Serial.println("begin failed @16MHz; retry @4MHz");
+    nrfAllDeselect();
+    if (!nrfPairOnce(tx, rx, count, 4000000UL)) {
+      Serial.println("give up; check both modules with `nrfdiag <n>` / `nrf <n>`");
+    }
+  }
+  SPI.end();
+  nrfAllDeselect();
+}
+
+// ── NRF24 raw-SPI 诊断(nrfdiag)────────────────────────────────────────
+// 目的:把「SPI 总线/探针代码路径」和「#1 那一颗模块/焊点/供电」分开。
+// 只用 CE/CSN 与共享 SPI 读寄存器;不跑 IR/GPS 功能,14/21/47/48 仅作 NRF CE/CSN。
+// 与 cmdNrf 的区别:不经过 RF24 库初始化(它只回报 begin/isChipConnected),
+// 这里直接给出原始寄存器、MISO 空闲/拉低电平和 1/4/8 MHz 对照。
+// CE/CSN 复用上面 cmdNrf 前的 NRF_CE_PINS / NRF_CSN_PINS 与 nrfAllDeselect()。
+static const char* const NRF_DIAG_LABEL[3] = {"#1", "#2", "#3"};
+static const char* const NRF_DIAG_MAP[3] = {"CE15/CSN4", "CE47/CSN48", "CE14/CSN21"};
+static const uint32_t NRF_DIAG_HZ[3] = {1000000UL, 4000000UL, 8000000UL};
+static const char* const NRF_DIAG_HZ_TXT[3] = {"1MHz", "4MHz", "8MHz"};
+
+struct NrfDiagSpeed {
+  uint8_t status;
+  uint8_t config;
+  uint8_t aw;
+  uint8_t rfch;
+  uint8_t rfsetup;
+  uint8_t rw;
+  bool rwTested;
+  bool ok;
+};
+
+struct NrfDiagRadio {
+  int ce;
+  int csn;
+  int misoHigh;      // CSN=H 时 32 次采样中的高电平次数
+  int csnHighLevel;
+  int csnLowLevel;
+  NrfDiagSpeed sp[3];
+  int okCount;
+  bool plausible;
+};
+
+static uint8_t nrfDiagRead(uint8_t csn, uint8_t reg, uint8_t* statusByte) {
+  digitalWrite(csn, LOW);
+  delayMicroseconds(3);
+  uint8_t st = SPI.transfer(reg);   // 首字节是 STATUS
+  uint8_t v = SPI.transfer(0xFF);
+  digitalWrite(csn, HIGH);
+  delayMicroseconds(3);
+  if (statusByte) *statusByte = st;
+  return v;
+}
+
+static void nrfDiagWrite(uint8_t csn, uint8_t reg, uint8_t val) {
+  digitalWrite(csn, LOW);
+  delayMicroseconds(3);
+  SPI.transfer((uint8_t)(reg | 0x20));
+  SPI.transfer(val);
+  digitalWrite(csn, HIGH);
+  delayMicroseconds(3);
+}
+
+static void nrfDiagMisoTest(NrfDiagRadio* r) {
+  // 清 STATUS 的 IRQ 位,使「有芯片时 CSN 拉低 → MISO 输出 STATUS 最高位(0)」可复现。
+  SPI.beginTransaction(SPISettings(1000000UL, MSBFIRST, SPI_MODE0));
+  nrfDiagWrite(r->csn, 0x07, 0x70);
+  SPI.endTransaction();
+  int hi = 0;
+  for (int i = 0; i < 32; ++i) {
+    hi += digitalRead(PIN_CC_MISO) ? 1 : 0;
+    delayMicroseconds(30);
+  }
+  r->misoHigh = hi;
+  digitalWrite(r->csn, HIGH);
+  delayMicroseconds(20);
+  r->csnHighLevel = digitalRead(PIN_CC_MISO);
+  digitalWrite(r->csn, LOW);   // 选中但不打时钟,只看 MISO 是否被驱动
+  delayMicroseconds(10);
+  r->csnLowLevel = digitalRead(PIN_CC_MISO);
+  digitalWrite(r->csn, HIGH);
+  delayMicroseconds(20);
+}
+
+static void nrfDiagSweep(NrfDiagRadio* r) {
+  r->okCount = 0;
+  r->plausible = false;
+  for (int i = 0; i < 3; ++i) {
+    NrfDiagSpeed& o = r->sp[i];
+    o.rwTested = false;
+    o.rw = 0;
+    uint8_t st = 0;
+    SPI.beginTransaction(SPISettings(NRF_DIAG_HZ[i], MSBFIRST, SPI_MODE0));
+    o.config = nrfDiagRead(r->csn, 0x00, &st);
+    o.status = nrfDiagRead(r->csn, 0x07, &st);
+    o.aw = nrfDiagRead(r->csn, 0x03, &st);
+    o.rfch = nrfDiagRead(r->csn, 0x05, &st);
+    o.rfsetup = nrfDiagRead(r->csn, 0x06, &st);
+    // 只对"寄存器看起来合理"的芯片做写回读,避免在无模块时写垃圾;0x2A=42 通道,
+    // 写完立刻恢复原值(原值 >0x7D 时不写),不会把 chip 留在无效通道。
+    if (o.aw >= 1 && o.aw <= 3 && o.rfch <= 0x7D) {
+      nrfDiagWrite(r->csn, 0x05, 0x2A);
+      o.rw = nrfDiagRead(r->csn, 0x05, &st);
+      nrfDiagWrite(r->csn, 0x05, o.rfch);
+      o.rwTested = true;
+    }
+    SPI.endTransaction();
+    o.ok = (o.aw >= 1 && o.aw <= 3) && (o.rfch <= 0x7D) &&
+           (!o.rwTested || o.rw == 0x2A);
+    if (o.ok) ++r->okCount;
+    if (o.aw >= 1 && o.aw <= 3) r->plausible = true;
+  }
+}
+
+static bool nrfDiagAllBytes(const NrfDiagRadio& r, uint8_t v) {
+  for (int i = 0; i < 3; ++i) {
+    const NrfDiagSpeed& o = r.sp[i];
+    if (o.config != v || o.status != v || o.aw != v || o.rfch != v || o.rfsetup != v) return false;
+    if (o.rwTested && o.rw != v) return false;
+  }
+  return true;
+}
+
+static const char* nrfDiagVerdict(const NrfDiagRadio& r) {
+  if (r.okCount == 3) return "OK";
+  if (r.okCount > 0) return "PARTIAL_SPEED";
+  if (nrfDiagAllBytes(r, 0xFF)) return "NO_MISO_DRIVE";
+  if (nrfDiagAllBytes(r, 0x00)) return "MISO_STUCK_LOW";
+  if (r.plausible) return "REG_OK_RW_FAIL";
+  return "GARBAGE";
+}
+
+static void nrfDiagPrint(int idx, const NrfDiagRadio& r) {
+  Serial.printf("%s %s\n", NRF_DIAG_LABEL[idx], NRF_DIAG_MAP[idx]);
+  Serial.printf("  MISO idle(csn=H)=%d (%d/32 high); csn H->L %d->%d%s\n", r.csnHighLevel,
+                r.misoHigh, r.csnHighLevel, r.csnLowLevel,
+                (r.csnHighLevel && !r.csnLowLevel) ? " (driven low)" : "");
+  for (int i = 0; i < 3; ++i) {
+    const NrfDiagSpeed& o = r.sp[i];
+    if (o.rwTested)
+      Serial.printf("  @%-4s st=%02X cfg=%02X aw=%02X ch=%02X set=%02X rw=%02X %s\n",
+                    NRF_DIAG_HZ_TXT[i], o.status, o.config, o.aw, o.rfch, o.rfsetup, o.rw,
+                    o.ok ? "ok" : "FAIL");
+    else
+      Serial.printf("  @%-4s st=%02X cfg=%02X aw=%02X ch=%02X set=%02X rw=-- %s\n",
+                    NRF_DIAG_HZ_TXT[i], o.status, o.config, o.aw, o.rfch, o.rfsetup,
+                    o.ok ? "ok" : "FAIL");
+  }
+  Serial.printf("  => %s (ok %d/3)\n", nrfDiagVerdict(r), r.okCount);
+}
+
+static void cmdNrfDiag(int only) {
+  if (only < 0 || only > 3) {
+    Serial.println("usage: nrfdiag [1|2|3]   (no arg = all three)");
+    return;
+  }
+  Serial.println("=== NRF diag: raw SPI regs @1/4/8MHz + MISO levels (no IR/GPS traffic) ===");
+  SPI.end();
+  delay(5);
+  nrfAllDeselect();
+  pinMode(PIN_CC_MISO, INPUT);
+  delay(3);
+  int misoFloat = digitalRead(PIN_CC_MISO);
+  pinMode(PIN_CC_MISO, INPUT_PULLUP);
+  delay(3);
+  int misoPullup = digitalRead(PIN_CC_MISO);
+  pinMode(PIN_CC_MISO, INPUT_PULLDOWN);
+  delay(3);
+  int misoPulldown = digitalRead(PIN_CC_MISO);
+  pinMode(PIN_CC_MISO, INPUT);
+  Serial.printf("bus sck=%d miso=%d mosi=%d; MISO pre-SPI float=%d pullup=%d pulldown=%d%s\n",
+                PIN_CC_SCK, PIN_CC_MISO, PIN_CC_MOSI, misoFloat, misoPullup, misoPulldown,
+                misoPullup ? "" : " (pullup=0: MISO shorted/held low!)");
+  Serial.println("judge/speed: SETUP_AW 0x01..0x03 && RF_CH<=0x7D && 0x2A write reads back 0x2A");
+  Serial.println("reset defaults: cfg=08 st=0E aw=03 ch=02 set=0F (may differ after nrf/nrfpair)");
+  SPI.begin(PIN_CC_SCK, PIN_CC_MISO, PIN_CC_MOSI, NRF_CSN_PINS[0]);
+  NrfDiagRadio res[3] = {};
+  for (int i = 0; i < 3; ++i) {
+    res[i] = NrfDiagRadio();
+    res[i].ce = NRF_CE_PINS[i];
+    res[i].csn = NRF_CSN_PINS[i];
+    if (only && only != i + 1) continue;
+    nrfAllDeselect();
+    nrfDiagMisoTest(&res[i]);
+    nrfDiagSweep(&res[i]);
+  }
+  for (int i = 0; i < 3; ++i) {
+    if (only && only != i + 1) continue;
+    nrfDiagPrint(i, res[i]);
+  }
+  Serial.println("summary:");
+  for (int i = 0; i < 3; ++i) {
+    if (only && only != i + 1) continue;
+    Serial.printf("  %s %-12s ok=%d/3 csnH/L=%d/%d %s\n", NRF_DIAG_LABEL[i], NRF_DIAG_MAP[i],
+                  res[i].okCount, res[i].csnHighLevel, res[i].csnLowLevel,
+                  nrfDiagVerdict(res[i]));
+  }
+  Serial.println("if #2/#3 OK and #1 not: shared bus+probe code proven; fault is at #1 socket/module.");
+  Serial.println("NO_MISO_DRIVE(all FF): MISO never driven -> module absent/mis-seated/unpowered/dead or CSN4 open.");
+  Serial.println("MISO_STUCK_LOW(all 00): MISO clocked low -> short/held low, or floating low if pullup=0; check socket solder.");
+  Serial.println("REG_OK_RW_FAIL/GARBAGE: answers but data unstable -> supply/solder/signal; retest at 1MHz.");
+  Serial.println("next: move the known-good #2 module into socket #1 and rerun `nrfdiag 1`.");
+  SPI.end();
+  nrfAllDeselect();  // 离开时保持 CE=L / CSN=H,不把共享总线留在随机选通状态
 }
 
 static void cmdBatt() {
@@ -861,14 +1134,34 @@ static void dispatch(String line) {
   else if (cmd == "cc1101rxreplay") { cmdCc1101Rx(arg.length() ? arg.toInt() : 6, true); }
   else if (cmd == "cc1101replay") { cmdCc1101Replay(); }
   else if (cmd == "nrf") { cmdNrf(arg.toInt()); }
+  else if (cmd == "nrfdiag") { cmdNrfDiag(arg.length() ? arg.toInt() : 0); }
   else if (cmd == "nrfpair") {
-    uint32_t c = 50; uint8_t p = RF24_PA_MIN;
-    if (arg.length()) {
-      c = arg.toInt();
-      int sp = arg.indexOf(' ');
-      if (sp > 0) p = arg.substring(sp + 1).toInt();
+    // nrfpair                  -> #2<->#3 双向 50 包(原行为)
+    // nrfpair 100              -> 旧式:双向 100 包
+    // nrfpair 1 2 [n]          -> 定向 #1->#2(n 默认 50)
+    int sp1 = arg.indexOf(' ');
+    if (!arg.length()) {
+      cmdNrfPairDefault(50);
+    } else if (sp1 < 0) {
+      cmdNrfPairDefault(arg.toInt() > 0 ? (uint32_t)arg.toInt() : 50);
+    } else {
+      String rest = arg.substring(sp1 + 1);
+      rest.trim();  // 容忍多个空格
+      int first = arg.substring(0, sp1).toInt();
+      if (first < 1 || first > 3) {
+        // 兼容旧式 nrfpair <count> [pa](如证据里的 `nrfpair 50 3`)
+        int pa = rest.length() ? rest.toInt() : (int)RF24_PA_MIN;
+        if (pa < 0) pa = 0;
+        if (pa > 3) pa = 3;
+        cmdNrfPairDefault(first > 0 ? (uint32_t)first : 50, (uint8_t)pa);
+      } else {
+        int sp2 = rest.indexOf(' ');
+        int tx = first;
+        int rx = (sp2 < 0 ? rest : rest.substring(0, sp2)).toInt();
+        long c = sp2 < 0 ? 50 : rest.substring(sp2 + 1).toInt();
+        cmdNrfPairDirected(tx, rx, c > 0 ? (uint32_t)c : 50);
+      }
     }
-    cmdNrfPair(c, p);
   }
   else if (cmd == "batt") { cmdBatt(); }
   else if (cmd == "ip5306") { cmdIp5306(); }
