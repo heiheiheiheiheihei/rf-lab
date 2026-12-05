@@ -47,6 +47,9 @@ jobs:
       - name: Install PlatformIO
         run: python3 -m pip install "platformio>=6.1,<7"
 
+      - name: Host tests (DIV tooling)
+        run: python3 -m unittest discover -s firmware-div/scripts -p 'test_*.py' -v
+
       - name: Check partition table (8 MB, device-measured)
         run: python3 firmware-div/scripts/check_partitions.py
 

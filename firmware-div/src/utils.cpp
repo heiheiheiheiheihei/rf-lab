@@ -475,6 +475,12 @@ const float R2 = 100000.0;
 
 float readBatteryVoltage()
 {
+  // V2.0 has no battery ADC divider (BATTERY_ADC_PIN == -1); the real
+  // telemetry is IP5306 at 0x75. Do not call analogRead(-1).
+  if (BATTERY_ADC_PIN < 0) {
+    return 0.0f;
+  }
+
   static bool adcInitialized = false;
 
   if (!adcInitialized)
@@ -757,7 +763,7 @@ void startStatusBarTask() {
   xTaskCreatePinnedToCore(
     statusBarTask,
     "statusBar",
-    2048,
+    4096,
     nullptr,
     1,
     &statusBarTaskHandle,

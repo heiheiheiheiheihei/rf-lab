@@ -1,0 +1,153 @@
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x8 (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce3808,len:0x3ac
+load:0x403c9700,len:0x9b4
+load:0x403cc700,len:0x2908
+entry 0x403c98bc
+[   382][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[   390][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[   398][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[   405][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[   413][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[   421][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[   429][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[   437][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[   445][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[   453][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[   460][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[   468][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[   476][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[   484][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[   492][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[   500][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[boot] start
+==================================
+ESP32-DIV
+Developed by: CiferTech
+Version:      v1.7.2
+Contact:      cifertech@gmail.com
+GitHub:       github.com/cifertech
+Website:      CiferTech.net
+==================================
+[  4058][E][sd_diskio.cpp:199] sdCommand(): Card Failed! cmd: 0x00
+[  4064][E][sd_diskio.cpp:806] sdcard_mount(): f_mount failed: (3) The physical drive cannot work
+[  4373][E][sd_diskio.cpp:199] sdCommand(): Card Failed! cmd: 0x00
+[PCF8574] auto-detected at 0x20
+[ble] init begin, free heap=222780
+[ble] init done, free heap=174136
+[[    44442287]][[EE]][[eesspp3322--hhaall--aaddcc..cc::119900]]  ____aannaallooggRReeaaddMMiilllliiVolls()()PiPi2 2 i inonoA A p pi
+
+[  4[4 4 24]4[4E2]][[eEs]p[3e2s-ph3a2l--haadlc-.acd:c1.9c0:]1 9_0_]a n_a_laongaRleoagdRMeialdlMiiVlollitVso(l)t:s (P)i:n  P2i5n5  255 os nDC AiD!pin!
+[  4[4 5 64]4[5E6]][[eEs]p[3e2s-ph3a2l--haadlc-.acd:c1.9c0:]1 9_0_]a n_a_laongaRleoagdRMeialdlMiiVlollitVso(l)t:s (P)i:n  P2i5n5  25 nis ADC Ain in!
+[  4[4 7 04]4[7E0]][[eEs]p[3e2s-ph3a2l--haadlc-.acd:c1.9c0:]1 9_0_]a n_a_laongaRleoagdRMeialdlMiiVlollitVso(l)t:s (P)i:n  P2i5n5  i5  os noC AiC p
+n!
+[  4[4 8 44]4[8E4]][[eEs]p[3e2s-ph3a2l--haadlc-.acd:c1.9c0:]1 9_0_]a n_a_laongaRleoagdRMeialdlMiiVloliVolts():l Ptisn( )2:5 5P iins2no iADnopiA! pin!
+[  4[4 9 74]4[9E7]][[eEs]p[3e2s-ph3a2l--haadlc-.acd:c1.9c0:]1 9_0_]a n_a_laongaRleoagdRMeialdlMiiVlollitVso(l)t:s (P)i:n  P2i5n5  25 nis ADC AiC in!
+[  4[5 1 14]5[1E1]][[eEs]p[3e2s-ph3a2l--haadlc-.acd:c1.9c0:]1 9_0_]a n_a_laongaRleoagdRMeialdlMiiVlollitVso(l)t:s (P)i:n  P2i5n5  is5 os nDC ADC 
+n!
+[  4[5 2 54]5[2E5]][[eEs]p[3e2s-ph3a2l--haadlc-.acd:c1.9c0:]1 9_0_]a n_a_laongaRleoagdRMeialdlMiiVlollitVso(l)t:s (P)i:n  P2i5n5  i5 nos Aot AiC 
+n!
+[  4[5 3 84]5[3E8]][[eEs]p[3e2s-ph3a2l--haadlc-.acd:c1.9c0:]1 9_0_]a n_a_laongaRleoagdRMeialdlMiiVlollitVso(l)t:s (P)i:n  P2i5n5  is5 ot noC AiC 
+n!
+[  4[5 5 24]5[5E2]][[eEs]p[3e2s-ph3a2l--haadlc-.acd:c1.9c0:]1 9_0_]a n_a_laongaRleoagdRMeialdlMiiVlollitVs(): Pin 255o litss (n)o:  inC pi i
+not ADC pin!
+[  4566][E][[ e s4p53626-]h[aEl]-[aedscp.3c2:-1h9a0l]- a_d_ca.nca:l1o9g0R]e a_d_MainlallioVgoRletasd(M)i:l lPiiVno l2t5s5( )i:s  Pint 55C s n!t ADC pin!
+[  4580][E][esp[3 2 -4h5a8l0-]a[dEc].[ce:s1p9302]- h_a_la-naadlco.gcR:e1a9d0M]i l_l_iaVnoalltosg(R)e:a dPMiinl l2i5V5o litss (n)o:t inC p5 !
+ not ADC pin!
+[  4[5 9 44]5[9E4]][[eEs]p[3e2s-ph3a2l--haadlc-.acd:c1.9c0:]1 9_0_]a n_a_laongaRleoagdRMeialdlMiiVlollitVso(l)t:s (P)i:n  P2i5n5  25 nis ADC AiC in!
+[  4[6 0 84]6[0E8]][[eEs]p[3e2s-ph3a2l--haadlc-.acd:c1.9c0:]1 9_0_]a n_a_laongaRleoagdRMeialdlMiiVlollitVso(l)t:s (P)i:n  P2i5n5  25 nit ADt pDC!
+n!
+[  4622][[E ] [4e6s2p23]2[-Eh]a[le-sapd3c2.-ch:a1l9-0a]d c_._ca:n1a9l0o]g R_e_aadnMaillolgiRVeoaldtMsi(l)l:i VPoilnt s2(5)5:  iPsi n25 ADs pin ADC pin!
+[  4[6 3 64]6[3E6]][[eEs]p[3e2s-ph3a2l--haadlc-.acd:c1.9c0:]1 9_0_]a n_a_laongaRleoagdRMeialdlMiiVlollitVso(l)t:s (P)i:n  P2i5n5  i5 nis nDC AiC p
+n!
+[  4757][E][esp32-hal-cpu.c:110] addApbChangeCallback(): duplicate func=0x4208b150 arg=0x3fc99198
+[boot] ready
+[  5049][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  5057][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  5065][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  5073][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  5081][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  5089][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  5097][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  5105][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  5113][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  5120][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  5128][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  5136][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  5144][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  5152][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  5160][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  5168][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  5575][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  5583][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  5591][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  5599][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  5607][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  5615][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  5623][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  5631][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  5638][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  5646][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  5654][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  5662][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  5670][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  5678][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  5686][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  5694][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  6101][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  6109][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  6117][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  6125][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  6133][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  6141][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  6149][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  6157][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  6164][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  6172][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  6180][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  6188][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  6196][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  6204][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  6212][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  6220][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  6627][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  6635][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  6643][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  6651][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  6659][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  6667][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  6675][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  6683][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  6690][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  6698][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  6706][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  6714][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  6722][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  6730][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  6738][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  6746][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  7153][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+[  7161][E][esp32-hal-adc.c:190] __analogReadMilliVolts(): Pin 255 is not ADC pin!
+Guru Meditation Error: Core  0 panic'ed (Unhandled debug exception). 
+Debug exception reason: Stack canary watchpoint triggered (statusBar) 
+Core  0 register dump:
+PC      : 0x40383c2f  PS      : 0x00060036  A0      : 0x80381f48  A1      : 0x3fcc3830  
+A2      : 0x3fc9ac30  A3      : 0xb33fffff  A4      : 0x0000abab  A5      : 0x00060023  
+A6      : 0x00060023  A7      : 0x0000cdcd  A8      : 0xb33fffff  A9      : 0xffffffff  
+A10     : 0x00000000  A11     : 0x3fc9a340  A12     : 0x00000000  A13     : 0x3fcb438c  
+A14     : 0x02c9ac30  A15     : 0x00ffffff  SAR     : 0x0000000e  EXCCAUSE: 0x00000001  
+EXCVADDR: 0x00000000  LBEG    : 0x400556d5  LEND    : 0x400556e5  LCOUNT  : 0xfffffffc  
+
+
+Backtrace: 0x40383c2c:0x3fcc3830 0x40381f45:0x3fcc3870 0x40380524:0x3fcc38a0 0x4038051a:0xa5a5a5a5 |<-CORRUPTED
+
+
+
+
+ELF file SHA256: 2c93911817f3eb04
+
+
+[boot capture done]

@@ -115,6 +115,46 @@ coredump `0x3F0000/0x10000` — 与上游表一致。
 - 0x800000 之后 8 MB 仍未分配;未做 2×4 MB app 重分区;
 - 旧 §1.2/§1.3 的 4 MB 数字**保留为历史**,以本节为当前构建基线。
 
+### 1.7 R2 备份/恢复工具(2026-12-05 17:40)
+
+`firmware-div/scripts/div_backup.py` 把 R1 手工流程固化成四条命令:
+
+| 命令 | 作用 |
+|---|---|
+| `preflight` | `flash_id` 必须是 ESP32-S3 + 16 MB;读 0x8000 表并逐项比对 8 MB 实测表 |
+| `backup` | 读整片 16 MB、写 `.sha256`、`verify_flash`;拒绝覆盖已有文件 |
+| `verify` | 16 MiB + `verify_flash` |
+| `restore` | 16 MiB + sha 匹配后才 `write_flash` + `verify_flash` |
+
+- 实机只读预检通过(`/dev/ttyUSB0`,ESP32-S3,16 MB,表为 nvs/otadata/app0/app1/spiffs/coredump,
+  与实测一致);**没有重跑 restore**(避免无必要写片,已有手工恢复验证)。
+- 主机解析测试:`python3 -m unittest firmware-div/scripts/test_div_backup.py -v` → **2 tests OK**。
+
+### 1.8 R2 备份/烧写闸实测(2026-12-05 17:50)
+
+| 项 | 结果 |
+|---|---|
+| 新 16 MB 只读备份 | `div-v2-pre-r2-2026-12-05.bin`,sha256 `224577fa…7098`,与 2026-12-05 原片**逐字节相同**;`verify_flash OK` |
+| `div_flash.py --dry-run` | preflight(S3/16 MB/8 MB 表)、app 1,803,328 B ≤ 0x330000、备份 sha 匹配、命令打印;**未写片** |
+| `div_backup.py restore --dry-run` | 16 MiB + sha 匹配 + preflight 后只打印写回/校验命令;**未写片** |
+| app 镜像 | `esptool image_info`:checksum 54 valid、validation hash valid、entry 0x40377a54 |
+| Host tests | `unittest discover -s firmware-div/scripts -p 'test_*.py'` → **5 tests OK** |
+| env:div 上机 | **未写**;等待设备写入授权(已有原片 + 恢复脚本) |
+
+### 1.9 R2 env:div 上机启动(2026-12-05 17:50)
+
+| 项 | 结果 |
+|---|---|
+| 首次烧 `env:div` | 能到 `[boot] ready`,但随后 `statusBar` **stack canary panic**;同时持续 `Pin 255 is not ADC pin!` |
+| 根因 | V2 `BATTERY_ADC_PIN=-1` 仍被 `readBatteryVoltage()` 当 ADC 读;`statusBar` 任务栈只有 2048 B |
+| 修复 | 无 ADC 时返回 0;`statusBar` 栈 2048→4096;见 `patches/0002-v2-battery-statusbar.patch` |
+| 修复后 build | clean **122.58 s**,`firmware.bin` **1,800,672 B**,sha256 `b109275f…4581`,53.9%;`image_info` checksum 55 / validation hash 均 valid |
+| 修复后启动 | 12 s 捕获:`[boot] ready`,无 panic、无 ADC 报错(`boot-env-div-fixed.txt`);**60 s 稳定性捕获同样无 panic/ADC 错误**(`boot-env-div-60s.txt`) |
+| 回滚 | 16 MB 原片恢复 + `verify_flash OK`;`v1.9.1` 正常启动(`boot-restored-after-fix.txt`) |
+| R2 gate | **串口启动 PASS**;TFT/触摸/射频的视觉/行为未验,仍属 R1/R4 范围 |
+| 最终状态 | 原片恢复后 `v1.9.1` 再次启动确认(`boot-stock-final.txt`) |
+| 备注 | 测试后 stock 电量读数变为 3.00 V / `IP5306 0xF2`,与上午 4.20 V 不同;R1-9 万用表项待复核 |
+
 ## 2. Host
 
 - 独立 worktree:`/home/myf/DSH/Dev/rf-lab-div`(`hw/esp32div @ 68b2bf5`);

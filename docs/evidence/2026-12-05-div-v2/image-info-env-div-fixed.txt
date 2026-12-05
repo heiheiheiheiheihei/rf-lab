@@ -1,0 +1,14 @@
+esptool.py v4.11.0
+File size: 1800672 (bytes)
+Detected image type: ESP32-S3
+Image version: 1
+Entry point: 40377a54
+5 segments
+
+Segment 1: len 0x585e8 load 0x3c150020 file_offs 0x00000018 [DROM]
+Segment 2: len 0x063a8 load 0x3fc98660 file_offs 0x00058608 [BYTE_ACCESSIBLE,MEM_INTERNAL,DRAM]
+Segment 3: len 0x01658 load 0x40374000 file_offs 0x0005e9b8 [MEM_INTERNAL,IRAM]
+Segment 4: len 0x144990 load 0x42000020 file_offs 0x00060018 [IROM]
+Segment 5: len 0x13004 load 0x40375658 file_offs 0x001a49b0 [MEM_INTERNAL,IRAM]
+Checksum: 55 (valid)
+Validation Hash: 6c99758d4b336864e18aabf0d370e27945cfcba38621863b47d68da813ae8704 (valid)

@@ -96,7 +96,9 @@ DIV 分支仍以 DIV Arduino 代码为基座(49 个工具不重写),通过共享
   8 MB 表 → app0 `0x10000/0x330000`(3264 KB)、app1 `0x340000/0x330000`、spiffs
   `0x670000/0x180000`(1536 KB)。与上表 4 MB 表不同;烧写/重分区前以设备实测表为准。**
 - **R2 构建已对齐该 8 MB 表**:`partitions-div.csv` 改成设备实测表,`scripts/check_partitions.py`
-  在构建前校验;clean build **1,802,961 / 3,342,336 B = 53.9%**,余 1,539,375 B(见 §6.3)。
+  在构建前校验;clean build **1,800,672 / 3,342,336 B = 53.9%**,余 1,541,664 B(见 §6.3)。
+- **R2 已上机**:`env:div` 首次在 `[boot] ready` 后 `statusBar` stack canary panic(V2 电池 ADC
+  255 + 2048 B 栈),补丁 `patches/0002` 后启动通过并稳定运行 60 s;详见 evidence §1.9。
 - 固件栈:Arduino + TFT_eSPI + NimBLE + RF24 + IRremoteESP8266 + PCF8574 + XPT2046 +
   ArduinoFFT + SmartRC-CC1101 + ArduinoJson;单 `.ino` **169 KB** + `wifi.cpp` 298 KB +
   `bluetooth.cpp` 263 KB 级别的单体。
@@ -519,7 +521,7 @@ KILAZ(V2 分支)记录:
 | RAM | +50–85 KB | SSE 2 连接 + BLE + JSON + 频谱缓冲 |
 
 > 取消远程镜像后少了 ~10–20 KB(读屏/RLE/输入队列)。R2 改用设备实测 8 MB 表后,
-> `firmware.bin` 1,803,328 B / 3,342,336 B = **53.9%**,余 **1,539,375 B(~1503 KiB)**;
+> `firmware.bin` 1,800,672 B / 3,342,336 B = **53.9%**,余 **1,541,664 B(~1505 KiB)**;
 > 全量 + 三端(+110–180 KB)先放得下。2×4 MB app + 8 MB data 仍可作后续选项,
 > 但不再是 R2 的硬门槛。
 

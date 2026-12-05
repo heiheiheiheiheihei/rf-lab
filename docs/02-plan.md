@@ -380,7 +380,7 @@ M1a 已落地;M2/M3 的驱动代码等背板与 0.7.2 gate。外部参考只做*
   **BLE/WiFi 已用 C3 互测 PASS(MTU 247/5 次错 PIN 断开/AP 共存);CC1101 与 C3 433M 收发闭环 PASS;2.4G S3 WiFi/BLE 经 C3 监听 PASS,NRF24 #3↔#2 OK 但 #2 TX 仅 33%/#1 失败**;按键、触摸、SD、IR、WS2812、
   电池万用表待补;NRF #1 失败;
   设备原固件实为 **v1.9.1 SilentFOX + 8 MB 表**(不是文档假设的 v1.7.2/4 MB 表);
-  **R2 构建已对齐 8 MB 表(clean build 1,802,961/3,342,336=53.9%,余 1503 KiB)**。
+  **R2 构建已对齐 8 MB 表;备份/恢复/烧写闸已实测;env:div 上机启动通过(修复 V2 电池/statusBar,1,800,672 B / 53.9%)**。
   **仍不写桥接/TFT 外壳**,见 `docs/evidence/2026-12-05-div-v2-bringup.md` §3.1/§5.1。
   未改任何 C3 gate。
 - **顺序**:R1 体检 → R2 构建/分区对齐 → R3 设计系统/外壳/描述符 → R4 TFT 重皮 wave 1 →
