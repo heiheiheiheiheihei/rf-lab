@@ -44,7 +44,8 @@
 |---|---|---|
 | `web/index.html`、`app.css`、`app.js`、`web/dist/` | **`master`** | 只消费;需要改 UI 先合 `master` 再 merge 进分支;**禁止**在分支复制一份页面 |
 | `android/`、`watch/` | **`master`** | 加 `div` flavor(`build_web.py --target div` 产出),不改主壳交互语义 |
-| `tools/build_web.py`、`gen_ui_tokens.py` | **`master`** | 增加 `--target div` 输出路径;**不新增第二套构建脚本** |
+| `tools/build_web.py` | **`master`** | 增加 `--target div` 输出路径;**不新增第二套构建脚本** |
+| `firmware-div/tools/gen_ui_tokens.py` | 本分支 | DIV 专用 token 导出;合 master 时再上移 |
 | `firmware-div/`、`partitions-div.csv`、`div-build` CI | `hw/esp32div` | 全部本分支专属 |
 | `docs/05`、`docs/06`(本文)、`docs/evidence/2026-12-05-*` | 本文档 + 分支 | 只在本分支演进;契约变更须先改本文再改代码 |
 | `docs/00`、`docs/01`、`docs/02`、`docs/03`、`hardware/wiring.json` | **`master`** | 只读;DIV 规则只写进 05/06,不开第二份规则 |
@@ -851,7 +852,7 @@ JSON Schema 表达不了的规则(`d ∈ v`、`min<max`、`k` 唯一、`id` 前�
 | A9 | 单条 ≤900 B、合计 ≤24 KB | 体积门 |
 | A10 | 49 条在控制台工具列表可达(搜索/分类/收藏) | 设备截图 |
 | A11 | `phone_only`/`legacy` 标记正确,手表显示 `PHONE ONLY`、旧实现页显示 `LEGACY` | 设备 + 三端 |
-| A12 | 契约测试脚本(`tools/div_contract_test.py`,**R3 新建**)覆盖 A1–A9 | CI `div-build` |
+| A12 | 契约测试脚本(`firmware-div/tools/div_contract_test.py`)覆盖 A1–A9 | CI `div-build` |
 
 ### 5.3 8 大类计数(49 条已注入)
 

@@ -557,7 +557,7 @@ KILAZ(V2 分支)记录(**2026-12-05 本机实测未复现,见下方 R1 实测**)
 
 | 源 | 生成物 | 说明 |
 |---|---|---|
-| `web/app.css :root` | `firmware-div/src/ui_tokens.h` | `tools/gen_ui_tokens.py` 解析 HEX → RGB565;`--check` 防漂移 |
+| `web/app.css :root` | `firmware-div/src/ui_tokens.h` | `firmware-div/tools/gen_ui_tokens.py` 解析 HEX → RGB565;`--check` 防漂移 |
 | `web/` 一份 | RF-Lab 固件 gzip / APK assets / 官网 demo / DIV 固件 gzip | `build_web.py` 加 `--target div` 只改输出路径,不改源 |
 | 工具描述符(固件) | `hello.tools` / TFT 菜单/通用面板 | 单一注册表;不手写第二份 |
 | `firmware-div/partitions.csv` | 分区表 | 与 RF-Lab 的 `firmware/partitions.csv` 分开,不混用 |

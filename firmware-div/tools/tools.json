@@ -1,0 +1,1738 @@
+{
+  "ver": 1,
+  "source": "docs/06-div-ui-contract.md §5.3.1",
+  "tools": [
+    {
+      "id": "wifi.packet_monitor",
+      "name": "Packet Monitor",
+      "cat": "wifi",
+      "caps": [
+        "wifi",
+        "sd"
+      ],
+      "danger": 0,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": false,
+          "confirm": false
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "SD 可选;PCAP 流",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "wifi.beacon_spam",
+      "name": "Beacon Spammer",
+      "cat": "wifi",
+      "caps": [
+        "wifi"
+      ],
+      "danger": 2,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 2,
+          "arm": true,
+          "confirm": true
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "37 个内置 SSID,不可新增",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "wifi.deauth",
+      "name": "WiFi Deauther",
+      "cat": "wifi",
+      "caps": [
+        "wifi"
+      ],
+      "danger": 2,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 2,
+          "arm": true,
+          "confirm": true
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "目标 AP 选择",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "wifi.probe_flood",
+      "name": "Probe Flood",
+      "cat": "wifi",
+      "caps": [
+        "wifi"
+      ],
+      "danger": 2,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 2,
+          "arm": true,
+          "confirm": true
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "随机 MAC",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "wifi.deauth_detect",
+      "name": "Deauth Detector",
+      "cat": "wifi",
+      "caps": [
+        "wifi"
+      ],
+      "danger": 0,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": false,
+          "confirm": false
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "监听/事件",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "wifi.scan",
+      "name": "WiFi Scanner",
+      "cat": "wifi",
+      "caps": [
+        "wifi"
+      ],
+      "danger": 0,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": false,
+          "confirm": false
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "表格+详情",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "wifi.captive_portal",
+      "name": "Captive Portal",
+      "cat": "wifi",
+      "caps": [
+        "wifi",
+        "sd"
+      ],
+      "danger": 2,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 2,
+          "arm": true,
+          "confirm": true
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "凭据表/导出",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "wifi.hidden_ssid",
+      "name": "Hidden SSID Revealer",
+      "cat": "wifi",
+      "caps": [
+        "wifi"
+      ],
+      "danger": 2,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 2,
+          "arm": true,
+          "confirm": true
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "仅 Force 发 deauth",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "wifi.wps_scan",
+      "name": "WPS Scanner",
+      "cat": "wifi",
+      "caps": [
+        "wifi"
+      ],
+      "danger": 0,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": false,
+          "confirm": false
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "只扫描",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "wifi.arp_scan",
+      "name": "ARP Scanner",
+      "cat": "wifi",
+      "caps": [
+        "wifi"
+      ],
+      "danger": 1,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 1,
+          "arm": true,
+          "confirm": true
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "需加入目标网络",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "wifi.karma",
+      "name": "Karma Attack",
+      "cat": "wifi",
+      "caps": [
+        "wifi"
+      ],
+      "danger": 2,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 2,
+          "arm": true,
+          "confirm": true
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "学习/门户",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "ble.jammer",
+      "name": "BLE Jammer",
+      "cat": "ble",
+      "caps": [
+        "nrf24"
+      ],
+      "danger": 2,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 2,
+          "arm": true,
+          "confirm": true
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "实际 3×NRF24;不要写 ble",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "ble.spoofer",
+      "name": "BLE Spoofer",
+      "cat": "ble",
+      "caps": [
+        "ble"
+      ],
+      "danger": 1,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 1,
+          "arm": true,
+          "confirm": true
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "21 设备名/5 广播型",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "ble.sour_apple",
+      "name": "Sour Apple",
+      "cat": "ble",
+      "caps": [
+        "ble"
+      ],
+      "danger": 2,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 2,
+          "arm": true,
+          "confirm": true
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "自动循环",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "ble.airtag_spoof",
+      "name": "AirTag Spoofer",
+      "cat": "ble",
+      "caps": [
+        "ble"
+      ],
+      "danger": 2,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 2,
+          "arm": true,
+          "confirm": true
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "两型号",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "ble.airtag_sniff",
+      "name": "AirTag Sniffer",
+      "cat": "ble",
+      "caps": [
+        "ble"
+      ],
+      "danger": 0,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": false,
+          "confirm": false
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "列表",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "ble.sniffer",
+      "name": "Sniffer",
+      "cat": "ble",
+      "caps": [
+        "ble"
+      ],
+      "danger": 0,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": false,
+          "confirm": false
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "异常事件",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "ble.scan",
+      "name": "BLE Scanner",
+      "cat": "ble",
+      "caps": [
+        "ble"
+      ],
+      "danger": 0,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": false,
+          "confirm": false
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "表格+详情",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "ble.ducky",
+      "name": "BLE Rubber Ducky",
+      "cat": "ble",
+      "caps": [
+        "ble",
+        "sd"
+      ],
+      "danger": 1,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 1,
+          "arm": true,
+          "confirm": true
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "S3-only;脚本在 SD",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "ble.skimmer",
+      "name": "Skimmer Detect",
+      "cat": "ble",
+      "caps": [
+        "ble"
+      ],
+      "danger": 0,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": false,
+          "confirm": false
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "可疑模块名",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "nrf.scanner",
+      "name": "Scanner",
+      "cat": "nrf",
+      "caps": [
+        "nrf24"
+      ],
+      "danger": 0,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": false,
+          "confirm": false
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "128 信道频谱",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "nrf.proto_kill",
+      "name": "Proto Kill",
+      "cat": "nrf",
+      "caps": [
+        "nrf24"
+      ],
+      "danger": 2,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 2,
+          "arm": true,
+          "confirm": true
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "实际 3×NRF24",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "nrf.esb_sniff",
+      "name": "ESB Sniffer",
+      "cat": "nrf",
+      "caps": [
+        "nrf24",
+        "sd"
+      ],
+      "danger": 0,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": false,
+          "confirm": false
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "日志可选",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "nrf.esb_replay",
+      "name": "ESB Replay",
+      "cat": "nrf",
+      "caps": [
+        "nrf24"
+      ],
+      "danger": 1,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 1,
+          "arm": true,
+          "confirm": true
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "捕获/重放",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "nrf.mousejack_scan",
+      "name": "MouseJack Scan",
+      "cat": "nrf",
+      "caps": [
+        "nrf24"
+      ],
+      "danger": 0,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": false,
+          "confirm": false
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "需目标接收器",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "nrf.mousejack_inject",
+      "name": "MouseJack Inject",
+      "cat": "nrf",
+      "caps": [
+        "nrf24"
+      ],
+      "danger": 2,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 2,
+          "arm": true,
+          "confirm": true
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "6 条内置 payload",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "subghz.replay",
+      "name": "Replay Attack",
+      "cat": "subghz",
+      "caps": [
+        "cc1101",
+        "sd"
+      ],
+      "danger": 1,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 1,
+          "arm": true,
+          "confirm": true
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "18 频点;profile 存 SD",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "subghz.jammer",
+      "name": "SubGHz Jammer",
+      "cat": "subghz",
+      "caps": [
+        "cc1101"
+      ],
+      "danger": 2,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 2,
+          "arm": true,
+          "confirm": true
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "Auto/Manual;Cont/Noise",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "subghz.brute",
+      "name": "De Bruijn / Brute",
+      "cat": "subghz",
+      "caps": [
+        "cc1101"
+      ],
+      "danger": 2,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 2,
+          "arm": true,
+          "confirm": true
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "Bits/Pulse/Proto",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "subghz.jam_detect",
+      "name": "Jamming Detector",
+      "cat": "subghz",
+      "caps": [
+        "cc1101",
+        "sd"
+      ],
+      "danger": 0,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": false,
+          "confirm": false
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "RSSI/Duty",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "subghz.saved",
+      "name": "Saved Profile",
+      "cat": "subghz",
+      "caps": [
+        "cc1101",
+        "sd"
+      ],
+      "danger": 1,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 1,
+          "arm": true,
+          "confirm": true
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "`/subghz/*.bin`",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "ir.record",
+      "name": "Record",
+      "cat": "ir",
+      "caps": [
+        "ir",
+        "sd"
+      ],
+      "danger": 1,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 1,
+          "arm": true,
+          "confirm": true
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "采样/保存/重放",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "ir.saved",
+      "name": "Saved Profile",
+      "cat": "ir",
+      "caps": [
+        "ir",
+        "sd"
+      ],
+      "danger": 1,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 1,
+          "arm": true,
+          "confirm": true
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "`/ir/ir_*.bin`",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "ir.universal",
+      "name": "Universal Controller",
+      "cat": "ir",
+      "caps": [
+        "ir",
+        "sd"
+      ],
+      "danger": 1,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 1,
+          "arm": true,
+          "confirm": true
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "内置+`/ir_profiles.json`",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "rfid.reader",
+      "name": "Card Reader",
+      "cat": "rfid",
+      "caps": [
+        "rfid"
+      ],
+      "danger": 0,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": false,
+          "confirm": false
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "无 PN532 → cap_missing",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "rfid.clone",
+      "name": "Card Clone",
+      "cat": "rfid",
+      "caps": [
+        "rfid"
+      ],
+      "danger": 1,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 1,
+          "arm": true,
+          "confirm": true
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "源卡+空白卡",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "rfid.erase",
+      "name": "Erase",
+      "cat": "rfid",
+      "caps": [
+        "rfid"
+      ],
+      "danger": 1,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 1,
+          "arm": true,
+          "confirm": true
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "Classic block4",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "rfid.dump",
+      "name": "Dump",
+      "cat": "rfid",
+      "caps": [
+        "rfid"
+      ],
+      "danger": 0,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": false,
+          "confirm": false
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "Classic/UL/NTAG",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "rfid.decode_access",
+      "name": "Decode Access",
+      "cat": "rfid",
+      "caps": [
+        "rfid"
+      ],
+      "danger": 0,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": false,
+          "confirm": false
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "block7 trailer",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "rfid.jam_reader",
+      "name": "Jam Reader",
+      "cat": "rfid",
+      "caps": [
+        "rfid"
+      ],
+      "danger": 2,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 2,
+          "arm": true,
+          "confirm": true
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "干扰外部 reader",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "rfid.tag_disrupt",
+      "name": "Tag Disrupt",
+      "cat": "rfid",
+      "caps": [
+        "rfid"
+      ],
+      "danger": 2,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 2,
+          "arm": true,
+          "confirm": true
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "可 brick 卡",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "rfid.disrupt_emulate",
+      "name": "Disrupt Emulate",
+      "cat": "rfid",
+      "caps": [
+        "rfid"
+      ],
+      "danger": 2,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 2,
+          "arm": true,
+          "confirm": true
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "FF/00/random",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "gps.wardriver",
+      "name": "Wardriver",
+      "cat": "gps",
+      "caps": [
+        "gps",
+        "sd",
+        "wifi",
+        "ble"
+      ],
+      "danger": 0,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": false,
+          "confirm": false
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "无 SD/模块直接退",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "gps.sat_scan",
+      "name": "Satellite Scanner",
+      "cat": "gps",
+      "caps": [
+        "gps"
+      ],
+      "danger": 0,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": false,
+          "confirm": false
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "NMEA 诊断",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "tools.serial",
+      "name": "Serial Monitor",
+      "cat": "sys",
+      "caps": [
+        "serial"
+      ],
+      "danger": 0,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": false,
+          "confirm": false
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "5 档波特率",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "tools.firmware_update",
+      "name": "Update Firmware",
+      "cat": "sys",
+      "caps": [
+        "sd",
+        "wifi"
+      ],
+      "danger": 1,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 1,
+          "arm": true,
+          "confirm": true
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "SD/Web OTA;不可逆",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "tools.touch_calib",
+      "name": "Touch Calibrate",
+      "cat": "sys",
+      "caps": [
+        "touch",
+        "sd"
+      ],
+      "danger": 0,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": false,
+          "confirm": false
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "四点校准",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "tools.sd_manager",
+      "name": "SD File Manager",
+      "cat": "sys",
+      "caps": [
+        "sd"
+      ],
+      "danger": 0,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": false,
+          "confirm": false
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "浏览/删除",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    },
+    {
+      "id": "sys.settings",
+      "name": "Settings",
+      "cat": "sys",
+      "caps": [
+        "sd",
+        "led",
+        "touch"
+      ],
+      "danger": 0,
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": false,
+          "confirm": false
+        }
+      ],
+      "legacy": true,
+      "phone_only": false,
+      "note": "Brightness/Theme/Accent/NeoPixel/Auto Scan",
+      "params": [],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      }
+    }
+  ]
+}
