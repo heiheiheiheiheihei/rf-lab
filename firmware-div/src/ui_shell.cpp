@@ -9,6 +9,7 @@
 #include <TFT_eSPI.h>
 
 #include "SettingsStore.h"
+#include "config.h"
 #include "Touchscreen.h"
 #include "div_tools.h"
 #include "shared.h"
@@ -17,6 +18,7 @@
 #include "utils.h"
 
 extern TFT_eSPI tft;
+extern int current_submenu_index;
 extern bool sdCardPresent;  // utils.cpp, SD_CD presence latch
 
 namespace {
@@ -447,6 +449,87 @@ static bool runCalibration() {
   return ok;
 }
 
+// Direct launch for a few read-only high-frequency tools. They still use the
+// legacy feature body, but return to the shell instead of the old submenu.
+struct DirectTool {
+  const char* id;
+  uint8_t submenu;
+  void (*setup)();
+  void (*loop)();
+};
+
+void launchWifiScan() {
+  current_submenu_index = 5;
+  in_sub_menu = true;
+  is_main_menu = false;
+  submenu_initialized = false;
+  feature_active = true;
+  feature_exit_requested = false;
+  WifiScan::wifiscanSetup();
+  while (!feature_exit_requested) {
+    WifiScan::wifiscanLoop();
+    delay(10);
+  }
+  feature_active = false;
+  feature_exit_requested = false;
+  in_sub_menu = false;
+  is_main_menu = true;
+  current_submenu_index = 0;
+}
+
+void launchBleScan() {
+  current_submenu_index = 7;
+  in_sub_menu = true;
+  is_main_menu = false;
+  submenu_initialized = false;
+  feature_active = true;
+  feature_exit_requested = false;
+  BleScan::bleScanSetup();
+  while (!feature_exit_requested) {
+    BleScan::bleScanLoop();
+    delay(10);
+  }
+  feature_active = false;
+  feature_exit_requested = false;
+  in_sub_menu = false;
+  is_main_menu = true;
+  current_submenu_index = 0;
+}
+
+void launchNrfScan() {
+  current_submenu_index = 0;
+  in_sub_menu = true;
+  is_main_menu = false;
+  submenu_initialized = false;
+  feature_active = true;
+  feature_exit_requested = false;
+  Scanner::scannerSetup();
+  while (!feature_exit_requested) {
+    Scanner::scannerLoop();
+    delay(10);
+  }
+  feature_active = false;
+  feature_exit_requested = false;
+  in_sub_menu = false;
+  is_main_menu = true;
+  current_submenu_index = 0;
+}
+
+bool launchDirect(const char* id) {
+  waitInputRelease();
+  if (strcmp(id, "wifi.scan") == 0) launchWifiScan();
+  else if (strcmp(id, "ble.scan") == 0) launchBleScan();
+  else if (strcmp(id, "nrf.scanner") == 0) launchNrfScan();
+  else return false;
+  s_active = true;
+  s_screen = Screen::Home;
+  s_touchHeld = false;
+  s_touchUpAt = 0;
+  s_lastAction = millis();
+  drawHome();
+  return true;
+}
+
 void openLegacy() {
   waitInputRelease();
   s_active = false;
@@ -520,9 +603,12 @@ void activateFocused() {
     if (idx >= 0) openTool(idx);
   } else {
     if (s_focus == 0) {
-      if (s_tool >= 0 && strcmp(DIV_TOOLS[s_tool].id, "tools.touch_calib") == 0) {
-        runCalibration();
-        return;
+      if (s_tool >= 0) {
+        if (strcmp(DIV_TOOLS[s_tool].id, "tools.touch_calib") == 0) {
+          runCalibration();
+          return;
+        }
+        if (launchDirect(DIV_TOOLS[s_tool].id)) return;
       }
       return openLegacy();
     }
@@ -548,9 +634,12 @@ void handleTouch(int16_t x, int16_t y) {
     if (catFooter(2).hit(x, y)) return backToHome();
   } else {
     if (detailFooter(0).hit(x, y)) {
-      if (s_tool >= 0 && strcmp(DIV_TOOLS[s_tool].id, "tools.touch_calib") == 0) {
-        runCalibration();
-        return;
+      if (s_tool >= 0) {
+        if (strcmp(DIV_TOOLS[s_tool].id, "tools.touch_calib") == 0) {
+          runCalibration();
+          return;
+        }
+        if (launchDirect(DIV_TOOLS[s_tool].id)) return;
       }
       return openLegacy();
     }

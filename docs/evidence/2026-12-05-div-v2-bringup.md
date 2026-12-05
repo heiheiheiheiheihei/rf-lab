@@ -292,6 +292,20 @@ stock 4 MHz SD 初始化失败是 R2/R3 要修的产品问题(探针 1 MHz 证�
 - 构建:1,809,952 B / 3,342,336 = 54.2%,sha256 `f595554a…10c3`。
 - 触摸/防抖逻辑未改。
 
+### 1.18 Shell 直启 3 个高频工具(2026-12-05 22:38)
+
+不再所有详情都下交旧菜单;以下三个只读工具从 shell 直接调用旧 feature body,退出后回 shell:
+
+| 工具 | 入口 | 结果 |
+|---|---|---|
+| `wifi.scan` | `WifiScan::wifiscanSetup/Loop`,submenu=5 | 用户确认:进入扫描器,退出回 shell |
+| `nrf.scanner` | `Scanner::scannerSetup/Loop`,submenu=0 | 用户确认:正常进/回 |
+| `ble.scan` | `BleScan::bleScanSetup/Loop`,submenu=7 | 用户确认:正常进/回 |
+
+- 退出路径:feature 置 `feature_exit_requested` → shell 复位 `feature_active/in_sub_menu/current_submenu_index` → `drawHome()`。
+- 其余 46 个工具仍走 `OPEN LEGACY`(旧菜单),后续按 12 个高频工具继续接入。
+- 构建:**1,810,368 B / 3,342,336 = 54.2%**,sha256 `8ad5090a…a5e2`;用户实测通过。
+
 ## 2. Host
 
 - 独立 worktree:`/home/myf/DSH/Dev/rf-lab-div`(`hw/esp32div @ 68b2bf5`);
