@@ -278,6 +278,20 @@ stock 4 MHz SD 初始化失败是 R2/R3 要修的产品问题(探针 1 MHz 证�
 日志:`shell-boot.txt`、`shell-touchfix-boot.txt`、`shell-final-boot.txt`;校准 raw 值来自 `/tmp/div-cal-serial.log`
 (x 637..3565,y top 3386 / bottom 545)。
 
+### 1.17 Shell 局部刷新(2026-12-05 22:30)
+
+焦点移动不再整屏 `fillScreen`:
+
+| 场景 | 重绘范围 |
+|---|---|
+| 首页方向键移动 | 只重绘旧格 + 新格两格 |
+| 分类页方向键移动 | 只重绘旧行 + 新行;进出 `BACK` 时再重绘页脚 |
+| 翻页 / 进分类 / 进详情 / 回退 | 仍整屏重绘(布局变化) |
+
+- 用户实测:**明显变快,无整屏闪,无残影**。
+- 构建:1,809,952 B / 3,342,336 = 54.2%,sha256 `f595554a…10c3`。
+- 触摸/防抖逻辑未改。
+
 ## 2. Host
 
 - 独立 worktree:`/home/myf/DSH/Dev/rf-lab-div`(`hw/esp32div @ 68b2bf5`);

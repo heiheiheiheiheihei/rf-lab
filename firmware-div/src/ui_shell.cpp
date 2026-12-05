@@ -194,29 +194,47 @@ Rect detailFooter(int b) {
 
 // ── screens ─────────────────────────────────────────────────────────────────
 
+void drawHomeTile(int i, bool focused) {
+  const Rect r = homeTile(i);
+  const bool legacy = (i == kCatCount);
+  const uint16_t fill = focused ? DIV_COLOR_PANEL_2 : DIV_COLOR_PANEL;
+  panel(r, focused ? DIV_COLOR_AMBER : (legacy ? DIV_COLOR_AMBER_DEEP : DIV_COLOR_LINE), fill);
+  cornerBadge(r, DIV_COLOR_AMBER);
+  if (legacy) {
+    textAt(r.x + r.w / 2, r.y + 38, 2, DIV_COLOR_AMBER, fill, MC_DATUM, "LEGACY");
+    textAt(r.x + r.w / 2, r.y + 56, 1, DIV_COLOR_KHAKI, fill, MC_DATUM, "OLD MENU");
+    textAt(r.x + r.w / 2, r.y + 70, 1, DIV_COLOR_MUTED, fill, MC_DATUM, "ONE-WAY");
+  } else {
+    textAt(r.x + r.w / 2, r.y + 38, 2, DIV_COLOR_BONE, fill, MC_DATUM, kCats[i].label);
+    char buf[16];
+    snprintf(buf, sizeof buf, "%d TOOLS", catToolCount(i));
+    textAt(r.x + r.w / 2, r.y + 58, 1, DIV_COLOR_MUTED, fill, MC_DATUM, buf);
+  }
+}
+
 void drawHome() {
   tft.fillScreen(DIV_COLOR_BASE);
   drawStatusRow();
   textAt(6, 23, 1, DIV_COLOR_MUTED, DIV_COLOR_BASE, TL_DATUM, "SELECT CATEGORY");
+  for (int i = 0; i < kHomeTiles; ++i) drawHomeTile(i, s_focus == i);
+}
 
-  for (int i = 0; i < kHomeTiles; ++i) {
-    const Rect r = homeTile(i);
-    const bool legacy = (i == kCatCount);
-    const bool focused = (s_focus == i);
-    const uint16_t fill = focused ? DIV_COLOR_PANEL_2 : DIV_COLOR_PANEL;
-    panel(r, focused ? DIV_COLOR_AMBER : (legacy ? DIV_COLOR_AMBER_DEEP : DIV_COLOR_LINE), fill);
-    cornerBadge(r, DIV_COLOR_AMBER);
-    if (legacy) {
-      textAt(r.x + r.w / 2, r.y + 38, 2, DIV_COLOR_AMBER, fill, MC_DATUM, "LEGACY");
-      textAt(r.x + r.w / 2, r.y + 56, 1, DIV_COLOR_KHAKI, fill, MC_DATUM, "OLD MENU");
-      textAt(r.x + r.w / 2, r.y + 70, 1, DIV_COLOR_MUTED, fill, MC_DATUM, "ONE-WAY");
-    } else {
-      textAt(r.x + r.w / 2, r.y + 38, 2, DIV_COLOR_BONE, fill, MC_DATUM, kCats[i].label);
-      char buf[16];
-      snprintf(buf, sizeof buf, "%d TOOLS", catToolCount(i));
-      textAt(r.x + r.w / 2, r.y + 58, 1, DIV_COLOR_MUTED, fill, MC_DATUM, buf);
-    }
-  }
+void drawCategoryRow(int r, bool focused) {
+  const int idx = toolIndexAt(s_cat, s_page, r);
+  if (idx < 0) return;
+  const DivToolDef& t = DIV_TOOLS[idx];
+  const Rect rr = catRow(r);
+  const uint16_t fill = focused ? DIV_COLOR_PANEL_2 : DIV_COLOR_PANEL;
+  panel(rr, focused ? DIV_COLOR_AMBER : DIV_COLOR_LINE, fill);
+  textAt(rr.x + 8, rr.y + 5, 2, focused ? DIV_COLOR_AMBER_HI : DIV_COLOR_BONE, fill, TL_DATUM, t.name);
+  textAt(rr.x + 8, rr.y + 23, 1, DIV_COLOR_MUTED, fill, TL_DATUM, t.id);
+  cornerBadge(rr, DIV_COLOR_AMBER);
+}
+
+void drawCategoryFooter() {
+  footerButton(catFooter(0), "PREV", s_page > 0, false);
+  footerButton(catFooter(1), "NEXT", s_page + 1 < catPageCount(s_cat), false);
+  footerButton(catFooter(2), "BACK", true, s_focus >= rowsOnPage());
 }
 
 void drawCategory() {
@@ -230,22 +248,8 @@ void drawCategory() {
   snprintf(buf, sizeof buf, "%d/%d", s_page + 1, catPageCount(s_cat));
   textAt(kScreenW - 6, 27, 1, DIV_COLOR_KHAKI, DIV_COLOR_BASE, TR_DATUM, buf);
 
-  for (int r = 0; r < kRowsPerPage; ++r) {
-    const int idx = toolIndexAt(s_cat, s_page, r);
-    if (idx < 0) continue;
-    const DivToolDef& t = DIV_TOOLS[idx];
-    const Rect rr = catRow(r);
-    const bool focused = (s_focus == r);
-    const uint16_t fill = focused ? DIV_COLOR_PANEL_2 : DIV_COLOR_PANEL;
-    panel(rr, focused ? DIV_COLOR_AMBER : DIV_COLOR_LINE, fill);
-    textAt(rr.x + 8, rr.y + 5, 2, focused ? DIV_COLOR_AMBER_HI : DIV_COLOR_BONE, fill, TL_DATUM, t.name);
-    textAt(rr.x + 8, rr.y + 23, 1, DIV_COLOR_MUTED, fill, TL_DATUM, t.id);
-    cornerBadge(rr, DIV_COLOR_AMBER);
-  }
-
-  footerButton(catFooter(0), "PREV", s_page > 0, false);
-  footerButton(catFooter(1), "NEXT", s_page + 1 < catPageCount(s_cat), false);
-  footerButton(catFooter(2), "BACK", true, s_focus >= rowsOnPage());
+  for (int r = 0; r < kRowsPerPage; ++r) drawCategoryRow(r, s_focus == r);
+  drawCategoryFooter();
 }
 
 void drawDetail() {
@@ -477,17 +481,22 @@ void categoryPageDelta(int d) {
 }
 
 void catFocusStep(int d) {
+  const int old = s_focus;
   const int nf = constrain(s_focus + d, 0, rowsOnPage());
-  if (nf == s_focus) return;
+  if (nf == old) return;
   s_focus = nf;
-  drawCategory();
+  if (old < rowsOnPage()) drawCategoryRow(old, false);
+  if (nf < rowsOnPage()) drawCategoryRow(nf, true);
+  if (old >= rowsOnPage() || nf >= rowsOnPage()) drawCategoryFooter();
 }
 
 void homeFocusStep(int dc, int dr) {
+  const int old = s_focus;
   const int nf = constrain(s_focus / 3 + dr, 0, 2) * 3 + constrain(s_focus % 3 + dc, 0, 2);
-  if (nf == s_focus) return;
+  if (nf == old) return;
   s_focus = nf;
-  drawHome();
+  drawHomeTile(old, false);
+  drawHomeTile(nf, true);
 }
 
 void detailFocus(int f) {
