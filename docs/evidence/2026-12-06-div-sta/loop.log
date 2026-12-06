@@ -1,0 +1,6 @@
+state: mode=apsta sta=1 ip=192.168.9.2 rssi=-51 creds=1
+C3 APINFO: APINFO stations=1 ip=192.168.9.1
+C3 GET: GETRESULT code=200 len=621 body={"t":"state","v":1,"seq":5,"data":{"uptime_ms":28374,"target":"div","board":"esp32-div-v2","net":{"mode":"apsta","ap_on":1,"has_creds":1,"ap_ssid":"DIV-R1","ap_ip":"192.168.4.1","sta_connected":1,"sta_ip":"192.168.9.2","rssi":-52},"ble":{"on":1,"conn":0,"name":"DIV-R1","pin_set":1},"sys":{"heap_free_b":29072,"heap_min_
+C3 POST: POSTRESULT code=202 len=128 body={"t":"ack","v":1,"seq":7,"cseq":9101,"ok":1,"code":0,"tool":"subghz.replay","action":"stop","accepted":0,"busy_group":"","ms":1}
+--- reboot ---
+post-reboot: uptime=9161 mode=apsta sta=1 ip=192.168.9.2 creds=1

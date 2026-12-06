@@ -1,6 +1,6 @@
 # firmware-div — ESP32-DIV V2.0 固件分支
 
-状态:**MVP-1 + BLE R6(含低 MTU)+ Sub-GHz 解码/回放闭环,315/433 MHz(0.8.0-div.9,2026-12-06)** · 上游源码 vendored ·
+状态:**MVP-1 + BLE R6(含低 MTU)+ Sub-GHz 315/433 闭环 + STA 局域网控制(0.8.0-div.10,2026-12-06)** · 上游源码 vendored ·
 HTTP/SSE 控制台 + 12 个服务工具 + TFT 通用/6 个专用面板 + 49 条描述符;
 R1 已 GO(无电芯、NRF 三路在位,`battery=unsupported`)、SD 1 MHz 挂载;
 **设备验收 0 failures(13 张快照)**;主机浏览器(串口隧道)验了桌面/移动布局与
@@ -64,11 +64,11 @@ python3 scripts/check_size.py
 
 | 项 | 值 |
 |---|---|
-| RAM | 187,592 / 327,680 B = **57.2%** |
-| Flash | 1,961,081 / **3,342,336 B** = **58.7%** |
-| firmware.bin | 1,961,440 B |
-| sha256 | `cb8f36e00eab112a6a1b21ce750448c77757794a7f09ca93fab3a04a1b06c665` |
-| 体积门 | `scripts/check_size.py` 1,961,440 / 3,342,336 = **58.7%**,上限 70% |
+| RAM | 187,696 / 327,680 B = **57.3%** |
+| Flash | 1,966,497 / **3,342,336 B** = **58.8%** |
+| firmware.bin | 1,966,864 B |
+| sha256 | `b501e5c9411465da3e21008a67ba82af980f7c5378a95603dd02745ef022ef1a` |
+| 体积门 | `scripts/check_size.py` 1,966,864 / 3,342,336 = **58.8%**,上限 70% |
 
 增量与 clean 构建 sha256 相同;分区表由 `scripts/check_partitions.py` 在 `buildprog` 前校验。
 **8 MB 表 app 槽 3,264 KB,当前余 1,392,752 B(~1360 KiB)**;全量 + 三端(+110–180 KB)

@@ -418,8 +418,13 @@ M1a 已落地;M2/M3 的驱动代码等背板与 0.7.2 gate。外部参考只做*
   捕获/事件/文件头/回放统一;实测 C3 `NEW 315 5555034B` → DIV `code=555503`@315.000 →
   回放 → C3 `RX id=21 band=315M code=5555034C`。证据
   [`evidence/2026-12-06-div-315mhz.md`](evidence/2026-12-06-div-315mhz.md)。
+  **0.8.0-div.10(2026-12-06,commit `cfbbd55`)**:STA 上行——AP 常开 + 可选 STA(AP+STA),
+  `POST /api/wifi` / `/api/wifi/clear`,凭证存 SD 并在重启后自动重连;实测 C3 AP 下
+  DIV `192.168.9.2` 可被 `GET /api/state`(200)与 `POST /api/cmd`(202)控制。证据
+  [`evidence/2026-12-06-div-sta.md`](evidence/2026-12-06-div-sta.md)。
   **未闭环**:手机在 DIV AP 下直连、IR 发射、`/api/profiles`、37 个 LEGACY 工具的命令桥、
-  BLE 与 legacy spam 并存;公开 Release 仍因许可冲突 NO-GO。未改任何 C3 gate。
+  BLE 与 legacy spam 并存;STA 只在本机 C3 AP 下验过,真实路由器未验;公开 Release 仍因
+  许可冲突 NO-GO。未改任何 C3 gate。
 - **顺序**:R1 体检 → R2 构建/分区对齐 → R3 设计系统/外壳/描述符 → R4 TFT 重皮 wave 1 →
   R5 通用面板 + 核心服务 → R6 BLE 控制通道 → R7 Android APP → R8 手表 APP →
   R9–R10 重皮/描述符 wave 2 → R11 发布。

@@ -24,9 +24,10 @@
    已实现:49 条描述符(`tools.json` → `div_tools.h`)、`hello/state/event/cmd/ack`、
    `/api/hello`(chunked 流式)、`/api/tools`(chunked,兼容 `?page=&n=`)、`/api/events`、
    `/api/sse`、`POST /api/cmd`、TFT 通用面板 + 6 个专用面板、ARM/confirm、STOP 幂等、
-   资源组 BUSY、SD/IR/CC1101/nRF24/WiFi/BLE 服务。**未实现**:`/api/profiles`(404,客户端回落
-   自由输入)、BLE 控制通道(GATT)、37 个 LEGACY 工具的命令桥(`divsvc::dispatch` 返回
-   `UNSUPPORTED`,由 TFT 一键 `OPEN LEGACY` 进旧菜单)。证据见
+   资源组 BUSY、SD/IR/CC1101/nRF24/WiFi/BLE 服务、BLE 控制通道(0.8.0-div.5)、315/433 MHz
+   子 GHz 闭环(0.8.0-div.9)、STA 上行(0.8.0-div.10)。**未实现**:`/api/profiles`(404,客户端
+   回落自由输入)、37 个 LEGACY 工具的命令桥(`divsvc::dispatch` 返回 `UNSUPPORTED`,由 TFT
+   一键 `OPEN LEGACY` 进旧菜单)。证据见
    [`evidence/2026-12-06-div-mvp1.md`](evidence/2026-12-06-div-mvp1.md)。
 
 ## 1. 定位与边界
@@ -603,6 +604,7 @@ DISARMED --arm(显式 UI 操作)--> ARMED --cmd(危险动作, 带 confirm)--> RU
 | `state` | `GET /api/state` / SSE `state` | 行通知,默认 **1 Hz**,上限 5 Hz |
 | `event`/`log` | SSE `event`/`log`,`since` 可回放 | 行通知,无回放(从连接时 cursor 起) |
 | `cmd` | `POST /api/cmd`,202 + ack | 写入行,ack 通知 |
+| `wifi` | `POST /api/wifi {"ssid","pass"}` → `{"ok":1}`(AP 保持,STA 异步连接);`POST /api/wifi/clear` → AP-only | —(BLE 暂无配网命令) |
 | `ack` | 同上(响应体) | 行通知 |
 | `auth` | 不适用(HTTP 无登录) | `{"t":"auth","pin":"1234","cseq":N}`(也接受裸 `1234`)→ `{"t":"auth","ok":1}`;**5 次错误断开**;未鉴权命令回 `{"t":"err","code":12,"line":"auth first"}` |
 | 分片 | 不需要(≤2 KB 帧) | 输入行 ≤512 B;输出逻辑行按 `MTU-3` 分片、以 `\n` 结束(描述符可 ~1 KB) |
