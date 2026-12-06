@@ -19,19 +19,25 @@ void loop() {
   if (Serial.available()) {
     String line = Serial.readStringUntil('\n');
     line.trim();
-    if (line.startsWith("GET ")) {
-      const String ip = line.substring(4);
-      const String url = "http://" + ip + "/api/state";
+    if (line.startsWith("GET ") || line.startsWith("FETCH ")) {
+      const int base = line.startsWith("GET ") ? 4 : 6;
+      const int sp = line.indexOf(' ', base);
+      const String ip = sp < 0 ? line.substring(base) : line.substring(base, sp);
+      const String path = sp < 0 ? String("/api/state") : line.substring(sp + 1);
+      const String url = "http://" + ip + path;
       HTTPClient h;
       h.setTimeout(5000);
       if (!h.begin(url)) {
         Serial.println("GETRESULT begin_fail");
       } else {
+        const uint32_t t0 = millis();
         const int code = h.GET();
         const String body = h.getString();
+        const uint32_t ms = millis() - t0;
         h.end();
-        Serial.printf("GETRESULT code=%d len=%u body=%.320s\n", code,
-                      static_cast<unsigned>(body.length()), body.c_str());
+        Serial.printf("GETRESULT code=%d len=%u ms=%u body=%.120s\n", code,
+                      static_cast<unsigned>(body.length()), static_cast<unsigned>(ms),
+                      body.c_str());
       }
     } else if (line.startsWith("POST ")) {
       const int sp = line.indexOf(' ', 5);
