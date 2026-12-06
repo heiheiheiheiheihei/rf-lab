@@ -1,0 +1,13 @@
+# host -> DIV over Mark LAN (2026-12-06T16:52:31+08:00)
+3 packets transmitted, 3 received, 0% packet loss, time 2003ms
+rtt min/avg/max/mdev = 55.522/76.179/99.416/18.012 ms
+/api/state http=200 bytes=666 time=0.020962s
+/api/hello http=200 bytes=12415 time=0.807506s
+/api/tools http=200 bytes=18441 time=0.273070s
+/ http=200 bytes=50162 time=0.633544s
+POST /api/cmd stop:
+{"t":"ack","v":1,"seq":270,"cseq":9901,"ok":1,"code":0,"tool":"subghz.replay","action":"stop","accepted":0,"busy_group":"","ms":0}
+SSE 3s (first event frames):
+data: {"t":"hello","v":1,"seq":271,"fw":"0.8.0-div.12","build":"7264356","ui":"d8c61b45","proto":1,"target":"div","board":"esp32-div-v2","tools_meta":{"n":49,"ver":1,"hash":"v1"},"pin_required":1,"auth":0}
+
+data: {"t":"state","v":1,"seq":274,"data":{"uptime_ms":146505,"target":"div","board":"esp32-div-v2","net":{"mode":"apsta","ap_on":1,"has_creds":1,"ap_ssid":"DIV-R1","ap_ip":"192.168.4.1","sta_c

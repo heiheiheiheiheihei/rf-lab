@@ -1,0 +1,10 @@
+HTTP BEGIN
+HTTP/1.1 404 Not Found
+Access-Control-Allow-Origin: *
+Cache-Control: no-store
+Content-Type: application/json; charset=utf-8
+Content-Length: 128
+Connection: close
+
+{"t":"ack","v":1,"seq":23,"cseq":108,"ok":0,"code":3,"tool":"x.y","action":"z","accepted":0,"busy_group":"","ms":1,"why":"tool"}
+HTTP END 298 bytes

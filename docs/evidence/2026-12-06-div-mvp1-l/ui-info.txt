@@ -1,0 +1,13 @@
+[ 15033][E][sd_diskio.cpp:199] sdCommand(): Card Failed! cmd: 0x00
+[ 15039][E][sd_diskio.cpp:806] sdcard_mount(): f_mount failed: (3) The physical drive cannot work
+[ 15348][E][sd_diskio.cpp:199] sdCommand(): Card Failed! cmd: 0x00
+[ 15705][E][sd_diskio.cpp:199] sdCommand(): Card Failed! cmd: 0x00
+[ 15711][E][sd_diskio.cpp:806] sdcard_mount(): f_mount failed: (3) The physical drive cannot work
+[ 16020][E][sd_diskio.cpp:199] sdCommand(): Card Failed! cmd: 0x00
+[net] AP DIV-R1  sta=(none)
+[http] listening :80 (max 4 req, 2 sse)
+[ble] console service up, name=DIV-R1 heap=61300
+[div] console http://192.168.4.1/ caps=0x3fff
+[boot] ready
+NET mode=2 ap=0 ap_ip=192.168.4.1 sta=0 sta_ip=0.0.0.0 rssi=0
+UI active=1 screen=home focus=0 cat=0 page=0 tool= heap=61300

@@ -1,0 +1,10 @@
+HTTP BEGIN
+HTTP/1.1 202 Accepted
+Access-Control-Allow-Origin: *
+Cache-Control: no-store
+Content-Type: application/json; charset=utf-8
+Content-Length: 131
+Connection: close
+
+{"t":"ack","v":1,"seq":89,"cseq":109,"ok":1,"code":0,"tool":"subghz.replay","action":"capture","accepted":1,"busy_group":"","ms":1}
+HTTP END 300 bytes

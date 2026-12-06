@@ -1,0 +1,10 @@
+HTTP BEGIN
+HTTP/1.1 400 Bad Request
+Access-Control-Allow-Origin: *
+Cache-Control: no-store
+Content-Type: application/json; charset=utf-8
+Content-Length: 150
+Connection: close
+
+{"t":"ack","v":1,"seq":21,"cseq":106,"ok":0,"code":5,"tool":"subghz.replay","action":"capture","accepted":0,"busy_group":"","ms":1,"why":"param:nope"}
+HTTP END 322 bytes

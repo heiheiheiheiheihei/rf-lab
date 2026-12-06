@@ -1,0 +1,20 @@
+{
+  "t": "event",
+  "v": 1,
+  "seq": 96,
+  "kind": "done",
+  "cseq": 109,
+  "tool": "subghz.replay",
+  "action": "capture",
+  "ok": 1,
+  "code": 0,
+  "ms": 10806,
+  "line": "OK capture pulses=15 (save failed: sd mount failed)",
+  "data": {
+    "pulses": 15,
+    "freq_hz": 433920000,
+    "rssi": -90,
+    "frames": 1,
+    "saved": 0
+  }
+}

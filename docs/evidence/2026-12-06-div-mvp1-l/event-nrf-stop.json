@@ -1,0 +1,17 @@
+{
+  "t": "event",
+  "v": 1,
+  "seq": 15,
+  "kind": "done",
+  "cseq": 102,
+  "tool": "nrf.scanner",
+  "action": "start",
+  "ok": 1,
+  "code": 0,
+  "ms": 2277,
+  "line": "OK stop peak_ch=26 peak=3",
+  "data": {
+    "peak_ch": 26,
+    "peak": 3
+  }
+}

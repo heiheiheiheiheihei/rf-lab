@@ -426,9 +426,13 @@ M1a 已落地;M2/M3 的驱动代码等背板与 0.7.2 gate。外部参考只做*
   原来一次 50 ms 写入被截到 5578/50162 B(浏览器等/重试);改为每 tick 8 KB + 100 ms 预算,
   并加 `Cache-Control: max-age=300`,实测 50162 B / 622 ms。证据
   [`evidence/2026-12-06-div-page-load.md`](evidence/2026-12-06-div-page-load.md)。
+  **0.8.0-div.12(2026-12-06,commit `7264356`)**:STA 链路稳定性/速度——`sockWrite` 改
+  `WiFiClient::write`(修复 raw lwip 在 ~3.5 KB 后卡死 STA),tools 描述符批量写;Mark LAN +
+  host 有线实测 state 0.02 s / hello 0.81 s / tools 0.27 s / page 0.63 s,命令与 SSE 正常。
+  证据 [`evidence/2026-12-06-div-sta-mark.md`](evidence/2026-12-06-div-sta-mark.md)。
   **未闭环**:手机在 DIV AP 下直连、IR 发射、`/api/profiles`、37 个 LEGACY 工具的命令桥、
-  BLE 与 legacy spam 并存;STA 只在本机 C3 AP 下验过,真实路由器未验;页面首屏只用 C3 客户端
-  测过,未用手机浏览器实测;公开 Release 仍因许可冲突 NO-GO。未改任何 C3 gate。
+  BLE 与 legacy spam 并存;SD 卡座偶发 `Card Failed` 导致 STA 凭证重启丢失;公开 Release
+  仍因许可冲突 NO-GO。未改任何 C3 gate。
 - **顺序**:R1 体检 → R2 构建/分区对齐 → R3 设计系统/外壳/描述符 → R4 TFT 重皮 wave 1 →
   R5 通用面板 + 核心服务 → R6 BLE 控制通道 → R7 Android APP → R8 手表 APP →
   R9–R10 重皮/描述符 wave 2 → R11 发布。
