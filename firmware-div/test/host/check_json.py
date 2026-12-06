@@ -38,7 +38,8 @@ def main(d):
     sub = [t for t in items if t["id"] == "subghz.replay"][0]
     assert sub["legacy"] == 0
     assert [a["k"] for a in sub["actions"]] == ["capture", "replay", "stop"]
-    assert sub["params"][0]["k"] == "freq" and sub["params"][0]["v"] == [433.92]
+    assert sub["params"][0]["k"] == "freq" and sub["params"][0]["v"] == [315, 433.92]
+    assert sub["params"][0]["d"] == 433.92
     assert sub["stream"]["k"] == "log"
 
     state = load(d, "state.json")
