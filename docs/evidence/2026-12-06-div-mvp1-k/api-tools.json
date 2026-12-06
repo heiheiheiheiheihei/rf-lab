@@ -1,0 +1,2263 @@
+{
+  "t": "tools",
+  "items": [
+    {
+      "id": "wifi.packet_monitor",
+      "name": "Packet Monitor",
+      "cat": "wifi",
+      "caps": [
+        "sd",
+        "wifi"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 0,
+        "timeout_ms": 30000
+      },
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "wifi.beacon_spam",
+      "name": "Beacon Spammer",
+      "cat": "wifi",
+      "caps": [
+        "wifi"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 0,
+        "timeout_ms": 30000
+      },
+      "danger": 2,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "wifi.deauth",
+      "name": "WiFi Deauther",
+      "cat": "wifi",
+      "caps": [
+        "wifi"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 0,
+        "timeout_ms": 30000
+      },
+      "danger": 2,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "wifi.probe_flood",
+      "name": "Probe Flood",
+      "cat": "wifi",
+      "caps": [
+        "wifi"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 0,
+        "timeout_ms": 30000
+      },
+      "danger": 2,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "wifi.deauth_detect",
+      "name": "Deauth Detector",
+      "cat": "wifi",
+      "caps": [
+        "wifi"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 0,
+        "timeout_ms": 30000
+      },
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "wifi.scan",
+      "name": "WiFi Scanner",
+      "cat": "wifi",
+      "caps": [
+        "wifi"
+      ],
+      "actions": [
+        {
+          "k": "scan",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        },
+        {
+          "k": "stop",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "stop": 1,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "scanning",
+            "done",
+            "error"
+          ]
+        },
+        {
+          "k": "aps",
+          "t": "u16"
+        },
+        {
+          "k": "ch",
+          "t": "u16"
+        }
+      ],
+      "stream": {
+        "k": "table",
+        "max": 32,
+        "fields": [
+          {
+            "k": "ssid",
+            "t": "text"
+          },
+          {
+            "k": "rssi",
+            "t": "i16"
+          },
+          {
+            "k": "ch",
+            "t": "u16"
+          },
+          {
+            "k": "auth",
+            "t": "text"
+          }
+        ]
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 2048,
+        "timeout_ms": 30000
+      },
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 0,
+      "gate": "ok"
+    },
+    {
+      "id": "wifi.captive_portal",
+      "name": "Captive Portal",
+      "cat": "wifi",
+      "caps": [
+        "sd",
+        "wifi"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 0,
+        "timeout_ms": 30000
+      },
+      "danger": 2,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "wifi.hidden_ssid",
+      "name": "Hidden SSID Revealer",
+      "cat": "wifi",
+      "caps": [
+        "wifi"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 0,
+        "timeout_ms": 30000
+      },
+      "danger": 2,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "wifi.wps_scan",
+      "name": "WPS Scanner",
+      "cat": "wifi",
+      "caps": [
+        "wifi"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 0,
+        "timeout_ms": 30000
+      },
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "wifi.arp_scan",
+      "name": "ARP Scanner",
+      "cat": "wifi",
+      "caps": [
+        "wifi"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 0,
+        "timeout_ms": 30000
+      },
+      "danger": 1,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "wifi.karma",
+      "name": "Karma Attack",
+      "cat": "wifi",
+      "caps": [
+        "wifi"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 0,
+        "timeout_ms": 30000
+      },
+      "danger": 2,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "ble.jammer",
+      "name": "BLE Jammer",
+      "cat": "ble",
+      "caps": [
+        "nrf24"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 0,
+        "timeout_ms": 30000
+      },
+      "danger": 2,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "ble.spoofer",
+      "name": "BLE Spoofer",
+      "cat": "ble",
+      "caps": [
+        "ble"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 0,
+        "timeout_ms": 30000
+      },
+      "danger": 1,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "ble.sour_apple",
+      "name": "Sour Apple",
+      "cat": "ble",
+      "caps": [
+        "ble"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 0,
+        "timeout_ms": 30000
+      },
+      "danger": 2,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "ble.airtag_spoof",
+      "name": "AirTag Spoofer",
+      "cat": "ble",
+      "caps": [
+        "ble"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 0,
+        "timeout_ms": 30000
+      },
+      "danger": 2,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "ble.airtag_sniff",
+      "name": "AirTag Sniffer",
+      "cat": "ble",
+      "caps": [
+        "ble"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 0,
+        "timeout_ms": 30000
+      },
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "ble.sniffer",
+      "name": "Sniffer",
+      "cat": "ble",
+      "caps": [
+        "ble"
+      ],
+      "actions": [
+        {
+          "k": "sniff",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        },
+        {
+          "k": "stop",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "stop": 1,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        },
+        {
+          "k": "events",
+          "t": "u32"
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 5,
+        "buf": 1024,
+        "timeout_ms": 30000
+      },
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 0,
+      "gate": "ok"
+    },
+    {
+      "id": "ble.scan",
+      "name": "BLE Scanner",
+      "cat": "ble",
+      "caps": [
+        "ble"
+      ],
+      "actions": [
+        {
+          "k": "scan",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        },
+        {
+          "k": "stop",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "stop": 1,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "scanning",
+            "done",
+            "error"
+          ]
+        },
+        {
+          "k": "devices",
+          "t": "u16"
+        }
+      ],
+      "stream": {
+        "k": "table",
+        "max": 32,
+        "fields": [
+          {
+            "k": "name",
+            "t": "text"
+          },
+          {
+            "k": "rssi",
+            "t": "i16"
+          },
+          {
+            "k": "mac",
+            "t": "text"
+          }
+        ]
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 2048,
+        "timeout_ms": 30000
+      },
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 0,
+      "gate": "ok"
+    },
+    {
+      "id": "ble.ducky",
+      "name": "BLE Rubber Ducky",
+      "cat": "ble",
+      "caps": [
+        "sd",
+        "ble"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 0,
+        "timeout_ms": 30000
+      },
+      "danger": 1,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "ble.skimmer",
+      "name": "Skimmer Detect",
+      "cat": "ble",
+      "caps": [
+        "ble"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 0,
+        "timeout_ms": 30000
+      },
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "nrf.scanner",
+      "name": "Scanner",
+      "cat": "nrf",
+      "caps": [
+        "nrf24"
+      ],
+      "actions": [
+        {
+          "k": "start",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        },
+        {
+          "k": "stop",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "stop": 1,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        },
+        {
+          "k": "ch",
+          "t": "u16"
+        },
+        {
+          "k": "peak",
+          "t": "u32"
+        }
+      ],
+      "stream": {
+        "k": "table",
+        "max": 128,
+        "fields": [
+          {
+            "k": "ch",
+            "t": "u16"
+          },
+          {
+            "k": "hits",
+            "t": "u32"
+          }
+        ]
+      },
+      "limits": {
+        "max_hz": 10,
+        "buf": 512,
+        "timeout_ms": 30000
+      },
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 0,
+      "gate": "ok"
+    },
+    {
+      "id": "nrf.proto_kill",
+      "name": "Proto Kill",
+      "cat": "nrf",
+      "caps": [
+        "nrf24"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 0,
+        "timeout_ms": 30000
+      },
+      "danger": 2,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "nrf.esb_sniff",
+      "name": "ESB Sniffer",
+      "cat": "nrf",
+      "caps": [
+        "sd",
+        "nrf24"
+      ],
+      "actions": [
+        {
+          "k": "sniff",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        },
+        {
+          "k": "stop",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "stop": 1,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        },
+        {
+          "k": "packets",
+          "t": "u32"
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 10,
+        "buf": 512,
+        "timeout_ms": 30000
+      },
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 0,
+      "gate": "ok"
+    },
+    {
+      "id": "nrf.esb_replay",
+      "name": "ESB Replay",
+      "cat": "nrf",
+      "caps": [
+        "nrf24"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 0,
+        "timeout_ms": 30000
+      },
+      "danger": 1,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "nrf.mousejack_scan",
+      "name": "MouseJack Scan",
+      "cat": "nrf",
+      "caps": [
+        "nrf24"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 0,
+        "timeout_ms": 30000
+      },
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "nrf.mousejack_inject",
+      "name": "MouseJack Inject",
+      "cat": "nrf",
+      "caps": [
+        "nrf24"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 0,
+        "timeout_ms": 30000
+      },
+      "danger": 2,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "subghz.replay",
+      "name": "Replay Attack",
+      "cat": "subghz",
+      "caps": [
+        "sd",
+        "cc1101"
+      ],
+      "actions": [
+        {
+          "k": "capture",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        },
+        {
+          "k": "replay",
+          "danger": 1,
+          "arm": 1,
+          "confirm": 1
+        },
+        {
+          "k": "stop",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "stop": 1,
+          "result": "none"
+        }
+      ],
+      "params": [
+        {
+          "k": "freq",
+          "t": "enum",
+          "v": [
+            315,
+            433.92
+          ],
+          "d": 433.92,
+          "unit": "MHz"
+        },
+        {
+          "k": "repeat",
+          "t": "range",
+          "min": 1.0,
+          "max": 10.0,
+          "step": 1.0,
+          "d": 3.0
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "capturing",
+            "ready",
+            "replaying",
+            "error"
+          ]
+        },
+        {
+          "k": "rssi",
+          "t": "i16",
+          "unit": "dBm"
+        },
+        {
+          "k": "pulses",
+          "t": "u32"
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 2048,
+        "timeout_ms": 60000
+      },
+      "danger": 1,
+      "phone_only": 0,
+      "legacy": 0,
+      "gate": "ok"
+    },
+    {
+      "id": "subghz.jammer",
+      "name": "SubGHz Jammer",
+      "cat": "subghz",
+      "caps": [
+        "cc1101"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 0,
+        "timeout_ms": 30000
+      },
+      "danger": 2,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "subghz.brute",
+      "name": "De Bruijn / Brute",
+      "cat": "subghz",
+      "caps": [
+        "cc1101"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 0,
+        "timeout_ms": 30000
+      },
+      "danger": 2,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "subghz.jam_detect",
+      "name": "Jamming Detector",
+      "cat": "subghz",
+      "caps": [
+        "sd",
+        "cc1101"
+      ],
+      "actions": [
+        {
+          "k": "start",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        },
+        {
+          "k": "stop",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "stop": 1,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "running"
+          ]
+        },
+        {
+          "k": "rssi",
+          "t": "i16",
+          "unit": "dBm"
+        },
+        {
+          "k": "duty",
+          "t": "u16",
+          "unit": "%"
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 5,
+        "buf": 512,
+        "timeout_ms": 30000
+      },
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 0,
+      "gate": "ok"
+    },
+    {
+      "id": "subghz.saved",
+      "name": "Saved Profile",
+      "cat": "subghz",
+      "caps": [
+        "sd",
+        "cc1101"
+      ],
+      "actions": [
+        {
+          "k": "list",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        },
+        {
+          "k": "replay",
+          "danger": 1,
+          "arm": 1,
+          "confirm": 1
+        },
+        {
+          "k": "delete",
+          "danger": 1,
+          "arm": 1,
+          "confirm": 1
+        }
+      ],
+      "params": [
+        {
+          "k": "profile",
+          "t": "ref",
+          "kind": "subghz"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "listing",
+            "ready",
+            "error"
+          ]
+        },
+        {
+          "k": "count",
+          "t": "u16"
+        }
+      ],
+      "stream": {
+        "k": "table",
+        "max": 32,
+        "fields": [
+          {
+            "k": "name",
+            "t": "text"
+          },
+          {
+            "k": "size",
+            "t": "u32"
+          }
+        ]
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 1024,
+        "timeout_ms": 30000
+      },
+      "danger": 1,
+      "phone_only": 0,
+      "legacy": 0,
+      "gate": "ok"
+    },
+    {
+      "id": "ir.record",
+      "name": "Record",
+      "cat": "ir",
+      "caps": [
+        "sd",
+        "ir"
+      ],
+      "actions": [
+        {
+          "k": "record",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        },
+        {
+          "k": "save",
+          "danger": 1,
+          "arm": 1,
+          "confirm": 1
+        },
+        {
+          "k": "stop",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "stop": 1,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "recording",
+            "ready",
+            "error"
+          ]
+        },
+        {
+          "k": "proto",
+          "t": "text"
+        },
+        {
+          "k": "bits",
+          "t": "u16"
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 512,
+        "timeout_ms": 30000
+      },
+      "danger": 1,
+      "phone_only": 0,
+      "legacy": 0,
+      "gate": "ok"
+    },
+    {
+      "id": "ir.saved",
+      "name": "Saved Profile",
+      "cat": "ir",
+      "caps": [
+        "sd",
+        "ir"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 0,
+        "timeout_ms": 30000
+      },
+      "danger": 1,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "ir.universal",
+      "name": "Universal Controller",
+      "cat": "ir",
+      "caps": [
+        "sd",
+        "ir"
+      ],
+      "actions": [
+        {
+          "k": "send",
+          "danger": 1,
+          "arm": 1,
+          "confirm": 1
+        },
+        {
+          "k": "stop",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "stop": 1,
+          "result": "none"
+        }
+      ],
+      "params": [
+        {
+          "k": "profile",
+          "t": "ref",
+          "kind": "ir"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "sending"
+          ]
+        },
+        {
+          "k": "last",
+          "t": "text"
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 512,
+        "timeout_ms": 10000
+      },
+      "danger": 1,
+      "phone_only": 0,
+      "legacy": 0,
+      "gate": "ok"
+    },
+    {
+      "id": "rfid.reader",
+      "name": "Card Reader",
+      "cat": "rfid",
+      "caps": [
+        "rfid"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 0,
+        "timeout_ms": 30000
+      },
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "cap_missing"
+    },
+    {
+      "id": "rfid.clone",
+      "name": "Card Clone",
+      "cat": "rfid",
+      "caps": [
+        "rfid"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 0,
+        "timeout_ms": 30000
+      },
+      "danger": 1,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "cap_missing"
+    },
+    {
+      "id": "rfid.erase",
+      "name": "Erase",
+      "cat": "rfid",
+      "caps": [
+        "rfid"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 0,
+        "timeout_ms": 30000
+      },
+      "danger": 1,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "cap_missing"
+    },
+    {
+      "id": "rfid.dump",
+      "name": "Dump",
+      "cat": "rfid",
+      "caps": [
+        "rfid"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 0,
+        "timeout_ms": 30000
+      },
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "cap_missing"
+    },
+    {
+      "id": "rfid.decode_access",
+      "name": "Decode Access",
+      "cat": "rfid",
+      "caps": [
+        "rfid"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 0,
+        "timeout_ms": 30000
+      },
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "cap_missing"
+    },
+    {
+      "id": "rfid.jam_reader",
+      "name": "Jam Reader",
+      "cat": "rfid",
+      "caps": [
+        "rfid"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 0,
+        "timeout_ms": 30000
+      },
+      "danger": 2,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "cap_missing"
+    },
+    {
+      "id": "rfid.tag_disrupt",
+      "name": "Tag Disrupt",
+      "cat": "rfid",
+      "caps": [
+        "rfid"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 0,
+        "timeout_ms": 30000
+      },
+      "danger": 2,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "cap_missing"
+    },
+    {
+      "id": "rfid.disrupt_emulate",
+      "name": "Disrupt Emulate",
+      "cat": "rfid",
+      "caps": [
+        "rfid"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 0,
+        "timeout_ms": 30000
+      },
+      "danger": 2,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "cap_missing"
+    },
+    {
+      "id": "gps.wardriver",
+      "name": "Wardriver",
+      "cat": "gps",
+      "caps": [
+        "sd",
+        "wifi",
+        "ble",
+        "gps"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 0,
+        "timeout_ms": 30000
+      },
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "cap_missing"
+    },
+    {
+      "id": "gps.sat_scan",
+      "name": "Satellite Scanner",
+      "cat": "gps",
+      "caps": [
+        "gps"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 0,
+        "timeout_ms": 30000
+      },
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "cap_missing"
+    },
+    {
+      "id": "tools.serial",
+      "name": "Serial Monitor",
+      "cat": "sys",
+      "caps": [
+        "serial"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 0,
+        "timeout_ms": 30000
+      },
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "tools.firmware_update",
+      "name": "Update Firmware",
+      "cat": "sys",
+      "caps": [
+        "sd",
+        "wifi"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 0,
+        "timeout_ms": 30000
+      },
+      "danger": 1,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "tools.touch_calib",
+      "name": "Touch Calibrate",
+      "cat": "sys",
+      "caps": [
+        "touch",
+        "sd"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0,
+          "result": "none"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle"
+          ]
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 100
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 0,
+        "timeout_ms": 30000
+      },
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "tools.sd_manager",
+      "name": "SD File Manager",
+      "cat": "sys",
+      "caps": [
+        "sd"
+      ],
+      "actions": [
+        {
+          "k": "list",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "params": [
+        {
+          "k": "path",
+          "t": "text",
+          "maxlen": 32,
+          "d": "/"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "listing",
+            "error"
+          ]
+        },
+        {
+          "k": "files",
+          "t": "u16"
+        }
+      ],
+      "stream": {
+        "k": "table",
+        "max": 32,
+        "fields": [
+          {
+            "k": "name",
+            "t": "text"
+          },
+          {
+            "k": "size",
+            "t": "u32"
+          }
+        ]
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 1024,
+        "timeout_ms": 15000
+      },
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 0,
+      "gate": "ok"
+    },
+    {
+      "id": "sys.settings",
+      "name": "Settings",
+      "cat": "sys",
+      "caps": [
+        "touch",
+        "sd",
+        "led"
+      ],
+      "actions": [
+        {
+          "k": "apply",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        },
+        {
+          "k": "refresh",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "params": [
+        {
+          "k": "brightness",
+          "t": "range",
+          "min": 10.0,
+          "max": 100.0,
+          "step": 5.0,
+          "d": 80.0,
+          "unit": "%"
+        },
+        {
+          "k": "theme",
+          "t": "enum",
+          "v": [
+            "dark",
+            "light"
+          ],
+          "d": "dark"
+        },
+        {
+          "k": "accent",
+          "t": "enum",
+          "v": [
+            "amber",
+            "green",
+            "cyan",
+            "red"
+          ],
+          "d": "amber"
+        }
+      ],
+      "status": [
+        {
+          "k": "state",
+          "t": "enum",
+          "v": [
+            "idle",
+            "applied",
+            "error"
+          ]
+        },
+        {
+          "k": "heap",
+          "t": "u32",
+          "unit": "B"
+        },
+        {
+          "k": "sd",
+          "t": "bool"
+        },
+        {
+          "k": "fw",
+          "t": "text"
+        }
+      ],
+      "stream": {
+        "k": "log",
+        "max": 50
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 512,
+        "timeout_ms": 5000
+      },
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 0,
+      "gate": "ok"
+    }
+  ]
+}

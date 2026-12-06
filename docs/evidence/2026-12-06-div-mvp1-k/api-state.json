@@ -1,0 +1,57 @@
+{
+  "t": "state",
+  "v": 1,
+  "seq": 7,
+  "data": {
+    "uptime_ms": 24944,
+    "target": "div",
+    "board": "esp32-div-v2",
+    "net": {
+      "mode": "ap",
+      "ap_on": 1,
+      "has_creds": 0,
+      "ap_ssid": "DIV-R1",
+      "ap_ip": "192.168.4.1",
+      "sta_connected": 0,
+      "sta_ip": "",
+      "rssi": 0
+    },
+    "ble": {
+      "on": 1,
+      "conn": 0,
+      "name": "DIV-R1",
+      "pin_set": 1
+    },
+    "sys": {
+      "heap_free_b": 31808,
+      "heap_min_b": 1464,
+      "heap_max_block_b": 17396,
+      "psram_b": 0,
+      "sd_mounted": 1,
+      "sd_mount_hz": 1000000,
+      "boot_ms": 4036
+    },
+    "rf": {
+      "groups": [],
+      "busy": 0,
+      "owner": ""
+    },
+    "tool": {
+      "id": "",
+      "state": "idle",
+      "armed": 0,
+      "progress": 0,
+      "elapsed_ms": 0
+    },
+    "counters": {
+      "event_drop": 0,
+      "conn_drop": 0,
+      "cmd_reject": 0
+    },
+    "last": {
+      "kind": "",
+      "tool": "",
+      "ms": 0
+    }
+  }
+}
