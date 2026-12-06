@@ -6,6 +6,9 @@
 namespace divhttp {
 void begin();
 void tick();
+// Called from the shell loop: executes queued /api/cmd work (dispatch stays on
+// the shell task, never on the HTTP task).
+void shellPump();
 void stop();
 // Called after an event/state change so SSE clients flush promptly.
 void wake();

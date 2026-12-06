@@ -158,8 +158,7 @@ bool pumpProbeChunked(WiFiClient& c, uint32_t budgetMs, size_t* total) {
     return false;
   const uint32_t start = millis();
   while (!ctx.exited && millis() - start < budgetMs) {
-    divhttp::tick();
-    delay(1);
+    delay(1);  // the dedicated HTTP task drives divhttp::tick()
   }
   ctx.stop = true;
   const uint32_t waitStart = millis();
@@ -174,8 +173,7 @@ bool pumpProbe(WiFiClient& c, char* out, size_t cap, uint32_t budgetMs, size_t* 
   if (xTaskCreate(probeReader, "divprobe", 3072, &ctx, 5, nullptr) != pdPASS) return false;
   const uint32_t start = millis();
   while (!ctx.exited && millis() - start < budgetMs) {
-    divhttp::tick();
-    delay(1);
+    delay(1);  // the dedicated HTTP task drives divhttp::tick()
   }
   ctx.stop = true;
   const uint32_t waitStart = millis();

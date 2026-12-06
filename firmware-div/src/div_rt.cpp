@@ -71,6 +71,22 @@ uint8_t groupsFor(const char* id) {
   return 0;
 }
 
+static TaskHandle_t s_netTask = nullptr;
+
+static void netTaskMain(void*) {
+  bool logged = false;
+  for (;;) {
+    divhttp::tick();
+    if (!logged && millis() > 8000) {
+      logged = true;
+      Serial.printf("[net] http task stack high-water=%u heap=%u\n",
+                    static_cast<unsigned>(uxTaskGetStackHighWaterMark(nullptr)),
+                    static_cast<unsigned>(ESP.getFreeHeap()));
+    }
+    vTaskDelay(pdMS_TO_TICKS(2));
+  }
+}
+
 void begin() {
   divcore::State& s = divcore::state();
   memset(&s, 0, sizeof s);
@@ -108,6 +124,11 @@ void begin() {
   updateSlow();
   divsvc::beginAll();
   divhttp::begin();
+  if (!s_netTask) {
+    const BaseType_t ok = xTaskCreatePinnedToCore(netTaskMain, "div-net", 8192, nullptr, 3,
+                                                  &s_netTask, 0);
+    Serial.printf("[net] http task %s (core 0)\n", ok == pdPASS ? "up" : "FAILED");
+  }
   divble::begin();
   Serial.printf("[div] console http://%s/ caps=0x%x\n",
                 WiFi.softAPIP().toString().c_str(), static_cast<unsigned>(g_caps));
@@ -115,9 +136,9 @@ void begin() {
 
 void tick() {
   const uint32_t now = millis();
+  divhttp::shellPump();
   divsvc::tickAll(now);
   divnet::tick();
-  divhttp::tick();
   divble::tick();
   if (now - g_last_slow >= 1000) {
     g_last_slow = now;
