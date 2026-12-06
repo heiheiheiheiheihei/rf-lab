@@ -543,6 +543,18 @@ size_t eventJson(Json& j, const Event& e) {
   return j.len;
 }
 
+int eventsCount() { return g_count; }
+
+const Event* eventsAt(int index) {
+  if (index < 0 || index >= g_count) return nullptr;
+  const int start = (g_count < kEventRing) ? 0 : g_head;
+  return &g_ring[(start + index) % kEventRing];
+}
+
+uint32_t eventsCursor() {
+  return g_count ? g_ring[(g_head + kEventRing - 1) % kEventRing].seq : 0;
+}
+
 size_t eventsJson(Json& j, uint32_t since, uint8_t* too_old) {
   if (too_old) *too_old = 0;
   j.raw("{\"t\":\"events\",\"v\":1,\"seq\":"); j.unum(nextSeq());

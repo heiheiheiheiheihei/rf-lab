@@ -792,34 +792,46 @@ void serveRows(ReqSlot& s, const Parsed& r) {
 void serveEvents(ReqSlot& s, const Parsed& r) {
   uint32_t since = 0;
   if (!sinceOf(r, s.buf, &since)) since = 0;
-  size_t cap = 8192;
-  char* buf = static_cast<char*>(malloc(cap));
-  if (!buf) {
-    sendError(s, 500, "oom");
+  // Stream the ring instead of one 8-24 KB buffer: a full 32-event ring is
+  // ~16 KB and malloc() for it fails right after a scan (max block < 8 KB).
+  if (!sendChunkedHead(s.c, "application/json; charset=utf-8", false)) {
+    closeReq(s);
     return;
   }
-  divcore::Json j(buf, cap);
-  uint8_t tooOld = 0;
-  size_t n = divcore::eventsJson(j, since, &tooOld);
-  if (!j.ok) {
-    // Only a full 32-event ring can exceed 8 KB; keep the reply valid.
-    free(buf);
-    cap = 24576;  // measured worst-case 32-event ring is ~16.5 KB
-    buf = static_cast<char*>(malloc(cap));
-    if (!buf) {
-      sendError(s, 500, "oom");
-      return;
-    }
-    divcore::Json big(buf, cap);
-    n = divcore::eventsJson(big, since, &tooOld);
-    if (!big.ok) {
-      free(buf);
-      sendError(s, 500, "events_overflow");
-      return;
-    }
+  char buf[1024];
+  bool ok = true;
+  {
+    divcore::Json j(buf, sizeof buf);
+    j.raw("{\"t\":\"events\",\"v\":1,\"seq\":");
+    j.unum(divcore::nextSeq());
+    j.raw(",\"items\":[");
+    ok = chunkWrite(s.c, buf, j.len, kChunkBudgetMs);
   }
-  sendRawJson(s, 200, buf, n, nullptr);
-  free(buf);
+  bool first = true;
+  const int n = divcore::eventsCount();
+  for (int i = 0; ok && i < n; ++i) {
+    const divcore::Event* ev = divcore::eventsAt(i);
+    if (!ev || (since && ev->seq <= since)) continue;
+    divcore::Json j(buf, sizeof buf);
+    if (!first) j.ch(',');
+    const size_t m = divcore::eventJson(j, *ev);
+    if (!j.ok || m == 0) {
+      ok = false;
+      break;
+    }
+    ok = chunkWrite(s.c, buf, m, kChunkBudgetMs);
+    first = false;
+  }
+  if (ok) {
+    divcore::Json j(buf, sizeof buf);
+    j.raw("],\"cursor\":");
+    j.unum(divcore::eventsCursor());
+    j.ch('}');
+    ok = chunkWrite(s.c, buf, j.len, kChunkBudgetMs);
+  }
+  if (ok) ok = sockWrite(s.c, "0\r\n\r\n", 5, kChunkBudgetMs);
+  else Serial.println("[http] events stream aborted");
+  closeReq(s);
 }
 
 // ── POST /api/cmd ───────────────────────────────────────────────────────────

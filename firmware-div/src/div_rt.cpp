@@ -1,4 +1,5 @@
 #include "div_rt.h"
+#include "div_ble.h"
 
 #include <Arduino.h>
 #include <WiFi.h>
@@ -74,7 +75,7 @@ void begin() {
   snprintf(s.net.ap_ssid, sizeof s.net.ap_ssid, "DIV-R1");
   snprintf(s.net.ap_ip, sizeof s.net.ap_ip, "192.168.4.1");
   s.ble.on = 1;
-  s.ble.conn = 0;
+  s.ble.conn = divble::connected() ? 1 : 0;
   s.ble.pin_set = 1;
   snprintf(s.ble.name, sizeof s.ble.name, "DIV-R1");
   s.sys.psram_b = 0;
@@ -103,6 +104,7 @@ void begin() {
   updateSlow();
   divsvc::beginAll();
   divhttp::begin();
+  divble::begin();
   Serial.printf("[div] console http://%s/ caps=0x%x\n",
                 WiFi.softAPIP().toString().c_str(), static_cast<unsigned>(g_caps));
 }
@@ -111,6 +113,7 @@ void tick() {
   const uint32_t now = millis();
   divsvc::tickAll(now);
   divhttp::tick();
+  divble::tick();
   if (now - g_last_slow >= 1000) {
     g_last_slow = now;
     updateSlow();

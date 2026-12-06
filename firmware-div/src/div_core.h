@@ -173,6 +173,11 @@ struct Event {
 void eventPush(const Event& e);              // assigns seq, stores ring
 size_t eventJson(Json& j, const Event& e);
 size_t eventsJson(Json& j, uint32_t since, uint8_t* too_old);  // replay ring
+// Chronological iteration over the ring (oldest first) without a big buffer;
+// /api/events and the BLE transport stream events one by one.
+int eventsCount();
+const Event* eventsAt(int index);
+uint32_t eventsCursor();
 
 // ── cmd parse / validate ────────────────────────────────────────────────────
 struct ParamVal {
