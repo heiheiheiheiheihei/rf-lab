@@ -1,10 +1,13 @@
 # firmware-div — ESP32-DIV V2.0 固件分支
 
-状态:**MVP-1 已上机(0.8.0-div.3,2026-12-06)** · 上游源码 vendored ·
+状态:**MVP-1 已上机 + 真机浏览器验收(0.8.0-div.4,2026-12-06)** · 上游源码 vendored ·
 HTTP/SSE 控制台 + 12 个服务工具 + TFT 通用/6 个专用面板 + 49 条描述符;
 R1 已 GO(无电芯、NRF 三路在位,`battery=unsupported`)、SD 1 MHz 挂载;
-**设备验收 0 failures(13 张快照)**,但空口回放/IR 发射仍未闭环,见
-[`../docs/evidence/2026-12-06-div-mvp1.md`](../docs/evidence/2026-12-06-div-mvp1.md)
+**设备验收 0 failures(13 张快照)**;主机浏览器(串口隧道)验了桌面/移动布局与
+wifi.scan 真数据。空口回放/IR 发射仍未闭环,见
+[`../docs/evidence/2026-12-06-div-mvp1.md`](../docs/evidence/2026-12-06-div-mvp1.md)、
+[`../docs/evidence/2026-12-06-div-mvp1-b.md`](../docs/evidence/2026-12-06-div-mvp1-b.md)、
+[`../docs/evidence/2026-12-06-div-browser.md`](../docs/evidence/2026-12-06-div-browser.md)
 
 > 这不是独立产品,是 RF-Lab 的 `hw/esp32div` 分支固件;C3 主线与 `firmware/` 不受影响。
 > 方案与边界见 [`../docs/05-ref-esp32div.md`](../docs/05-ref-esp32div.md),计划见
@@ -62,10 +65,10 @@ python3 scripts/check_size.py
 | 项 | 值 |
 |---|---|
 | RAM | 181,456 / 327,680 B = **55.4%** |
-| Flash | 1,949,213 / **3,342,336 B** = **58.3%** |
-| firmware.bin | 1,949,584 B |
-| sha256 | `fab8ba9631e76e9538602aaff316262a479afa6084d15e3be8a31417c3fefd45` |
-| 体积门 | `scripts/check_size.py` 1,949,584 / 3,342,336 = **58.3%**,上限 70% |
+| Flash | 1,951,649 / **3,342,336 B** = **58.4%** |
+| firmware.bin | 1,952,016 B |
+| sha256 | `7f71a77f11895ccc60c2310f200a1f555e95ab37d7ae661bbb94359eed5312d0` |
+| 体积门 | `scripts/check_size.py` 1,952,016 / 3,342,336 = **58.4%**,上限 70% |
 
 增量与 clean 构建 sha256 相同;分区表由 `scripts/check_partitions.py` 在 `buildprog` 前校验。
 **8 MB 表 app 槽 3,264 KB,当前余 1,392,752 B(~1360 KiB)**;全量 + 三端(+110–180 KB)
@@ -136,14 +139,20 @@ R2 基线锁 `espressif32@7.1.3`(core 2.0.17);升级 core 3.x 是单独移植,�
 | 入口 | 说明 |
 |---|---|
 | `GET /` | 内嵌 gzip 页面(49,482 B,gz) |
-| `GET /api/hello` | chunked 流式(49 条摘要 + caps/limits;不占 16 KB 堆) |
+| `GET /api/hello` | chunked 流式(49 条摘要 + caps/limits;不占 16 KB 堆);`?lite=1` 只回 caps/limits |
 | `GET /api/state` / `/api/events?since=` | 状态与事件环回放(支持 `Last-Event-ID`) |
 | `GET /api/tools` | chunked 49 条完整描述符;附加 `?page=&n=` 供小堆客户端 |
+| `GET /api/rows?tool=` | AP/BLE/SD 表格行快照(事件 data 仅 192 B,放不下 32 行) |
 | `GET /api/sse` | 未命名 `data:` 帧:hello → state(≤5 Hz 唤醒/1 Hz 空闲)→ event → ping |
 | `POST /api/cmd` | 校验 → 资源组/ARM/confirm → 派发;`ack.accepted` 只表示受理 |
 
 串口测试钩子(115200):`UI INFO|PING|HOME|TOOL <id>|KEY UP|DOWN|LEFT|RIGHT|SELECT|TAP x y|SNAP`、
-`HTTP GET|POST|SSE`、`NET INFO|JOIN`;客户端 `tools/div_ui.py`、`tools/div_device_check.py`。
+`HTTP GET|POST|SSE`、`SSE HEX <secs> [since]`、`NET INFO|JOIN`;客户端
+`tools/div_ui.py`、`tools/div_device_check.py`。
+
+主机浏览器验收(主机无 Wi-Fi 网卡,不走 AP):`tools/div_serial_http_proxy.py` 把
+`http://127.0.0.1:8099/` 的页面与 `/api/*` 经串口隧道转给固件回环 HTTP 服务,页面用固件内嵌
+同一份 gzip;真机结果见 [`../docs/evidence/2026-12-06-div-browser.md`](../docs/evidence/2026-12-06-div-browser.md)。
 
 主机守门:
 
@@ -164,5 +173,7 @@ python3 scripts/check_size.py
   "捕获到的是信号还是噪声"由 UI 的 pulses/RSSI 呈现,不自动判定。
 - 空口闭环未完成:C3 `SEND 1` 可发(ACK 0xF0 811 ms),DIV 能抓边并回放,但 C3 未解回同一码;
   IR 发射未接真实家电验证。
+- 浏览器验收走串口隧道,**手机在 `DIV-R1` AP 下直连仍未验**;SSE 事件修复(8 KB 缓冲)后
+  done/err 可达,但真实 Wi-Fi 下的时延未测。
 - 捕获自动存盘在**保留 SD 挂载**后连续两次成功;若卡在运行中被拔,仍会 `saved:0`(诚实报告)。
 - 许可冲突(RF24 GPL-2.0-only × arduinoFFT GPL-3.0)仍在,公开 Release 前处理。

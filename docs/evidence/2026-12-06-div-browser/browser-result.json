@@ -1,0 +1,60 @@
+{
+  "desktop": {
+    "link": "ONLINE",
+    "tools": 49,
+    "cats": 8,
+    "count": "49",
+    "fw": "0.8.0-div.4",
+    "build": "0a4b629",
+    "title": "DIV-CONSOLE",
+    "body": "ESP32-DIV // R1 FIELD CONSOLE\nDIV-CONSOLE\nBOARD\nESP32-DIV-V2\n//\nPROTO\n1\n//\nTOOLS\n49\nONLINE\nFW\n0.8.0-DIV.4\nBUILD\n0A4B629\nUI\nCAFFB03B\nTARGET\nDIV\nHEAP\n35K\nUPTIME\n00:04:25\nSD\nON 1MHZ\n49 / 49\nWIFI\n11\nPacket Monitor\nwifi.packet_monitor\nLEGACY\nD0\nBeacon Spammer\nwifi.beacon_spam\nLEGACY\nD2\nWiFi Deauther\nwifi.deauth\nLEGACY\nD2\nProbe Flood\nwifi.probe_flood\nLEGACY\nD2\nDeauth Detector\nwifi.deauth_detect\nLEGACY\nD"
+  },
+  "mobile": {
+    "link": "ONLINE",
+    "tools": 49,
+    "cats": 8,
+    "count": "49",
+    "fw": "0.8.0-div.4",
+    "build": "0a4b629",
+    "title": "DIV-CONSOLE",
+    "body": "ESP32-DIV // R1 FIELD CONSOLE\nDIV-CONSOLE\nBOARD\nESP32-DIV-V2\n//\nPROTO\n1\n//\nTOOLS\n49\nONLINE\nFW\n0.8.0-DIV.4\nBUILD\n0A4B629\nUI\nCAFFB03B\nTARGET\nDIV\nHEAP\n35K\nUPTIME\n00:04:51\nSD\nON 1MHZ\n49 / 49\nWIFI\n11\nPacket Monitor\nwifi.packet_monitor\nLEGACY\nD0\nBeacon Spammer\nwifi.beacon_spam\nLEGACY\nD2\nWiFi Deauther\nwifi.deauth\nLEGACY\nD2\nProbe Flood\nwifi.probe_flood\nLEGACY\nD2\nDeauth Detector\nwifi.deauth_detect\nLEGACY\nD"
+  },
+  "clickedTool": true,
+  "clickedScan": true,
+  "afterScan": {
+    "link": "ONLINE",
+    "tools": 49,
+    "cats": 8,
+    "count": "49",
+    "fw": "0.8.0-div.4",
+    "build": "0a4b629",
+    "title": "DIV-CONSOLE",
+    "body": "ESP32-DIV // R1 FIELD CONSOLE\nDIV-CONSOLE\nBOARD\nESP32-DIV-V2\n//\nPROTO\n1\n//\nTOOLS\n49\nONLINE\nFW\n0.8.0-DIV.4\nBUILD\n0A4B629\nUI\nCAFFB03B\nTARGET\nDIV\nHEAP\n35K\nUPTIME\n00:04:47\nSD\nON 1MHZ\n49 / 49\nWIFI\n11\nPacket Monitor\nwifi.packet_monitor\nLEGACY\nD0\nBeacon Spammer\nwifi.beacon_spam\nLEGACY\nD2\nWiFi Deauther\nwifi.deauth\nLEGACY\nD2\nProbe Flood\nwifi.probe_flood\nLEGACY\nD2\nDeauth Detector\nwifi.deauth_detect\nLEGACY\nD"
+  },
+  "rowsReq": [
+    "http://127.0.0.1:8099/api/rows?tool=wifi.scan",
+    "http://127.0.0.1:8099/api/rows?tool=wifi.scan",
+    "http://127.0.0.1:8099/api/rows?tool=wifi.scan"
+  ],
+  "scanWait": 40,
+  "armed": true,
+  "afterArm": {
+    "link": "ONLINE",
+    "tools": 49,
+    "cats": 8,
+    "count": "49",
+    "fw": "0.8.0-div.4",
+    "build": "0a4b629",
+    "title": "DIV-CONSOLE",
+    "body": "ESP32-DIV // R1 FIELD CONSOLE\nDIV-CONSOLE\nBOARD\nESP32-DIV-V2\n//\nPROTO\n1\n//\nTOOLS\n49\nONLINE\nFW\n0.8.0-DIV.4\nBUILD\n0A4B629\nUI\nCAFFB03B\nTARGET\nDIV\nHEAP\n35K\nUPTIME\n00:04:49\nSD\nON 1MHZ\n49 / 49\nWIFI\n11\nPacket Monitor\nwifi.packet_monitor\nLEGACY\nD0\nBeacon Spammer\nwifi.beacon_spam\nLEGACY\nD2\nWiFi Deauther\nwifi.deauth\nLEGACY\nD2\nProbe Flood\nwifi.probe_flood\nLEGACY\nD2\nDeauth Detector\nwifi.deauth_detect\nLEGACY\nD"
+  },
+  "consoleErrors": [],
+  "exceptions": [],
+  "netFails": [
+    {
+      "url": "",
+      "error": "net::ERR_ABORTED",
+      "canceled": true
+    }
+  ]
+}

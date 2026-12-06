@@ -1,6 +1,6 @@
 # 06 · DIV UI 契约(R3)
 
-状态:**v1.1(2026-12-06)已实现(0.8.0-div.3)** · 适用分支 `hw/esp32div` · 目标 `hello.target="div"`
+状态:**v1.2(2026-12-06)已实现(0.8.0-div.4)** · 适用分支 `hw/esp32div` · 目标 `hello.target="div"`
 范围:**只写规格,不含实现**。桥接/TFT 外壳/服务代码在本文评审通过前不写(evidence §1.14/§1.15)。
 上位文档:[`05-ref-esp32div.md`](05-ref-esp32div.md)(方案与路线)、[`00-mvp.md`](00-mvp.md)(射频)、
 [`01-ui.md`](01-ui.md)(C3 的 UI/协议/安全口径)。**冲突时**:射频行为以 00 为准、C3 既有契约以 01 为准、
@@ -346,7 +346,7 @@ HTTP:`GET /api/hello` · SSE:首帧 · BLE:连接后首行。
 | `target` | enum | 是 | `div` / `c3`;**客户端/OTA 靠它区分硬件分支,禁止交叉升级** |
 | `board` | enum | 是 | `esp32-div-v2` / `esp32-c3` / … |
 | `caps` | object | 是 | §2;**对象,含 `list`**——与 05 §5.2 的 `caps:[...]` 字面不同,见 D2 |
-| `tools_meta` | object | 是 | `n`=工具数(恒 49)、`ver`=描述符 schema 版本、`hash`=描述符集合 hash |
+| `tools_meta` | object | 是 | `n`=工具数(恒 49)、`ver`=描述符 schema 版本、`hash`=描述符集合 hash;`?lite=1` 时仍带本字段、**省略 `tools[]`** |
 | `tools[]` | array | HTTP 是,BLE 否 | **摘要**:`id/name/cat/caps/actions/danger/phone_only/legacy/gate`(`danger` 为 v1.1 增量,= 工具最高动作危险级);完整参数见 §3.7 `tools` |
 | `limits` | object | 是 | §3.10 |
 | `pin_required` | 0/1 | 是 | BLE 是否需要 PIN(HTTP 无登录,此字段对 HTTP 无意义) |
@@ -508,10 +508,15 @@ Watch 800 ms 长按;TFT 长按/确认页)。设备只校验字段是否存在且
 | `get` | — | `{"t":"get","v":1,"cseq":9,"what":"tools","page":0,"page_size":8}` | 分页取完整描述符/资料 |
 | `tools` | `GET /api/tools` → `{"t":"tools","seq":N,"items":[...]}` | `{"t":"tools","seq":N,"cseq":9,"page":0,"pages":7,"items":[...]}` | `items` 元素 = §4 完整描述符 |
 | `profiles` | `GET /api/profiles?kind=subghz\|ir` → `{"t":"profiles",...}` | `get.what="profiles"` | **未实现(MVP-1)**:404,客户端对 `ref` 参数回落自由输入;R6 补 |
+| `rows` | `GET /api/rows?tool=<id>` → `{"t":"rows","tool":...,"rows":[...]}` | — | **v1.2 附加**:AP/BLE/SD 表格行快照(事件 `data` 只有 192 B,放不下 32 行);TFT/Web 用同一服务端 getter |
 
 **实现(v1.1)**:`GET /api/tools` 用 chunked 逐条输出,并接受**附加**查询
 `?page=<n>&n=<1-16>`;缺省仍是一次返回 49 条。`GET /api/hello` 也用 chunked 分片输出
 (49 条摘要逐条写),设备空闲堆 ~40 KB,一次性 16 KB 缓冲会失败。
+
+**实现(v1.2)**:`GET /api/hello?lite=1` 只返回 caps/limits(约 2.8 KB,不含 49 条摘要),
+供小堆/慢速客户端先进入 DIV 模式,再用 `/api/tools` 取全量;缺省仍返回完整 hello。
+`/api/sse` 接受 `?since=<seq>`(与 `Last-Event-ID` 同义),重连时回放间隙事件。
 
 `what` 枚举:`tools`/`profiles`;未知 `what` → `BAD_PARAM`。`page_size` 1–12,BLE 默认 8。
 `tools` 的 `hash` 必须与 `hello.tools_meta.hash` 一致;不一致时客户端**重新** `get` 全量(说明描述符变了)。
@@ -674,6 +679,8 @@ DISARMED --arm(显式 UI 操作)--> ARMED --cmd(危险动作, 带 confirm)--> RU
 通用面板把 `status[]` 渲染成 ≤8 格 key-value;`event.data` 只准带这些键(未知键忽略)。
 **已批准的增量键(v1.1)**:`nrf.esb_sniff` 的 `last`(最后捕获的 payload hex)、
 `ble.sniffer` 的 `drop`(丢弃计数);客户端按"未知键忽略"处理。
+**v1.2**:表格行(AP/BLE/SD)不在 `status[]`/`event.data` 里,统一走 §3.7 `rows`;
+客户端在 `done/err` 后与打开专用面板时各拉一次。
 
 ### 4.6 流(`stream`)
 

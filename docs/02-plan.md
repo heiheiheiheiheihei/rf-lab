@@ -388,8 +388,15 @@ M1a 已落地;M2/M3 的驱动代码等背板与 0.7.2 gate。外部参考只做*
   DIV 控制台(49 工具/8 分类/6 个专用面板)、12 个服务工具(wifi/ble/nrf/subghz/ir/sys)、
   HTTP/SSE(chunked hello/tools)、TFT 通用面板 + ARM/confirm + STOP 幂等;**设备验收
   0 failures,13 张快照**,证据 [`evidence/2026-12-06-div-mvp1.md`](evidence/2026-12-06-div-mvp1.md)。
-  **未闭环**:空口回放闭环(C3 未解回)、IR 发射、BLE GATT、`/api/profiles`、37 个 LEGACY
-  工具的命令桥;公开 Release 仍因许可冲突 NO-GO。未改任何 C3 gate。
+  **0.8.0-div.4(2026-12-06,commit `0a4b629`)**:真机浏览器验收(主机无 Wi-Fi 网卡,经
+  `tools/div_serial_http_proxy.py` 串口隧道,页面用固件内嵌同一 gzip)证明桌面/移动布局、
+  49 工具、wifi.scan 真数据(15 AP 表)与 ARM 状态;修复 **SSE done/err 事件因 16 KB 分配
+  失败而丢失**(改 8 KB)、**Web 表格无数据源**(新增 `/api/rows`)、串口 hello 截断(流式探针)。
+  证据 [`evidence/2026-12-06-div-browser.md`](evidence/2026-12-06-div-browser.md)、
+  [`evidence/2026-12-06-div-mvp1-b.md`](evidence/2026-12-06-div-mvp1-b.md)。
+  **未闭环**:手机在 DIV AP 下直连、空口回放闭环(C3 未解回)、IR 发射、BLE GATT、
+  `/api/profiles`、37 个 LEGACY 工具的命令桥;公开 Release 仍因许可冲突 NO-GO。
+  未改任何 C3 gate。
 - **顺序**:R1 体检 → R2 构建/分区对齐 → R3 设计系统/外壳/描述符 → R4 TFT 重皮 wave 1 →
   R5 通用面板 + 核心服务 → R6 BLE 控制通道 → R7 Android APP → R8 手表 APP →
   R9–R10 重皮/描述符 wave 2 → R11 发布。
