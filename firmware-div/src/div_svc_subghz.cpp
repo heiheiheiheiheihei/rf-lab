@@ -92,8 +92,10 @@ constexpr uint32_t kOokFreqHz = 433920000UL;
 constexpr uint16_t kMaxEdges = 4096;
 constexpr uint32_t kCaptureMaxMs = 10000;
 constexpr uint16_t kIdleGapUs = 3000;       // >= this ends a captured frame
+constexpr uint16_t kMinEdgeUs = 70;         // glitches below this are merged away
+constexpr uint32_t kStopIdleUs = 60000;     // 60 ms of silence ends a capture
 constexpr uint8_t kMaxFrames = 32;
-constexpr uint32_t kReplayChunkUs = 90000;  // signal time per tick
+constexpr uint32_t kReplayChunkUs = 400000; // signal time per tick (frame at once)
 constexpr uint32_t kJamSessionMs = 30000;   // self-limits (see header note)
 constexpr uint32_t kJamPeriodMs = 100;
 constexpr uint32_t kJamEventMs = 200;       // keeps rx events <= 5 Hz
@@ -275,6 +277,8 @@ St radioBringUp(uint8_t& stage, bool tx, uint32_t& tPhase, char* lineOut,
     }
     case 2: {
       const uint32_t f = static_cast<uint32_t>(kOokMhz * 65536.0f / 26.0f) & 0xFFFFFFu;
+      // FREND0 = 0x11 selects PATABLE[1] (0xC0 = max OOK power). Keep the table
+      // as captured by R1; index 0 stays 0x00.
       const uint8_t pa[8] = {0x00, 0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
       const uint8_t iocfg0 = tx ? 0x0E : 0x0D;  // TX data in / RX async data out
       if (!ccWriteReg(0x0D, static_cast<uint8_t>((f >> 16) & 0xFF)) ||
@@ -307,6 +311,62 @@ struct Frame {
 };
 Frame s_frames[kMaxFrames];
 uint8_t s_frameCount = 0;
+
+void buildFrames();
+void setEdgesFromAlternatingLevels(uint16_t count, uint8_t firstLvl);
+
+// Collapse sub-70 us glitches (ESD/edges of the OOK slicer) so the frame
+// builder sees the modulation, not noise. Two adjacent short segments are
+// merged into the previous one, which keeps the level alternation intact.
+void filterGlitches() {
+  const uint16_t n = s_edgeCount;
+  if (n < 3) return;
+  uint16_t out = 0;
+  for (uint16_t i = 0; i < n; ++i) {
+    uint16_t d = edgeDur(i);
+    if (d < kMinEdgeUs) {
+      if (i + 1 < n) {
+        d = static_cast<uint16_t>(d + edgeDur(i + 1));
+        ++i;
+        if (out) {
+          const uint32_t sum = static_cast<uint32_t>(edgeDur(out - 1)) + d;
+          s_edgeUs[out - 1] = static_cast<uint16_t>(sum > 65535u ? 65535u : sum);
+        }
+        continue;
+      }
+      break;
+    }
+    if (out != i) {
+      s_edgeUs[out] = d;
+      const uint8_t lvl = edgeLvl(i);
+      if (lvl) s_edgeLvl[out >> 3] = static_cast<uint8_t>(s_edgeLvl[out >> 3] | (1u << (out & 7)));
+      else s_edgeLvl[out >> 3] = static_cast<uint8_t>(s_edgeLvl[out >> 3] & ~(1u << (out & 7)));
+    }
+    ++out;
+  }
+  s_edgeCount = out;
+}
+
+// Keep only the longest plausible frame: a real OOK frame has >=10 edges and
+// dominates noise bursts. Without this the 4096-edge buffer fills with noise
+// and replay transmits the noise (measured 2026-12-06: 27 bogus frames).
+void keepBestFrame() {
+  buildFrames();
+  int best = -1;
+  uint16_t bestCount = 0;
+  for (int i = 0; i < s_frameCount; ++i) {
+    const uint16_t c = s_frames[i].count;
+    if (c > bestCount) { bestCount = c; best = i; }
+  }
+  if (best < 0 || bestCount < 10) return;
+  const uint16_t start = s_frames[best].start;
+  const uint16_t count = s_frames[best].count;
+  const uint8_t firstLvl = edgeLvl(start);
+  for (uint16_t i = 0; i < count; ++i) s_edgeUs[i] = s_edgeUs[start + i];
+  setEdgesFromAlternatingLevels(count, firstLvl);
+  s_edgeCount = count;
+  buildFrames();
+}
 
 void buildFrames() {
   s_frameCount = 0;
@@ -964,14 +1024,17 @@ void tick_(uint32_t now) {
           const uint16_t edges = s_edgeCount;
           const bool full = (edges >= kMaxEdges);
           const bool timedOut = (millis() - s_captureStartMs >= kCaptureMaxMs);
+          // End as soon as the burst is over instead of recording 10 s of noise.
+          const bool quiet = (edges >= 12 && micros() - s_edgeLastUs > kStopIdleUs);
           divrt::setTool("subghz.replay", "running", 0,
                          static_cast<uint16_t>((edges * 100u) / kMaxEdges),
                          millis() - s_jobStartMs);
-          if (!full && !timedOut) return;
+          if (!full && !timedOut && !quiet) return;
           detachInterrupt(digitalPinToInterrupt(kGdo0));
           radioIdle();
           s_lastRssi = ccRssiDbm();
-          buildFrames();
+          filterGlitches();
+          keepBestFrame();
           s_replayState = (s_edgeCount && s_frameCount) ? "ready" : "error";
           snprintf(s_saveName, sizeof s_saveName, "cap_%lu.bin",
                    static_cast<unsigned long>(millis()));
@@ -1045,6 +1108,10 @@ void tick_(uint32_t now) {
     // ── subghz.replay replay (RAM capture) ───────────────────────────────
     case Job::Replay: {
       if (!replayRadio(now)) return;
+      // armJob() resets s_stage to 0; once the radio is ready advance to the
+      // bit-bang stage. Without this the job stayed "running" forever (measured
+      // 2026-12-06: stop needed after 37 s).
+      if (s_stage == 0) s_stage = 10;
       if (s_stage == 10) {
         if (!replayStep()) return;
         s_stage = 11;
@@ -1262,6 +1329,35 @@ size_t status_(const char* tool, char* out, size_t n) {
 }  // namespace
 
 const Service kSubghzService = {"subghz", owns_, begin_, tick_, dispatch_, status_};
+
+void subghzDebugEdges() {
+  Serial.printf("[sg] edges=%u frames=%u\n", s_edgeCount, static_cast<unsigned>(s_frameCount));
+  const uint16_t n = s_edgeCount < 64 ? s_edgeCount : 64;
+  for (uint16_t i = 0; i < n; ++i)
+    Serial.printf("[sg] %u %c %u\n", i, edgeLvl(i) ? 'H' : 'L', edgeDur(i));
+}
+
+void subghzDebugTx() {
+  char err[48] = "";
+  uint8_t stage = 0;
+  uint32_t tp = 0;
+  for (int i = 0; i < 200; ++i) {
+    const St st = radioBringUp(stage, true, tp, err, sizeof err);
+    if (st == St::Ok) break;
+    if (st == St::Fail) { Serial.printf("[sg] tx cfg fail: %s\n", err); return; }
+    delay(1);
+  }
+  pinMode(kGdo0, OUTPUT);
+  digitalWrite(kGdo0, LOW);
+  ccStrobe(0x35);  // STX
+  delay(2);
+  uint8_t marc = 0;
+  ccReadStatus(0x35, &marc);  // MARCSTATE
+  Serial.printf("[sg] tx marcstate=0x%02x gdo0=%d heap=%u\n", marc,
+                (int)digitalRead(kGdo0), (unsigned)ESP.getFreeHeap());
+  ccStrobe(0x36);  // SIDLE
+  radioIdle();
+}
 
 const SubghzInfo& subghzInfo() {
   g_info.pulses = s_edgeCount;

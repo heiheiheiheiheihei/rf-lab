@@ -1,6 +1,7 @@
 #include "div_debug.h"
 
 #include "div_http.h"
+#include "div_services.h"
 
 #include <Arduino.h>
 #include <TFT_eSPI.h>
@@ -421,6 +422,10 @@ void handle(char* cmd) {
   } else if (strncmp(cmd, "HTTP SSE", 8) == 0) {
     const uint32_t secs = (cmd[8] == ' ') ? static_cast<uint32_t>(atoi(cmd + 9)) : 3u;
     httpSse(secs ? secs : 3u);
+  } else if (strcmp(cmd, "SUBGHZ EDGES") == 0) {
+    divsvc::subghzDebugEdges();
+  } else if (strcmp(cmd, "SUBGHZ TXTEST") == 0) {
+    divsvc::subghzDebugTx();
   } else if (strncmp(cmd, "SSE HEX", 7) == 0) {
     unsigned secs = 3, since = 0;
     if (cmd[7] == ' ') sscanf(cmd + 8, "%u %u", &secs, &since);

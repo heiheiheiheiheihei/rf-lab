@@ -41,4 +41,8 @@ struct SdRow { char name[40]; uint32_t size; };
 int sdRows();
 const SdRow* sdRow(int i);
 
+// Bench-only diagnostics for the Sub-GHz service (serial debug commands).
+void subghzDebugEdges();
+void subghzDebugTx();
+
 }  // namespace divsvc
