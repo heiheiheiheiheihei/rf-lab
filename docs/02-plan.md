@@ -409,9 +409,13 @@ M1a 已落地;M2/M3 的驱动代码等背板与 0.7.2 gate。外部参考只做*
   限速分片,修复描述符截断/拼接与 ack/event 丢失;C3 `c3ble23` 实测 2 条完整描述符、ack、
   `event done aps=17`,MTU 247 回归通过。证据
   [`evidence/2026-12-06-div-ble-mtu.md`](evidence/2026-12-06-div-ble-mtu.md)。
-  **未闭环**:手机在 DIV AP 下直连、空口回放闭环、IR 发射、`/api/profiles`、
-  37 个 LEGACY 工具的命令桥、BLE 与 legacy spam 并存;公开 Release 仍因许可冲突 NO-GO。
-  未改任何 C3 gate。
+  **0.8.0-div.8(2026-12-06,commit `e3bf30b`)**:Sub-GHz 解码/回放闭环——捕获解出
+  EV1527 24 bit 并在 sidecar 存码,回放按解码码再生波形;C3 `SEND 1`(5555034B)→ DIV
+  解出 `555503` → C3 `RX id=1 code=5555034C`(第 4 字节为 C3 侧元数据)。C3 的 YS-RF34DL
+  一次空口解码后失聪,需断电重上电。证据
+  [`evidence/2026-12-06-div-decode-replay.md`](evidence/2026-12-06-div-decode-replay.md)。
+  **未闭环**:手机在 DIV AP 下直连、IR 发射、`/api/profiles`、37 个 LEGACY 工具的命令桥、
+  BLE 与 legacy spam 并存;公开 Release 仍因许可冲突 NO-GO。未改任何 C3 gate。
 - **顺序**:R1 体检 → R2 构建/分区对齐 → R3 设计系统/外壳/描述符 → R4 TFT 重皮 wave 1 →
   R5 通用面板 + 核心服务 → R6 BLE 控制通道 → R7 Android APP → R8 手表 APP →
   R9–R10 重皮/描述符 wave 2 → R11 发布。

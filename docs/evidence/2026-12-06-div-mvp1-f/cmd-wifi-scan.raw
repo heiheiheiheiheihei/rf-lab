@@ -1,0 +1,11 @@
+HTTP BEGIN
+[svc] wifi.scan start dwell=200 mode=3
+HTTP/1.1 202 Accepted
+Access-Control-Allow-Origin: *
+Cache-Control: no-store
+Content-Type: application/json; charset=utf-8
+Content-Length: 123
+Connection: close
+
+{"t":"ack","v":1,"seq":8,"cseq":101,"ok":1,"code":0,"tool":"wifi.scan","action":"scan","accepted":1,"busy_group":"","ms":4}
+HTTP END 292 bytes

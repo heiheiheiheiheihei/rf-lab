@@ -1,0 +1,1363 @@
+{
+  "t": "hello",
+  "v": 1,
+  "seq": 2,
+  "fw": "0.8.0-div.8",
+  "build": "e3bf30b",
+  "ui": "caffb03b",
+  "proto": 1,
+  "target": "div",
+  "board": "esp32-div-v2",
+  "caps": {
+    "ver": 1,
+    "measured": "2026-12-05",
+    "list": [
+      "display",
+      "touch",
+      "pcf",
+      "i2c",
+      "sd",
+      "ir",
+      "led",
+      "cc1101",
+      "nrf24",
+      "wifi",
+      "ble",
+      "http",
+      "sse",
+      "serial"
+    ],
+    "target": "div",
+    "board": {
+      "id": "esp32-div-v2",
+      "mcu": "esp32-s3",
+      "flash_mb": 16,
+      "psram_b": 0,
+      "mac": "80:45:6B:43:C1:E4"
+    },
+    "display": {
+      "driver": "ili9341",
+      "w": 240,
+      "h": 320,
+      "orientation": "portrait",
+      "bpp": 16,
+      "bus": "hspi",
+      "spi_hz": 27000000,
+      "bl_gpio": 7
+    },
+    "touch": {
+      "driver": "xpt2046",
+      "cs": 18,
+      "bus": "hspi",
+      "multi": 0,
+      "irq": 0,
+      "cal": [
+        276,
+        3523,
+        217,
+        3467,
+        6
+      ],
+      "cal_src": "evidence-2026-12-05-1.10",
+      "err_px": 4,
+      "drift_px": 3,
+      "raw": [
+        150,
+        3839,
+        248,
+        3629
+      ]
+    },
+    "pcf": {
+      "addr": "0x20",
+      "sda": 8,
+      "scl": 9,
+      "keys": [
+        "LEFT",
+        "RIGHT",
+        "DOWN",
+        "SELECT",
+        "UP"
+      ],
+      "mask": {
+        "idle": "0xFF",
+        "LEFT": "0xF7",
+        "RIGHT": "0xEF",
+        "DOWN": "0xDF",
+        "SELECT": "0xBF",
+        "UP": "0x7F"
+      },
+      "active_low": 1,
+      "verified_presses": 20
+    },
+    "i2c": {
+      "sda": 8,
+      "scl": 9,
+      "present": [
+        "0x20:pcf8574",
+        "0x75:ip5306"
+      ],
+      "absent": [
+        "0x55"
+      ]
+    },
+    "sd": {
+      "present": 1,
+      "cs": 10,
+      "cd": 38,
+      "mount_hz": 1000000,
+      "ok_hz": [
+        1000000
+      ],
+      "fail_hz": [
+        4000000
+      ],
+      "card_type": 3,
+      "hotplug": 1
+    },
+    "battery": {
+      "present": 0,
+      "verified": 0,
+      "state": "unsupported",
+      "reason": "no-cell",
+      "source": "ip5306@0x75",
+      "voltage_v": null,
+      "ui": 0
+    },
+    "ir": {
+      "present": 1,
+      "verified": 1,
+      "rx": 21,
+      "tx": 14,
+      "rx_protocols": [
+        "NEC"
+      ],
+      "tx_verified": 1
+    },
+    "led": {
+      "present": 1,
+      "ws2812_gpio": 1,
+      "rgb_verified": 1,
+      "backlight_gpio": 7,
+      "backlight_pwm": 1
+    },
+    "cc1101": {
+      "present": 1,
+      "verified": 1,
+      "cs": 5,
+      "gdo0": 6,
+      "gdo2": 3,
+      "bus": "hspi",
+      "version": "0x14",
+      "freqs_hz": [
+        433920000
+      ],
+      "tx_verified": 1,
+      "rx_verified": 1,
+      "rx_rssi_dbm": -96.5
+    },
+    "nrf24": [
+      {
+        "id": 1,
+        "ce": 15,
+        "csn": 4,
+        "present": 1,
+        "verified": 1,
+        "tx": "ok",
+        "rx": "ok",
+        "tx_ok": 100,
+        "tx_tries": 100
+      },
+      {
+        "id": 2,
+        "ce": 47,
+        "csn": 48,
+        "present": 1,
+        "verified": 1,
+        "tx": "weak",
+        "rx": "ok",
+        "tx_ok": 4,
+        "tx_tries": 100
+      },
+      {
+        "id": 3,
+        "ce": 14,
+        "csn": 21,
+        "present": 1,
+        "verified": 1,
+        "tx": "ok",
+        "rx": "ok",
+        "tx_ok": 100,
+        "tx_tries": 100
+      }
+    ],
+    "gps": {
+      "present": 0,
+      "verified": 0,
+      "pins": "unverified",
+      "rx": null,
+      "tx": null,
+      "reason": "no-module-evidence; docs say 47/48, source V2 default 5/6"
+    },
+    "rfid": {
+      "present": 0,
+      "verified": 0,
+      "reason": "not-in-official-shield"
+    },
+    "heap": {
+      "at": "live",
+      "free_b": 33536,
+      "min_b": 1832,
+      "max_block_b": 24564,
+      "boot_ms": 4058
+    },
+    "psram": {
+      "present": 0,
+      "size_b": 0
+    },
+    "transport": {
+      "http": {
+        "present": 1,
+        "scheme": "http",
+        "auth": 0
+      },
+      "sse": {
+        "present": 1,
+        "max_conn": 2,
+        "ping_ms": 10000
+      },
+      "ble": {
+        "present": 1,
+        "max_conn": 1,
+        "mtu": 247,
+        "pin": 1
+      },
+      "serial": {
+        "present": 1,
+        "baud": 115200
+      }
+    },
+    "excl": {
+      "spi": [
+        "cc1101",
+        "nrf24",
+        "sd"
+      ],
+      "ir": [
+        "ir",
+        "nrf24#3"
+      ],
+      "gps": [
+        "gps",
+        "nrf24#2?"
+      ],
+      "radio": [
+        "wifi",
+        "ble"
+      ]
+    }
+  },
+  "tools_meta": {
+    "n": 49,
+    "ver": 1,
+    "hash": "v1"
+  },
+  "tools": [
+    {
+      "id": "wifi.packet_monitor",
+      "name": "Packet Monitor",
+      "cat": "wifi",
+      "caps": [
+        "sd",
+        "wifi"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "wifi.beacon_spam",
+      "name": "Beacon Spammer",
+      "cat": "wifi",
+      "caps": [
+        "wifi"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 2,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "wifi.deauth",
+      "name": "WiFi Deauther",
+      "cat": "wifi",
+      "caps": [
+        "wifi"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 2,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "wifi.probe_flood",
+      "name": "Probe Flood",
+      "cat": "wifi",
+      "caps": [
+        "wifi"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 2,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "wifi.deauth_detect",
+      "name": "Deauth Detector",
+      "cat": "wifi",
+      "caps": [
+        "wifi"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "wifi.scan",
+      "name": "WiFi Scanner",
+      "cat": "wifi",
+      "caps": [
+        "wifi"
+      ],
+      "actions": [
+        {
+          "k": "scan",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        },
+        {
+          "k": "stop",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 0,
+      "gate": "ok"
+    },
+    {
+      "id": "wifi.captive_portal",
+      "name": "Captive Portal",
+      "cat": "wifi",
+      "caps": [
+        "sd",
+        "wifi"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 2,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "wifi.hidden_ssid",
+      "name": "Hidden SSID Revealer",
+      "cat": "wifi",
+      "caps": [
+        "wifi"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 2,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "wifi.wps_scan",
+      "name": "WPS Scanner",
+      "cat": "wifi",
+      "caps": [
+        "wifi"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "wifi.arp_scan",
+      "name": "ARP Scanner",
+      "cat": "wifi",
+      "caps": [
+        "wifi"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 1,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "wifi.karma",
+      "name": "Karma Attack",
+      "cat": "wifi",
+      "caps": [
+        "wifi"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 2,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "ble.jammer",
+      "name": "BLE Jammer",
+      "cat": "ble",
+      "caps": [
+        "nrf24"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 2,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "ble.spoofer",
+      "name": "BLE Spoofer",
+      "cat": "ble",
+      "caps": [
+        "ble"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 1,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "ble.sour_apple",
+      "name": "Sour Apple",
+      "cat": "ble",
+      "caps": [
+        "ble"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 2,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "ble.airtag_spoof",
+      "name": "AirTag Spoofer",
+      "cat": "ble",
+      "caps": [
+        "ble"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 2,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "ble.airtag_sniff",
+      "name": "AirTag Sniffer",
+      "cat": "ble",
+      "caps": [
+        "ble"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "ble.sniffer",
+      "name": "Sniffer",
+      "cat": "ble",
+      "caps": [
+        "ble"
+      ],
+      "actions": [
+        {
+          "k": "sniff",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        },
+        {
+          "k": "stop",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 0,
+      "gate": "ok"
+    },
+    {
+      "id": "ble.scan",
+      "name": "BLE Scanner",
+      "cat": "ble",
+      "caps": [
+        "ble"
+      ],
+      "actions": [
+        {
+          "k": "scan",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        },
+        {
+          "k": "stop",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 0,
+      "gate": "ok"
+    },
+    {
+      "id": "ble.ducky",
+      "name": "BLE Rubber Ducky",
+      "cat": "ble",
+      "caps": [
+        "sd",
+        "ble"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 1,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "ble.skimmer",
+      "name": "Skimmer Detect",
+      "cat": "ble",
+      "caps": [
+        "ble"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "nrf.scanner",
+      "name": "Scanner",
+      "cat": "nrf",
+      "caps": [
+        "nrf24"
+      ],
+      "actions": [
+        {
+          "k": "start",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        },
+        {
+          "k": "stop",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 0,
+      "gate": "ok"
+    },
+    {
+      "id": "nrf.proto_kill",
+      "name": "Proto Kill",
+      "cat": "nrf",
+      "caps": [
+        "nrf24"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 2,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "nrf.esb_sniff",
+      "name": "ESB Sniffer",
+      "cat": "nrf",
+      "caps": [
+        "sd",
+        "nrf24"
+      ],
+      "actions": [
+        {
+          "k": "sniff",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        },
+        {
+          "k": "stop",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 0,
+      "gate": "ok"
+    },
+    {
+      "id": "nrf.esb_replay",
+      "name": "ESB Replay",
+      "cat": "nrf",
+      "caps": [
+        "nrf24"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 1,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "nrf.mousejack_scan",
+      "name": "MouseJack Scan",
+      "cat": "nrf",
+      "caps": [
+        "nrf24"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "nrf.mousejack_inject",
+      "name": "MouseJack Inject",
+      "cat": "nrf",
+      "caps": [
+        "nrf24"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 2,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "subghz.replay",
+      "name": "Replay Attack",
+      "cat": "subghz",
+      "caps": [
+        "sd",
+        "cc1101"
+      ],
+      "actions": [
+        {
+          "k": "capture",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        },
+        {
+          "k": "replay",
+          "danger": 1,
+          "arm": 1,
+          "confirm": 1
+        },
+        {
+          "k": "stop",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 1,
+      "phone_only": 0,
+      "legacy": 0,
+      "gate": "ok"
+    },
+    {
+      "id": "subghz.jammer",
+      "name": "SubGHz Jammer",
+      "cat": "subghz",
+      "caps": [
+        "cc1101"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 2,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "subghz.brute",
+      "name": "De Bruijn / Brute",
+      "cat": "subghz",
+      "caps": [
+        "cc1101"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 2,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "subghz.jam_detect",
+      "name": "Jamming Detector",
+      "cat": "subghz",
+      "caps": [
+        "sd",
+        "cc1101"
+      ],
+      "actions": [
+        {
+          "k": "start",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        },
+        {
+          "k": "stop",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 0,
+      "gate": "ok"
+    },
+    {
+      "id": "subghz.saved",
+      "name": "Saved Profile",
+      "cat": "subghz",
+      "caps": [
+        "sd",
+        "cc1101"
+      ],
+      "actions": [
+        {
+          "k": "list",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        },
+        {
+          "k": "replay",
+          "danger": 1,
+          "arm": 1,
+          "confirm": 1
+        },
+        {
+          "k": "delete",
+          "danger": 1,
+          "arm": 1,
+          "confirm": 1
+        }
+      ],
+      "danger": 1,
+      "phone_only": 0,
+      "legacy": 0,
+      "gate": "ok"
+    },
+    {
+      "id": "ir.record",
+      "name": "Record",
+      "cat": "ir",
+      "caps": [
+        "sd",
+        "ir"
+      ],
+      "actions": [
+        {
+          "k": "record",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        },
+        {
+          "k": "save",
+          "danger": 1,
+          "arm": 1,
+          "confirm": 1
+        },
+        {
+          "k": "stop",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 1,
+      "phone_only": 0,
+      "legacy": 0,
+      "gate": "ok"
+    },
+    {
+      "id": "ir.saved",
+      "name": "Saved Profile",
+      "cat": "ir",
+      "caps": [
+        "sd",
+        "ir"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 1,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "ir.universal",
+      "name": "Universal Controller",
+      "cat": "ir",
+      "caps": [
+        "sd",
+        "ir"
+      ],
+      "actions": [
+        {
+          "k": "send",
+          "danger": 1,
+          "arm": 1,
+          "confirm": 1
+        },
+        {
+          "k": "stop",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 1,
+      "phone_only": 0,
+      "legacy": 0,
+      "gate": "ok"
+    },
+    {
+      "id": "rfid.reader",
+      "name": "Card Reader",
+      "cat": "rfid",
+      "caps": [
+        "rfid"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "cap_missing"
+    },
+    {
+      "id": "rfid.clone",
+      "name": "Card Clone",
+      "cat": "rfid",
+      "caps": [
+        "rfid"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 1,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "cap_missing"
+    },
+    {
+      "id": "rfid.erase",
+      "name": "Erase",
+      "cat": "rfid",
+      "caps": [
+        "rfid"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 1,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "cap_missing"
+    },
+    {
+      "id": "rfid.dump",
+      "name": "Dump",
+      "cat": "rfid",
+      "caps": [
+        "rfid"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "cap_missing"
+    },
+    {
+      "id": "rfid.decode_access",
+      "name": "Decode Access",
+      "cat": "rfid",
+      "caps": [
+        "rfid"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "cap_missing"
+    },
+    {
+      "id": "rfid.jam_reader",
+      "name": "Jam Reader",
+      "cat": "rfid",
+      "caps": [
+        "rfid"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 2,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "cap_missing"
+    },
+    {
+      "id": "rfid.tag_disrupt",
+      "name": "Tag Disrupt",
+      "cat": "rfid",
+      "caps": [
+        "rfid"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 2,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "cap_missing"
+    },
+    {
+      "id": "rfid.disrupt_emulate",
+      "name": "Disrupt Emulate",
+      "cat": "rfid",
+      "caps": [
+        "rfid"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 2,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "cap_missing"
+    },
+    {
+      "id": "gps.wardriver",
+      "name": "Wardriver",
+      "cat": "gps",
+      "caps": [
+        "sd",
+        "wifi",
+        "ble",
+        "gps"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "cap_missing"
+    },
+    {
+      "id": "gps.sat_scan",
+      "name": "Satellite Scanner",
+      "cat": "gps",
+      "caps": [
+        "gps"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "cap_missing"
+    },
+    {
+      "id": "tools.serial",
+      "name": "Serial Monitor",
+      "cat": "sys",
+      "caps": [
+        "serial"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "tools.firmware_update",
+      "name": "Update Firmware",
+      "cat": "sys",
+      "caps": [
+        "sd",
+        "wifi"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 1,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "tools.touch_calib",
+      "name": "Touch Calibrate",
+      "cat": "sys",
+      "caps": [
+        "touch",
+        "sd"
+      ],
+      "actions": [
+        {
+          "k": "open",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 1,
+      "gate": "ok"
+    },
+    {
+      "id": "tools.sd_manager",
+      "name": "SD File Manager",
+      "cat": "sys",
+      "caps": [
+        "sd"
+      ],
+      "actions": [
+        {
+          "k": "list",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 0,
+      "gate": "ok"
+    },
+    {
+      "id": "sys.settings",
+      "name": "Settings",
+      "cat": "sys",
+      "caps": [
+        "touch",
+        "sd",
+        "led"
+      ],
+      "actions": [
+        {
+          "k": "apply",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        },
+        {
+          "k": "refresh",
+          "danger": 0,
+          "arm": 0,
+          "confirm": 0
+        }
+      ],
+      "danger": 0,
+      "phone_only": 0,
+      "legacy": 0,
+      "gate": "ok"
+    }
+  ],
+  "limits": {
+    "state_hz": 5,
+    "event_hz": 20,
+    "log_hz": 10,
+    "event_ring": 32,
+    "cmd_ack_ms": 300,
+    "cmd_timeout_ms": 30000,
+    "queue": 8,
+    "line_max": 512,
+    "arm_ttl_ms": 60000,
+    "link_stop_ms": 30000,
+    "heap_floor_b": 65536
+  },
+  "pin_required": 1,
+  "auth": 0
+}

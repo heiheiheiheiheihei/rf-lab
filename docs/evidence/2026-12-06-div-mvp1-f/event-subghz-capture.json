@@ -1,0 +1,22 @@
+{
+  "t": "event",
+  "v": 1,
+  "seq": 35,
+  "kind": "done",
+  "cseq": 109,
+  "tool": "subghz.replay",
+  "action": "capture",
+  "ok": 1,
+  "code": 0,
+  "ms": 3404,
+  "line": "OK capture pulses=527 frames=32 saved=cap_62465.bin",
+  "data": {
+    "pulses": 527,
+    "freq_hz": 433920000,
+    "rssi": -92,
+    "frames": 32,
+    "decoded": 0,
+    "saved": 1,
+    "file": "cap_62465.bin"
+  }
+}

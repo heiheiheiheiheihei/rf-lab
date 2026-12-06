@@ -1,0 +1,6 @@
+> SUBGHZ CODE 555503
+[sg] code=555503 edges=50
+> SUBGHZ SAVE verify.txt
+[sg] save /subghz/verify.txt: ok
+> SUBGHZ READ verify.txt
+[sg] /subghz/verify.txt: code=555503 bits=24 (debug)

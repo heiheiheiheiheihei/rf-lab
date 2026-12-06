@@ -1,6 +1,6 @@
 # firmware-div — ESP32-DIV V2.0 固件分支
 
-状态:**MVP-1 + BLE R6(含低 MTU)+ Sub-GHz 捕获加固(0.8.0-div.7,2026-12-06)** · 上游源码 vendored ·
+状态:**MVP-1 + BLE R6(含低 MTU)+ Sub-GHz 解码/回放闭环(0.8.0-div.8,2026-12-06)** · 上游源码 vendored ·
 HTTP/SSE 控制台 + 12 个服务工具 + TFT 通用/6 个专用面板 + 49 条描述符;
 R1 已 GO(无电芯、NRF 三路在位,`battery=unsupported`)、SD 1 MHz 挂载;
 **设备验收 0 failures(13 张快照)**;主机浏览器(串口隧道)验了桌面/移动布局与
@@ -64,11 +64,11 @@ python3 scripts/check_size.py
 
 | 项 | 值 |
 |---|---|
-| RAM | 187,568 / 327,680 B = **57.2%** |
-| Flash | 1,958,789 / **3,342,336 B** = **58.6%** |
-| firmware.bin | 1,959,152 B |
-| sha256 | `957d03606ed6e112e4814d75007fb08b886aefa80a8d77096267054439c91300` |
-| 体积门 | `scripts/check_size.py` 1,959,152 / 3,342,336 = **58.6%**,上限 70% |
+| RAM | 187,576 / 327,680 B = **57.2%** |
+| Flash | 1,960,729 / **3,342,336 B** = **58.7%** |
+| firmware.bin | 1,961,088 B |
+| sha256 | `e5f38735f4ddc9f80c5841c8035b60fd64acb1b1473bd3681db82a897e1f2da9` |
+| 体积门 | `scripts/check_size.py` 1,961,088 / 3,342,336 = **58.7%**,上限 70% |
 
 增量与 clean 构建 sha256 相同;分区表由 `scripts/check_partitions.py` 在 `buildprog` 前校验。
 **8 MB 表 app 槽 3,264 KB,当前余 1,392,752 B(~1360 KiB)**;全量 + 三端(+110–180 KB)
@@ -172,10 +172,9 @@ python3 scripts/check_size.py
   交还旧菜单,单向,重启回控制台)。
 - `subghz.replay` 捕获在无外部信号时也会被噪声填满 4096 边(CC1101 OOK 灵敏度高);
   "捕获到的是信号还是噪声"由 UI 的 pulses/RSSI 呈现,不自动判定。
-- 空口闭环未完成:C3 `SEND` 可发,DIV 捕获已从“4096 边/27 假帧”改善到干净时
-  “51 边/1 帧”,replay 任务不再卡死且一帧连续发完(`0.8.0-div.6`),但 C3 仍未解码;
-  见 [`../docs/evidence/2026-12-06-div-replay.md`](../docs/evidence/2026-12-06-div-replay.md)。
-  IR 发射未接真实家电验证。
+- 空口闭环(24 bit EV1527)已通过:C3 `SEND` → DIV 解码/存码 → 再生回放 → C3 `RX`;
+  但 C3 的 YS-RF34DL 模块一次解码后失聪,连续批量测试需反复断电;C3 侧第 4 字节
+  (元数据/振荡器)未完全解释。IR 发射未接真实家电验证。
 - 浏览器验收走串口隧道,**手机在 `DIV-R1` AP 下直连仍未验**;SSE 事件修复(8 KB 缓冲)后
   done/err 可达,但真实 Wi-Fi 下的时延未测。
 - BLE 通道用 C3 central 验过 hello/auth/tools/cmd/event/state/5 次错 PIN,以及 **MTU 23 与 247**

@@ -1,0 +1,9 @@
+=== C3 SEND id=1 expect24=555503 ===
+CAP OK capture pulses=51 frames=1 code=555503 saved=cap_7105.bin {'pulses': 51, 'freq_hz': 433920000, 'rssi': -93, 'frames': 1, 'code': '555503', 'bits': 24, 'decoded': 1, 'saved': 1, 'file': 'cap_7105.bin'}
+C3_RX 'RX id=1 band=433M code=5555034C'
+=== C3 SEND id=2 expect24=155530 ===
+CAP OK capture pulses=51 frames=1 code=155530 saved=cap_18877.bin {'pulses': 51, 'freq_hz': 433920000, 'rssi': -94, 'frames': 1, 'code': '155530', 'bits': 24, 'decoded': 1, 'saved': 1, 'file': 'cap_18877.bin'}
+C3_RX ''
+=== C3 SEND id=5 expect24=855630 ===
+CAP OK capture pulses=51 frames=1 code=855630 saved=cap_30627.bin {'pulses': 51, 'freq_hz': 433920000, 'rssi': -96, 'frames': 1, 'code': '855630', 'bits': 24, 'decoded': 1, 'saved': 1, 'file': 'cap_30627.bin'}
+C3_RX ''
