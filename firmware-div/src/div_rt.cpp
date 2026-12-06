@@ -72,6 +72,10 @@ uint8_t groupsFor(const char* id) {
 }
 
 static TaskHandle_t s_netTask = nullptr;
+// Static stack: the dynamic allocation failed in AP+BLE mode and could also
+// fail after heap fragmentation, so the STA HTTP task owns its stack in BSS.
+static StackType_t s_netStack[12288 / sizeof(StackType_t)];
+static StaticTask_t s_netTcb;
 
 static void netTaskMain(void*) {
   for (;;) {
@@ -121,14 +125,12 @@ void begin() {
   // and the task either cannot be created or its writes stall, so the shell
   // loop keeps driving HTTP (proven stable by the device check).
   if (!s_netTask && divnet::hasCreds()) {
-    const uint32_t stacks[] = {12288, 8192, 6144};
-    for (uint32_t st : stacks) {
-      if (xTaskCreatePinnedToCore(netTaskMain, "div-net", st, nullptr, 3, &s_netTask, 0) == pdPASS) {
-        Serial.printf("[net] http task up (core 0, %u B)\n", static_cast<unsigned>(st));
-        break;
-      }
-    }
-    if (!s_netTask) Serial.println("[net] http task FAILED, falling back to shell tick");
+    s_netTask = xTaskCreateStaticPinnedToCore(netTaskMain, "div-net",
+                                              sizeof(s_netStack) / sizeof(s_netStack[0]),
+                                              nullptr, 3, s_netStack, &s_netTcb, 0);
+    if (s_netTask) Serial.printf("[net] http task up (core 0, static %u B)\n",
+                                 static_cast<unsigned>(sizeof s_netStack));
+    else Serial.println("[net] http task FAILED, falling back to shell tick");
   } else {
     Serial.println("[net] AP mode: HTTP on shell task");
   }
