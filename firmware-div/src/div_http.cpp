@@ -130,16 +130,19 @@ const char* statusText(int status) {
 bool sendHead(WiFiClient& c, int status, const char* ctype, size_t contentLen,
               const char* extra, bool keepAlive) {
   char hdr[384];
+  const bool ownCache = extra && strstr(extra, "Cache-Control:") != nullptr;
   const int n = snprintf(hdr, sizeof hdr,
                          "HTTP/1.1 %d %s\r\n"
                          "Access-Control-Allow-Origin: *\r\n"
-                         "Cache-Control: no-store\r\n"
+                         "%s"
                          "Content-Type: %s\r\n"
                          "%s"
                          "Content-Length: %u\r\n"
                          "Connection: %s\r\n"
                          "\r\n",
-                         status, statusText(status), ctype ? ctype : "text/plain",
+                         status, statusText(status),
+                         ownCache ? "" : "Cache-Control: no-store\r\n",
+                         ctype ? ctype : "text/plain",
                          extra ? extra : "", static_cast<unsigned>(contentLen),
                          keepAlive ? "keep-alive" : "close");
   if (n <= 0 || n >= static_cast<int>(sizeof hdr)) return false;
@@ -266,10 +269,11 @@ uint32_t jsonU32Field(const char* p, const char* end, const char* key) {
 // ── per-client state ────────────────────────────────────────────────────────
 struct ReqSlot {
   WiFiClient c;
-  uint8_t state;  // 0 free, 1 reading
+  uint8_t state;  // 0 free, 1 reading, 2 streaming the gzip page
   uint32_t startMs;
   uint32_t lastRxMs;
   size_t len;
+  uint32_t pageOff;
   char buf[kReqBuf];
 };
 
@@ -303,6 +307,7 @@ void closeReq(ReqSlot& s) {
   s.c = WiFiClient();
   s.state = 0;
   s.len = 0;
+  s.pageOff = 0;
 }
 
 void sendRawJson(ReqSlot& s, int status, const char* body, size_t len,
@@ -556,14 +561,38 @@ void serveSse(ReqSlot& s, const Parsed& r);
 void serveCmd(ReqSlot& s, const Parsed& r);
 
 // ── GET handlers ────────────────────────────────────────────────────────────
+void pageTick(ReqSlot& s) {
+  if (s.state != 2) return;
+  const uint32_t total = static_cast<uint32_t>(DIV_WEB_GZ_LEN);
+  if (s.pageOff >= total) {
+    closeReq(s);
+    return;
+  }
+  const size_t remain = static_cast<size_t>(total - s.pageOff);
+  const size_t n = remain > 2048 ? 2048 : remain;
+  // A page chunk can stall on the TCP window (phone still parsing the previous
+  // chunk); give it a real budget instead of aborting the transfer.
+  if (!sockWrite(s.c, DIV_WEB_GZ + s.pageOff, n, 60)) {
+    closeReq(s);
+    return;
+  }
+  s.pageOff += static_cast<uint32_t>(n);
+  if (s.pageOff >= total) closeReq(s);
+}
+
 void servePage(ReqSlot& s) {
 #ifdef DIVHTTP_HAS_WEB_ASSET
+  // 50 KB gzip does not fit in one 50 ms write: stream 2 KB per tick so the
+  // TFT/SSE stay responsive and the browser gets the whole page.
   const size_t len = static_cast<size_t>(DIV_WEB_GZ_LEN);
-  const bool ok = sendHead(s.c, 200, "text/html; charset=utf-8", len,
-                           "Content-Encoding: gzip\r\n", false) &&
-                  sockWrite(s.c, DIV_WEB_GZ, len, kWriteBudgetMs);
-  if (!ok) Serial.printf("[http] page write failed\n");
-  closeReq(s);
+  if (!sendHead(s.c, 200, "text/html; charset=utf-8", len,
+                "Content-Encoding: gzip\r\nCache-Control: max-age=300\r\n", false)) {
+    Serial.printf("[http] page head failed\n");
+    closeReq(s);
+    return;
+  }
+  s.state = 2;
+  s.pageOff = 0;
 #else
   static const char kPage[] =
       "<!doctype html><html><head><meta charset=\"utf-8\">"
@@ -1208,6 +1237,11 @@ void tick() {
   acceptClients(now);
 
   for (int i = 0; i < kMaxReq; ++i) {
+    if (s_req[i].state == 2) {
+      pageTick(s_req[i]);
+      if (static_cast<uint32_t>(micros() - start) > kTickBudgetUs) break;
+      continue;
+    }
     readAndHandle(s_req[i], now);
     if (static_cast<uint32_t>(micros() - start) > kTickBudgetUs) break;
   }
