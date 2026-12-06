@@ -426,6 +426,12 @@ void handle(char* cmd) {
     divsvc::subghzDebugEdges();
   } else if (strcmp(cmd, "SUBGHZ TXTEST") == 0) {
     divsvc::subghzDebugTx();
+  } else if (strncmp(cmd, "SUBGHZ CODE ", 12) == 0) {
+    divsvc::subghzDebugCode(cmd + 12);
+  } else if (strncmp(cmd, "SUBGHZ READ ", 12) == 0) {
+    divsvc::subghzDebugRead(cmd + 12);
+  } else if (strncmp(cmd, "SUBGHZ SAVE ", 12) == 0) {
+    divsvc::subghzDebugSave(cmd + 12);
   } else if (strncmp(cmd, "SSE HEX", 7) == 0) {
     unsigned secs = 3, since = 0;
     if (cmd[7] == ' ') sscanf(cmd + 8, "%u %u", &secs, &since);

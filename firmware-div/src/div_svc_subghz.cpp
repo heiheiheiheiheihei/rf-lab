@@ -386,6 +386,72 @@ void buildFrames() {
   }
 }
 
+// Decoded EV1527 code of the last capture (0 when the waveform did not decode).
+uint32_t s_code = 0;
+uint8_t s_codeBits = 0;
+bool s_codeValid = false;
+
+// Decode the captured OOK frame as EV1527. A frame is sync(H ~380, L ~10 ms)
+// followed by 24 (H,L) pairs; bit=1 when the HIGH is the long one. Captures may
+// start inside the bit stream (sync at the end), so try both directions around
+// the long sync LOW.
+bool decodeEv1527() {
+  const uint16_t n = s_edgeCount;
+  auto decodeAt = [&](uint16_t start, uint32_t& code) -> bool {
+    if (static_cast<uint32_t>(start) + 48 > n) return false;
+    uint32_t v = 0;
+    for (uint16_t k = 0; k < 24; ++k) {
+      const uint16_t hiIdx = static_cast<uint16_t>(start + 2 * k);
+      const uint16_t loIdx = static_cast<uint16_t>(hiIdx + 1);
+      if (!edgeLvl(hiIdx) || edgeLvl(loIdx)) return false;
+      const uint16_t hi = edgeDur(hiIdx);
+      const uint16_t lo = edgeDur(loIdx);
+      if (hi < 150 || lo < 150 || hi > 5000 || lo > 5000) return false;
+      v = (v << 1) | (hi > lo ? 1u : 0u);
+    }
+    code = v;
+    return true;
+  };
+  for (uint16_t i = 1; i < n; ++i) {
+    if (edgeLvl(i) || edgeDur(i) < 3000) continue;
+    uint32_t code = 0;
+    if (decodeAt(static_cast<uint16_t>(i + 1), code) ||        // sync first
+        (i >= 49 && decodeAt(static_cast<uint16_t>(i - 49), code)) ||  // sync last
+        (i >= 48 && decodeAt(static_cast<uint16_t>(i - 48), code))) {
+      s_code = code;
+      s_codeBits = 24;
+      s_codeValid = true;
+      return true;
+    }
+  }
+  return false;
+}
+
+// Regenerate the decoded code with textbook EV1527 timings instead of replaying
+// the captured edges (jitter/long gaps from the capture may confuse the receiver).
+void synthEv1527() {
+  if (!s_codeValid || s_codeBits != 24) return;
+  uint16_t k = 0;
+  auto put = [&](uint8_t lvl, uint16_t us) {
+    if (k >= kMaxEdges) return;
+    s_edgeUs[k] = us;
+    if (lvl) s_edgeLvl[k >> 3] = static_cast<uint8_t>(s_edgeLvl[k >> 3] | (1u << (k & 7)));
+    else s_edgeLvl[k >> 3] = static_cast<uint8_t>(s_edgeLvl[k >> 3] & ~(1u << (k & 7)));
+    ++k;
+  };
+  put(1, 380);
+  put(0, 9800);
+  for (int b = 23; b >= 0; --b) {
+    const bool one = ((s_code >> b) & 1u) != 0;
+    put(1, one ? 1140 : 380);
+    put(0, one ? 380 : 1140);
+  }
+  s_edgeCount = k;
+  s_frameCount = 1;
+  s_frames[0].start = 0;
+  s_frames[0].count = k;
+}
+
 void setEdgesFromAlternatingLevels(uint16_t count, uint8_t firstLvl) {
   memset(const_cast<uint8_t*>(s_edgeLvl), 0, sizeof s_edgeLvl);
   uint8_t lvl = firstLvl ? 1 : 0;
@@ -900,7 +966,8 @@ uint16_t dispatch_(const divcore::CmdIn& c, char* why, size_t whyN,
         const int v = static_cast<int>(rp->num);
         if (v >= 1 && v <= 10) s_repeat = static_cast<uint16_t>(v);
       }
-      buildFrames();
+      if (s_codeValid) synthEv1527();
+      else buildFrames();
       if (s_frameCount == 0) {
         releaseGroup();
         if (why && whyN) snprintf(why, whyN, "no frame");
@@ -1012,6 +1079,8 @@ void tick_(uint32_t now) {
         case 2:
           if (millis() - s_tPhase < 5) return;
           s_edgeCount = 0;
+          s_codeValid = false;
+          s_code = 0;
           memset(const_cast<uint8_t*>(s_edgeLvl), 0, sizeof s_edgeLvl);
           s_edgeLastUs = micros();
           s_segLvl = digitalRead(kGdo0) ? 1 : 0;
@@ -1024,8 +1093,11 @@ void tick_(uint32_t now) {
           const uint16_t edges = s_edgeCount;
           const bool full = (edges >= kMaxEdges);
           const bool timedOut = (millis() - s_captureStartMs >= kCaptureMaxMs);
-          // End as soon as the burst is over instead of recording 10 s of noise.
-          const bool quiet = (edges >= 12 && micros() - s_edgeLastUs > kStopIdleUs);
+          // End as soon as a real burst is over instead of recording 10 s of noise.
+          // Do not stop early on ambient clicks: a remote frame is >=40 edges and
+          // the capture must be armed long enough for SEND (~0.8 s) to finish.
+          const bool quiet = (edges >= 40 && millis() - s_captureStartMs > 2500 &&
+                              micros() - s_edgeLastUs > kStopIdleUs);
           divrt::setTool("subghz.replay", "running", 0,
                          static_cast<uint16_t>((edges * 100u) / kMaxEdges),
                          millis() - s_jobStartMs);
@@ -1035,6 +1107,7 @@ void tick_(uint32_t now) {
           s_lastRssi = ccRssiDbm();
           filterGlitches();
           keepBestFrame();
+          decodeEv1527();
           s_replayState = (s_edgeCount && s_frameCount) ? "ready" : "error";
           snprintf(s_saveName, sizeof s_saveName, "cap_%lu.bin",
                    static_cast<unsigned long>(millis()));
@@ -1087,15 +1160,53 @@ void tick_(uint32_t now) {
         }
         case 6: {
           const uint16_t edges = s_edgeCount;
-          char line[121];
-          char data[190];
-          snprintf(line, sizeof line, "OK capture pulses=%u frames=%u saved=%s", edges,
-                   static_cast<unsigned>(s_frameCount), s_saveName);
-          snprintf(data, sizeof data,
-                   "{\"pulses\":%u,\"freq_hz\":%lu,\"rssi\":%d,\"frames\":%u,"
-                   "\"saved\":1,\"file\":\"%s\"}",
-                   edges, static_cast<unsigned long>(kOokFreqHz), s_lastRssi,
-                   static_cast<unsigned>(s_frameCount), s_saveName);
+          char line[140];
+          char data[220];
+          // Persist the decoded code next to the raw capture (cap_NNN.txt): the
+          // .bin keeps the waveform, the sidecar makes the code visible without
+          // re-decoding (and survives a reboot).
+          if (s_codeValid) {
+            char path[48];
+            snprintf(path, sizeof path, "%s/%s", kSubDir, s_saveName);
+            char* dot = strrchr(path, '.');
+            if (dot) snprintf(dot, 4, ".txt");
+            char note[128];
+            const int n = snprintf(note, sizeof note,
+                                   "code=%06lX bits=%u freq=433.920MHz pulses=%u rssi=%d\n",
+                                   static_cast<unsigned long>(s_code),
+                                   static_cast<unsigned>(s_codeBits), edges, s_lastRssi);
+            if (n > 0) {
+              // The SD is already mounted by the capture save that just finished;
+              // write directly instead of sdio::ready() (which may remount).
+              File f = SD.open(path, FILE_WRITE);
+              if (f) {
+                f.write(reinterpret_cast<const uint8_t*>(note), static_cast<size_t>(n));
+                f.close();
+              }
+            }
+          }
+          if (s_codeValid) {
+            snprintf(line, sizeof line,
+                     "OK capture pulses=%u frames=%u code=%06lX saved=%s", edges,
+                     static_cast<unsigned>(s_frameCount),
+                     static_cast<unsigned long>(s_code), s_saveName);
+            snprintf(data, sizeof data,
+                     "{\"pulses\":%u,\"freq_hz\":%lu,\"rssi\":%d,\"frames\":%u,"
+                     "\"code\":\"%06lX\",\"bits\":%u,\"decoded\":1,"
+                     "\"saved\":1,\"file\":\"%s\"}",
+                     edges, static_cast<unsigned long>(kOokFreqHz), s_lastRssi,
+                     static_cast<unsigned>(s_frameCount),
+                     static_cast<unsigned long>(s_code), static_cast<unsigned>(s_codeBits),
+                     s_saveName);
+          } else {
+            snprintf(line, sizeof line, "OK capture pulses=%u frames=%u saved=%s", edges,
+                     static_cast<unsigned>(s_frameCount), s_saveName);
+            snprintf(data, sizeof data,
+                     "{\"pulses\":%u,\"freq_hz\":%lu,\"rssi\":%d,\"frames\":%u,"
+                     "\"decoded\":0,\"saved\":1,\"file\":\"%s\"}",
+                     edges, static_cast<unsigned long>(kOokFreqHz), s_lastRssi,
+                     static_cast<unsigned>(s_frameCount), s_saveName);
+          }
           finishJob(true, divcore::OK, line, data);
           return;
         }
@@ -1335,6 +1446,44 @@ void subghzDebugEdges() {
   const uint16_t n = s_edgeCount < 64 ? s_edgeCount : 64;
   for (uint16_t i = 0; i < n; ++i)
     Serial.printf("[sg] %u %c %u\n", i, edgeLvl(i) ? 'H' : 'L', edgeDur(i));
+}
+
+void subghzDebugSave(const char* name) {
+  char path[48];
+  snprintf(path, sizeof path, "%s/%s", kSubDir, name);
+  char note[96];
+  const int n = snprintf(note, sizeof note, "code=%06lX bits=%u (debug)\n",
+                         static_cast<unsigned long>(s_code),
+                         static_cast<unsigned>(s_codeBits));
+  File f = SD.open(path, FILE_WRITE);
+  const bool ok = f && n > 0 && f.write(reinterpret_cast<const uint8_t*>(note),
+                                        static_cast<size_t>(n)) == static_cast<size_t>(n);
+  if (f) f.close();
+  Serial.printf("[sg] save %s: %s\n", path, ok ? "ok" : "fail");
+}
+
+void subghzDebugRead(const char* name) {
+  char path[48];
+  snprintf(path, sizeof path, "%s/%s", kSubDir, name);
+  char buf[192];
+  size_t n = 0;
+  const sdio::Err e = sdio::readFile(path, buf, sizeof buf - 1, &n);
+  if (e == sdio::E_OK) {
+    buf[n] = '\0';
+    Serial.printf("[sg] %s: %s", path, buf);
+  } else {
+    Serial.printf("[sg] read %s: %s\n", path, sdio::errName(e));
+  }
+}
+
+void subghzDebugCode(const char* hex) {
+  const uint32_t v = static_cast<uint32_t>(strtoul(hex, nullptr, 16));
+  s_code = v & 0xFFFFFFu;
+  s_codeBits = 24;
+  s_codeValid = true;
+  synthEv1527();  // populate s_edgeCount/frames so replay accepts it
+  Serial.printf("[sg] code=%06lX edges=%u\n", static_cast<unsigned long>(s_code),
+                static_cast<unsigned>(s_edgeCount));
 }
 
 void subghzDebugTx() {

@@ -44,5 +44,8 @@ const SdRow* sdRow(int i);
 // Bench-only diagnostics for the Sub-GHz service (serial debug commands).
 void subghzDebugEdges();
 void subghzDebugTx();
+void subghzDebugCode(const char* hex);
+void subghzDebugRead(const char* name);
+void subghzDebugSave(const char* name);
 
 }  // namespace divsvc
