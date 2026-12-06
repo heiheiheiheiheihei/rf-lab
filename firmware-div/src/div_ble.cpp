@@ -68,6 +68,13 @@ void sendLine(const char* s, size_t n) {
   while (n - off > chunk) {
     notifyRaw(s + off, chunk);
     off += chunk;
+    // Pace the controller queue: at the default 23-byte MTU one state frame is
+    // ~33 notifications and a descriptor ~50; back-to-back notify() drops mbufs
+    // (measured 2026-12-06: corrupt/concatenated lines). Small MTUs therefore
+    // wait roughly one connection interval per chunk; high-MTU links (247) stay
+    // fast. This is rate control, not flow control — NimBLE-Arduino 1.4.2 hides
+    // the ble_gatts_notify_custom return value.
+    delay(chunk < 64 ? 25 : 2);
   }
   char tail[260];
   size_t rem = n - off;

@@ -4,6 +4,10 @@
 #include <Arduino.h>
 #include <NimBLEDevice.h>
 
+#ifndef PROBE_MTU
+#define PROBE_MTU 247
+#endif
+
 static const char* SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
 static const char* RX_UUID      = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
 static const char* TX_UUID      = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
@@ -67,7 +71,7 @@ void setup() {
   Serial.println();
   Serial.println("=== C3 BLE console probe (R6) ===");
   NimBLEDevice::init("C3-BLE-TEST");
-  NimBLEDevice::setMTU(247);
+  NimBLEDevice::setMTU(PROBE_MTU);
 
   NimBLEAddress addr;
   bool found = false;
@@ -103,7 +107,7 @@ void setup() {
   writeLine("{\"t\":\"auth\",\"pin\":\"1234\",\"cseq\":1}");
   delay(900);                       // auth ok
   writeLine("{\"t\":\"get\",\"v\":1,\"cseq\":2,\"what\":\"tools\",\"page\":0,\"page_size\":2}");
-  delay(2500);                      // tools header + 2 descriptors
+  delay(7000);                      // tools header + 2 descriptors (MTU 23)
   writeLine("{\"t\":\"cmd\",\"v\":1,\"cseq\":3,\"tool\":\"wifi.scan\",\"action\":\"scan\",\"params\":{}}");
   unsigned long t0 = millis();
   while (millis() - t0 < 12000) delay(100);   // ack + event + states
