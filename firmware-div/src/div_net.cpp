@@ -107,12 +107,12 @@ void begin() {
   loadCreds();
   WiFi.persistent(false);  // credentials are owned by divnet, not the WiFi lib
   WiFi.setAutoReconnect(true);
-  startAp();
   if (s_ssid[0]) {
-    // AP+STA so a failed join never takes the console away.
-    WiFi.mode(WIFI_AP_STA);
-    WiFi.softAP(kApSsid, nullptr, 6, 0, 4);
+    // STA-first: AP+STA coexistence stalls large HTTP writes on this unit.
+    WiFi.mode(WIFI_STA);
     startSta();
+  } else {
+    startAp();
   }
   Serial.printf("[net] AP %s  sta=%s\n", kApSsid, s_ssid[0] ? s_ssid : "(none)");
 }

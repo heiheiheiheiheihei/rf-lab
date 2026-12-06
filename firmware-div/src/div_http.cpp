@@ -24,6 +24,8 @@
 
 #include "div_net.h"
 
+#include <fcntl.h>
+
 #include <Arduino.h>
 #include <WiFi.h>
 #include <errno.h>
@@ -62,7 +64,7 @@ constexpr uint32_t kIdleTimeoutMs = 5000;   // nothing received at all
 constexpr uint32_t kReadTimeoutMs = 3000;   // stalled mid-request
 constexpr uint32_t kTickBudgetUs = 12000;   // request handling per tick
 constexpr uint32_t kWriteBudgetMs = 50;     // bounded socket write
-constexpr uint32_t kChunkBudgetMs = 10;
+constexpr uint32_t kChunkBudgetMs = 300;  // TCP window on Mark/STA is slow (RTT ~80 ms)
 constexpr uint32_t kTickEventMs = 50;   // <=20 event frames/s
 constexpr int kMaxEventFrames = 20;     // hard cap per flush (contract §3.4)
 constexpr uint32_t kStateMinMs = 200;   // <=5 state frames/s
@@ -75,23 +77,22 @@ constexpr uint32_t kPingMs = 10000;
 // transport writes with lwIP directly and gives each response a hard budget.
 bool sockWrite(WiFiClient& c, const void* data, size_t len, uint32_t budgetMs) {
   if (len == 0) return true;
-  const int fd = c.fd();
-  if (fd < 0) return false;
   const uint8_t* p = static_cast<const uint8_t*>(data);
   size_t off = 0;
   const uint32_t start = millis();
   while (off < len) {
-    const int n = lwip_send(fd, p + off, len - off, MSG_DONTWAIT);
+    size_t slice = len - off;
+    if (slice > 4096) slice = 4096;
+    // WiFiClient::write() is the Arduino-locked path; raw lwip_send() from the
+    // loop wedged the STA link after ~3.5 KB (measured 2026-12-06). The client
+    // timeout bounds a stalled peer.
+    const size_t n = c.write(p + off, slice);
     if (n > 0) {
-      off += static_cast<size_t>(n);
+      off += n;
       continue;
     }
-    if (n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK)) {
-      if (millis() - start >= budgetMs) return false;
-      delay(1);
-      continue;
-    }
-    return false;
+    if (millis() - start >= budgetMs) return false;
+    delay(1);
   }
   return true;
 }
@@ -697,8 +698,10 @@ void serveTools(ReqSlot& s, const Parsed& r) {
   bool ok = hn > 0 && chunkWrite(s.c, head, static_cast<size_t>(hn), kChunkBudgetMs);
 
   char* item = static_cast<char*>(malloc(1536));
-  if (!ok || !item) {
+  char* batch = static_cast<char*>(malloc(4096));
+  if (!ok || !item || !batch) {
     free(item);
+    free(batch);
     closeReq(s);
     return;
   }
@@ -713,10 +716,15 @@ void serveTools(ReqSlot& s, const Parsed& r) {
     count = (first < count) ? static_cast<int>(per) : 0;
     if (first + count > divcore::toolCount()) count = divcore::toolCount() - first;
   }
+  size_t used = 0;
+  auto flush = [&]() -> bool {
+    if (!used) return true;
+    const bool f = chunkWrite(s.c, batch, used, kChunkBudgetMs);
+    used = 0;
+    return f;
+  };
   for (int k = 0; ok && k < count; ++k) {
     const int i = first + k;
-    if (k) ok = chunkWrite(s.c, ",", 1, kChunkBudgetMs);
-    if (!ok) break;
     divcore::Json j(item, 1536);
     const size_t n = divcore::toolJsonAt(j, i, divrt::caps(), 1);
     if (!j.ok) {
@@ -728,12 +736,21 @@ void serveTools(ReqSlot& s, const Parsed& r) {
       ok = false;
       break;
     }
-    ok = chunkWrite(s.c, item, n, kChunkBudgetMs);
+    const size_t need = n + (k ? 1 : 0);
+    if (used + need > 4096 && !flush()) {
+      ok = false;
+      break;
+    }
+    if (k) batch[used++] = ',';
+    memcpy(batch + used, item, n);
+    used += n;
   }
+  if (ok) ok = flush();
   if (ok) ok = chunkWrite(s.c, "]}", 2, kChunkBudgetMs);
   if (ok) ok = sockWrite(s.c, "0\r\n\r\n", 5, kChunkBudgetMs);
   if (!ok) Serial.printf("[http] tools stream aborted\n");
   free(item);
+  free(batch);
   closeReq(s);
 }
 
@@ -1208,6 +1225,7 @@ void acceptClients(uint32_t now) {
     ReqSlot& s = s_req[slot];
     s.c = c;
     s.c.setNoDelay(true);
+    s.c.setTimeout(500);
     s.state = 1;
     s.startMs = now;
     s.lastRxMs = now;
