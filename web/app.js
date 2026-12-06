@@ -1337,6 +1337,12 @@
         '</div>' +
         '<footer class="div-foot">' +
           '<span id="divFoot">ESP32-DIV CONSOLE // HTTP + SSE</span>' +
+          '<form id="divWifiForm" class="div-wifi" autocomplete="off">' +
+            '<input id="divWifiSsid" class="div-wifi-in" placeholder="STA SSID" maxlength="32" spellcheck="false">' +
+            '<input id="divWifiPass" class="div-wifi-in" type="password" placeholder="PASSWORD" maxlength="63">' +
+            '<button class="div-wifi-btn" type="submit">JOIN</button>' +
+            '<button class="div-wifi-btn" id="divWifiClear" type="button">CLEAR</button>' +
+          '</form>' +
           '<span class="spacer"></span>' +
           '<span id="divNet">NET --</span>' +
           '<span class="div-foot-warn">AUTHORIZED DEVICES ONLY</span>' +
@@ -1353,6 +1359,36 @@
       target: byId('divTarget'), board: byId('divBoard'), proto: byId('divProto'),
       toolCount: byId('divToolCount'), net: byId('divNet')
     };
+
+    const wifiForm = byId('divWifiForm');
+    if (wifiForm) {
+      wifiForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const ssid = byId('divWifiSsid').value.trim();
+        const pass = byId('divWifiPass').value;
+        if (!ssid) { toast('SSID 不能为空', true); return; }
+        fetch('/api/wifi', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ssid, pass })
+        }).then((r) => r.json().then((j) => ({ ok: r.ok, j })))
+          .then(({ ok, j }) => {
+            if (!ok) throw new Error((j && j.error) || 'join failed');
+            toast('正在连接 ' + ssid + '（AP 保持）');
+            byId('divWifiPass').value = '';
+          })
+          .catch((err) => toast('STA 连接失败: ' + err.message, true));
+      });
+      const clearBtn = byId('divWifiClear');
+      if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+          fetch('/api/wifi/clear', { method: 'POST' })
+            .then((r) => r.json())
+            .then(() => toast('已清除 STA,回到 AP'))
+            .catch((err) => toast('清除失败: ' + err.message, true));
+        });
+      }
+    }
 
     /* ── top bar / link ───────────────────────────────────────────────────── */
 

@@ -1,4 +1,6 @@
 #include "div_rt.h"
+
+#include "div_net.h"
 #include "div_ble.h"
 
 #include <Arduino.h>
@@ -33,15 +35,18 @@ void updateSlow() {
   s.sys.sd_mount_hz = sdCardPresent ? 1000000 : 0;
   s.net.ap_on = (WiFi.getMode() & WIFI_AP) ? 1 : 0;
   s.net.sta_connected = (WiFi.status() == WL_CONNECTED) ? 1 : 0;
+  s.net.has_creds = divnet::hasCreds() ? 1 : 0;
   if (s.net.sta_connected) {
     snprintf(s.net.sta_ip, sizeof s.net.sta_ip, "%s", WiFi.localIP().toString().c_str());
     s.net.rssi = static_cast<int16_t>(WiFi.RSSI());
-    s.net.mode = "sta";
+    s.net.mode = s.net.ap_on ? "apsta" : "sta";
   } else if (s.net.ap_on) {
     snprintf(s.net.ap_ip, sizeof s.net.ap_ip, "%s", WiFi.softAPIP().toString().c_str());
+    s.net.sta_ip[0] = '\0';
     s.net.mode = "ap";
     s.net.rssi = 0;
   } else {
+    s.net.sta_ip[0] = '\0';
     s.net.mode = "off";
     s.net.rssi = 0;
   }
@@ -71,7 +76,7 @@ void begin() {
   memset(&s, 0, sizeof s);
   s.net.mode = "ap";
   s.net.ap_on = 1;
-  s.net.has_creds = 0;
+  s.net.has_creds = divnet::hasCreds() ? 1 : 0;
   snprintf(s.net.ap_ssid, sizeof s.net.ap_ssid, "DIV-R1");
   snprintf(s.net.ap_ip, sizeof s.net.ap_ip, "192.168.4.1");
   s.ble.on = 1;
@@ -99,8 +104,7 @@ void begin() {
   settings().autoWifiScan = false;
   settings().autoBleScan = false;
 
-  WiFi.mode(WIFI_AP);
-  WiFi.softAP("DIV-R1", nullptr, 6, 0, 4);
+  divnet::begin();
   updateSlow();
   divsvc::beginAll();
   divhttp::begin();
@@ -112,6 +116,7 @@ void begin() {
 void tick() {
   const uint32_t now = millis();
   divsvc::tickAll(now);
+  divnet::tick();
   divhttp::tick();
   divble::tick();
   if (now - g_last_slow >= 1000) {

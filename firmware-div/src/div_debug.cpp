@@ -2,6 +2,7 @@
 
 #include "div_http.h"
 #include "div_services.h"
+#include "div_net.h"
 
 #include <Arduino.h>
 #include <TFT_eSPI.h>
@@ -340,11 +341,15 @@ void netJoin(const char* ssid, const char* pass) {
     Serial.println("NET ERR usage");
     return;
   }
-  WiFi.mode(WIFI_AP_STA);
-  WiFi.begin(ssid, pass && pass[0] ? pass : nullptr);
+  char why[16] = "";
+  if (!divnet::join(ssid, pass, why, sizeof why)) {
+    Serial.printf("NET ERR %s\n", why[0] ? why : "join");
+    return;
+  }
   const uint32_t start = millis();
   while (WiFi.status() != WL_CONNECTED && millis() - start < 15000) delay(100);
-  Serial.printf("NET sta=%s ip=%s rssi=%d\n", ssid,
+  Serial.printf("NET sta=%s connected=%d ip=%s rssi=%d\n", ssid,
+                WiFi.status() == WL_CONNECTED ? 1 : 0,
                 WiFi.localIP().toString().c_str(), static_cast<int>(WiFi.RSSI()));
 }
 
@@ -397,6 +402,11 @@ void handle(char* cmd) {
     }
   } else if (strcmp(cmd, "NET INFO") == 0) {
     netInfo();
+  } else if (strcmp(cmd, "NET NVSTEST") == 0) {
+    divnet::nvsTest();
+  } else if (strcmp(cmd, "NET CLEAR") == 0) {
+    divnet::clear();
+    Serial.println("NET cleared -> AP only");
   } else if (strncmp(cmd, "NET JOIN ", 9) == 0) {
     char ssid[33] = {0}, pass[65] = {0};
     if (sscanf(cmd + 9, "%32s %64s", ssid, pass) >= 1) netJoin(ssid, pass);

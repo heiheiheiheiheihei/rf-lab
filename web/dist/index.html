@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="rflab-ui" content="caffb03b">
+<meta name="rflab-ui" content="d8c61b45">
 <meta name="theme-color" content="#070906">
 <meta name="color-scheme" content="dark">
 <title>RF-LAB // 百元射频实验室 · FIELD TERMINAL</title>
@@ -888,6 +888,17 @@ select.div-input{cursor:pointer}
 .div-foot .spacer{flex:1}
 .div-foot-warn{color:var(--red); letter-spacing:1.6px}
 .div-foot span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%}
+.div-wifi{display:flex; align-items:center; gap:5px; flex-wrap:wrap}
+.div-wifi-in{
+  width:96px; padding:3px 6px; border:1px solid var(--line); background:rgba(8,11,6,.7);
+  color:var(--fg); font-family:inherit; font-size:9px; letter-spacing:.6px; text-transform:none;
+}
+.div-wifi-in:focus{outline:none; border-color:var(--amber)}
+.div-wifi-btn{
+  padding:3px 8px; border:1px solid var(--line-2); background:transparent; color:var(--khaki);
+  font-family:inherit; font-size:8px; letter-spacing:1.2px; cursor:pointer; text-transform:uppercase;
+}
+.div-wifi-btn:hover{border-color:var(--amber); color:var(--amber-hi)}
 
 @media (max-width:900px){
   .div-wrap{padding:9px 10px 26px}
@@ -2565,6 +2576,12 @@ select.div-input{cursor:pointer}
         '</div>' +
         '<footer class="div-foot">' +
           '<span id="divFoot">ESP32-DIV CONSOLE // HTTP + SSE</span>' +
+          '<form id="divWifiForm" class="div-wifi" autocomplete="off">' +
+            '<input id="divWifiSsid" class="div-wifi-in" placeholder="STA SSID" maxlength="32" spellcheck="false">' +
+            '<input id="divWifiPass" class="div-wifi-in" type="password" placeholder="PASSWORD" maxlength="63">' +
+            '<button class="div-wifi-btn" type="submit">JOIN</button>' +
+            '<button class="div-wifi-btn" id="divWifiClear" type="button">CLEAR</button>' +
+          '</form>' +
           '<span class="spacer"></span>' +
           '<span id="divNet">NET --</span>' +
           '<span class="div-foot-warn">AUTHORIZED DEVICES ONLY</span>' +
@@ -2581,6 +2598,36 @@ select.div-input{cursor:pointer}
       target: byId('divTarget'), board: byId('divBoard'), proto: byId('divProto'),
       toolCount: byId('divToolCount'), net: byId('divNet')
     };
+
+    const wifiForm = byId('divWifiForm');
+    if (wifiForm) {
+      wifiForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const ssid = byId('divWifiSsid').value.trim();
+        const pass = byId('divWifiPass').value;
+        if (!ssid) { toast('SSID 不能为空', true); return; }
+        fetch('/api/wifi', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ssid, pass })
+        }).then((r) => r.json().then((j) => ({ ok: r.ok, j })))
+          .then(({ ok, j }) => {
+            if (!ok) throw new Error((j && j.error) || 'join failed');
+            toast('正在连接 ' + ssid + '（AP 保持）');
+            byId('divWifiPass').value = '';
+          })
+          .catch((err) => toast('STA 连接失败: ' + err.message, true));
+      });
+      const clearBtn = byId('divWifiClear');
+      if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+          fetch('/api/wifi/clear', { method: 'POST' })
+            .then((r) => r.json())
+            .then(() => toast('已清除 STA,回到 AP'))
+            .catch((err) => toast('清除失败: ' + err.message, true));
+        });
+      }
+    }
 
     /* ── top bar / link ───────────────────────────────────────────────────── */
 

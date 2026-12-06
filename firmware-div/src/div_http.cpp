@@ -22,6 +22,8 @@
 // its connection is dropped instead of blocking the UI loop.
 #include "div_http.h"
 
+#include "div_net.h"
+
 #include <Arduino.h>
 #include <WiFi.h>
 #include <errno.h>
@@ -904,6 +906,66 @@ void serveCmd(ReqSlot& s, const Parsed& r) {
 }
 
 // ── routing ─────────────────────────────────────────────────────────────────
+// Minimal string-field reader for the small POST bodies (ssid/pass). The cmd
+// path has its own parser; these two endpoints only need two fields.
+bool jsonStringField(const char* body, const char* key, char* out, size_t cap) {
+  if (!body || !key || !out || cap < 1) return false;
+  char pat[32];
+  const int pn = snprintf(pat, sizeof pat, "\"%s\"", key);
+  if (pn <= 0 || pn >= static_cast<int>(sizeof pat)) return false;
+  const char* p = strstr(body, pat);
+  if (!p) return false;
+  p += strlen(pat);
+  while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n') ++p;
+  if (*p != ':') return false;
+  ++p;
+  while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n') ++p;
+  if (*p != '"') return false;
+  ++p;
+  size_t n = 0;
+  while (*p && *p != '"') {
+    char c = *p++;
+    if (c == '\\' && *p) {
+      const char e = *p++;
+      if (e == 'n') c = '\n';
+      else if (e == 'r') c = '\r';
+      else if (e == 't') c = '\t';
+      else c = e;
+    }
+    if (n + 1 >= cap) return false;
+    out[n++] = c;
+  }
+  if (*p != '"') return false;
+  out[n] = '\0';
+  return true;
+}
+
+void serveWifi(ReqSlot& s, const Parsed& r) {
+  const char* body = s.buf + r.hdrEnd;
+  char ssid[33] = {0};
+  char pass[65] = {0};
+  if (!jsonStringField(body, "ssid", ssid, sizeof ssid)) {
+    sendError(s, 400, "ssid");
+    return;
+  }
+  if (!jsonStringField(body, "pass", pass, sizeof pass)) pass[0] = '\0';
+  char why[16] = "";
+  if (!divnet::join(ssid, pass, why, sizeof why)) {
+    sendError(s, 400, why[0] ? why : "join");
+    return;
+  }
+  const char* out = "{\"ok\":1,\"connecting\":1}";
+  sendRawJson(s, 200, out, strlen(out), nullptr);
+}
+
+void serveWifiClear(ReqSlot& s) {
+  // Answer before tearing the interface down: disconnect() drops AP clients and
+  // would otherwise kill this socket before the body is written.
+  const char* out = "{\"ok\":1,\"ap\":1}";
+  sendRawJson(s, 200, out, strlen(out), nullptr);
+  divnet::clear();
+}
+
 void serveSse(ReqSlot& s, const Parsed& r) {
   uint32_t since = 0;
   const bool hasSince = sinceOf(r, s.buf, &since);
@@ -974,6 +1036,8 @@ void handleRequest(ReqSlot& s, const Parsed& r) {
     if (strcmp(r.path, "/api/sse") == 0) return serveSse(s, r);
   }
   if (isPost && strcmp(r.path, "/api/cmd") == 0) return serveCmd(s, r);
+  if (isPost && strcmp(r.path, "/api/wifi") == 0) return serveWifi(s, r);
+  if (isPost && strcmp(r.path, "/api/wifi/clear") == 0) return serveWifiClear(s);
 
   const bool knownApi = strncmp(r.path, "/api/", 5) == 0;
   const bool knownSse = strcmp(r.path, "/api/sse") == 0;

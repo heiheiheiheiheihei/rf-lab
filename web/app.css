@@ -878,6 +878,17 @@ select.div-input{cursor:pointer}
 .div-foot .spacer{flex:1}
 .div-foot-warn{color:var(--red); letter-spacing:1.6px}
 .div-foot span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%}
+.div-wifi{display:flex; align-items:center; gap:5px; flex-wrap:wrap}
+.div-wifi-in{
+  width:96px; padding:3px 6px; border:1px solid var(--line); background:rgba(8,11,6,.7);
+  color:var(--fg); font-family:inherit; font-size:9px; letter-spacing:.6px; text-transform:none;
+}
+.div-wifi-in:focus{outline:none; border-color:var(--amber)}
+.div-wifi-btn{
+  padding:3px 8px; border:1px solid var(--line-2); background:transparent; color:var(--khaki);
+  font-family:inherit; font-size:8px; letter-spacing:1.2px; cursor:pointer; text-transform:uppercase;
+}
+.div-wifi-btn:hover{border-color:var(--amber); color:var(--amber-hi)}
 
 @media (max-width:900px){
   .div-wrap{padding:9px 10px 26px}

@@ -85,7 +85,7 @@ uint16_t uiUniversalColor();
 #define ESP32DIV_VERSION "v1.7.2"
 #endif
 #ifndef DIV_VERSION
-#define DIV_VERSION "0.8.0-div.9"
+#define DIV_VERSION "0.8.0-div.10"
 #endif
 #ifndef DIV_BUILD
 #define DIV_BUILD "local"
