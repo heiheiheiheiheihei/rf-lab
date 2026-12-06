@@ -668,20 +668,16 @@ void serveHello(ReqSlot& s, const Parsed& r) {
 }
 
 void serveState(ReqSlot& s) {
-  char* buf = static_cast<char*>(malloc(2048));
-  if (!buf) {
-    sendError(s, 500, "oom");
-    return;
-  }
-  divcore::Json j(buf, 2048);
+  // Static: one HTTP handler runs at a time (single loop today, one HTTP task
+  // after Phase 1), and the 2 KB malloc failed under the task experiment.
+  static char buf[2048];
+  divcore::Json j(buf, sizeof buf);
   const size_t n = divcore::stateJson(j, divcore::state());
   if (!j.ok) {
-    free(buf);
     sendError(s, 500, "state_overflow");
     return;
   }
   sendRawJson(s, 200, buf, n, nullptr);
-  free(buf);
 }
 
 // 49 descriptors are streamed one at a time: no ~20 KB transient buffer.
@@ -697,11 +693,9 @@ void serveTools(ReqSlot& s, const Parsed& r) {
                          static_cast<unsigned long>(seq));
   bool ok = hn > 0 && chunkWrite(s.c, head, static_cast<size_t>(hn), kChunkBudgetMs);
 
-  char* item = static_cast<char*>(malloc(1536));
-  char* batch = static_cast<char*>(malloc(4096));
-  if (!ok || !item || !batch) {
-    free(item);
-    free(batch);
+  static char item[1536];
+  static char batch[4096];
+  if (!ok) {
     closeReq(s);
     return;
   }
@@ -749,8 +743,6 @@ void serveTools(ReqSlot& s, const Parsed& r) {
   if (ok) ok = chunkWrite(s.c, "]}", 2, kChunkBudgetMs);
   if (ok) ok = sockWrite(s.c, "0\r\n\r\n", 5, kChunkBudgetMs);
   if (!ok) Serial.printf("[http] tools stream aborted\n");
-  free(item);
-  free(batch);
   closeReq(s);
 }
 
@@ -781,12 +773,8 @@ bool queryStr(const char* q, const char* key, char* out, size_t n) {
 void serveRows(ReqSlot& s, const Parsed& r) {
   char tool[48] = "";
   queryStr(r.query, "tool", tool, sizeof tool);
-  char* buf = static_cast<char*>(malloc(4096));
-  if (!buf) {
-    sendError(s, 500, "oom");
-    return;
-  }
-  divcore::Json j(buf, 4096);
+  static char buf[4096];
+  divcore::Json j(buf, sizeof buf);
   j.raw("{\"t\":\"rows\",\"v\":1,\"tool\":"); j.str(tool);
   j.raw(",\"rows\":[");
   bool first = true;
@@ -829,12 +817,10 @@ void serveRows(ReqSlot& s, const Parsed& r) {
   }
   j.raw("]}");
   if (!j.ok) {
-    free(buf);
     sendError(s, 500, "rows_overflow");
     return;
   }
   sendRawJson(s, 200, buf, j.len, nullptr);
-  free(buf);
 }
 
 void serveEvents(ReqSlot& s, const Parsed& r) {

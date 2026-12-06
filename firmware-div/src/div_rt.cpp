@@ -108,7 +108,14 @@ void begin() {
   updateSlow();
   divsvc::beginAll();
   divhttp::begin();
-  divble::begin();
+  if (divnet::hasCreds()) {
+    // STA + BLE coexistence kills the WiFi link under sustained TX on this unit.
+    // With credentials the console runs STA-only, so the BLE console is off.
+    s.ble.on = 0;
+    Serial.println("[net] STA mode: BLE console disabled");
+  } else {
+    divble::begin();
+  }
   Serial.printf("[div] console http://%s/ caps=0x%x\n",
                 WiFi.softAPIP().toString().c_str(), static_cast<unsigned>(g_caps));
 }

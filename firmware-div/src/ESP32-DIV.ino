@@ -14,6 +14,7 @@
 #include "gps.h"
 #include "rfid.h"
 #include "shared.h"
+#include "div_net.h"
 #include "ui_shell.h"
 #include "utils.h"
 
@@ -4582,8 +4583,13 @@ void setup() {
   // (2026-12-06) and panicked. The upstream *background scanners* stay off -
   // they cost another ~65 KB and fragmented the heap enough that the 16 KB hello
   // buffer could not be allocated (measured: 33 KB free, hello "oom").
-  ensureBleStackReady();
-  Serial.println("[boot] BLE up, background scanners deferred to features");
+  divnet::preload();
+  if (!divnet::hasCreds()) {
+    ensureBleStackReady();
+    Serial.println("[boot] BLE up, background scanners deferred to features");
+  } else {
+    Serial.println("[boot] STA mode: BLE stack not initialised");
+  }
 #else
   // Classic ESP32: defer NimBLE; also skip boot-time WiFi scan task (heap/WDT).
   Serial.println("[boot] BLE/WiFi-bg deferred (v1)");

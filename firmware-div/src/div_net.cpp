@@ -103,6 +103,8 @@ void startAp() {
 
 }  // namespace
 
+void preload() { loadCreds(); }
+
 void begin() {
   loadCreds();
   WiFi.persistent(false);  // credentials are owned by divnet, not the WiFi lib
@@ -110,6 +112,7 @@ void begin() {
   if (s_ssid[0]) {
     // STA-first: AP+STA coexistence stalls large HTTP writes on this unit.
     WiFi.mode(WIFI_STA);
+    WiFi.setSleep(false);  // only valid when the BT controller is not enabled
     startSta();
   } else {
     startAp();

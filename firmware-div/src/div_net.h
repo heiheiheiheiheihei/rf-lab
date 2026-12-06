@@ -9,6 +9,8 @@ namespace divnet {
 // Bring up the console AP and, when credentials are stored, start the STA in
 // AP+STA mode (non-blocking; AP stays as the fallback control path).
 void begin();
+// Load credentials without starting WiFi (called before the BLE stack decision).
+void preload();
 
 // Drives the STA connect/retry state machine. Called from divrt::tick().
 void tick();

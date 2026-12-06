@@ -5,6 +5,7 @@
 // slot; parsing, dispatch and notifications run from divrt::tick() on the main
 // loop, so services never run concurrently with the shell.
 #include <Arduino.h>
+#include <WiFi.h>
 #include <NimBLEDevice.h>
 #include <stdlib.h>
 #include <string.h>
@@ -389,7 +390,8 @@ void tick() {
   // feature runs, pause advertising so scans keep their dwell budget; resume
   // when the radio is free again.
   NimBLEAdvertising* adv = NimBLEDevice::getAdvertising();
-  const bool radioBusy = (divrt::heldGroups() & divrt::GRP_RADIO) != 0 || feature_active;
+  const bool radioBusy = (divrt::heldGroups() & divrt::GRP_RADIO) != 0 || feature_active ||
+                         WiFi.status() == WL_CONNECTED;  // STA uplink owns the RF budget
   if (!s_conn && adv) {
     if (radioBusy) {
       if (adv->isAdvertising()) adv->stop();
