@@ -2,6 +2,7 @@
 
 #include "div_http.h"
 #include "div_services.h"
+#include "div_rt.h"
 #include "div_net.h"
 
 #include <Arduino.h>
@@ -158,7 +159,7 @@ bool pumpProbeChunked(WiFiClient& c, uint32_t budgetMs, size_t* total) {
     return false;
   const uint32_t start = millis();
   while (!ctx.exited && millis() - start < budgetMs) {
-    divhttp::tick();
+    if (!divrt::httpTaskActive()) divhttp::tick();  // AP mode: HTTP runs on this loop
     delay(1);
   }
   ctx.stop = true;
@@ -174,7 +175,7 @@ bool pumpProbe(WiFiClient& c, char* out, size_t cap, uint32_t budgetMs, size_t* 
   if (xTaskCreate(probeReader, "divprobe", 3072, &ctx, 5, nullptr) != pdPASS) return false;
   const uint32_t start = millis();
   while (!ctx.exited && millis() - start < budgetMs) {
-    divhttp::tick();
+    if (!divrt::httpTaskActive()) divhttp::tick();  // AP mode: HTTP runs on this loop
     delay(1);
   }
   ctx.stop = true;

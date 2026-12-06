@@ -71,6 +71,15 @@ uint8_t groupsFor(const char* id) {
   return 0;
 }
 
+static TaskHandle_t s_netTask = nullptr;
+
+static void netTaskMain(void*) {
+  for (;;) {
+    divhttp::tick();
+    vTaskDelay(pdMS_TO_TICKS(2));
+  }
+}
+
 void begin() {
   divcore::State& s = divcore::state();
   memset(&s, 0, sizeof s);
@@ -108,6 +117,21 @@ void begin() {
   updateSlow();
   divsvc::beginAll();
   divhttp::begin();
+  // HTTP task only in STA mode (BLE stack is off there). In AP mode BLE is on
+  // and the task either cannot be created or its writes stall, so the shell
+  // loop keeps driving HTTP (proven stable by the device check).
+  if (!s_netTask && divnet::hasCreds()) {
+    const uint32_t stacks[] = {12288, 8192, 6144};
+    for (uint32_t st : stacks) {
+      if (xTaskCreatePinnedToCore(netTaskMain, "div-net", st, nullptr, 3, &s_netTask, 0) == pdPASS) {
+        Serial.printf("[net] http task up (core 0, %u B)\n", static_cast<unsigned>(st));
+        break;
+      }
+    }
+    if (!s_netTask) Serial.println("[net] http task FAILED, falling back to shell tick");
+  } else {
+    Serial.println("[net] AP mode: HTTP on shell task");
+  }
   if (divnet::hasCreds()) {
     // STA + BLE coexistence kills the WiFi link under sustained TX on this unit.
     // With credentials the console runs STA-only, so the BLE console is off.
@@ -122,9 +146,10 @@ void begin() {
 
 void tick() {
   const uint32_t now = millis();
+  if (!s_netTask) divhttp::tick();  // fallback when the task could not start (AP+BLE heap)
+  divhttp::shellPump();
   divsvc::tickAll(now);
   divnet::tick();
-  divhttp::tick();
   divble::tick();
   if (now - g_last_slow >= 1000) {
     g_last_slow = now;
@@ -133,6 +158,7 @@ void tick() {
 }
 
 uint32_t caps() { return g_caps; }
+bool httpTaskActive() { return s_netTask != nullptr; }
 bool sdPresent() { return sdCardPresent; }
 
 namespace {

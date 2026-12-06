@@ -275,8 +275,23 @@ struct ReqSlot {
   uint32_t lastRxMs;
   size_t len;
   uint32_t pageOff;
+  uint32_t queuedMs;
   char buf[kReqBuf];
 };
+
+struct PendingCmd { uint8_t slot; divcore::CmdIn cmd; };
+struct CmdAck {
+  uint8_t slot;
+  uint16_t code;
+  uint8_t accepted;
+  uint16_t ms;
+  char busy[16];
+  char why[48];
+  uint16_t len;
+  char body[768];
+};
+QueueHandle_t s_qCmd = nullptr;
+QueueHandle_t s_qAck = nullptr;
 
 struct SseSlot {
   WiFiClient c;
@@ -894,48 +909,99 @@ int httpStatusFor(uint16_t code) {
 }
 
 void serveCmd(ReqSlot& s, const Parsed& r) {
-  const uint32_t t0 = millis();
-  divcore::CmdIn* cmd = static_cast<divcore::CmdIn*>(malloc(sizeof(divcore::CmdIn)));
-  if (!cmd) {
-    sendError(s, 500, "oom");
+  divcore::CmdIn cmd;
+  char why[64] = "";
+  char body[768];
+  divcore::Json j(body, sizeof body);
+  const char* what = "";
+  uint16_t code = divcore::parseCmd(s.buf + r.hdrEnd, &cmd, why, sizeof why);
+  if (code == divcore::OK)
+    code = divcore::validateCmd(cmd, divrt::caps(), &what, why, sizeof why);
+  if (code != divcore::OK) {
+    const size_t n = divcore::ackJson(j, cmd, code, 0, "", 0, why);
+    sendRawJson(s, httpStatusFor(code), body, n, nullptr);
+    closeReq(s);
     return;
   }
-  char why[64];
-  why[0] = '\0';
-  const char* body = s.buf + r.hdrEnd;
-  uint16_t code = divcore::parseCmd(body, cmd, why, sizeof why);
-  const char* what = "";
-  if (code == divcore::OK)
-    code = divcore::validateCmd(*cmd, divrt::caps(), &what, why, sizeof why);
-
-  const char* busyGroup = "";
-  if (code == divcore::OK) {
+  if (!divrt::httpTaskActive()) {
+    // AP mode: no HTTP task, and the shell loop may be blocked inside the serial
+    // HTTP probe, so dispatch synchronously here.
+    const uint32_t t0 = millis();
+    const char* busyGroup = "";
     const char* owner = divrt::owner();
     if (owner && strcmp(owner, "legacy") == 0) {
       code = divcore::BUSY;
       busyGroup = "legacy";
       snprintf(why, sizeof why, "legacy");
     }
+    if (code == divcore::OK) code = divsvc::dispatch(cmd, why, sizeof why, &busyGroup);
+    if (code != divcore::OK) ++divcore::state().counters.cmd_reject;
+    const divcore::ToolDef* td = divcore::findTool(cmd.tool);
+    const divcore::ActionDef* ad = td ? divcore::findAction(*td, cmd.action) : nullptr;
+    const int accepted = (!(ad && ad->stop) && code == divcore::OK) ? 1 : 0;
+    divcore::Json j2(body, sizeof body);
+    const size_t n = divcore::ackJson(j2, cmd, code, accepted, busyGroup,
+                                      millis() - t0, why);
+    sendRawJson(s, httpStatusFor(code), body, n, nullptr);
+    if (code == divcore::OK) wake();
+    closeReq(s);
+    return;
   }
-  if (code == divcore::OK)
-    code = divsvc::dispatch(*cmd, why, sizeof why, &busyGroup);
-  if (code != divcore::OK) ++divcore::state().counters.cmd_reject;
-
-  // Contract §3.6: STOP is idempotent and always answers ok=1 accepted=0 -
-  // even when it succeeds, and whether or not a session was running.
-  const divcore::ToolDef* td = divcore::findTool(cmd->tool);
-  const divcore::ActionDef* ad = td ? divcore::findAction(*td, cmd->action) : nullptr;
-  const int accepted = (!(ad && ad->stop) && code == divcore::OK) ? 1 : 0;
-
-  const uint32_t ms = millis() - t0;
-  char body2[768];
-  divcore::Json j(body2, sizeof body2);
-  const size_t n = divcore::ackJson(j, *cmd, code, accepted,
-                                    busyGroup, ms, why);
-  sendRawJson(s, httpStatusFor(code), body2, n, nullptr);
-  if (code == divcore::OK) wake();
-  free(cmd);
+  PendingCmd p{};
+  p.slot = static_cast<uint8_t>(&s - s_req);
+  p.cmd = cmd;
+  if (!s_qCmd || xQueueSend(s_qCmd, &p, 0) != pdTRUE) {
+    sendError(s, 503, "queue_full");
+    return;
+  }
+  s.state = 3;
+  s.queuedMs = millis();
 }
+
+void shellPumpInternal() {
+  if (!s_qCmd || !s_qAck) return;
+  PendingCmd p;
+  if (xQueueReceive(s_qCmd, &p, 0) != pdTRUE) return;
+  const uint32_t t0 = millis();
+  char why[64] = "";
+  const char* busyGroup = "";
+  uint16_t code = divcore::OK;
+  const char* owner = divrt::owner();
+  if (owner && strcmp(owner, "legacy") == 0) {
+    code = divcore::BUSY;
+    busyGroup = "legacy";
+    snprintf(why, sizeof why, "legacy");
+  }
+  if (code == divcore::OK) code = divsvc::dispatch(p.cmd, why, sizeof why, &busyGroup);
+  if (code != divcore::OK) ++divcore::state().counters.cmd_reject;
+  const divcore::ToolDef* td = divcore::findTool(p.cmd.tool);
+  const divcore::ActionDef* ad = td ? divcore::findAction(*td, p.cmd.action) : nullptr;
+  const int accepted = (!(ad && ad->stop) && code == divcore::OK) ? 1 : 0;
+  CmdAck a{};
+  a.slot = p.slot;
+  a.code = code;
+  a.accepted = static_cast<uint8_t>(accepted);
+  a.ms = static_cast<uint16_t>(millis() - t0);
+  snprintf(a.busy, sizeof a.busy, "%s", busyGroup);
+  snprintf(a.why, sizeof a.why, "%s", why);
+  divcore::Json j(a.body, sizeof a.body);
+  a.len = static_cast<uint16_t>(divcore::ackJson(j, p.cmd, code, a.accepted, a.busy, a.ms, a.why));
+  if (xQueueSend(s_qAck, &a, 0) != pdTRUE) Serial.println("[http] ack queue full");
+  if (code == divcore::OK) wake();
+}
+
+void drainAcks() {
+  if (!s_qAck) return;
+  CmdAck a;
+  while (xQueueReceive(s_qAck, &a, 0) == pdTRUE) {
+    if (a.slot >= kMaxReq) continue;
+    ReqSlot& s = s_req[a.slot];
+    if (s.state != 3) continue;
+    sendRawJson(s, httpStatusFor(a.code), a.body, a.len, nullptr);
+    closeReq(s);
+  }
+}
+
 
 // ── routing ─────────────────────────────────────────────────────────────────
 // Minimal string-field reader for the small POST bodies (ssid/pass). The cmd
@@ -1223,6 +1289,8 @@ void acceptClients(uint32_t now) {
 
 void begin() {
   if (s_listening) return;
+  if (!s_qCmd) s_qCmd = xQueueCreate(4, sizeof(PendingCmd));
+  if (!s_qAck) s_qAck = xQueueCreate(4, sizeof(CmdAck));
   s_server.begin();
   if (!s_server) {
     Serial.printf("[http] listen :80 failed\n");
@@ -1232,15 +1300,25 @@ void begin() {
   Serial.printf("[http] listening :80 (max %d req, %d sse)\n", kMaxReq, kMaxSse);
 }
 
+void shellPump() { shellPumpInternal(); }
+
 void tick() {
   if (!s_listening) return;
   const uint32_t now = millis();
   const uint32_t start = micros();
 
+  drainAcks();
   sseTick(now);
   acceptClients(now);
 
   for (int i = 0; i < kMaxReq; ++i) {
+    if (s_req[i].state == 3) {
+      if (now - s_req[i].queuedMs > 5000) {
+        sendError(s_req[i], 504, "cmd_timeout");
+        closeReq(s_req[i]);
+      }
+      continue;
+    }
     if (s_req[i].state == 2) {
       pageTick(s_req[i]);
       if (static_cast<uint32_t>(micros() - start) > kTickBudgetUs) break;

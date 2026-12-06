@@ -17,6 +17,7 @@ void begin();
 void tick();
 
 uint32_t caps();
+bool httpTaskActive();
 bool sdPresent();
 
 bool acquire(uint8_t groups, const char* owner);

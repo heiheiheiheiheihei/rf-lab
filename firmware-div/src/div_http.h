@@ -6,6 +6,7 @@
 namespace divhttp {
 void begin();
 void tick();
+void shellPump();
 void stop();
 // Called after an event/state change so SSE clients flush promptly.
 void wake();
