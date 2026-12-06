@@ -430,8 +430,13 @@ M1a 已落地;M2/M3 的驱动代码等背板与 0.7.2 gate。外部参考只做*
   `WiFiClient::write`(修复 raw lwip 在 ~3.5 KB 后卡死 STA),tools 描述符批量写;Mark LAN +
   host 有线实测 state 0.02 s / hello 0.81 s / tools 0.27 s / page 0.63 s,命令与 SSE 正常。
   证据 [`evidence/2026-12-06-div-sta-mark.md`](evidence/2026-12-06-div-sta-mark.md)。
-  **未闭环**:手机在 DIV AP 下直连、IR 发射、`/api/profiles`、37 个 LEGACY 工具的命令桥、
-  BLE 与 legacy spam 并存;SD 卡座偶发 `Card Failed` 导致 STA 凭证重启丢失;公开 Release
+  **0.8.0-div.13(2026-12-06,commit `0980667`)**:STA 掉线根因——BLE 栈与 STA 共存,
+  持续发送会拖死链路。STA 模式不初始化 BLE 栈并关 modem sleep;AP 模式保留 BLE。
+  Mark LAN 连续 3 轮:ping 3–9 ms、hello 0.39 s、tools 0.09 s、page 0.42–0.51 s。
+  代价:STA 模式无 BLE 控制通道。证据
+  [`evidence/2026-12-06-div-sta-ble-coex.md`](evidence/2026-12-06-div-sta-ble-coex.md)。
+  **未闭环**:手机在 DIV AP 下直连、IR 发射、`/api/profiles`、37 个 LEGACY 工具的命令桥;
+  STA+BLE 真正共存未解决;SD 卡座偶发 `Card Failed`;Phase 1(HTTP 任务)搁置;公开 Release
   仍因许可冲突 NO-GO。未改任何 C3 gate。
 - **顺序**:R1 体检 → R2 构建/分区对齐 → R3 设计系统/外壳/描述符 → R4 TFT 重皮 wave 1 →
   R5 通用面板 + 核心服务 → R6 BLE 控制通道 → R7 Android APP → R8 手表 APP →
