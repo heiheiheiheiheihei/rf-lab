@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="rflab-ui" content="97a3d3fc">
+<meta name="rflab-ui" content="caffb03b">
 <meta name="theme-color" content="#070906">
 <meta name="color-scheme" content="dark">
 <title>RF-LAB // 百元射频实验室 · FIELD TERMINAL</title>
@@ -3323,6 +3323,23 @@ select.div-input{cursor:pointer}
       if (near) host.scrollTop = host.scrollHeight;
     }
 
+    // Row snapshots (AP/BLE/file tables) do not fit the 192-byte event data
+    // field; the DIV console serves them from /api/rows (same getters as TFT).
+    function refreshRows(toolId) {
+      if (!toolId) return;
+      httpJSON('/api/rows?tool=' + encodeURIComponent(toolId))
+        .then((j) => {
+          if (!j || !Array.isArray(j.rows)) return;
+          D.tables[toolId] = { rows: j.rows };
+          if (D.selected !== toolId) return;
+          const tool = D.byId[toolId];
+          const sp = SPECIAL[toolId];
+          if (sp && sp.update && tool) sp.update(tool);
+          if (tool && tool.stream && tool.stream.k === 'table' && !sp) refreshTable(tool);
+        })
+        .catch(() => {});
+    }
+
     function feedTableRows(tool, ev) {
       const fields = (tool.stream && tool.stream.fields) || [];
       if (!fields.length) return;
@@ -3796,6 +3813,7 @@ select.div-input{cursor:pointer}
       refreshStatus();
       if (tool.stream && tool.stream.k === 'table' && !(sp && sp.ownStream)) refreshTable(tool);
       refreshSpecial();
+      if (sp && sp.ownStream) refreshRows(tool.id);
       refreshArm();
       if (sp && sp.start) sp.start(tool);
     }
@@ -3886,6 +3904,7 @@ select.div-input{cursor:pointer}
           refreshSpecial();
           if (kind === 'err') notice('ERR ' + codeLabel(code || 0) + ' // ' + line, 'err');
         }
+        if (kind === 'done' || kind === 'err') refreshRows(toolId);
       } else {
         if (err) notice('ERR // ' + line, 'err');
         logLine(D.selected || '_sys', label, line, cls);

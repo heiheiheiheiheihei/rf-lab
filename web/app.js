@@ -2093,6 +2093,23 @@
       if (near) host.scrollTop = host.scrollHeight;
     }
 
+    // Row snapshots (AP/BLE/file tables) do not fit the 192-byte event data
+    // field; the DIV console serves them from /api/rows (same getters as TFT).
+    function refreshRows(toolId) {
+      if (!toolId) return;
+      httpJSON('/api/rows?tool=' + encodeURIComponent(toolId))
+        .then((j) => {
+          if (!j || !Array.isArray(j.rows)) return;
+          D.tables[toolId] = { rows: j.rows };
+          if (D.selected !== toolId) return;
+          const tool = D.byId[toolId];
+          const sp = SPECIAL[toolId];
+          if (sp && sp.update && tool) sp.update(tool);
+          if (tool && tool.stream && tool.stream.k === 'table' && !sp) refreshTable(tool);
+        })
+        .catch(() => {});
+    }
+
     function feedTableRows(tool, ev) {
       const fields = (tool.stream && tool.stream.fields) || [];
       if (!fields.length) return;
@@ -2566,6 +2583,7 @@
       refreshStatus();
       if (tool.stream && tool.stream.k === 'table' && !(sp && sp.ownStream)) refreshTable(tool);
       refreshSpecial();
+      if (sp && sp.ownStream) refreshRows(tool.id);
       refreshArm();
       if (sp && sp.start) sp.start(tool);
     }
@@ -2656,6 +2674,7 @@
           refreshSpecial();
           if (kind === 'err') notice('ERR ' + codeLabel(code || 0) + ' // ' + line, 'err');
         }
+        if (kind === 'done' || kind === 'err') refreshRows(toolId);
       } else {
         if (err) notice('ERR // ' + line, 'err');
         logLine(D.selected || '_sys', label, line, cls);

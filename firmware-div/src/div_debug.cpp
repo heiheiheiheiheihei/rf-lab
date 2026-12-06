@@ -89,6 +89,83 @@ void probeReader(void* arg) {
   vTaskDelete(nullptr);
 }
 
+// Streaming de-chunker for /api/hello: the 12.4 KB body does not fit the
+// probe's heap buffer under fragmentation, but it is written in ~250 B chunks
+// and Serial at 115200 keeps up with the console's 50 ms chunk budget.
+struct StreamCtx {
+  WiFiClient* c;
+  volatile bool stop;
+  volatile bool exited;
+  volatile size_t total;
+};
+
+void probeReaderChunked(void* arg) {
+  StreamCtx* p = static_cast<StreamCtx*>(arg);
+  enum St { HEAD, SIZE, DATA, CRLF } st = HEAD;
+  char line[24];
+  size_t ll = 0;
+  size_t need = 0;
+  char h0 = 0, h1 = 0, h2 = 0, h3 = 0;
+  uint8_t buf[128];
+  while (!p->stop) {
+    const int n = p->c->available() ? p->c->read(buf, sizeof buf) : 0;
+    if (n <= 0) {
+      if (!p->c->connected()) break;
+      vTaskDelay(2 / portTICK_PERIOD_MS);
+      continue;
+    }
+    for (int i = 0; i < n; ++i) {
+      const char ch = static_cast<char>(buf[i]);
+      p->total += 1;
+      if (st == HEAD) {
+        Serial.write(static_cast<uint8_t>(ch));
+        h0 = h1; h1 = h2; h2 = h3; h3 = ch;
+        if (h0 == '\r' && h1 == '\n' && h2 == '\r' && h3 == '\n') {
+          st = SIZE;
+          ll = 0;
+        }
+      } else if (st == SIZE) {
+        if (ch == '\n') {
+          if (ll && line[ll - 1] == '\r') --ll;
+          line[ll] = '\0';
+          need = strtoul(line, nullptr, 16);
+          ll = 0;
+          if (need == 0) {
+            p->stop = true;
+            break;
+          }
+          st = DATA;
+        } else if (ll + 1 < sizeof line) {
+          line[ll++] = ch;
+        }
+      } else if (st == DATA) {
+        Serial.write(static_cast<uint8_t>(ch));
+        if (--need == 0) st = CRLF;
+      } else {  // CRLF after chunk data
+        if (ch == '\n') st = SIZE;
+      }
+    }
+  }
+  p->exited = true;
+  vTaskDelete(nullptr);
+}
+
+bool pumpProbeChunked(WiFiClient& c, uint32_t budgetMs, size_t* total) {
+  StreamCtx ctx = {&c, false, false, 0};
+  if (xTaskCreate(probeReaderChunked, "divprobe2", 3072, &ctx, 5, nullptr) != pdPASS)
+    return false;
+  const uint32_t start = millis();
+  while (!ctx.exited && millis() - start < budgetMs) {
+    divhttp::tick();
+    delay(1);
+  }
+  ctx.stop = true;
+  const uint32_t waitStart = millis();
+  while (!ctx.exited && millis() - waitStart < 1000) delay(5);
+  *total = ctx.total;
+  return true;
+}
+
 // Pump the console until the peer closes or the budget expires.
 bool pumpProbe(WiFiClient& c, char* out, size_t cap, uint32_t budgetMs, size_t* total) {
   ProbeCtx ctx = {&c, out, cap, false, false, 0};
@@ -124,6 +201,14 @@ void httpProbe(const char* method, const char* path, const char* body) {
     c.print("\r\n");
   }
   Serial.println("HTTP BEGIN");
+  if (strstr(path, "/api/hello") != nullptr) {
+    // Streamed/de-chunked straight to the UART: no 16 KB allocation.
+    size_t total = 0;
+    if (!pumpProbeChunked(c, 20000, &total)) Serial.println("HTTP ERR task");
+    Serial.printf("\nHTTP END %u bytes\n", static_cast<unsigned>(total));
+    c.stop();
+    return;
+  }
   // Only /api/hello is ~13 KB; everything else (state/events/tools page/cmd ack)
   // fits 8 KB. Asking for 16 KB during a radio session succeeds rarely and then
   // every poll in the acceptance script would fail with HTTP ERR oom, so size
@@ -207,6 +292,45 @@ void httpSse(uint32_t seconds) {
     free(out);
   }
   Serial.println("SSE END");
+  c.stop();
+}
+
+// Hex dump of a short /api/sse session: the line-oriented text hook above
+// truncates JSON frames longer than its 256-byte line buffer, so a host-side
+// browser tunnel reads the raw chunked stream this way and de-chunks it.
+void httpSseHex(uint32_t seconds, uint32_t since) {
+  WiFiClient c;
+  if (!c.connect(WiFi.softAPIP(), 80)) {
+    Serial.println("SSEHEX ERR connect");
+    return;
+  }
+  char path[48];
+  if (since)
+    snprintf(path, sizeof path, "/api/sse?since=%lu", static_cast<unsigned long>(since));
+  else
+    snprintf(path, sizeof path, "/api/sse");
+  c.print("GET ");
+  c.print(path);
+  c.print(" HTTP/1.0\r\nHost: div\r\nAccept: text/event-stream\r\n\r\n");
+  const size_t cap = 8192;  // 1-2 s of SSE; 16 KB malloc fails under heap pressure
+  char* out = static_cast<char*>(malloc(cap + 1));
+  size_t total = 0;
+  if (!out) {
+    Serial.println("SSEHEX ERR oom");
+    c.stop();
+    return;
+  }
+  if (!pumpProbe(c, out, cap, seconds * 1000u, &total)) Serial.println("SSEHEX ERR task");
+  Serial.println("SSEHEX BEGIN");
+  const size_t shown = total < cap ? total : cap;
+  for (size_t i = 0; i < shown; i += 64) {
+    Serial.print("SH ");
+    for (size_t j = i; j < shown && j < i + 64; ++j)
+      Serial.printf("%02x", static_cast<unsigned char>(out[j]));
+    Serial.println();
+  }
+  Serial.println("SSEHEX END");
+  free(out);
   c.stop();
 }
 
@@ -297,6 +421,10 @@ void handle(char* cmd) {
   } else if (strncmp(cmd, "HTTP SSE", 8) == 0) {
     const uint32_t secs = (cmd[8] == ' ') ? static_cast<uint32_t>(atoi(cmd + 9)) : 3u;
     httpSse(secs ? secs : 3u);
+  } else if (strncmp(cmd, "SSE HEX", 7) == 0) {
+    unsigned secs = 3, since = 0;
+    if (cmd[7] == ' ') sscanf(cmd + 8, "%u %u", &secs, &since);
+    httpSseHex(secs ? secs : 3u, since);
   } else if (strncmp(cmd, "UI TOOL ", 8) == 0) {
     if (shellOpenTool(cmd + 8)) Serial.printf("UI OK tool %s\n", cmd + 8);
     else Serial.println("UI ERR tool");

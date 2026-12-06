@@ -132,7 +132,7 @@ def main() -> int:
     notes: list[str] = []
     try:
         out.joinpath("ui-info.txt").write_text("\n".join(dev.simple("UI INFO", "UI active=", 5)))
-        status, body, raw = dev.http("GET", "/api/hello")
+        status, body, raw = dev.http("GET", "/api/hello", timeout=30)
         out.joinpath("api-hello.raw").write_text("\n".join(raw))
         hello = json_or_fail(body, "hello", failures)
         if hello:

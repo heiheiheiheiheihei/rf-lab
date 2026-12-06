@@ -403,9 +403,12 @@ uint32_t latestEventSeq() {
 bool sseFlushEvents(SseSlot& s, uint32_t now) {
   if (now - s.lastEventMs < kTickEventMs) return true;
   s.lastEventMs = now;
-  char* buf = static_cast<char*>(malloc(16384));
+  // 8 KB, not 16 KB: the ring holds <=32 events and under the idle heap
+  // (~36-40 KB) a 16 KB block often fails, which silently dropped done/err
+  // events from every SSE client (measured 2026-12-06).
+  char* buf = static_cast<char*>(malloc(8192));
   if (!buf) return true;  // transient OOM: retry on the next tick
-  divcore::Json j(buf, 16384);
+  divcore::Json j(buf, 8192);
   uint8_t tooOld = 0;
   divcore::eventsJson(j, s.cursor, &tooOld);
   if (tooOld) s.lastStateMs = 0;  // client missed events: force a state snapshot
@@ -581,7 +584,7 @@ void servePage(ReqSlot& s) {
 #endif
 }
 
-void serveHello(ReqSlot& s) {
+void serveHello(ReqSlot& s, const Parsed& r) {
   // Streamed chunk by chunk: the full hello is ~12.4 KB and the idle heap is
   // ~40 KB, so a single 16 KB malloc fails once the AP + NimBLE are up
   // (measured 2026-12-06: {"error":"oom"} with a 30 KB largest block).
@@ -591,6 +594,10 @@ void serveHello(ReqSlot& s) {
   }
   const divcore::HelloInfo h = divrt::hello();
   char buf[3072];  // hello head is 2.4 KB; one summary <= 291 B
+  // Loopback acceptance probes print over 115200-baud serial (~11.5 KB/s), far
+  // slower than the normal 50 ms chunk budget, so a self-connection gets a
+  // longer per-chunk budget instead of aborting midway. Real clients keep 50 ms.
+  const uint32_t budget = (s.c.remoteIP() == WiFi.softAPIP()) ? 2000 : kChunkBudgetMs;
   bool ok;
   {
     divcore::Json j(buf, sizeof buf);
@@ -600,9 +607,13 @@ void serveHello(ReqSlot& s) {
       closeReq(s);
       return;
     }
-    ok = chunkWrite(s.c, buf, n, kChunkBudgetMs);
+    ok = chunkWrite(s.c, buf, n, budget);
   }
-  const int count = divcore::toolCount();
+  // Additive `?lite=1`: caps/heap-sized header + limits only (no 49 summaries).
+  // The serial acceptance tunnel cannot hold the full 12.4 KB in one probe
+  // buffer; normal TCP clients keep the full hello.
+  uint32_t lite = 0;
+  const int count = (queryU32(r.query, "lite", &lite) && lite) ? 0 : divcore::toolCount();
   for (int i = 0; ok && i < count; ++i) {
     divcore::Json j(buf, sizeof buf);
     const divcore::ToolDef* t = divcore::toolAt(i);
@@ -612,12 +623,12 @@ void serveHello(ReqSlot& s) {
       ok = false;
       break;
     }
-    ok = chunkWrite(s.c, buf, n, kChunkBudgetMs);
+    ok = chunkWrite(s.c, buf, n, budget);
   }
   if (ok) {
     divcore::Json j(buf, sizeof buf);
     const size_t n = divcore::helloTailJson(j, h);
-    ok = j.ok && n > 0 && chunkWrite(s.c, buf, n, kChunkBudgetMs);
+    ok = j.ok && n > 0 && chunkWrite(s.c, buf, n, budget);
   }
   if (ok) ok = sockWrite(s.c, "0\r\n\r\n", 5, kChunkBudgetMs);
   if (!ok) Serial.println("[http] hello stream aborted");
@@ -693,6 +704,89 @@ void serveTools(ReqSlot& s, const Parsed& r) {
   if (!ok) Serial.printf("[http] tools stream aborted\n");
   free(item);
   closeReq(s);
+}
+
+bool queryStr(const char* q, const char* key, char* out, size_t n) {
+  if (!q || !out || n == 0) return false;
+  const size_t kl = strlen(key);
+  const char* p = q;
+  while ((p = strstr(p, key)) != nullptr) {
+    const bool atStart = (p == q) || (p[-1] == '&' || p[-1] == '?');
+    if (atStart && p[kl] == '=') {
+      p += kl + 1;
+      size_t o = 0;
+      while (p[o] && p[o] != '&' && o + 1 < n) {
+        out[o] = p[o];
+        ++o;
+      }
+      out[o] = '\0';
+      return true;
+    }
+    ++p;
+  }
+  return false;
+}
+
+// Additive row snapshot for the Web specialized panels: the event ring is only
+// 192 B per event, far below a 32-row AP/BLE/file table. TFT uses the same
+// getters, so Web and TFT show one source of truth.
+void serveRows(ReqSlot& s, const Parsed& r) {
+  char tool[48] = "";
+  queryStr(r.query, "tool", tool, sizeof tool);
+  char* buf = static_cast<char*>(malloc(4096));
+  if (!buf) {
+    sendError(s, 500, "oom");
+    return;
+  }
+  divcore::Json j(buf, 4096);
+  j.raw("{\"t\":\"rows\",\"v\":1,\"tool\":"); j.str(tool);
+  j.raw(",\"rows\":[");
+  bool first = true;
+  if (strcmp(tool, "wifi.scan") == 0) {
+    const int n = divsvc::wifiRows();
+    for (int i = 0; i < n; ++i) {
+      const divsvc::ApRow* w = divsvc::wifiRow(i);
+      if (!w) continue;
+      if (!first) j.ch(',');
+      first = false;
+      j.raw("{\"ssid\":"); j.str(w->ssid);
+      j.raw(",\"rssi\":"); j.num(static_cast<long long>(w->rssi));
+      j.raw(",\"ch\":"); j.unum(w->ch);
+      j.raw(",\"auth\":"); j.str(w->auth);
+      j.ch('}');
+    }
+  } else if (strcmp(tool, "ble.scan") == 0) {
+    const int n = divsvc::bleRows();
+    for (int i = 0; i < n; ++i) {
+      const divsvc::BleRow* b = divsvc::bleRow(i);
+      if (!b) continue;
+      if (!first) j.ch(',');
+      first = false;
+      j.raw("{\"name\":"); j.str(b->name);
+      j.raw(",\"mac\":"); j.str(b->mac);
+      j.raw(",\"rssi\":"); j.num(static_cast<long long>(b->rssi));
+      j.ch('}');
+    }
+  } else if (strcmp(tool, "tools.sd_manager") == 0) {
+    const int n = divsvc::sdRows();
+    for (int i = 0; i < n; ++i) {
+      const divsvc::SdRow* d = divsvc::sdRow(i);
+      if (!d) continue;
+      if (!first) j.ch(',');
+      first = false;
+      j.raw("{\"name\":"); j.str(d->name);
+      j.raw(",\"size\":"); j.unum(d->size);
+      j.ch('}');
+    }
+  }
+  j.raw("]}");
+  if (!j.ok) {
+    free(buf);
+    sendError(s, 500, "rows_overflow");
+    return;
+  }
+  sendRawJson(s, 200, buf, j.len, nullptr);
+  free(buf);
 }
 
 void serveEvents(ReqSlot& s, const Parsed& r) {
@@ -860,9 +954,10 @@ void handleRequest(ReqSlot& s, const Parsed& r) {
       closeReq(s);
       return;
     }
-    if (strcmp(r.path, "/api/hello") == 0) return serveHello(s);
+    if (strcmp(r.path, "/api/hello") == 0) return serveHello(s, r);
     if (strcmp(r.path, "/api/state") == 0) return serveState(s);
     if (strcmp(r.path, "/api/tools") == 0) return serveTools(s, r);
+    if (strcmp(r.path, "/api/rows") == 0) return serveRows(s, r);
     if (strcmp(r.path, "/api/events") == 0) return serveEvents(s, r);
     if (strcmp(r.path, "/api/sse") == 0) return serveSse(s, r);
   }
