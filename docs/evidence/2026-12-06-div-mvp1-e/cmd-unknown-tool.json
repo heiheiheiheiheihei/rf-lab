@@ -1,0 +1,14 @@
+{
+  "t": "ack",
+  "v": 1,
+  "seq": 90,
+  "cseq": 108,
+  "ok": 0,
+  "code": 3,
+  "tool": "x.y",
+  "action": "z",
+  "accepted": 0,
+  "busy_group": "",
+  "ms": 0,
+  "why": "tool"
+}

@@ -405,6 +405,10 @@ M1a 已落地;M2/M3 的驱动代码等背板与 0.7.2 gate。外部参考只做*
   永远 running(`s_stage` 0→10)与一帧跨 tick 拆散(400 ms 预算);新增 `SUBGHZ EDGES/TXTEST`
   诊断。**回放闭环仍未通过**:DIV `MARCSTATE=0x13`、波形逐边可核对,但 C3 不打印
   `RX/LEARN`,`MON ON` 无字节;证据 [`evidence/2026-12-06-div-replay.md`](evidence/2026-12-06-div-replay.md)。
+  **0.8.0-div.7(2026-12-06,commit `589b819`)**:BLE 低 MTU 加固——MTU 23 下按连接间隔
+  限速分片,修复描述符截断/拼接与 ack/event 丢失;C3 `c3ble23` 实测 2 条完整描述符、ack、
+  `event done aps=17`,MTU 247 回归通过。证据
+  [`evidence/2026-12-06-div-ble-mtu.md`](evidence/2026-12-06-div-ble-mtu.md)。
   **未闭环**:手机在 DIV AP 下直连、空口回放闭环、IR 发射、`/api/profiles`、
   37 个 LEGACY 工具的命令桥、BLE 与 legacy spam 并存;公开 Release 仍因许可冲突 NO-GO。
   未改任何 C3 gate。

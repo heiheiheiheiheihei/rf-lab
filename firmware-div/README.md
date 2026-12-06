@@ -1,6 +1,6 @@
 # firmware-div — ESP32-DIV V2.0 固件分支
 
-状态:**MVP-1 + BLE R6 + Sub-GHz 捕获加固(0.8.0-div.6,2026-12-06)** · 上游源码 vendored ·
+状态:**MVP-1 + BLE R6(含低 MTU)+ Sub-GHz 捕获加固(0.8.0-div.7,2026-12-06)** · 上游源码 vendored ·
 HTTP/SSE 控制台 + 12 个服务工具 + TFT 通用/6 个专用面板 + 49 条描述符;
 R1 已 GO(无电芯、NRF 三路在位,`battery=unsupported`)、SD 1 MHz 挂载;
 **设备验收 0 failures(13 张快照)**;主机浏览器(串口隧道)验了桌面/移动布局与
@@ -65,10 +65,10 @@ python3 scripts/check_size.py
 | 项 | 值 |
 |---|---|
 | RAM | 187,568 / 327,680 B = **57.2%** |
-| Flash | 1,958,773 / **3,342,336 B** = **58.6%** |
-| firmware.bin | 1,959,136 B |
-| sha256 | `bece73b37bcf8c6b67fc1e6305e0eafd985719635e6a515696f1948be4e344cd` |
-| 体积门 | `scripts/check_size.py` 1,959,136 / 3,342,336 = **58.6%**,上限 70% |
+| Flash | 1,958,789 / **3,342,336 B** = **58.6%** |
+| firmware.bin | 1,959,152 B |
+| sha256 | `957d03606ed6e112e4814d75007fb08b886aefa80a8d77096267054439c91300` |
+| 体积门 | `scripts/check_size.py` 1,959,152 / 3,342,336 = **58.6%**,上限 70% |
 
 增量与 clean 构建 sha256 相同;分区表由 `scripts/check_partitions.py` 在 `buildprog` 前校验。
 **8 MB 表 app 槽 3,264 KB,当前余 1,392,752 B(~1360 KiB)**;全量 + 三端(+110–180 KB)
@@ -178,7 +178,8 @@ python3 scripts/check_size.py
   IR 发射未接真实家电验证。
 - 浏览器验收走串口隧道,**手机在 `DIV-R1` AP 下直连仍未验**;SSE 事件修复(8 KB 缓冲)后
   done/err 可达,但真实 Wi-Fi 下的时延未测。
-- BLE 通道用 C3 central 验过 hello/auth/tools/cmd/event/state/5 次错 PIN;**手机/nRF Connect
-  与 MTU<247 分片未验**,与 legacy BLE spam/sniffer 同时运行未验。
+- BLE 通道用 C3 central 验过 hello/auth/tools/cmd/event/state/5 次错 PIN,以及 **MTU 23 与 247**
+  的分片;**手机/nRF Connect 与中间 MTU(64/128/185)未验**,与 legacy BLE spam/sniffer
+  同时运行未验。
 - 捕获自动存盘在**保留 SD 挂载**后连续两次成功;若卡在运行中被拔,仍会 `saved:0`(诚实报告)。
 - 许可冲突(RF24 GPL-2.0-only × arduinoFFT GPL-3.0)仍在,公开 Release 前处理。

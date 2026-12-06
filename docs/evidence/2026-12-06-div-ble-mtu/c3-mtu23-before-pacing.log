@@ -1,0 +1,37 @@
+
+=== C3 BLE console probe (R6) ===
+scan #1
+found DIV-R1 80:45:6b:43:c1:e5 rssi=-56
+connected mtu=23
+subscribed
+RX {"t":"hello","v":1,"seq":1078,"fw":"0.8.0-div.6","build":"99b49c7","ui":"caffb03b","proto":1,"target":"div","board":"esp32-div-v2","tools_meta":{"n":49,"ver":1,"hash":"v1"},"pin_required":1,"auth":0}
+TX {"t":"cmd","v":1,"cseq":9,"tool":"wifi.scan","action":"scan","params":{}}
+RX {"t":"err","v":1,"seq":1084,"code":12,"line":"auth first"}
+TX {"t":"auth","pin":"1234","cseq":1}
+TX {"t":"get","v":1,"cseq":2,"what":"tools","page":0,"page_size":2}
+RX {"t":"auth","v":1,"seq":1090,"ok":1,"code":0,"target":"div"}{"t":"state","v":1,"seq":1091,"data":{"uptime_ms":314458,"target":"div","board":"esp32-div-v2","net":{"mode":"ap","ap_on":1,"has_creds":0,"ap_ssid":"DIV-R1","ap_ip":"192.168.4.1","sta_connected":0,"sta_ip":"","rssi":0},"ble":{"on":1,"conn":0,"name":"DIV-R1","pin_set":1},"sys":{"h{"t":"state","v":1,"seq":1097,"data":{"uptime_ms":315489,"target":"div","board":"esp32-div-v2","net":{"mode":"ap","ap_on":1,"has_creds":0,"ap_ssid":"DIV-R1","ap_ip":"192.168.4.1","sta_connected":0,"sta_ip":"","rssi":0},"ble":{"on":1,"conn":0,"name":"DIV-R1","pin_set":1},"sys":{"heap_free_b":31836,"heap_min_b":1076,"hea{"t":"tools","v":1,"seq":1100,"cseq":2,"page":0,"pages":25,"n":49}
+TX {"t":"cmd","v":1,"cseq":3,"tool":"wifi.scan","action":"scan","params":{}}
+RX {"t":"tool","v":1,"seq":1101,"cseq":2,"item":{"id":"wifi.packet_monitor","name":"Packet Monitor","cat":"wifi","caps":["sd","wifi"],"actions":[{"k":"open","danger":0,"arm":0,"confirm":0,"result":"none"}],"status":[{"k":"state","t":"enum","v":["idle"]}],"stream"{"t":"state","v":1,"seq":1106,"data":{"uptime_ms":316511,"target":"div","board":"esp32-div-v2","net":{"mode":"ap","ap_on":1,"has_creds":0,"ap_ssid":"DIV-R1","ap_ip":"192.168.4.1","sta_connected":0,"sta_ip":"","rssi":0},"ble":{"on":1,"conn":0,"name":"DIV-R1","pin_set":1},"sys":{"heap_free_b":31816,"heap_min_b":1076,"heap_max_block_b":12276,"psram_b":0,"sd_mou{"t":"state","v":1,"seq":1112,"data":{"uptime_ms":317531,"target":"div","board":"esp32-div-v2","net":{"mode":"ap","ap_on":1,"has_creds":0,"ap_ssid":"DIV-R1","ap_ip":"192.168.4.1","sta_connected":0,"sta_ip":"","rssi":0},"ble":{"on":1,"conn":0,"name":"DIV-R1","pin_set":1},"sys":{"heap_free_b":31816,"heap_min_b":1076,"heap_max_block_b":12276,"psram_b":0,"sd_mou{"t":"state","v":1,"seq":1118,"data":{"upti
+RX {"t":"state","v":1,"seq":1149,"data":{"uptime_ms":323699,"target":"div","board":"esp32-div-v2","net":{"mode":"ap","ap_on":1,"has_creds":0,"ap_ssid":"DIV-R1","ap_ip":"192.168.4.1","sta_connected":0,"sta_ip":"","rssi":0},"ble":{"on":1,"conn":0,"name":"DIV-R1","pin_set":1},"sys":{"heap_free_b":31816,"heap_min_b":1076,"heap_max_block_b":12276,"psram_b":0,"sd_mou{"t":"state","v":1,"seq":1155,"data":{"uptime_ms":324736,"target":"div","board":"esp32-div-v2","net":{"mode":"ap","ap_on":1,"has_creds":0,"ap_ssid":"DIV-R1","ap_ip":"192.168.4.1","sta_connected":0,"sta_ip":"","rssi":0},"ble":{"on":1,"conn":0,"name":"DIV-R1","pin_set":1},"sys":{"heap_free_b":30040,"heap_min_b":1076,"heap_max_block_b":12276,"psram_b":0,"sd_mou{"t":"state","v":1,"seq":1161,"data":{"uptime_ms":325765,"target":"div","board":"esp32-div-v2","net":{"mode":"ap","ap_on":1,"has_creds":0,"ap_ssid":"DIV-R1","ap_ip":"192.168.4.1","sta_connected":0,"sta_ip":"","rssi":0},"ble":{"on":1,"conn":0,"name":"DIV-R1","pin_set":1},"sys":{"heap_free_b":28864,"heap
+lines=5 heap=225256 connected=1
+EVT disconnect
+reconnecting for wrong-PIN test
+TX {"t":"auth","pin":"0000","cseq":20}
+RX {"t":"state","v":1,"seq":1174,"data":{"uptime_ms":327816,"target":"div","board":"esp32-div-v2","net":{"mode":"ap","ap_on":1,"has_creds":0,"ap_ssid":"DIV-R1","ap_ip":"192.168.4.1","sta_connected":0,"sta_ip":"","rssi":0},"ble":{"on":1,"conn":0,"name":"DIV-R1","pin_set":1},"sys":{"heap_free_b":28192,"heap_min_b":1076,"heap_max_block_b":12276,"psram_b":0,"sd_mou{"t":"state","v":1,"seq":1180,"data":{"uptime_ms":328827,"target":"div","board":"esp32-div-v2","net":{"mode":"ap","ap_on":1,"has_creds":0,"ap_ssid":"DIV-R1","ap_ip":"192.168.4.1","sta_connected":0,"sta_ip":"","rssi":0},"ble":{"on":1,"conn":0,"name":"DIV-R1","pin_set":1},"sys":{"heap_free_b":31816,"heap_min_b":1076,"heap_max_block_b":12276,"psram_b":0,"sd_mou{"t":"state","v":1,"seq":1186,"data":{"uptime_ms":329835,"target":"div","board":"esp32-div-v2","net":{"mode":"ap","ap_on":1,"has_creds":0,"ap_ssid":"DIV-R1","ap_ip":"192.168.4.1","sta_connected":0,"sta_ip":"","rssi":0},"ble":{"on":1,"conn":0,"name":"DIV-R1","pin_set":1},"sys":{"heap_free_b":31816,"heap
+RX {"t":"auth","v":1,"seq":1235,"ok":0,"code":13,"target":"div"}
+TX {"t":"auth","pin":"0000","cseq":20}
+RX {"t":"auth","v":1,"seq":1239,"ok":0,"code":13,"target":"div"}
+TX {"t":"auth","pin":"0000","cseq":20}
+RX {"t":"auth","v":1,"seq":1244,"ok":0,"code":13,"target":"div"}
+TX {"t":"auth","pin":"0000","cseq":20}
+RX {"t":"auth","v":1,"seq":1248,"ok":0,"code":13,"target":"div"}
+TX {"t":"auth","pin":"0000","cseq":20}
+EVT disconnect
+wrong_pin_connected=0
+RESULT DONE
+alive lines=10 conn=0
+alive lines=10 conn=0
+alive lines=10 conn=0
+alive lines=10 conn=0
+alive lines=10 conn=0
+alive lines=10 conn=0
