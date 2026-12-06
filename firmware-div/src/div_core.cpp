@@ -241,7 +241,7 @@ size_t capsJson(Json& j, uint32_t caps, const HelloInfo& h, const State& s) {
   j.raw(",\"ir\":{\"present\":1,\"verified\":1,\"rx\":21,\"tx\":14,\"rx_protocols\":[\"NEC\"],\"tx_verified\":1}");
   j.raw(",\"led\":{\"present\":1,\"ws2812_gpio\":1,\"rgb_verified\":1,\"backlight_gpio\":7,\"backlight_pwm\":1}");
   j.raw(",\"cc1101\":{\"present\":1,\"verified\":1,\"cs\":5,\"gdo0\":6,\"gdo2\":3,\"bus\":\"hspi\","
-        "\"version\":\"0x14\",\"freqs_hz\":[433920000],\"tx_verified\":1,\"rx_verified\":1,"
+        "\"version\":\"0x14\",\"freqs_hz\":[315000000,433920000],\"tx_verified\":1,\"rx_verified\":1,"
         "\"rx_rssi_dbm\":-96.5}");
   j.raw(",\"nrf24\":["
         "{\"id\":1,\"ce\":15,\"csn\":4,\"present\":1,\"verified\":1,\"tx\":\"ok\",\"rx\":\"ok\",\"tx_ok\":100,\"tx_tries\":100},"

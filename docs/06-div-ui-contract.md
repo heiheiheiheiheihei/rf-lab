@@ -192,7 +192,7 @@
     "gdo2": 3,
     "bus": "hspi",
     "version": "0x14",
-    "freqs_hz": [433920000],
+    "freqs_hz": [315000000, 433920000],
     "tx_verified": 1,
     "rx_verified": 1,
     "rx_rssi_dbm": -96.5
@@ -270,7 +270,7 @@
 | `ir.rx/tx` | i8 | GPIO | 21/14 | §1.10 |
 | `led.ws2812_gpio` | i8 | GPIO | `1` | §1.10 |
 | `cc1101.version` | text | 寄存器回读 | `0x14` | §1.4/§3.1.4 |
-| `cc1101.freqs_hz` | array\<u32\> | **只列实测可用** | `[433920000]` | §3.1.11 |
+| `cc1101.freqs_hz` | array\<u32\> | **只列实测可用** | `[315000000, 433920000]` | §3.1.11 |
 | `nrf24[]` | array\<obj\>×3 | `id` 1–3;`tx`∈`ok`/`weak`;`tx_ok/tx_tries` | 见示例 | §1.13 |
 | `gps.present` | 0/1 | 无模块证据 → `0` | `0` | 05 §1.5 |
 | `rfid.present` | 0/1 | 官方 shield 未列 PN532 → `0` | `0` | 05 §1.1 |
@@ -707,7 +707,7 @@ PIN 只是应用层门(无配对/加密),与 HTTP 同级。
   "cat": "subghz",
   "caps": ["cc1101"],
   "params": [
-    {"k": "freq", "t": "enum", "v": [433.92], "d": 433.92, "unit": "MHz", "req": 0},
+    {"k": "freq", "t": "enum", "v": [315, 433.92], "d": 433.92, "unit": "MHz", "req": 0},
     {"k": "profile", "t": "ref", "kind": "subghz", "req": 0}
   ],
   "actions": [
@@ -727,7 +727,7 @@ PIN 只是应用层门(无配对/加密),与 HTTP 同级。
 }
 ```
 
-> 相比 05 §5.2:去掉 `arm:1` 单独存在(与 `danger` 绑定)、`freq` 只保留**实测可用**的 433.92、
+> 相比 05 §5.2:去掉 `arm:1` 单独存在(与 `danger` 绑定)、`freq` 只保留**实测可用**的 315/433.92、
 > 补 `stop` 动作/`limits`/`legacy`、`status` 带单位。
 
 ### 4.8 校验规则 V1–V12(构建/主机测试必须全过)
@@ -888,7 +888,7 @@ JSON Schema 表达不了的规则(`d ∈ v`、`min<max`、`k` 唯一、`id` 前�
 | `wifi` | WiFi | `services/wifi` | **11** | `wifi` | `wifi.scan`、`wifi.monitor` | monitor 会关 AP → HTTP 断 |
 | `ble` | 蓝牙 | `services/ble` | **9** | `ble` | `ble.scan` | 干扰/伪装会断 BLE 控制面 |
 | `nrf` | 2.4 GHz | `services/nrf` | **6** | `nrf24` | `nrf.spectrum` | #2 发射弱;涉 #3 时要占 `ir` 组 |
-| `subghz` | 亚 GHz | `services/subghz` | **5** | `cc1101` | `subghz.replay` | 433.92 MHz 已验;其他频率未验 |
+| `subghz` | 亚 GHz | `services/subghz` | **5** | `cc1101` | `subghz.replay` | 315/433.92 MHz 已验;其他频率未验 |
 | `ir` | 红外 | `services/ir` | **3** | `ir` | `ir` | 与 NRF#3 互斥 |
 | `rfid` | RFID/NFC | `services/rfid` | **8** | `rfid` | — | 无模块 → `cap_missing` |
 | `gps` | GPS | `services/gps` | **2** | `gps` | — | 无模块 → `cap_missing` |

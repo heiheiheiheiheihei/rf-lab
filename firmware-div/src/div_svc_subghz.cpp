@@ -86,8 +86,12 @@ constexpr uint8_t kCcMiso = CC1101_MISO;
 constexpr uint8_t kCcMosi = CC1101_MOSI;
 constexpr uint8_t kCcCs = CC1101_CS;
 constexpr uint8_t kGdo0 = SUBGHZ_TX_PIN;  // GPIO6: CC1101 async serial data pin
-constexpr float kOokMhz = 433.92f;
-constexpr uint32_t kOokFreqHz = 433920000UL;
+constexpr float kOokDefaultMhz = 433.92f;
+constexpr uint32_t kOokDefaultHz = 433920000UL;
+// Capture/replay frequency (315.00 / 433.92 MHz); the profile header stores it so
+// a saved 315 capture replays on 315.
+float s_freqMhz = kOokDefaultMhz;
+uint32_t s_freqHz = kOokDefaultHz;
 
 constexpr uint16_t kMaxEdges = 4096;
 constexpr uint32_t kCaptureMaxMs = 10000;
@@ -276,7 +280,7 @@ St radioBringUp(uint8_t& stage, bool tx, uint32_t& tPhase, char* lineOut,
       return St::Busy;
     }
     case 2: {
-      const uint32_t f = static_cast<uint32_t>(kOokMhz * 65536.0f / 26.0f) & 0xFFFFFFu;
+      const uint32_t f = static_cast<uint32_t>(s_freqMhz * 65536.0f / 26.0f) & 0xFFFFFFu;
       // FREND0 = 0x11 selects PATABLE[1] (0xC0 = max OOK power). Keep the table
       // as captured by R1; index 0 stays 0x00.
       const uint8_t pa[8] = {0x00, 0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
@@ -476,6 +480,18 @@ void waitUs(uint32_t us) {
 // Defined with the chunked profile I/O below; armJob() clears it up front.
 void ioReset();
 
+const divcore::ParamVal* findParam(const divcore::CmdIn& c, const char* k);
+
+void applyFreqParam(const divcore::CmdIn& c) {
+  const divcore::ParamVal* fp = findParam(c, "freq");
+  if (!fp || !fp->is_num) return;
+  const uint32_t hz = static_cast<uint32_t>(fp->num * 1000000.0 + 0.5);
+  if (hz >= 300000000UL && hz <= 500000000UL) {
+    s_freqHz = hz;
+    s_freqMhz = static_cast<float>(hz) / 1000000.0f;
+  }
+}
+
 const divcore::ParamVal* findParam(const divcore::CmdIn& c, const char* k) {
   for (int i = 0; i < c.nparams; ++i)
     if (strcmp(c.params[i].k, k) == 0) return &c.params[i];
@@ -634,10 +650,10 @@ bool ioBeginSave(const char* name, char* errLine, size_t errN) {
   hdr[7] = count ? edgeLvl(0) : 0;
   hdr[8] = static_cast<uint8_t>(count & 0xFF);
   hdr[9] = static_cast<uint8_t>((count >> 8) & 0xFF);
-  hdr[10] = static_cast<uint8_t>(kOokFreqHz & 0xFF);
-  hdr[11] = static_cast<uint8_t>((kOokFreqHz >> 8) & 0xFF);
-  hdr[12] = static_cast<uint8_t>((kOokFreqHz >> 16) & 0xFF);
-  hdr[13] = static_cast<uint8_t>((kOokFreqHz >> 24) & 0xFF);
+  hdr[10] = static_cast<uint8_t>(s_freqHz & 0xFF);
+  hdr[11] = static_cast<uint8_t>((s_freqHz >> 8) & 0xFF);
+  hdr[12] = static_cast<uint8_t>((s_freqHz >> 16) & 0xFF);
+  hdr[13] = static_cast<uint8_t>((s_freqHz >> 24) & 0xFF);
   File f = SD.open(s_io.path, FILE_WRITE);
   if (!f) { snprintf(errLine, errN, "open failed"); return false; }
   const bool ok = (f.write(hdr, sizeof hdr) == sizeof hdr);
@@ -695,7 +711,11 @@ bool ioBeginLoad(const char* name, char* errLine, size_t errN) {
   uint16_t count = 0;
   uint32_t offset0 = kHdrSize;
   uint8_t firstLvl = 1;
+  uint32_t fileHz = kOokDefaultHz;
   if (haveHdr) {
+    fileHz = static_cast<uint32_t>(hdr[10]) | (static_cast<uint32_t>(hdr[11]) << 8) |
+             (static_cast<uint32_t>(hdr[12]) << 16) | (static_cast<uint32_t>(hdr[13]) << 24);
+    if (fileHz < 300000000UL || fileHz > 500000000UL) fileHz = kOokDefaultHz;
     count = static_cast<uint16_t>(hdr[8] | (hdr[9] << 8));
     firstLvl = static_cast<uint8_t>(hdr[7] & 1u);
     if (count == 0 || count > kMaxEdges ||
@@ -712,6 +732,8 @@ bool ioBeginLoad(const char* name, char* errLine, size_t errN) {
     count = static_cast<uint16_t>(fsize / 2);
     offset0 = 0;
   }
+  s_freqHz = fileHz;
+  s_freqMhz = static_cast<float>(fileHz) / 1000000.0f;
   s_io.total = count;
   s_io.offset0 = offset0;
   s_io.firstLvl = firstLvl;
@@ -949,6 +971,7 @@ uint16_t dispatch_(const divcore::CmdIn& c, char* why, size_t whyN,
       return divcore::BUSY;
     }
     if (strcmp(c.action, "capture") == 0) {
+      applyFreqParam(c);
       s_replayState = "capturing";
       armJob(Job::Capture, c);
       divrt::setTool(c.tool, "running", 0, 0, 0);
@@ -960,6 +983,7 @@ uint16_t dispatch_(const divcore::CmdIn& c, char* why, size_t whyN,
         if (why && whyN) snprintf(why, whyN, "no capture");
         return divcore::BAD_PARAM;
       }
+      applyFreqParam(c);
       s_repeat = 3;
       const divcore::ParamVal* rp = findParam(c, "repeat");
       if (rp && rp->is_num) {
@@ -1128,7 +1152,7 @@ void tick_(uint32_t now) {
             snprintf(data, sizeof data,
                      "{\"pulses\":%u,\"freq_hz\":%lu,\"rssi\":%d,\"frames\":%u,"
                      "\"saved\":0}",
-                     s_edgeCount, static_cast<unsigned long>(kOokFreqHz), s_lastRssi,
+                     s_edgeCount, static_cast<unsigned long>(s_freqHz), s_lastRssi,
                      static_cast<unsigned>(s_frameCount));
             finishJob(true, divcore::OK, line, data);
             return;
@@ -1148,7 +1172,7 @@ void tick_(uint32_t now) {
             snprintf(data, sizeof data,
                      "{\"pulses\":%u,\"freq_hz\":%lu,\"rssi\":%d,\"frames\":%u,"
                      "\"saved\":0}",
-                     s_edgeCount, static_cast<unsigned long>(kOokFreqHz), s_lastRssi,
+                     s_edgeCount, static_cast<unsigned long>(s_freqHz), s_lastRssi,
                      static_cast<unsigned>(s_frameCount));
             finishJob(true, divcore::OK, line, data);
             return;
@@ -1172,9 +1196,10 @@ void tick_(uint32_t now) {
             if (dot) snprintf(dot, 4, ".txt");
             char note[128];
             const int n = snprintf(note, sizeof note,
-                                   "code=%06lX bits=%u freq=433.920MHz pulses=%u rssi=%d\n",
+                                   "code=%06lX bits=%u freq=%.3fMHz pulses=%u rssi=%d\n",
                                    static_cast<unsigned long>(s_code),
-                                   static_cast<unsigned>(s_codeBits), edges, s_lastRssi);
+                                   static_cast<unsigned>(s_codeBits), s_freqMhz, edges,
+                                   s_lastRssi);
             if (n > 0) {
               // The SD is already mounted by the capture save that just finished;
               // write directly instead of sdio::ready() (which may remount).
@@ -1194,7 +1219,7 @@ void tick_(uint32_t now) {
                      "{\"pulses\":%u,\"freq_hz\":%lu,\"rssi\":%d,\"frames\":%u,"
                      "\"code\":\"%06lX\",\"bits\":%u,\"decoded\":1,"
                      "\"saved\":1,\"file\":\"%s\"}",
-                     edges, static_cast<unsigned long>(kOokFreqHz), s_lastRssi,
+                     edges, static_cast<unsigned long>(s_freqHz), s_lastRssi,
                      static_cast<unsigned>(s_frameCount),
                      static_cast<unsigned long>(s_code), static_cast<unsigned>(s_codeBits),
                      s_saveName);
@@ -1204,7 +1229,7 @@ void tick_(uint32_t now) {
             snprintf(data, sizeof data,
                      "{\"pulses\":%u,\"freq_hz\":%lu,\"rssi\":%d,\"frames\":%u,"
                      "\"decoded\":0,\"saved\":1,\"file\":\"%s\"}",
-                     edges, static_cast<unsigned long>(kOokFreqHz), s_lastRssi,
+                     edges, static_cast<unsigned long>(s_freqHz), s_lastRssi,
                      static_cast<unsigned>(s_frameCount), s_saveName);
           }
           finishJob(true, divcore::OK, line, data);
@@ -1234,12 +1259,12 @@ void tick_(uint32_t now) {
         radioIdle();
         char line[121];
         char data[190];
-        snprintf(line, sizeof line, "OK replay pulses=%u freq=433.920 x%u%s", s_edgeCount,
-                 static_cast<unsigned>(s_repeat), s_replayChunked ? " chunked" : "");
+        snprintf(line, sizeof line, "OK replay pulses=%u freq=%.3f x%u%s", s_edgeCount,
+                 s_freqMhz, static_cast<unsigned>(s_repeat), s_replayChunked ? " chunked" : "");
         snprintf(data, sizeof data,
                  "{\"pulses\":%u,\"freq_hz\":%lu,\"repeat\":%u,\"frames\":%u,"
                  "\"chunked\":%u}",
-                 s_edgeCount, static_cast<unsigned long>(kOokFreqHz),
+                 s_edgeCount, static_cast<unsigned long>(s_freqHz),
                  static_cast<unsigned>(s_repeat), static_cast<unsigned>(s_frameCount),
                  s_replayChunked ? 1u : 0u);
         s_replayState = "ready";
@@ -1304,7 +1329,7 @@ void tick_(uint32_t now) {
           snprintf(data, sizeof data,
                    "{\"pulses\":%u,\"freq_hz\":%lu,\"repeat\":%u,\"frames\":%u,"
                    "\"chunked\":%u,\"file\":\"%s\"}",
-                   s_edgeCount, static_cast<unsigned long>(kOokFreqHz),
+                   s_edgeCount, static_cast<unsigned long>(s_freqHz),
                    static_cast<unsigned>(s_repeat), static_cast<unsigned>(s_frameCount),
                    s_replayChunked ? 1u : 0u, s_fileName);
           s_replayState = "ready";

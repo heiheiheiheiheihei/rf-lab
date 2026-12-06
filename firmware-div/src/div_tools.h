@@ -214,7 +214,7 @@ static const divcore::StatusDef SD25[] = {
 };
 static const divcore::StreamDef ST25 = {"log", 100, nullptr, 0};
 static const divcore::ParamDef PA26[] = {
-  {"freq", "enum", "433.92", 0, 0, 0, 433.92, "433.92", 0, "MHz", 24, ""},
+  {"freq", "enum", "315,433.92", 0, 0, 0, 433.92, "433.92", 0, "MHz", 24, ""},
   {"repeat", "range", "", 1, 10, 1, 3, "3", 0, "", 24, ""},
 };
 static const divcore::ActionDef AC26[] = {
