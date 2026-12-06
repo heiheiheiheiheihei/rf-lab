@@ -1,0 +1,14 @@
+{
+  "t": "ack",
+  "v": 1,
+  "seq": 22,
+  "cseq": 106,
+  "ok": 0,
+  "code": 5,
+  "tool": "subghz.replay",
+  "action": "capture",
+  "accepted": 0,
+  "busy_group": "",
+  "ms": 0,
+  "why": "param:nope"
+}

@@ -1,6 +1,6 @@
 # firmware-div — ESP32-DIV V2.0 固件分支
 
-状态:**MVP-1 + BLE 控制通道 R6 已上机(0.8.0-div.5,2026-12-06)** · 上游源码 vendored ·
+状态:**MVP-1 + BLE R6 + Sub-GHz 捕获加固(0.8.0-div.6,2026-12-06)** · 上游源码 vendored ·
 HTTP/SSE 控制台 + 12 个服务工具 + TFT 通用/6 个专用面板 + 49 条描述符;
 R1 已 GO(无电芯、NRF 三路在位,`battery=unsupported`)、SD 1 MHz 挂载;
 **设备验收 0 failures(13 张快照)**;主机浏览器(串口隧道)验了桌面/移动布局与
@@ -65,10 +65,10 @@ python3 scripts/check_size.py
 | 项 | 值 |
 |---|---|
 | RAM | 187,568 / 327,680 B = **57.2%** |
-| Flash | 1,957,865 / **3,342,336 B** = **58.6%** |
-| firmware.bin | 1,958,224 B |
-| sha256 | `4e629006595abefb3434d238bfcd99d91b9f37f0df83ad9904084700fdcce8e1` |
-| 体积门 | `scripts/check_size.py` 1,958,224 / 3,342,336 = **58.6%**,上限 70% |
+| Flash | 1,958,773 / **3,342,336 B** = **58.6%** |
+| firmware.bin | 1,959,136 B |
+| sha256 | `bece73b37bcf8c6b67fc1e6305e0eafd985719635e6a515696f1948be4e344cd` |
+| 体积门 | `scripts/check_size.py` 1,959,136 / 3,342,336 = **58.6%**,上限 70% |
 
 增量与 clean 构建 sha256 相同;分区表由 `scripts/check_partitions.py` 在 `buildprog` 前校验。
 **8 MB 表 app 槽 3,264 KB,当前余 1,392,752 B(~1360 KiB)**;全量 + 三端(+110–180 KB)
@@ -148,7 +148,7 @@ R2 基线锁 `espressif32@7.1.3`(core 2.0.17);升级 core 3.x 是单独移植,�
 | `POST /api/cmd` | 校验 → 资源组/ARM/confirm → 派发;`ack.accepted` 只表示受理 |
 
 串口测试钩子(115200):`UI INFO|PING|HOME|TOOL <id>|KEY UP|DOWN|LEFT|RIGHT|SELECT|TAP x y|SNAP`、
-`HTTP GET|POST|SSE`、`SSE HEX <secs> [since]`、`NET INFO|JOIN`;客户端
+`HTTP GET|POST|SSE`、`SSE HEX <secs> [since]`、`SUBGHZ EDGES|TXTEST`、`NET INFO|JOIN`;客户端
 `tools/div_ui.py`、`tools/div_device_check.py`。
 
 主机浏览器验收(主机无 Wi-Fi 网卡,不走 AP):`tools/div_serial_http_proxy.py` 把
@@ -172,7 +172,9 @@ python3 scripts/check_size.py
   交还旧菜单,单向,重启回控制台)。
 - `subghz.replay` 捕获在无外部信号时也会被噪声填满 4096 边(CC1101 OOK 灵敏度高);
   "捕获到的是信号还是噪声"由 UI 的 pulses/RSSI 呈现,不自动判定。
-- 空口闭环未完成:C3 `SEND 1` 可发(ACK 0xF0 811 ms),DIV 能抓边并回放,但 C3 未解回同一码;
+- 空口闭环未完成:C3 `SEND` 可发,DIV 捕获已从“4096 边/27 假帧”改善到干净时
+  “51 边/1 帧”,replay 任务不再卡死且一帧连续发完(`0.8.0-div.6`),但 C3 仍未解码;
+  见 [`../docs/evidence/2026-12-06-div-replay.md`](../docs/evidence/2026-12-06-div-replay.md)。
   IR 发射未接真实家电验证。
 - 浏览器验收走串口隧道,**手机在 `DIV-R1` AP 下直连仍未验**;SSE 事件修复(8 KB 缓冲)后
   done/err 可达,但真实 Wi-Fi 下的时延未测。

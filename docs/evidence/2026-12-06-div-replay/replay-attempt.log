@@ -1,0 +1,74 @@
+capture ack: {"t":"ack","v":1,"seq":128,"cseq":951,"ok":1,"code":0,"tool":"subghz.replay","ac
+capture: {"t": "event", "v": 1, "seq": 140, "kind": "done", "cseq": 951, "tool": "subghz.replay", "action": "capture", "ok": 1, "code": 0, "ms": 2358, "line": "OK capture pulses=237 frames=32 saved=cap_119936.bin", "data": {"pulses": 237, "freq_hz": 433920000, "rssi": -92, "frames": 32, "saved": 1, "file": "
+EDGES:
+[sg] edges=237 frames=32
+[sg] 0 L 1871
+[sg] 1 L 7000
+[sg] 2 L 4000
+[sg] 3 L 14000
+[sg] 4 L 4594
+[sg] 5 L 6408
+[sg] 6 L 7806
+[sg] 7 L 3192
+[sg] 8 L 2003
+[sg] 9 L 4989
+[sg] 10 L 6012
+[sg] 11 L 4988
+[sg] 12 L 6000
+[sg] 13 L 6758
+[sg] 14 L 5250
+[sg] 15 L 5856
+[sg] 16 L 13137
+[sg] 17 L 4009
+[sg] 18 L 23990
+[sg] 19 L 6011
+[sg] 20 L 7000
+[sg] 21 L 32989
+[sg] 22 L 2152
+[sg] 23 L 18854
+[sg] 24 L 1013
+[sg] 25 L 15984
+[sg] 26 L 23997
+[sg] 27 L 3000
+[sg] 28 L 12005
+[sg] 29 L 2995
+[sg] 30 L 3931
+[sg] 31 L 10077
+[sg] 32 L 5006
+[sg] 33 L 9986
+[sg] 34 L 5193
+[sg] 35 L 10821
+[sg] 36 L 2304
+[sg] 37 L 9694
+[sg] 38 L 980
+[sg] 39 L 2216
+[sg] 40 L 10800
+[sg] 41 L 3059
+[sg] 42 L 14943
+[sg] 43 L 999
+[sg] 44 L 22991
+[sg] 45 L 3209
+[sg] 46 L 6798
+[sg] 47 L 5177
+[sg] 48 L 10824
+[sg] 49 L 2950
+[sg] 50 L 3046
+[sg] 51 L 2000
+[sg] 52 L 995
+[sg] 53 L 5351
+[sg] 54 L 2657
+[sg] 55 L 1003
+[sg] 56 L 1993
+[sg] 57 L 9181
+[sg] 58 L 1826
+[sg] 59 L 8917
+[sg] 60 H 7084
+[sg] 61 L 4991
+[sg] 62 L 9007
+[sg] 63 L 3933
+
+TXTEST: [sg] tx marcstate=0x13 gdo0=0 heap=29288
+
+replay ack: {"t":"ack","v":1,"seq":188,"cseq":952,"ok":1,"code":0,"tool":"subghz.replay","ac
+C3 after replay: 'WARN mode=continuous no 0xF3 within 1500ms\n'
+replay: {"t": "event", "v": 1, "seq": 198, "kind": "done", "cseq": 952, "tool": "subghz.replay", "action": "replay", "ok": 1, "code": 0, "ms": 3725, "line": "OK replay pulses=237 freq=433.920 x8 chunked", "data": {"pulses": 237, "freq_hz": 433920000, "repeat": 8, "frames": 32, "chunked": 1}}

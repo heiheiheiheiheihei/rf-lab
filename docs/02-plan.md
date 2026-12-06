@@ -400,9 +400,14 @@ M1a 已落地;M2/M3 的驱动代码等背板与 0.7.2 gate。外部参考只做*
   1 Hz state、错 PIN 断开。顺带修 **BLE 广播拖慢 WiFi scan**(广播期间 7080 ms → 暂停后
   3382 ms)与 **/api/events 大块 malloc OOM**(改逐条流式)。证据
   [`evidence/2026-12-06-div-ble.md`](evidence/2026-12-06-div-ble.md)。
-  **未闭环**:手机在 DIV AP 下直连、空口回放闭环(C3 未解回)、IR 发射、
-  `/api/profiles`、37 个 LEGACY 工具的命令桥、BLE 与 legacy spam 并存;公开 Release
-  仍因许可冲突 NO-GO。未改任何 C3 gate。
+  **0.8.0-div.6(2026-12-06,commit `99b49c7`)**:Sub-GHz 捕获/回放加固——毛刺合并、
+  静默即停、只留最长帧(无信号时 4096 边/27 假帧 → 信号时 51 边/1 帧);修 RAM replay
+  永远 running(`s_stage` 0→10)与一帧跨 tick 拆散(400 ms 预算);新增 `SUBGHZ EDGES/TXTEST`
+  诊断。**回放闭环仍未通过**:DIV `MARCSTATE=0x13`、波形逐边可核对,但 C3 不打印
+  `RX/LEARN`,`MON ON` 无字节;证据 [`evidence/2026-12-06-div-replay.md`](evidence/2026-12-06-div-replay.md)。
+  **未闭环**:手机在 DIV AP 下直连、空口回放闭环、IR 发射、`/api/profiles`、
+  37 个 LEGACY 工具的命令桥、BLE 与 legacy spam 并存;公开 Release 仍因许可冲突 NO-GO。
+  未改任何 C3 gate。
 - **顺序**:R1 体检 → R2 构建/分区对齐 → R3 设计系统/外壳/描述符 → R4 TFT 重皮 wave 1 →
   R5 通用面板 + 核心服务 → R6 BLE 控制通道 → R7 Android APP → R8 手表 APP →
   R9–R10 重皮/描述符 wave 2 → R11 发布。

@@ -1,0 +1,16 @@
+{
+  "t": "event",
+  "v": 1,
+  "seq": 12,
+  "kind": "done",
+  "cseq": 101,
+  "tool": "wifi.scan",
+  "action": "scan",
+  "ok": 1,
+  "code": 0,
+  "ms": 1695,
+  "line": "OK scan aps=13 ch=11",
+  "data": {
+    "aps": 13
+  }
+}
