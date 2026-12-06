@@ -1,0 +1,11 @@
+HTTP BEGIN
+[svc] nrf.scanner start radio=#1@16M heap=13400
+HTTP/1.1 202 Accepted
+Access-Control-Allow-Origin: *
+Cache-Control: no-store
+Content-Type: application/json; charset=utf-8
+Content-Length: 128
+Connection: close
+
+{"t":"ack","v":1,"seq":14,"cseq":102,"ok":1,"code":0,"tool":"nrf.scanner","action":"start","accepted":1,"busy_group":"","ms":11}
+HTTP END 297 bytes

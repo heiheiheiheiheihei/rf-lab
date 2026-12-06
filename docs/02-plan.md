@@ -394,9 +394,15 @@ M1a 已落地;M2/M3 的驱动代码等背板与 0.7.2 gate。外部参考只做*
   失败而丢失**(改 8 KB)、**Web 表格无数据源**(新增 `/api/rows`)、串口 hello 截断(流式探针)。
   证据 [`evidence/2026-12-06-div-browser.md`](evidence/2026-12-06-div-browser.md)、
   [`evidence/2026-12-06-div-mvp1-b.md`](evidence/2026-12-06-div-mvp1-b.md)。
-  **未闭环**:手机在 DIV AP 下直连、空口回放闭环(C3 未解回)、IR 发射、BLE GATT、
-  `/api/profiles`、37 个 LEGACY 工具的命令桥;公开 Release 仍因许可冲突 NO-GO。
-  未改任何 C3 gate。
+  **0.8.0-div.5(2026-12-06,commit `5b83ec6`)**:R6 BLE 控制通道上机——同一
+  hello/state/event/ack 信封走 GATT(`6e400001/2/3`),PIN 鉴权 + 5 次错断开,`get tools`
+  分页逐条描述符;C3 作 central 实测 MTU 247、hello、未鉴权 code=12、wifi.scan ack+done、
+  1 Hz state、错 PIN 断开。顺带修 **BLE 广播拖慢 WiFi scan**(广播期间 7080 ms → 暂停后
+  3382 ms)与 **/api/events 大块 malloc OOM**(改逐条流式)。证据
+  [`evidence/2026-12-06-div-ble.md`](evidence/2026-12-06-div-ble.md)。
+  **未闭环**:手机在 DIV AP 下直连、空口回放闭环(C3 未解回)、IR 发射、
+  `/api/profiles`、37 个 LEGACY 工具的命令桥、BLE 与 legacy spam 并存;公开 Release
+  仍因许可冲突 NO-GO。未改任何 C3 gate。
 - **顺序**:R1 体检 → R2 构建/分区对齐 → R3 设计系统/外壳/描述符 → R4 TFT 重皮 wave 1 →
   R5 通用面板 + 核心服务 → R6 BLE 控制通道 → R7 Android APP → R8 手表 APP →
   R9–R10 重皮/描述符 wave 2 → R11 发布。

@@ -1,6 +1,6 @@
 # 06 · DIV UI 契约(R3)
 
-状态:**v1.2(2026-12-06)已实现(0.8.0-div.4)** · 适用分支 `hw/esp32div` · 目标 `hello.target="div"`
+状态:**v1.3(2026-12-06)已实现(0.8.0-div.5,含 BLE 控制通道)** · 适用分支 `hw/esp32div` · 目标 `hello.target="div"`
 范围:**只写规格,不含实现**。桥接/TFT 外壳/服务代码在本文评审通过前不写(evidence §1.14/§1.15)。
 上位文档:[`05-ref-esp32div.md`](05-ref-esp32div.md)(方案与路线)、[`00-mvp.md`](00-mvp.md)(射频)、
 [`01-ui.md`](01-ui.md)(C3 的 UI/协议/安全口径)。**冲突时**:射频行为以 00 为准、C3 既有契约以 01 为准、
@@ -597,17 +597,22 @@ DISARMED --arm(显式 UI 操作)--> ARMED --cmd(危险动作, 带 confirm)--> RU
 
 | 对象 | HTTP / SSE(WiFi) | BLE(JSON 行) |
 |---|---|---|
-| `hello` | `GET /api/hello`,含 49 条摘要 | 首行,`tools` 省略、只给 `tools_meta` |
-| `tools` | `GET /api/tools` 一次全量 | `get` 分页(`page_size` 默认 8) |
-| `state` | `GET /api/state` / SSE `state` | 行通知,≤5 Hz |
-| `event`/`log` | SSE `event`/`log`,`since` 可回放 | 行通知,无回放 |
+| GATT | — | service `6e400001-b5a3-f393-e0a9-e50e24dcca9e`;RX `…0002`(write)、TX `…0003`(notify);广播名 `DIV-R1` |
+| `hello` | `GET /api/hello`,含 49 条摘要 | 订阅 TX 后首行;`tools` 省略、只给 `tools_meta`(未订阅前不发,notify 会被丢弃) |
+| `tools` | `GET /api/tools` 一次全量 | `get` 分页(`page_size` 默认 8):先 `{"t":"tools",page,pages,n}`,再**每条描述符一行** `{"t":"tool","item":{…}}` |
+| `state` | `GET /api/state` / SSE `state` | 行通知,默认 **1 Hz**,上限 5 Hz |
+| `event`/`log` | SSE `event`/`log`,`since` 可回放 | 行通知,无回放(从连接时 cursor 起) |
 | `cmd` | `POST /api/cmd`,202 + ack | 写入行,ack 通知 |
 | `ack` | 同上(响应体) | 行通知 |
-| `auth` | 不适用(HTTP 无登录) | `{"t":"auth","pin":"1234","cseq":N}` → `{"t":"auth","ok":1}` |
-| 分片 | 不需要(≤2 KB 帧) | 按 `MTU-3` 分片,`\n` 重组;≤512 B/行 |
+| `auth` | 不适用(HTTP 无登录) | `{"t":"auth","pin":"1234","cseq":N}`(也接受裸 `1234`)→ `{"t":"auth","ok":1}`;**5 次错误断开**;未鉴权命令回 `{"t":"err","code":12,"line":"auth first"}` |
+| 分片 | 不需要(≤2 KB 帧) | 输入行 ≤512 B;输出逻辑行按 `MTU-3` 分片、以 `\n` 结束(描述符可 ~1 KB) |
 
 **同一状态只有一份**:HTTP 与 BLE 同时连接时,`state` 由同一序列器分发;BLE 端超限时**降采样**
 (不改变 `seq` 语义,只丢帧)。SSE 最多 2 连接 + BLE 1 连接,超限断最旧并记 `conn_drop`(05 §6.1)。
+
+**BLE 实现约束(v1.3)**:解析/派发/通知都在主循环 `divrt::tick()` 执行(NimBLE 回调只入队一行);
+`GRP_RADIO` 被占用或 legacy `while()` 功能运行时**暂停广播**,避免与 WiFi scan 抢驻留时间;
+PIN 只是应用层门(无配对/加密),与 HTTP 同级。
 
 ## 4. 工具描述符 schema
 

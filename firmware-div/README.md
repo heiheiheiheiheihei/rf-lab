@@ -1,6 +1,6 @@
 # firmware-div — ESP32-DIV V2.0 固件分支
 
-状态:**MVP-1 已上机 + 真机浏览器验收(0.8.0-div.4,2026-12-06)** · 上游源码 vendored ·
+状态:**MVP-1 + BLE 控制通道 R6 已上机(0.8.0-div.5,2026-12-06)** · 上游源码 vendored ·
 HTTP/SSE 控制台 + 12 个服务工具 + TFT 通用/6 个专用面板 + 49 条描述符;
 R1 已 GO(无电芯、NRF 三路在位,`battery=unsupported`)、SD 1 MHz 挂载;
 **设备验收 0 failures(13 张快照)**;主机浏览器(串口隧道)验了桌面/移动布局与
@@ -64,11 +64,11 @@ python3 scripts/check_size.py
 
 | 项 | 值 |
 |---|---|
-| RAM | 181,456 / 327,680 B = **55.4%** |
-| Flash | 1,951,649 / **3,342,336 B** = **58.4%** |
-| firmware.bin | 1,952,016 B |
-| sha256 | `7f71a77f11895ccc60c2310f200a1f555e95ab37d7ae661bbb94359eed5312d0` |
-| 体积门 | `scripts/check_size.py` 1,952,016 / 3,342,336 = **58.4%**,上限 70% |
+| RAM | 187,568 / 327,680 B = **57.2%** |
+| Flash | 1,957,865 / **3,342,336 B** = **58.6%** |
+| firmware.bin | 1,958,224 B |
+| sha256 | `4e629006595abefb3434d238bfcd99d91b9f37f0df83ad9904084700fdcce8e1` |
+| 体积门 | `scripts/check_size.py` 1,958,224 / 3,342,336 = **58.6%**,上限 70% |
 
 增量与 clean 构建 sha256 相同;分区表由 `scripts/check_partitions.py` 在 `buildprog` 前校验。
 **8 MB 表 app 槽 3,264 KB,当前余 1,392,752 B(~1360 KiB)**;全量 + 三端(+110–180 KB)
@@ -143,6 +143,7 @@ R2 基线锁 `espressif32@7.1.3`(core 2.0.17);升级 core 3.x 是单独移植,�
 | `GET /api/state` / `/api/events?since=` | 状态与事件环回放(支持 `Last-Event-ID`) |
 | `GET /api/tools` | chunked 49 条完整描述符;附加 `?page=&n=` 供小堆客户端 |
 | `GET /api/rows?tool=` | AP/BLE/SD 表格行快照(事件 data 仅 192 B,放不下 32 行) |
+| `GET /api/events` | 事件环逐条 chunked 流式(满环 ~16 KB,不再 malloc 大块) |
 | `GET /api/sse` | 未命名 `data:` 帧:hello → state(≤5 Hz 唤醒/1 Hz 空闲)→ event → ping |
 | `POST /api/cmd` | 校验 → 资源组/ARM/confirm → 派发;`ack.accepted` 只表示受理 |
 
@@ -175,5 +176,7 @@ python3 scripts/check_size.py
   IR 发射未接真实家电验证。
 - 浏览器验收走串口隧道,**手机在 `DIV-R1` AP 下直连仍未验**;SSE 事件修复(8 KB 缓冲)后
   done/err 可达,但真实 Wi-Fi 下的时延未测。
+- BLE 通道用 C3 central 验过 hello/auth/tools/cmd/event/state/5 次错 PIN;**手机/nRF Connect
+  与 MTU<247 分片未验**,与 legacy BLE spam/sniffer 同时运行未验。
 - 捕获自动存盘在**保留 SD 挂载**后连续两次成功;若卡在运行中被拔,仍会 `saved:0`(诚实报告)。
 - 许可冲突(RF24 GPL-2.0-only × arduinoFFT GPL-3.0)仍在,公开 Release 前处理。
