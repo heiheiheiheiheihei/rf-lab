@@ -414,6 +414,10 @@ M1a 已落地;M2/M3 的驱动代码等背板与 0.7.2 gate。外部参考只做*
   解出 `555503` → C3 `RX id=1 code=5555034C`(第 4 字节为 C3 侧元数据)。C3 的 YS-RF34DL
   一次空口解码后失聪,需断电重上电。证据
   [`evidence/2026-12-06-div-decode-replay.md`](evidence/2026-12-06-div-decode-replay.md)。
+  **0.8.0-div.9(2026-12-06,commit `351e802`)**:315 MHz 支持——`freq` 参数 315/433.92,
+  捕获/事件/文件头/回放统一;实测 C3 `NEW 315 5555034B` → DIV `code=555503`@315.000 →
+  回放 → C3 `RX id=21 band=315M code=5555034C`。证据
+  [`evidence/2026-12-06-div-315mhz.md`](evidence/2026-12-06-div-315mhz.md)。
   **未闭环**:手机在 DIV AP 下直连、IR 发射、`/api/profiles`、37 个 LEGACY 工具的命令桥、
   BLE 与 legacy spam 并存;公开 Release 仍因许可冲突 NO-GO。未改任何 C3 gate。
 - **顺序**:R1 体检 → R2 构建/分区对齐 → R3 设计系统/外壳/描述符 → R4 TFT 重皮 wave 1 →

@@ -1,0 +1,7 @@
+315MHz loop (DIV /dev/ttyUSB0, C3 /dev/ttyACM0, C3 code id=21 NEW 315 5555034B)
+
+C3 SEND 21  -> ACK 0xF0 TX_OK | OK send id=21 band=315M code=5555034B (0xF0, 812ms)
+DIV capture (freq=315) -> OK capture pulses=50 frames=1 code=555503 saved=cap_66287.bin
+                          {"freq_hz":315000000,"rssi":-98,"frames":1,"code":"555503","bits":24,"decoded":1}
+DIV replay (freq=315 x10) -> OK replay pulses=50 freq=315.000 x10 (no chunked)
+C3 receive -> "RX id=21 band=315M code=5555034C"

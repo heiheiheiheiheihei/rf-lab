@@ -1,0 +1,10 @@
+HTTP BEGIN
+HTTP/1.1 202 Accepted
+Access-Control-Allow-Origin: *
+Cache-Control: no-store
+Content-Type: application/json; charset=utf-8
+Content-Length: 126
+Connection: close
+
+{"t":"ack","v":1,"seq":18,"cseq":104,"ok":1,"code":0,"tool":"ir.record","action":"record","accepted":1,"busy_group":"","ms":1}
+HTTP END 295 bytes
