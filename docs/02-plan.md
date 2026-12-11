@@ -466,6 +466,66 @@ M1a 已落地;M2/M3 的驱动代码等背板与 0.7.2 gate。外部参考只做*
 **并行原则:** 需要硬件的(U)和纯主机的(A)分开跑;A 不阻塞 U,A 也不替 U 下结论。
 **停止线:** 第 1 项没有结果前,不接受「空口发射已恢复」;0.7.2 gate 关闭前,不开始 0.7.3/0.8.0 的新能力。
 
+### 5.8 DIV 路线图(2026-12-11,基于 div.13 实测)
+
+**定位**:DIV 是 **RF-Lab 的可携带射频前端**,不是第二个 C3 产品。RF-Lab 的 Android/Watch/
+uConsole/Web 是控制端,DIV 负责"到现场、开射频、抓/发/扫"。路线图只做这个定位内的事。
+
+#### 5.8.1 当前基线(div.13,已上机)
+
+- 固件 0.8.0-div.13:49 工具描述符、TFT 12 高频工具 + 通用面板、HTTP/SSE、6 类服务、
+  Sub-GHz 315/433 EV1527 解码/回放闭环、页面流式加载、Mark LAN(STA 模式)。
+- 实测:Mark LAN `state 12 ms / hello 0.48 s / tools 0.10 s / page 0.15 s`(Phase 1 v2,
+  未合并);单 loop 交付版 page ~0.45 s;AP 设备检查 0 failures。
+- 资源:RAM 60.9%(199,488/327,680)、无 PSRAM、BLE 关闭时 heap ~66 KB;Flash 58.9%。
+
+#### 5.8.2 硬件限制 → 设计规则
+
+| 限制 | 规则 |
+|---|---|
+| 无 PSRAM、heap 30–66 KB | 不做全频段 SDR/瀑布图;RSSI 扫描按频点增量做;响应缓冲用静态/小缓冲 |
+| BLE 与 STA 共存会拖死链路 | **二选一**:AP+BLE 或 STA-only;STA 模式关闭 BLE(已实现),不做"同时" |
+| NVS 写入丢失、SPIFFS 挂载失败、SD 卡座偶发 Card Failed | 先修存储;控制配置**不依赖 SD**;SD 只放采集/日志 |
+| NRF#1 失效、IR 与 NRF#3 共用、无 GPS/RFID | 只做 #2/#3、IR、CC1101、WiFi/BLE 扫描;缺硬件的工具保持 `cap_missing` |
+| 单 loop 已满足延迟 | 不追 RTOS 重写;Phase 1(HTTP 任务)只作为 STA 可选优化 |
+| HTTP 无登录 | 明确"信任 LAN";可选加 PIN/token(应用层,不是加密) |
+| USB/供电偶发掉线 | 现场用带供电 hub/短线和固定电源;验收先查枚举 |
+
+#### 5.8.3 RF-Lab 优势怎么用
+
+| RF-Lab 资产 | 用法 |
+|---|---|
+| Android APK + BLE 桥 + OTA/自更新 | 扩展成 **DIV 控制端**(先 HTTP/SSE,后 BLE),不另做 DIV APP |
+| Watch/uConsole 客户端 | uConsole 直接用 Web 控制台;Watch 先做只读状态/告警 |
+| 码库/EV1527 处理 | DIV 采集 → RF-Lab 码库导入/去重/命名;DIV 只存原始 + 解码码 |
+| Web UI/设计 token | DIV 已复用;后续面板继续共用,不复制第二套视觉 |
+| CI / 证据 / 发版流程 | DIV 沿用 tag/CI/evidence;新增 LAN 自动化验收 |
+| C3 测试夹具 | C3 做 AP + HTTP 客户端探针,补上"主机无 WiFi 网卡"的自动化缺口 |
+
+#### 5.8.4 阶段与验收
+
+| 阶段 | 内容 | 工作量 | 验收 |
+|---|---|---|---|
+| **P0 基线恢复** | USB/供电修复;回刷 div.13;把 C3 AP 探针做成 `div_lan_check.py` 自动验收 | 1–2 天 | AP 设备检查 0 failures ×3;LAN 3 轮全绿 |
+| **P1 存储与连接策略** | 定位 NVS/SPIFFS 异常;实现可靠配置存储(LittleFS/专用扇区);STA 凭证不依赖 SD;clear 真正生效;模式写进 state/契约 | 1–2 周 | join→reboot→clear 10 轮;无 SD 仍能保存;STA 失败 15 s 回 AP |
+| **P2 客户端复用** | Android 加 DIV target(HTTP/SSE over LAN/AP、WebView 控制台、mDNS `div.local`);uConsole 直接用 Web;Watch 只读 | 2–3 周 | 手机在 Mark LAN 打开 DIV、发命令/STOP;无新协议 |
+| **P3 射频纵深** | CC1101 FSK/GFSK 原始寄存器收发;RSSI 频点扫描;码库导入/导出;NRF24 被动嗅探增强 | 3–5 周 | OOK 315/433 回归;FSK 需第二接收端(受硬件限制,先做寄存器自检) |
+| **P4 任务化/自动化** | "作业":采集→解码→存→回放,参数化、可排队、可审计;Android 侧作业 UI | 3–4 周 | 无人值守跑完,失败可见,日志可选 SD |
+| **P5 硬件改版(可选)** | PSRAM、BLE+WiFi 共存、可靠 SD/供电、双射频 | 立项级 | 只有 P2–P4 被硬件卡住才启动 |
+
+#### 5.8.5 优先级判断
+
+1. **P1 存储** > P2 客户端 > P3 射频:配置存不住,客户端和功能都不可交付。
+2. **不做**全频段 SDR、BLE+STA 同时、GPS/RFID、NRF#1、攻击类功能进新 UI。
+3. Phase 1(HTTP 任务)只在 STA 模式启用;AP 模式保持单 loop,避免 BLE 共存问题。
+
+#### 5.8.6 开放决策
+
+- STA 模式关闭 BLE 是否可接受,还是做"BLE 仅未连接时广播"?
+- 配置存储用 LittleFS、专用 flash 扇区,还是修好 NVS?
+- Android 先 WebView 还是直接原生面板?
+- FSK 验证需要第二台 CC1101 接收端(当前只有 C3 的 YS 模块,不支持 FSK)。
+
 ## 7. 验收与证据模板
 
 每个上机任务至少留一个 `docs/evidence/YYYY-MM-DD-<topic>.md`,包含:
