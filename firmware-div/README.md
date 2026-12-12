@@ -1,17 +1,18 @@
 # firmware-div — ESP32-DIV V2.0 固件分支
 
-状态:**MVP-1 + Sub-GHz 315/433 闭环 + STA 局域网控制(BLE 在 STA 模式关闭)(0.8.0-div.13,2026-12-06)** · 上游源码 vendored ·
-HTTP/SSE 控制台 + 12 个服务工具 + TFT 通用/6 个专用面板 + 49 条描述符;
+状态:**BLE-only + TFT(0.8.0-div.14,2026-12-12 起)** · 上游 v1.7.2 源码 vendored ·
+BLE JSON 控制台 + 12 个服务工具 + TFT 通用/6 个专用面板 + 49 条描述符;
 R1 已 GO(无电芯、NRF 三路在位,`battery=unsupported`)、SD 1 MHz 挂载;
-**设备验收 0 failures(13 张快照)**;主机浏览器(串口隧道)验了桌面/移动布局与
-wifi.scan 真数据。空口回放/IR 发射仍未闭环,见
-[`../docs/evidence/2026-12-06-div-mvp1.md`](../docs/evidence/2026-12-06-div-mvp1.md)、
-[`../docs/evidence/2026-12-06-div-mvp1-b.md`](../docs/evidence/2026-12-06-div-mvp1-b.md)、
-[`../docs/evidence/2026-12-06-div-browser.md`](../docs/evidence/2026-12-06-div-browser.md)
+**AP/STA、HTTP/SSE、内置 Web 已于 div.14 删除(ADR-004)**;固件更新只走 USB。
+空口回放/IR 发射仍未闭环,手机端 BLE 控制仍未上机,见
+[`../docs/evidence/2026-12-12-div-ble-only.md`](../docs/evidence/2026-12-12-div-ble-only.md)、
+[`../docs/evidence/2026-12-13-div-delivery.md`](../docs/evidence/2026-12-13-div-delivery.md)、
+[`../docs/evidence/2026-12-06-div-mvp1.md`](../docs/evidence/2026-12-06-div-mvp1.md)
 
 > 这不是独立产品,是 RF-Lab 的 `hw/esp32div` 分支固件;C3 主线与 `firmware/` 不受影响。
-> 方案与边界见 [`../docs/05-ref-esp32div.md`](../docs/05-ref-esp32div.md),计划见
-> [`../docs/02-plan.md`](../docs/02-plan.md) §5.7。桥接/TFT 外壳代码待 R3 规格评审通过后再写。
+> 方案与边界见 [`../docs/05-ref-esp32div.md`](../docs/05-ref-esp32div.md),契约见
+> [`../docs/06-div-ui-contract.md`](../docs/06-div-ui-contract.md),计划见
+> [`../docs/02-plan.md`](../docs/02-plan.md) §5.9。
 
 ## 1. 上游来源(可复现)
 
@@ -157,16 +158,16 @@ python3 scripts/check_size.py
 
 ### 5.1 已知边界(不是回归)
 
-- `/api/profiles` 未实现(404);Web 对 `ref` 参数回落自由输入。
-- 37 个 LEGACY 工具没有命令桥:`/api/cmd` 返回 `UNSUPPORTED`;TFT 提供 `OPEN LEGACY`(端口 80
-  交还旧菜单,单向,重启回控制台)。
+- 码库 `profiles` 在 BLE 契约里没有实现;`ref` 参数回落自由输入。
+- 37 个 LEGACY 工具没有命令桥:BLE `cmd` 返回 `UNSUPPORTED`;TFT 提供 `OPEN LEGACY`(单向
+  交还旧菜单,重启回控制台)。
 - `subghz.replay` 捕获在无外部信号时也会被噪声填满 4096 边(CC1101 OOK 灵敏度高);
   "捕获到的是信号还是噪声"由 UI 的 pulses/RSSI 呈现,不自动判定。
 - 空口闭环(24 bit EV1527)已通过:C3 `SEND` → DIV 解码/存码 → 再生回放 → C3 `RX`;
   但 C3 的 YS-RF34DL 模块一次解码后失聪,连续批量测试需反复断电;C3 侧第 4 字节
   (元数据/振荡器)未完全解释。IR 发射未接真实家电验证。
-- 浏览器验收走串口隧道,**手机在 `DIV-R1` AP 下直连仍未验**;SSE 事件修复(8 KB 缓冲)后
-  done/err 可达,但真实 Wi-Fi 下的时延未测。
+- 浏览器验收(串口隧道/AP 直连)与 SSE 全是 **div.13 历史**;div.14 已无 HTTP,**手机连
+  `RF-Lab-DIV` 的 BLE 控制仍未上机**(Android/Watch 代码与构建完成)。
 - BLE 通道用 C3 central 验过 hello/auth/tools/cmd/event/state/5 次错 PIN,以及 **MTU 23 与 247**
   的分片;**手机/nRF Connect 与中间 MTU(64/128/185)未验**,与 legacy BLE spam/sniffer
   同时运行未验。

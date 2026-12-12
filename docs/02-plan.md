@@ -556,7 +556,7 @@ WiFi AP/STA、HTTP/SSE、内置 Web 控制台。决策与后果见
 | **B2 主机回归** | 删 HTTP/LAN 用例;`state.net.mode=off`、`transport=ble` 断言 | B1 | `div_host_test.sh` 全绿 + ASan | **完成** |
 | **B3 Android DIV target** | 扫描/连接 `RF-Lab-DIV`;DIV 控制台(本版为独立 BLE 页面,后续可换同源页面 shim) | B1/B2 | 手机:连接→PIN→tools→cmd→state/event 30 min | **代码/构建完成,真机待验** |
 | **B4 Watch MVP** | 独立 `DivWatchActivity`:连接、状态、CAPTURE/REPLAY/STOP、BAND | B1 | OPPO Watch 2 真机 | **代码/构建完成,真机待验** |
-| **B5 交付** | div.14 构建/tag/CI;BLE 证据;删 LAN 文档/官网描述 | B3/B4 | 0 failures;证据含原始输出 | 待做(B1/B2 证据已出) |
+| **B5 交付** | div.14 构建/tag/CI;BLE 证据;删 LAN 文档/官网描述 | B3/B4 | 0 failures;证据含原始输出 | **完成(2026-12-13)**:tag `v0.8.0-div.14`;Build 52.7% RAM/56.6% Flash、主机门禁全绿、BLE-only 符号 0;证据 [`evidence/2026-12-13-div-delivery.md`](evidence/2026-12-13-div-delivery.md)。B3/B4 真机仍待验 |
 
 #### 5.9.3 BLE 契约要点
 
