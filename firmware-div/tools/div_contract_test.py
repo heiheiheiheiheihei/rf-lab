@@ -15,7 +15,7 @@ HERE = Path(__file__).resolve().parent
 REG = HERE / "tools.json"
 CATS = {"wifi": 11, "ble": 9, "nrf": 6, "subghz": 5, "ir": 3, "rfid": 8, "gps": 2, "sys": 5}
 CAPS = {"display", "touch", "pcf", "i2c", "sd", "ir", "led", "cc1101", "nrf24",
-        "wifi", "ble", "http", "sse", "serial", "gps", "rfid", "battery"}
+        "wifi", "ble", "serial", "gps", "rfid", "battery"}
 DANGER = {0: 21, 1: 12, 2: 16}
 ID_RE = re.compile(r"^[a-z][a-z0-9]{0,15}(\.[a-z][a-z0-9_]{0,31})+$")
 KEY_RE = re.compile(r"^[a-z][a-z0-9_]*$")
