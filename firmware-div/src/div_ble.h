@@ -1,8 +1,9 @@
 // DIV BLE control channel (R6): the same JSON envelopes as HTTP, delivered as
 // newline-terminated lines over a Nordic-UART style GATT service.
 //
-//   service 6e400001-...  RX 6e400002 (write, client -> device)
-//                         TX 6e400003 (notify, device -> client)
+//   service 5a3d0001-...  RX 5a3d0002 (write, client -> device)
+//                         TX 5a3d0003 (notify, device -> client)
+//   name RF-Lab-DIV (same GATT shape as the C3 client)
 //
 // Auth is app-level only: `{"t":"auth","pin":"1234"}` (a bare "1234" is also
 // accepted for compatibility with the R1 probe). Five wrong PINs disconnect.
@@ -15,4 +16,5 @@ void begin();          // after ensureBleStackReady(); starts advertising
 void tick();           // pump state/event notifications
 bool connected();
 uint16_t mtu();
+bool advertising();
 }  // namespace divble

@@ -1,5 +1,5 @@
-// DIV BLE control channel (R6). GATT Nordic-UART style transport for the same
-// JSON envelopes as HTTP; see div_ble.h and docs/06-div-ui-contract.md §3.11.
+// DIV BLE control channel (R6). RF-Lab GATT transport for the DIV JSON envelopes;
+// see div_ble.h and docs/06-div-ui-contract.md §3.11.
 //
 // Threading: PWM/NimBLE callbacks only copy a completed line into one pending
 // slot; parsing, dispatch and notifications run from divrt::tick() on the main
@@ -405,5 +405,9 @@ void tick() {
 
 bool connected() { return s_conn; }
 uint16_t mtu() { return s_mtu; }
+bool advertising() {
+  NimBLEAdvertising* adv = NimBLEDevice::getAdvertising();
+  return adv && adv->isAdvertising();
+}
 
 }  // namespace divble

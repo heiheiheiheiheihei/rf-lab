@@ -11,7 +11,8 @@ python3 firmware-div/scripts/check_size.py
 - RAM **172,816 / 327,680 = 52.7%**(div.13 为 60.9%)
 - ELF 中已无 `divhttp`/`DivHttp` 符号;`strings` 无 `DIV-R1`、无 `/api/hello|state|tools` 页面路径
   (WiFiServer 符号仍来自上游 legacy WiFi 攻击/扫描代码,不是 DIV 控制台)
-- 固件 sha256 `bbcd7da387420e6c98e51f76fdc2b7b1eeba180ea7b0c90ce49e6a25412e4b3a`
+- 固件 sha256 `214bcf3926e904edcb0055325fbbccc2f53876686e64edbdee714237b90cc9e1`
+  (app 1,892,416 B;含 `BLE INFO` 的 `adv` 字段)
 
 ## Host
 
@@ -35,6 +36,9 @@ python3 firmware-div/scripts/check_size.py
 [ble] init begin, free heap=184396
 [ble] init done, free heap=135752
 [boot] BLE up (BLE-only console), background scanners deferred
+[ble] console service up, name=RF-Lab-DIV heap=129752
+[div] BLE-only console name=RF-Lab-DIV caps=0x27ff
+[boot] ready
 ```
 
 - `UI INFO` / `BLE INFO`(两次):
@@ -93,5 +97,4 @@ BLE conn=0 mtu=23 heap=129752
 
 ## 结论
 
-固件侧 **B1/B2 完成**:控制通道已收敛为 BLE-only,构建/主机测试通过,设备启动与 BLE 栈
-初始化已验证;端到端 BLE 与客户端迁移未完成。div.14 暂不打 tag,等 Android/Watch 真机验证。
+固件侧 **B1/B2 完成**:控制通道已收敛为 BLE-only,构建/主机测试通过,设备启动、BLE 栈初始化与广播(adv=1)已验证;端到端 BLE 与客户端迁移未完成。div.14 暂不打 tag,等 Android/Watch 真机验证。

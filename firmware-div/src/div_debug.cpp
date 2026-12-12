@@ -56,8 +56,8 @@ void info() {
   char buf[160];
   shellInfo(buf, sizeof buf);
   Serial.printf("UI %s\n", buf);
-  Serial.printf("BLE conn=%d mtu=%u heap=%u\n", divble::connected() ? 1 : 0,
-                static_cast<unsigned>(divble::mtu()),
+  Serial.printf("BLE conn=%d mtu=%u adv=%d heap=%u\n", divble::connected() ? 1 : 0,
+                static_cast<unsigned>(divble::mtu()), divble::advertising() ? 1 : 0,
                 static_cast<unsigned>(ESP.getFreeHeap()));
 }
 
@@ -74,8 +74,8 @@ void handle(char* cmd) {
   } else if (strcmp(cmd, "UI SNAP") == 0) {
     snap();
   } else if (strcmp(cmd, "BLE INFO") == 0) {
-    Serial.printf("BLE conn=%d mtu=%u heap=%u\n", divble::connected() ? 1 : 0,
-                  static_cast<unsigned>(divble::mtu()),
+    Serial.printf("BLE conn=%d mtu=%u adv=%d heap=%u\n", divble::connected() ? 1 : 0,
+                  static_cast<unsigned>(divble::mtu()), divble::advertising() ? 1 : 0,
                   static_cast<unsigned>(ESP.getFreeHeap()));
   } else if (strncmp(cmd, "UI KEY ", 7) == 0) {
     const char* k = cmd + 7;
