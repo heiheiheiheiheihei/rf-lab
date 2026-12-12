@@ -395,7 +395,7 @@ M1a 已落地;M2/M3 的驱动代码等背板与 0.7.2 gate。外部参考只做*
   证据 [`evidence/2026-12-06-div-browser.md`](evidence/2026-12-06-div-browser.md)、
   [`evidence/2026-12-06-div-mvp1-b.md`](evidence/2026-12-06-div-mvp1-b.md)。
   **0.8.0-div.5(2026-12-06,commit `5b83ec6`)**:R6 BLE 控制通道上机——同一
-  hello/state/event/ack 信封走 GATT(`6e400001/2/3`),PIN 鉴权 + 5 次错断开,`get tools`
+  hello/state/event/ack 信封走 GATT(div.13 时 `6e400001/2/3`;div.14 起 `5a3d0001/2/3`),PIN 鉴权 + 5 次错断开,`get tools`
   分页逐条描述符;C3 作 central 实测 MTU 247、hello、未鉴权 code=12、wifi.scan ack+done、
   1 Hz state、错 PIN 断开。顺带修 **BLE 广播拖慢 WiFi scan**(广播期间 7080 ms → 暂停后
   3382 ms)与 **/api/events 大块 malloc OOM**(改逐条流式)。证据

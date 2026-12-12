@@ -9,6 +9,19 @@ Releases,不连设备)。Web 版才走 Wi-Fi。
 
 > 装上新版后,APP 自己也会查更新(见「APP 自更新」),不需要每次手动回来下载。
 
+## DIV 模式(BLE-only)
+
+DIV 固件(0.8.0-div.14 起)不再提供 AP/STA/HTTP/Web,只通过 BLE 控制。APP 启动时会选择:
+
+| 目标 | 页面 | 协议 |
+|---|---|---|
+| C3 射频实验台 | `assets/index.html` | C3 行协议 |
+| DIV 掌机 | `assets/div-console.html` | DIV JSON 信封(`hello/state/event/cmd/ack/tool`),BLE |
+
+DIV 页面提供:扫描/连接 `RF-Lab-DIV`、PIN、工具分页、参数表单、ARM/confirm、STOP、
+state/event 日志。它不访问网络,也不使用设备 HTTP;所有请求经 `RFBridge` 走 BLE。
+工具全量面板仍在 Web/C3 路径;DIV 手机端先交付可用控制台,后续可替换为同源 Web 页面 shim。
+
 ## 构建
 
 工具链(本机已验证的版本):

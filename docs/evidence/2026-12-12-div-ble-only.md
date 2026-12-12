@@ -62,7 +62,10 @@ BLE conn=0 mtu=23 heap=129752
 
 - 新增 `DivWatchActivity`(独立入口 "DIV BLE"):扫描/连接/PIN/状态/Sub-GHz
   CAPTURE/REPLAY/STOP/BAND 切换。
-- `watch` debug APK 构建通过(74,675 B 原 APK;新增 activity)。
+- `watch` debug APK 构建通过;新增 `DivWatchActivity` 入口 "DIV BLE"。
+- 手表模拟器(API 27,402×476,`rflab-watch`)安装并启动 UI;截图
+  `docs/evidence/2026-12-12-div-ble-watch.png`。
+  **模拟器无 BLE 硬件**,界面显示 `NO BLE HARDWARE`,只验证布局与入口。
 
 ### 本地 UI 冒烟(无手机)
 
@@ -70,6 +73,13 @@ BLE conn=0 mtu=23 heap=129752
 
 - 工具列表渲染出 `subghz.replay`、`wifi.scan`,状态 `ONLINE`、fw `0.8.0-div.14`;
 - 截图:`docs/evidence/2026-12-12-div-ble-console.png`。
+
+### 真机缺口
+
+- 手机/手表都没有在线设备;B1 的 BLE 初始化只到 `[ble] console service up`(串口),
+  没有 central 完成 GATT 连接、鉴权、tools 分页和命令回环。
+- 因此 `hello/state/tools/cmd/event` 的 BLE 端到端仍是 **U**;不能把本次构建写成
+  “BLE 已工作”。
 
 ## Unverified
 

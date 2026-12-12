@@ -6,6 +6,21 @@
 **公开下载:** <https://github.com/heiheiheiheiheihei/rf-lab/releases/download/watch-v0.1.0/rf-lab-watch.apk>
 · `rf-lab-watch.apk` / `rf-lab-watch-0.1.0.apk` / `SHA256SUMS.txt` · 版本 0.1.0 · 独立 release key。
 
+## 0. DIV 模式(BLE-only,2026-12-12)
+
+DIV 固件不再有 AP/STA/HTTP/Web,手表通过 BLE 直连。APK 增加第二个入口 **DIV BLE**
+(`DivWatchActivity`):
+
+| 功能 | 说明 |
+|---|---|
+| 扫描/连接 | 过滤 `RF-Lab-DIV`(与手机同一 GATT Service) |
+| PIN | 默认 `1234`;`auth` JSON 行 |
+| 状态 | `state.tool.id/state` + 固件版本 |
+| 控制 | Sub-GHz `CAPTURE` / `REPLAY`(ARM+confirm 由设备校验)/ `STOP`;433.92/315 切换 |
+
+DIV 模式与 C3 码库模式互不影响;C3 入口保持原样。手表端不做 49 工具全量面板,
+完整参数面板在手机/Web。
+
 ## 1. 结论与范围
 
 | 项 | 决定 |

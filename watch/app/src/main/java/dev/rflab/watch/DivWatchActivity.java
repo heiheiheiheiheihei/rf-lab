@@ -116,7 +116,7 @@ public final class DivWatchActivity extends Activity implements BleClient.Listen
         scan.setText("SCAN");
         scan.setOnClickListener(v -> startScan());
         connect = new Button(this);
-        connect.setText("CONNECT");
+        connect.setText("LINK");
         connect.setOnClickListener(v -> connectFirst());
         row1.addView(scan);
         row1.addView(connect);
@@ -125,7 +125,7 @@ public final class DivWatchActivity extends Activity implements BleClient.Listen
         LinearLayout row2 = new LinearLayout(this);
         row2.setOrientation(LinearLayout.HORIZONTAL);
         capture = new Button(this);
-        capture.setText("CAPTURE 433.92");
+        capture.setText("CAP 433.92");
         capture.setOnClickListener(v -> capture());
         replay = new Button(this);
         replay.setText("REPLAY");
@@ -140,24 +140,30 @@ public final class DivWatchActivity extends Activity implements BleClient.Listen
         root.addView(stop);
 
         Button band = new Button(this);
-        band.setText("BAND 433/315");
+        band.setText("BAND");
         band.setOnClickListener(v -> {
             freqMhz = freqMhz == 433.92 ? 315 : 433.92;
-            capture.setText("CAPTURE " + freqMhz);
+            capture.setText("CAP " + freqMhz);
         });
         root.addView(band);
+        for (Button b : new Button[]{auth, scan, connect, capture, replay, stop, band}) {
+            b.setTextSize(11);
+            b.setPadding(6, 4, 6, 4);
+            b.setMinHeight(0);
+            b.setMinimumHeight(0);
+        }
 
         log = new TextView(this);
         log.setTextColor(Color.rgb(180, 174, 150));
         log.setTextSize(10);
         log.setText("DIV BLE // waiting");
-        ScrollView scroll = new ScrollView(this);
-        scroll.addView(log, new ScrollView.LayoutParams(
-                ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.WRAP_CONTENT));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1);
-        root.addView(scroll, lp);
-        setContentView(root);
+        root.addView(log, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 120));
+
+        // The watch viewport is 402x476; keep every control reachable by scrolling.
+        ScrollView page = new ScrollView(this);
+        page.addView(root);
+        setContentView(page);
     }
 
     private boolean hasPerms() {

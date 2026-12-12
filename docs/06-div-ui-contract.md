@@ -314,7 +314,7 @@
 
 ### 3.2 `hello`
 
-HTTP:`GET /api/hello` · SSE:首帧 · BLE:连接后首行。
+BLE:订阅 TX 后首行(v2.0 唯一传输;div.13 的 HTTP/SSE 已删除)。
 
 ```json
 {
@@ -361,7 +361,7 @@ HTTP:`GET /api/hello` · SSE:首帧 · BLE:连接后首行。
 
 ### 3.3 `state`
 
-HTTP:`GET /api/state` · SSE:`data:{"t":"state",...}` · BLE:一行。
+BLE:一行通知(默认 1 Hz)。
 
 ```json
 {
@@ -372,8 +372,8 @@ HTTP:`GET /api/state` · SSE:`data:{"t":"state",...}` · BLE:一行。
     "uptime_ms": 123456,
     "target": "div",
     "board": "esp32-div-v2",
-    "net": {"mode":"ap","ap_on":1,"has_creds":0,"ap_ssid":"DIV-R1","ap_ip":"192.168.4.1","sta_connected":0,"sta_ip":"","rssi":0},
-    "ble": {"on":1,"conn":0,"name":"DIV-R1","pin_set":1},
+    "net": {"mode":"off","ap_on":0,"has_creds":0,"ap_ssid":"","ap_ip":"","sta_connected":0,"sta_ip":"","rssi":0},
+    "ble": {"on":1,"conn":0,"name":"RF-Lab-DIV","pin_set":1},
     "sys": {"heap_free_b":290144,"heap_min_b":284264,"heap_max_block_b":253940,"psram_b":0,"sd_mounted":1,"sd_mount_hz":1000000,"boot_ms":912},
     "rf":  {"groups":[],"busy":0,"owner":""},
     "tool":{"id":"","state":"idle","armed":0,"progress":0,"elapsed_ms":0},
@@ -511,13 +511,13 @@ Watch 800 ms 长按;TFT 长按/确认页)。设备只校验字段是否存在且
 | `get` | — | `{"t":"get","v":1,"cseq":9,"what":"tools","page":0,"page_size":8}` | 分页取完整描述符/资料 |
 | `tools` | `GET /api/tools` → `{"t":"tools","seq":N,"items":[...]}` | `{"t":"tools","seq":N,"cseq":9,"page":0,"pages":7,"items":[...]}` | `items` 元素 = §4 完整描述符 |
 | `profiles` | `GET /api/profiles?kind=subghz\|ir` → `{"t":"profiles",...}` | `get.what="profiles"` | **未实现(MVP-1)**:404,客户端对 `ref` 参数回落自由输入;R6 补 |
-| `rows` | `GET /api/rows?tool=<id>` → `{"t":"rows","tool":...,"rows":[...]}` | — | **v1.2 附加**:AP/BLE/SD 表格行快照(事件 `data` 只有 192 B,放不下 32 行);TFT/Web 用同一服务端 getter |
+| `rows` | —(div.13 历史) | 未实现 | AP/BLE/SD 表格行快照;v2.0 客户端先用事件摘要,TFT 仍用同一 getter |
 
-**实现(v1.1)**:`GET /api/tools` 用 chunked 逐条输出,并接受**附加**查询
+**历史(v1.1,div.13)**：`GET /api/tools` 用 chunked 逐条输出,并接受**附加**查询
 `?page=<n>&n=<1-16>`;缺省仍是一次返回 49 条。`GET /api/hello` 也用 chunked 分片输出
 (49 条摘要逐条写),设备空闲堆 ~40 KB,一次性 16 KB 缓冲会失败。
 
-**实现(v1.2)**:`GET /api/hello?lite=1` 只返回 caps/limits(约 2.8 KB,不含 49 条摘要),
+**历史(v1.2,div.13)**：`GET /api/hello?lite=1` 只返回 caps/limits(约 2.8 KB,不含 49 条摘要),
 供小堆/慢速客户端先进入 DIV 模式,再用 `/api/tools` 取全量;缺省仍返回完整 hello。
 `/api/sse` 接受 `?since=<seq>`(与 `Last-Event-ID` 同义),重连时回放间隙事件。
 
@@ -872,13 +872,13 @@ JSON Schema 表达不了的规则(`d ∈ v`、`min<max`、`k` 唯一、`id` 前�
 
 | # | 判据 | 判定方式 |
 |---|---|---|
-| A1 | `GET /api/hello` 的 `tools` 长度 **= 49** | `curl + jq '.tools\|length'` |
+| A1 | `hello.tools_meta.n` **= 49**;BLE `get tools` 分页重组后 49 条 | 设备 BLE + 主机 |
 | A2 | 每条都有非空 `caps`(1–4)与 `actions`(1–6) | jq 断言 |
 | A3 | 每条都过 §4.9 schema + V1–V12 | 主机测试 |
 | A4 | 缺硬件工具 `gate="cap_missing"`,**仍在 49 条内** | 与 `caps.list` 比对 |
 | A5 | 没有专用面板的工具,参数/动作/状态 100% 落在 5 类参数 + log/table | 通用渲染器主机测试遍历 49 条 |
 | A6 | 所有 `danger=1` 动作都 `arm=1 ∧ confirm=1` | V6 |
-| A7 | BLE `get` 分页重组后与 HTTP `items` 的 `hash` 一致 | 设备 + 主机 |
+| A7 | BLE `get` 分页重组后 49 条唯一 id;`hash` 与 `hello.tools_meta.hash` 一致 | 设备 + 主机 |
 | A8 | `subghz.replay` 作为金标准描述符逐字段通过 | 主机测试固定样例 |
 | A9 | 单条 ≤900 B、合计 ≤24 KB | 体积门 |
 | A10 | 49 条在控制台工具列表可达(搜索/分类/收藏) | 设备截图 |
