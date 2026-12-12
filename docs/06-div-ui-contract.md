@@ -52,8 +52,8 @@
 | 资产 | 所有者 | DIV 分支能做什么 |
 |---|---|---|
 | `web/index.html`、`app.css`、`app.js`、`web/dist/` | **`master`** | 只消费;需要改 UI 先合 `master` 再 merge 进分支;**禁止**在分支复制一份页面 |
-| `android/`、`watch/` | **`master`** | 加 `div` flavor(`build_web.py --target div` 产出),不改主壳交互语义 |
-| `tools/build_web.py` | **`master`** | 增加 `--target div` 输出路径;**不新增第二套构建脚本** |
+| `android/`、`watch/` | **`master`** | v2.0 增加 DIV 入口;手机用独立 `div-console.html`,不改 C3 主壳交互语义 |
+| `tools/build_web.py` | **`master`** | v2.0 已移除 `--target div`(设备不再内嵌页面);不新增第二套页面源 |
 | `firmware-div/tools/gen_ui_tokens.py` | 本分支 | DIV 专用 token 导出;合 master 时再上移 |
 | `firmware-div/`、`partitions-div.csv`、`div-build` CI | `hw/esp32div` | 全部本分支专属 |
 | `docs/05`、`docs/06`(本文)、`docs/evidence/2026-12-05-*` | 本文档 + 分支 | 只在本分支演进;契约变更须先改本文再改代码 |
@@ -982,7 +982,7 @@ JSON Schema 表达不了的规则(`d ∈ v`、`min<max`、`k` 唯一、`id` 前�
 | `fw` | `^[0-9]+\.[0-9]+\.[0-9]+-div\.[1-9][0-9]*$` | 如 `0.8.0-div.1`;**tag = `v` + fw** |
 | tag | `v<ver>-div.<n>` | `master` 的 `v0.8.0` 不会被 DIV 占用;DIV 分支**禁止**打裸 `v0.8.0` |
 | `build` | `<7位短哈希>[+]` | `+` = dirty 工作区 |
-| `ui` | 8 位十六进制 | `web/` 输入 hash;与 `build_web.py --target div` 输出绑定 |
+| `ui` | 字符串 | v2.0 为 `tft1`(设备页面已移除);div.13 曾为 `web/` 页面 hash |
 | `proto` | 小整数 | 信封语义版本;R3 = `1`(与 C3 相同),破坏性变更才 +1 |
 | `tools_meta.ver` | 小整数 | 描述符 schema 版本;新增参数类型/字段语义 → +1 |
 | `caps.ver` | 小整数 | caps 结构版本 |
