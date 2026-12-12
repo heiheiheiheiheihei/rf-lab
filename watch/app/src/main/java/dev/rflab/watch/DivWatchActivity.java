@@ -164,6 +164,8 @@ public final class DivWatchActivity extends Activity implements BleClient.Listen
         ScrollView page = new ScrollView(this);
         page.addView(root);
         setContentView(page);
+        pin.clearFocus();
+        setConnected(false);
     }
 
     private boolean hasPerms() {

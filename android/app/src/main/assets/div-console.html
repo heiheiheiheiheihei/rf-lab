@@ -274,6 +274,7 @@ function selectTool(id){
     input.dataset.k = p.k; input.dataset.t = p.t;
     wrap.append(input); form.append(wrap);
   });
+  $('arm').checked = false;
   const box = $('actions'); box.textContent='';
   (t.actions||[]).forEach(a => {
     const b = document.createElement('button');
