@@ -12,6 +12,13 @@
 >
 > **版本:** v4(2026-12-05)。定位 **RF-Lab 的 ESP32-DIV 硬件分支**;C3 主线与 RF-Lab 原方案
 > 全部保留;49 个工具全量;**取消远程镜像**,改「工具描述符 + 原生面板」;Web/Android/Watch 三端。
+>
+> **⚠️ 2026-12-12 传输决定([ADR-004](adr/ADR-004-div-ble-only.md)):** DIV 取消
+> **AP/STA、HTTP/SSE 与设备内置 Web**,外部控制只剩 **BLE**(广播名 `RF-Lab-DIV`)+ TFT 本地界面,
+> 固件更新只走 USB。本文 §5.2(Web/APP 面板)、§5.4(三端)、§6、§7 里程碑与 §11 待拍板里凡是
+> 「HTTP/SSE、`/api/*`、AP+STA、工具页」的写法均为 **div.13 历史**,现行契约只看
+> [`06-div-ui-contract.md`](06-div-ui-contract.md) v2.0 与
+> [`02-plan.md`](02-plan.md) §5.9。
 
 ## 0. 结论(先看)
 

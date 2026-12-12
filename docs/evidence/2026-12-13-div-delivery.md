@@ -71,6 +71,11 @@ python3 tools/build_web.py --check
 | 分支 | `hw/esp32div` |
 | CI | `.github/workflows/div.yml`(`DIV build`,ubuntu-latest,30 min) |
 | 触发 | push 改到 `firmware-div/**` 即跑(本次 README/证据改动也在该路径下) |
+| 运行 | run **49042722644** @ `189e4df` → **success**:Host tests (DIV scripts)、Contract + token gates、Core host tests、Check partition table、Build env:div、App size budget ≤70% 全绿 |
+| 唯一注解 | `actions/cache@v4` / `actions/setup-python@v5` 跑在 Node 24 上的弃用提示(非失败) |
+
+CI 只证明「锁定工具链上可编译 + 分区表/预算正确」,**不烧写、不代表上机验证**。
+tag 指向其后的文档提交(只改 `docs/`,与 `189e4df` 的 `firmware-div/` 树相同)。
 
 ## Unverified
 
