@@ -82,7 +82,7 @@ BLE conn=0 mtu=23 heap=129752
 
 ### 真机缺口
 
-- CI:DIV build `48979840243`(head `65aa67f`)成功。
+- CI:DIV build `48979840243`(head `65aa67f`)与 `48981003551`(head `015cf8c`)成功。
 - 手机/手表都没有在线设备;B1 的 BLE 初始化只到 `[ble] console service up`(串口),
   没有 central 完成 GATT 连接、鉴权、tools 分页和命令回环。
 - 因此 `hello/state/tools/cmd/event` 的 BLE 端到端仍是 **U**;不能把本次构建写成
