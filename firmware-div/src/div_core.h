@@ -153,7 +153,7 @@ size_t helloHeadJson(Json& j, const HelloInfo& h);
 size_t helloToolJson(Json& j, const ToolDef& t, const HelloInfo& h, bool comma);
 size_t helloTailJson(Json& j, const HelloInfo& h);
 size_t toolsJson(Json& j, uint32_t caps, uint8_t withGate);
-// One full descriptor (streaming /api/tools item by item).
+// One full descriptor (BLE `get tools` pages stream item by item).
 size_t toolJsonAt(Json& j, int idx, uint32_t caps, uint8_t withGate);
 size_t capsJson(Json& j, uint32_t caps, const HelloInfo& h, const State& s);
 
@@ -174,7 +174,7 @@ void eventPush(const Event& e);              // assigns seq, stores ring
 size_t eventJson(Json& j, const Event& e);
 size_t eventsJson(Json& j, uint32_t since, uint8_t* too_old);  // replay ring
 // Chronological iteration over the ring (oldest first) without a big buffer;
-// /api/events and the BLE transport stream events one by one.
+// The BLE transport streams events one by one.
 int eventsCount();
 const Event* eventsAt(int index);
 uint32_t eventsCursor();
