@@ -468,6 +468,10 @@ M1a 已落地;M2/M3 的驱动代码等背板与 0.7.2 gate。外部参考只做*
 
 ### 5.8 DIV 路线图(2026-12-11,基于 div.13 实测)
 
+> **2026-12-12 修订**:产品决定取消 AP/STA/HTTP/内置 Web,控制通道改为
+> **BLE-only + TFT**。本节 P2 的 LAN/Web 内容由 §5.9 取代,射频阶段 P3/P4 仍有效。
+> 决策记录见 [`adr/ADR-004-div-ble-only.md`](adr/ADR-004-div-ble-only.md)。
+
 **定位**:DIV 是 **RF-Lab 的可携带射频前端**,不是第二个 C3 产品。RF-Lab 的 Android/Watch/
 uConsole/Web 是控制端,DIV 负责"到现场、开射频、抓/发/扫"。路线图只做这个定位内的事。
 
@@ -525,6 +529,62 @@ uConsole/Web 是控制端,DIV 负责"到现场、开射频、抓/发/扫"。路�
 - 配置存储用 LittleFS、专用 flash 扇区,还是修好 NVS?
 - Android 先 WebView 还是直接原生面板?
 - FSK 验证需要第二台 CC1101 接收端(当前只有 C3 的 YS 模块,不支持 FSK)。
+
+### 5.9 BLE-only 迁移(2026-12-12,取消 AP/STA/HTTP/Web)
+
+**目标**:DIV 只保留 **TFT + BLE**;Android 与 Watch 是唯一外部控制端。设备不再提供
+WiFi AP/STA、HTTP/SSE、内置 Web 控制台。决策与后果见
+[`ADR-004`](adr/ADR-004-div-ble-only.md)。
+
+#### 5.9.1 现状与差距
+
+| 项 | div.13 | 目标 |
+|---|---|---|
+| 控制通道 | HTTP/SSE + BLE + TFT | **BLE + TFT** |
+| WiFi | AP/STA、凭证、`/divnet.txt` | 删除 |
+| Web | 设备 serve `web/` | 删除(页面可转 APK 资产) |
+| BLE | NUS UUID、`DIV-R1`、JSON | RF-Lab UUID、`RF-Lab-DIV`、JSON |
+| 客户端 | Android/Watch 只认 C3 契约 | 增加 DIV target/JSON presenter |
+| 更新 | HTTP/OTA 规划 | **USB 烧录唯一路径** |
+
+#### 5.9.2 实施顺序
+
+| 阶段 | 工作 | 依赖 | 验收 |
+|---|---|---|---|
+| **B0 契约冻结** | ADR-004;契约 v2 删除 HTTP/AP/STA;定义 BLE 分帧/MTU/PIN/错误码 | 无 | 文档 review;host test 计划 |
+| **B1 固件瘦身** | 删 `div_http/div_net/div_web_asset/wificonfig`;BLE 改 UUID/名字/`target`;去掉 STA 判断;`wifi.scan` 保留但标记风险 | B0 | 构建通过;无 HTTP/Web 符号;RAM/Flash 下降 |
+| **B2 主机回归** | 删 HTTP/LAN 用例;加 BLE 分帧/分块/鉴权/工具分页/stop 幂等 | B1 | `div_host_test.sh` 全绿 + ASan |
+| **B3 Android DIV target** | 扫描/连接 `RF-Lab-DIV`;按 `hello.target` 路由;DIV 面板(优先复用同源页面 + BLE shim) | B1/B2 | 手机:连接→PIN→tools→cmd→state/event 30 min |
+| **B4 Watch MVP** | 连接、状态、工具小页、开始/停止、最近事件 | B1 | OPPO Watch 2 真机 |
+| **B5 交付** | div.14 构建/tag/CI;BLE 证据;删 LAN 文档/官网描述 | B3/B4 | 0 failures;证据含原始输出 |
+
+#### 5.9.3 BLE 契约要点
+
+- 设备名 `RF-Lab-DIV`;Service/RX/TX 用 RF-Lab 的 `5a3d0001/2/3-...`。
+- JSON 行协议保持不变:`hello/state/event/ack/err/tool`;`hello.target="div"`。
+- 输入 ≤512 B;输出 `MTU-3` 分块、末块带 `\n`;手机要求 MTU≥247,手表 23 B 兼容。
+- state 1 Hz;事件环形缓冲;`cseq` 回显;`stop` 幂等;`danger` 仍需 `arm/confirm`。
+- PIN 默认 `1234`,5 次错误断开;应用层,不是加密。
+- 不做 BLE OTA;固件更新走 USB `div_flash.py`。
+
+#### 5.9.4 风险与对策
+
+| 风险 | 对策 |
+|---|---|
+| BLE 吞吐不够(12 KB hello/18 KB tools) | hello 保持紧凑;tools 强制分页 ≤12;state 不塞大数组;手机 MTU≥247 |
+| 手表 MTU 23 导致状态延迟 | 手表只订阅精简 state/事件;必要时降频到 2 s |
+| Android 前端改造成本 | 优先把同源控制台页面做成 APK 资产 + BLE fetch shim;原生面板后置 |
+| `wifi.scan` 与 BLE 连接争射频 | 连接期间实测;失败则 BLE 连接时拒绝 scan 或默认禁用 |
+| 失去 LAN 排障 | 保留 USB 串口救援;TFT 显示错误码;文档写清现场流程 |
+| 无 BLE OTA | USB 更新;发布说明明确 |
+
+#### 5.9.5 开放决策
+
+1. Android DIV 面板:内嵌同源 Web 页面(BLE shim)还是原生 Compose/Java 重写?
+2. Watch MVP 是否只做“状态 + 开始/停止 + 最近事件”,还是加工具列表?
+3. `wifi.scan` 保留还是随 WiFi 栈一起删掉(可再省 RAM/Flash)?
+4. BLE PIN 固定 `1234`,还是 App 首次连接时设置并存储(受 NVS 可靠性限制)?
+5. 是否需要 BLE 绑定/配对作为后续安全项(当前只做应用层 PIN)?
 
 ## 7. 验收与证据模板
 

@@ -18,6 +18,7 @@ UI 以 [`../01-ui.md`](../01-ui.md) 为准,计划以 [`../02-plan.md`](../02-pla
 | [ADR-001](ADR-001-radio-hal.md) | 射频抽象接口与 CC1101 接入边界 | 接受 | 0.8.0 | 含能力位、HAL 草案、干净室规则(D1) |
 | ADR-002 | 舱位/供电/SPI 引脚 | 待写 | 0.8.0 | 依赖背板 rev A;由硬件线单独定 |
 | [ADR-003](ADR-003-codebook-raw.md) | 码库模型与 RAW 脉冲存储 | 接受 | 0.8.0 | 0.8.0 码库零改动;raw 只存 RAM(D2/D4) |
+| [ADR-004](ADR-004-div-ble-only.md) | DIV 控制通道:Ble-only | 接受 | 0.8.0-div.14 | 取消 AP/STA/HTTP/Web;Android/Watch 走 BLE |
 
 D1–D4(许可/RAW 持久化/HA 实体/`.sub` 归属)已写进 ADR-001、ADR-003 与
 [`../02-plan.md`](../02-plan.md) §5.3–5.4;本索引不重复结论,只维护状态。
