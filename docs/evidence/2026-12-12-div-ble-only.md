@@ -49,12 +49,34 @@ BLE conn=0 mtu=23 heap=129752
 - **SD 仍失败**:启动期间持续 `Card Failed cmd 0x00/0x01`、`f_mount failed (3)`;
   与本次改动无关,div.13 同样存在。
 
+## Clients(B3/B4 代码完成,未上机)
+
+### Android
+
+- 新增 `android/app/src/main/assets/div-console.html`:DIV BLE 控制台(扫描/连接/PIN/
+  tools 分页/参数表单/ARM+confirm/state/event/ack)。
+- `MainActivity` 启动时选择 **C3 实验台** 或 **DIV 掌机**;两者共用现有 BLE 桥。
+- `./gradlew assembleDebug` 通过;APK 含 `assets/div-console.html`,大小 1,416,595 B。
+
+### Watch
+
+- 新增 `DivWatchActivity`(独立入口 "DIV BLE"):扫描/连接/PIN/状态/Sub-GHz
+  CAPTURE/REPLAY/STOP/BAND 切换。
+- `watch` debug APK 构建通过(74,675 B 原 APK;新增 activity)。
+
+### 本地 UI 冒烟(无手机)
+
+用 headless Chromium 注入 mock `RFBridge` 模拟 scan/connect/hello/auth/tools:
+
+- 工具列表渲染出 `subghz.replay`、`wifi.scan`,状态 `ONLINE`、fw `0.8.0-div.14`;
+- 截图:`docs/evidence/2026-12-12-div-ble-console.png`。
+
 ## Unverified
 
 - **BLE 未做端到端**:本机无蓝牙适配器(`lsusb` 无 BT,`bluetoothctl list` 空),也无手机/ADB,
   无法连接 `RF-Lab-DIV` 验证 hello/state/tools/cmd/event。`BLE INFO` 只能证明协议栈启动、
   未连接状态和 heap。
-- Android/Watch 的 DIV target 尚未实现(下一步 B3/B4)。
+- Android/Watch 只做了构建与本地 UI 冒烟,**未在真机 BLE 上验证**;手机/手表均不在线。
 - TFT 面板、Sub-GHz/IR/NRF 服务未在 div.14 上回归;本次只验证启动与 BLE 栈。
 - `wifi.scan` 的 STA 临时扫描与 BLE 连接共存未测。
 - 无 BLE OTA;USB 烧录是唯一更新路径。

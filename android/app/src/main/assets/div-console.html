@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070906">
+<title>RF-LAB // DIV BLE CONSOLE</title>
+<style>
+:root{--void:#050604;--panel:#10140c;--panel2:#151a10;--line:#303823;--line2:#46522f;
+--amber:#ffb000;--amber2:#ffd24a;--bone:#ece6d4;--khaki:#b4ae96;--muted:#817d6b;
+--green:#9bf05c;--red:#ff5d50;--blue:#6fc7ff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--void);color:var(--bone);
+font-family:"Roboto Condensed","Arial Narrow","Noto Sans SC",system-ui,sans-serif}
+body{display:flex;flex-direction:column;max-width:900px;margin:0 auto;padding:10px;gap:8px}
+header{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--panel);padding:8px 10px}
+h1{font-size:15px;margin:0;letter-spacing:.12em;color:var(--amber)}
+.badge{font:11px "JetBrains Mono",monospace;color:var(--muted);border:1px solid var(--line2);padding:2px 6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);display:inline-block;margin-right:5px}
+.dot.ok{background:var(--green)}.dot.warn{background:var(--amber)}.dot.bad{background:var(--red)}
+main{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0}
+.card{border:1px solid var(--line);background:var(--panel);padding:10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+button{background:var(--panel2);color:var(--bone);border:1px solid var(--line2);padding:8px 12px;
+font:12px "JetBrains Mono",monospace;letter-spacing:.06em;cursor:pointer}
+button:active{background:var(--amber);color:#000}
+button.primary{border-color:var(--amber);color:var(--amber)}
+button.danger{border-color:var(--red);color:var(--red)}
+button:disabled{opacity:.4;cursor:not-allowed}
+input,select{background:#0b0e08;color:var(--bone);border:1px solid var(--line2);padding:8px;font:13px monospace;width:100%}
+label{font:11px "JetBrains Mono",monospace;color:var(--khaki);display:block;margin:6px 0 2px}
+.mono{font-family:"JetBrains Mono",monospace}
+.small{font-size:11px;color:var(--muted)}
+#log{flex:1;min-height:120px;overflow:auto;background:#080a06;border:1px solid var(--line);padding:6px;
+font:11px/1.45 "JetBrains Mono",monospace;white-space:pre-wrap;word-break:break-all}
+#devices{max-height:180px;overflow:auto}
+.dev{display:flex;justify-content:space-between;gap:8px;padding:8px;border-bottom:1px solid var(--line)}
+.dev:last-child{border-bottom:0}
+#toolList{max-height:220px;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.tool{padding:7px;border:1px solid var(--line);background:#0b0e08;cursor:pointer;font-size:12px}
+.tool.sel{border-color:var(--amber);color:var(--amber)}
+.tool .cat{display:block;font:10px monospace;color:var(--muted)}
+#detail{display:none}
+#detail.on{display:block}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hidden{display:none!important}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
+.modal .card{width:100%;max-width:360px}
+pre{margin:0;white-space:pre-wrap;word-break:break-all}
+</style>
+</head>
+<body>
+<header>
+  <h1>RF-LAB // DIV</h1>
+  <span class="badge" id="link"><span class="dot"></span>OFFLINE</span>
+  <span class="badge grow" id="fw">--</span>
+  <button id="btnScan" class="primary">扫描</button>
+  <button id="btnPin" class="hidden">PIN</button>
+</header>
+
+<main>
+  <section class="card" id="connectCard">
+    <div class="row"><b>BLE 设备</b><span class="small grow" id="scanMsg">点“扫描”查找 RF-Lab-DIV</span></div>
+    <div id="devices" class="small">未扫描</div>
+  </section>
+
+  <section class="card hidden" id="pinCard">
+    <div class="row"><b>PIN</b><span class="small">设备控制 PIN(默认 1234)</span></div>
+    <div class="row"><input id="pin" inputmode="numeric" maxlength="8" placeholder="1234" value="1234" style="max-width:140px">
+      <button id="btnAuth" class="primary">鉴权</button><span id="pinMsg" class="small grow"></span></div>
+  </section>
+
+  <section class="card">
+    <div class="row"><b>STATE</b><span class="small grow" id="stateLine">--</span>
+      <button id="btnStop" class="danger" disabled>STOP</button></div>
+  </section>
+
+  <section class="card">
+    <div class="row"><b>工具</b><span class="small grow" id="toolsMsg">连接后加载</span>
+      <input id="filter" placeholder="过滤 id/名称" style="max-width:180px"></div>
+    <div id="toolList"></div>
+  </section>
+
+  <section class="card" id="detail">
+    <div class="row"><b id="dName">--</b><span class="small grow" id="dMeta"></span></div>
+    <div class="grid" id="params"></div>
+    <div class="row" style="margin-top:8px">
+      <label style="margin:0"><input type="checkbox" id="arm" style="width:auto"> ARM</label>
+      <span class="small grow" id="dNote"></span>
+    </div>
+    <div class="row" id="actions" style="margin-top:8px"></div>
+  </section>
+
+  <div id="log"></div>
+</main>
+
+<div class="modal hidden" id="ask"><div class="card">
+  <div class="row"><b id="askTitle">确认</b></div>
+  <p id="askBody" class="small"></p>
+  <div class="row"><button id="askNo">取消</button><button id="askYes" class="danger">确认执行</button></div>
+</div></div>
+
+<script>
+(() => {
+'use strict';
+const $ = (id) => document.getElementById(id);
+const bridge = window.RFBridge;
+let connected = false, authed = false, cseq = 1, selected = null, tools = [], byId = {};
+let pending = Object.create(null), state = null, hp = null;
+
+function post(obj){ try{ bridge.postMessage(JSON.stringify(obj)); }catch(e){ log('bridge: '+e.message); } }
+function log(line, cls){
+  const el = $('log'); if(!el) return;
+  const t = new Date().toLocaleTimeString('zh-CN',{hour12:false});
+  el.textContent += t+'  '+line+'\n';
+  el.scrollTop = el.scrollHeight;
+}
+function setLink(text, cls){
+  $('link').innerHTML = '<span class="dot '+cls+'"></span>'+text;
+}
+function sendRaw(line){ if(!connected){ log('BLE 未连接','bad'); return; } post({op:'send',line}); }
+function sendJson(obj){ sendRaw(JSON.stringify(obj)); }
+function next(){ return cseq++; }
+
+/* ---------- bridge events ---------- */
+window.__rflabNative = (raw) => {
+  let m; try{ m = JSON.parse(raw); }catch(e){ return; }
+  if(!m) return;
+  if(m.op === 'scan'){
+    const box = $('devices'); box.textContent = '';
+    $('scanMsg').textContent = (m.devices||[]).length ? '选择设备连接' : '未发现设备';
+    (m.devices||[]).forEach(d => {
+      const row = document.createElement('div'); row.className='dev';
+      const name = document.createElement('span'); name.textContent = d.name || '(no name)';
+      const meta = document.createElement('span'); meta.className='small';
+      meta.textContent = (d.rssi||0)+' dBm  '+d.address;
+      const b = document.createElement('button'); b.textContent='连接'; b.className='primary';
+      b.onclick = () => post({op:'connect', address:d.address});
+      row.append(name, meta, b); box.append(row);
+    });
+    return;
+  }
+  if(m.op === 'ble'){
+    if(m.state === 'connected'){
+      connected = true; authed = false; setLink('CONNECTED','warn');
+      $('connectCard').classList.add('hidden'); $('pinCard').classList.remove('hidden');
+      $('devices').textContent=''; log('BLE 已连接 '+(m.name||m.address||''));
+    } else {
+      connected = false; authed = false; setLink('OFFLINE','bad');
+      $('pinCard').classList.add('hidden'); $('connectCard').classList.remove('hidden');
+      $('btnStop').disabled = true; log('BLE 已断开');
+    }
+    return;
+  }
+  if(m.op === 'line'){ handleLine(m.line); return; }
+  if(m.op === 'error'){ log('ERR '+m.message); setLink('ERROR','bad'); }
+};
+
+function handleLine(line){
+  if(!line) return;
+  let m; try{ m = JSON.parse(line); }catch(e){ log('<< '+line.slice(0,160)); return; }
+  if(!m || typeof m !== 'object') return;
+  switch(m.t){
+    case 'hello':
+      hp = m; $('fw').textContent = (m.fw||'?')+' // '+((m.tools_meta&&m.tools_meta.n)||'?')+' TOOLS';
+      log('HELLO '+(m.fw||'')+' build='+(m.build||''));
+      if(m.pin_required) showPin(); else authOk();
+      break;
+    case 'auth':
+      if(m.ok){ authOk(); } else { $('pinMsg').textContent='PIN 错误'; log('AUTH 失败 code='+m.code); }
+      break;
+    case 'state':
+      state = m.data || m; updateState(); break;
+    case 'event':
+      onEvent(m); break;
+    case 'ack':
+      if(m.cseq && pending[m.cseq]){ pending[m.cseq](m); delete pending[m.cseq]; }
+      log('ACK '+(m.cseq||'')+' code='+(m.code==null?'?':m.code)+' '+(m.line||''));
+      break;
+    case 'err':
+      log('ERR code='+m.code+' '+(m.line||''));
+      if(m.code === 12) showPin();
+      break;
+    case 'tools':
+      onToolsPage(m); break;
+    case 'tool':
+      if(m.item){ byId[m.item.id]=m.item; tools.push(m.item); }
+      onToolItem(m); break;
+    default:
+      log('<< '+line.slice(0,160));
+  }
+}
+
+function showPin(){ $('pinCard').classList.remove('hidden'); $('btnPin').classList.remove('hidden'); }
+function authOk(){
+  authed = true; setLink('ONLINE','ok');
+  $('pinCard').classList.add('hidden'); $('btnPin').classList.add('hidden');
+  $('toolsMsg').textContent = '加载中…'; loadTools();
+}
+
+/* ---------- scan/connect/auth ---------- */
+$('btnScan').onclick = () => { $('scanMsg').textContent='扫描中…'; post({op:'scan'}); };
+$('btnPin').onclick = showPin;
+$('btnAuth').onclick = () => {
+  const pin = ($('pin').value||'').trim();
+  if(!pin){ $('pinMsg').textContent='输入 PIN'; return; }
+  $('pinMsg').textContent='AUTH…';
+  sendJson({t:'auth', pin, cseq:next()});
+};
+$('pin').addEventListener('keydown', e => { if(e.key==='Enter') $('btnAuth').click(); });
+
+/* ---------- tools ---------- */
+let pageWait = [], pages = 0, gotPages = 0;
+function loadTools(){
+  tools = []; byId = {}; pages = 0; gotPages = 0; pageWait = [];
+  sendJson({t:'get', what:'tools', cseq:next(), page:0, page_size:12});
+}
+function onToolsPage(m){
+  pages = m.pages || 0;
+  gotPages = Math.max(gotPages, (m.page||0)+1);
+  if(gotPages < pages){
+    sendJson({t:'get', what:'tools', cseq:next(), page:gotPages, page_size:12});
+  } else {
+    finishTools();
+  }
+}
+let toolTimer = null;
+function onToolItem(m){ clearTimeout(toolTimer); toolTimer = setTimeout(finishTools, 350); }
+function finishTools(){
+  if(!tools.length){ $('toolsMsg').textContent='无工具'; return; }
+  $('toolsMsg').textContent = tools.length+' 个工具';
+  renderTools();
+  if(!selected){ const first = tools.find(t=>!t.legacy) || tools[0]; selectTool(first.id); }
+}
+function renderTools(){
+  const q = ($('filter').value||'').toLowerCase();
+  const box = $('toolList'); box.textContent='';
+  tools.filter(t => !q || t.id.toLowerCase().includes(q) || (t.name||'').toLowerCase().includes(q))
+    .forEach(t => {
+      const d = document.createElement('div');
+      d.className = 'tool'+(selected===t.id?' sel':'');
+      d.innerHTML = '<b>'+esc(t.name||t.id)+'</b><span class="cat">'+esc(t.id)+'</span>';
+      d.onclick = () => selectTool(t.id);
+      box.append(d);
+    });
+}
+$('filter').oninput = renderTools;
+
+function selectTool(id){
+  selected = id; const t = byId[id]; if(!t) return;
+  renderTools();
+  $('detail').classList.add('on');
+  $('dName').textContent = t.name || t.id;
+  $('dMeta').textContent = t.id+' // '+(t.caps||[]).join(',')+' // danger '+t.danger;
+  $('dNote').textContent = t.note || '';
+  const form = $('params'); form.textContent='';
+  (t.params||[]).forEach(p => {
+    const wrap = document.createElement('div');
+    const lab = document.createElement('label'); lab.textContent = p.k + (p.unit?(' ('+p.unit+')'):'');
+    wrap.append(lab);
+    let input;
+    if(p.t === 'enum'){
+      input = document.createElement('select');
+      (p.v||[]).forEach(v => { const o=document.createElement('option'); o.value=JSON.stringify(v); o.textContent=String(v); if(v===p.d) o.selected=true; input.append(o); });
+    } else if(p.t === 'bool'){
+      input = document.createElement('input'); input.type='checkbox'; input.checked=!!p.d; input.style.width='auto';
+    } else if(p.t === 'range'){
+      input = document.createElement('input'); input.type='number'; input.min=p.min; input.max=p.max; input.step=p.step||1;
+      input.value = (p.d==null?p.min:p.d);
+    } else {
+      input = document.createElement('input'); input.value = p.d==null?'':p.d;
+    }
+    input.dataset.k = p.k; input.dataset.t = p.t;
+    wrap.append(input); form.append(wrap);
+  });
+  const box = $('actions'); box.textContent='';
+  (t.actions||[]).forEach(a => {
+    const b = document.createElement('button');
+    b.textContent = a.k.toUpperCase();
+    if(a.stop) b.className='danger';
+    if(a.danger) b.className='danger';
+    b.onclick = () => runAction(t, a);
+    box.append(b);
+  });
+}
+
+function paramsOf(t){
+  const out = {};
+  $('params').querySelectorAll('[data-k]').forEach(el => {
+    const k = el.dataset.k, ty = el.dataset.t;
+    if(ty === 'bool') out[k] = !!el.checked;
+    else if(ty === 'range') out[k] = Number(el.value);
+    else if(ty === 'enum'){ try{ out[k] = JSON.parse(el.value); }catch(e){ out[k]=el.value; } }
+    else out[k] = el.value;
+  });
+  return out;
+}
+function runAction(t, a){
+  const go = () => {
+    const cmd = {t:'cmd', cseq:next(), tool:t.id, action:a.k, params:paramsOf(t)};
+    if(a.arm && $('arm').checked) cmd.arm = 1;
+    if(a.confirm) cmd.confirm = a.k;
+    const slot = cmd.cseq;
+    pending[slot] = (ack) => {
+      if(ack.ok) log('OK '+t.id+' '+a.k+' ms='+(ack.ms||0));
+      else log('ERR '+t.id+' '+a.k+' code='+(ack.code||0)+' '+(ack.line||''));
+    };
+    log('>> '+t.id+' '+a.k+' '+JSON.stringify(cmd.params));
+    sendJson(cmd);
+  };
+  if(a.danger){
+    if(!$('arm').checked){ log('危险动作:先勾选 ARM'); return; }
+    ask('确认 '+t.id+' '+a.k, (t.note||'')+'\n\nARM=1, confirm='+a.k, go);
+  } else go();
+}
+let askCb = null;
+function ask(title, body, cb){ $('askTitle').textContent=title; $('askBody').textContent=body; askCb=cb; $('ask').classList.remove('hidden'); }
+$('askNo').onclick = () => { $('ask').classList.add('hidden'); askCb=null; };
+$('askYes').onclick = () => { $('ask').classList.add('hidden'); const cb=askCb; askCb=null; if(cb) cb(); };
+$('btnStop').onclick = () => { if(!selected) return; sendJson({t:'cmd',cseq:next(),tool:selected,action:'stop',params:{}}); };
+
+/* ---------- state/events ---------- */
+function updateState(){
+  const s = state || {};
+  const tool = s.tool || {};
+  const heap = s.sys ? s.sys.heap_free_b : 0;
+  $('stateLine').textContent = (tool.id||'idle')+' // '+(tool.state||'idle')+' // heap '+heap+' B';
+  $('btnStop').disabled = !tool.id || tool.state==='idle';
+}
+function onEvent(m){
+  const kind = m.kind || 'event';
+  const line = m.line || (m.data ? JSON.stringify(m.data) : '');
+  log(kind.toUpperCase()+' '+(m.tool||'')+' '+(m.action||'')+' '+(line||''));
+  if(m.kind === 'done' || m.kind === 'err'){
+    if(m.cseq && pending[m.cseq]){ pending[m.cseq](m); delete pending[m.cseq]; }
+  }
+}
+
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+setLink('OFFLINE',''); updateState(); log('DIV BLE CONSOLE // 扫描并连接 RF-Lab-DIV');
+})();
+</script>
+</body>
+</html>

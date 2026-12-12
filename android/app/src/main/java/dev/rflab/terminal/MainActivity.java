@@ -186,7 +186,7 @@ public class MainActivity extends Activity {
         });
 
         webView.addJavascriptInterface(new Bridge(), "RFBridge");
-        webView.loadUrl("https://appassets.androidplatform.net/assets/index.html");
+        chooseTarget();
 
         IntentFilter filter = new IntentFilter(Updater.ACTION_INSTALL_RESULT);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -194,6 +194,18 @@ public class MainActivity extends Activity {
         } else {
             registerReceiver(installReceiver, filter);
         }
+    }
+
+    private void chooseTarget() {
+        String[] items = {"C3 射频实验台 (行协议)", "DIV 掌机 (BLE-only JSON)"};
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("选择目标")
+                .setItems(items, (d, which) -> {
+                    String page = which == 1 ? "div-console.html" : "index.html";
+                    webView.loadUrl("https://appassets.androidplatform.net/assets/" + page);
+                })
+                .setCancelable(false)
+                .show();
     }
 
     @Override
