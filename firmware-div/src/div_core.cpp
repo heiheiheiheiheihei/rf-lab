@@ -255,10 +255,9 @@ size_t capsJson(Json& j, uint32_t caps, const HelloInfo& h, const State& s) {
   j.raw(",\"max_block_b\":"); j.unum(s.sys.heap_max_block_b);
   j.raw(",\"boot_ms\":"); j.unum(s.sys.boot_ms);
   j.raw("},\"psram\":{\"present\":0,\"size_b\":0}");
-  j.raw(",\"transport\":{\"http\":{\"present\":1,\"scheme\":\"http\",\"auth\":0},"
-        "\"sse\":{\"present\":1,\"max_conn\":2,\"ping_ms\":10000},"
-        "\"ble\":{\"present\":1,\"max_conn\":1,\"mtu\":247,\"pin\":1},"
-        "\"serial\":{\"present\":1,\"baud\":115200}}");
+  j.raw(",\"transport\":{\"ble\":{\"present\":1,\"max_conn\":1,\"mtu\":247,"
+        "\"pin\":1,\"name\":\"RF-Lab-DIV\"},"
+        "\"serial\":{\"present\":1,\"baud\":115200,\"role\":\"recovery\"}}");
   j.raw(",\"excl\":{\"spi\":[\"cc1101\",\"nrf24\",\"sd\"],\"ir\":[\"ir\",\"nrf24#3\"],"
         "\"gps\":[\"gps\",\"nrf24#2?\"],\"radio\":[\"wifi\",\"ble\"]}}");
   j.size();

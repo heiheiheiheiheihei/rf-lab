@@ -1,6 +1,10 @@
 # 06 · DIV UI 契约(R3)
 
-状态:**v1.3(2026-12-06)已实现(0.8.0-div.5,含 BLE 控制通道)** · 适用分支 `hw/esp32div` · 目标 `hello.target="div"`
+状态:**v2.0(2026-12-12)BLE-only;实现 0.8.0-div.14** · 适用分支 `hw/esp32div` · 目标 `hello.target="div"`
+
+> **v2.0 变更(ADR-004)**:取消 AP/STA、HTTP/SSE 与设备内置 Web。外部控制只剩 **BLE**;
+> TFT 仍是本地主界面。§3.11 的 HTTP/SSE 列与 `transport.http/sse`、`net.*` 的 AP/STA 语义
+> 均为 **div.13 历史**,新客户端不得依赖。
 范围:**只写规格,不含实现**。桥接/TFT 外壳/服务代码在本文评审通过前不写(evidence §1.14/§1.15)。
 上位文档:[`05-ref-esp32div.md`](05-ref-esp32div.md)(方案与路线)、[`00-mvp.md`](00-mvp.md)(射频)、
 [`01-ui.md`](01-ui.md)(C3 的 UI/协议/安全口径)。**冲突时**:射频行为以 00 为准、C3 既有契约以 01 为准、
@@ -14,21 +18,21 @@
 3. **能力按 2026-12-05 实测写死**:`nrf24` 三路在位但 **#2 发射弱**;`battery=unsupported`(无电芯);
    `sd=1 MHz 挂载`;`cc1101` 433.92 MHz 收发闭环 PASS;`gps`/`rfid` **不在位**;
    **NRF #3 ↔ IR(14/21)互斥;GPS 引脚未实测(文档写 47/48,源码 V2 默认 5/6),暂不写死 NRF #2 冲突**。
-4. **五类消息 + 三个查询消息**是唯一契约:`hello/state/event/cmd/ack`(+ `get/tools/profiles`),
-   **同一份 JSON、同一个 `seq` 序列**,HTTP/SSE 与 BLE 只是两种传输。
+4. **五类消息 + 查询消息**是唯一契约:`hello/state/event/cmd/ack`(+ `get/tools`),
+   **同一份 JSON、同一个 `seq` 序列**,传输只有 **BLE**(v2.0)。
 5. **49 条描述符全在,但不是 49 条全可用**:缺硬件的工具仍然返回(计数恒 49),由 `caps` 判
    `cap_missing` 并禁用,**不隐藏、不画假按钮**;无专用面板的工具一律走通用面板。
-6. **版本 `v<ver>-div.<n>`**(如 `v0.8.0-div.1`),`proto` 只增不减;PIN 是应用层门、HTTP 无登录、
-   ARM 只是防误触、OTA 按 `target` 分离 —— 不写成"加密/鉴权/硬门控"。
-7. **现状:HTTP/SSE + TFT 已完成 MVP-1(0.8.0-div.3,2026-12-06 上机)。**
+6. **版本 `v<ver>-div.<n>`**(如 `v0.8.0-div.14`),`proto` 只增不减;PIN 是应用层门、
+   ARM 只是防误触、固件更新只走 USB —— 不写成"加密/鉴权/硬门控"。
+7. **现状:BLE-only + TFT(0.8.0-div.14,2026-12-12 上机启动验证)。**
    已实现:49 条描述符(`tools.json` → `div_tools.h`)、`hello/state/event/cmd/ack`、
-   `/api/hello`(chunked 流式)、`/api/tools`(chunked,兼容 `?page=&n=`)、`/api/events`、
-   `/api/sse`、`POST /api/cmd`、TFT 通用面板 + 6 个专用面板、ARM/confirm、STOP 幂等、
-   资源组 BUSY、SD/IR/CC1101/nRF24/WiFi/BLE 服务、BLE 控制通道(0.8.0-div.5)、315/433 MHz
-   子 GHz 闭环(0.8.0-div.9)、STA 上行(0.8.0-div.10)。**未实现**:`/api/profiles`(404,客户端
-   回落自由输入)、37 个 LEGACY 工具的命令桥(`divsvc::dispatch` 返回 `UNSUPPORTED`,由 TFT
-   一键 `OPEN LEGACY` 进旧菜单)。证据见
-   [`evidence/2026-12-06-div-mvp1.md`](evidence/2026-12-06-div-mvp1.md)。
+   TFT 通用面板 + 6 个专用面板、ARM/confirm、STOP 幂等、资源组 BUSY、
+   SD/IR/CC1101/nRF24/WiFi-scan/BLE 服务、BLE 控制通道、315/433 MHz 子 GHz 闭环。
+   **v2.0 删除**:AP/STA、`/api/*`、SSE、设备内置 Web、STA 凭证、`/divnet.txt`。
+   **未实现**:37 个 LEGACY 工具的命令桥(`divsvc::dispatch` 返回 `UNSUPPORTED`,由 TFT
+   一键 `OPEN LEGACY` 进旧菜单);Android/Watch 的 DIV target(客户端迁移中)。
+   证据见 [`evidence/2026-12-06-div-mvp1.md`](evidence/2026-12-06-div-mvp1.md)
+   与 [`evidence/2026-12-12-div-ble-only.md`](evidence/2026-12-12-div-ble-only.md)。
 
 ## 1. 定位与边界
 
@@ -226,10 +230,8 @@
   },
   "psram": {"present": 0, "size_b": 0},
   "transport": {
-    "http":  {"present": 1, "scheme": "http", "auth": 0},
-    "sse":   {"present": 1, "max_conn": 2, "ping_ms": 10000},
-    "ble":   {"present": 1, "max_conn": 1, "mtu": 247, "pin": 1},
-    "serial":{"present": 1, "baud": 115200}
+    "ble":   {"present": 1, "max_conn": 1, "mtu": 247, "pin": 1, "name": "RF-Lab-DIV"},
+    "serial":{"present": 1, "baud": 115200, "role": "recovery"}
   },
   "excl": {
     "spi":      ["cc1101","nrf24","sd"],
@@ -596,25 +598,25 @@ DISARMED --arm(显式 UI 操作)--> ARMED --cmd(危险动作, 带 confirm)--> RU
 
 ### 3.11 传输映射
 
-| 对象 | HTTP / SSE(WiFi) | BLE(JSON 行) |
-|---|---|---|
-| GATT | — | service `6e400001-b5a3-f393-e0a9-e50e24dcca9e`;RX `…0002`(write)、TX `…0003`(notify);广播名 `DIV-R1` |
-| `hello` | `GET /api/hello`,含 49 条摘要 | 订阅 TX 后首行;`tools` 省略、只给 `tools_meta`(未订阅前不发,notify 会被丢弃) |
-| `tools` | `GET /api/tools` 一次全量 | `get` 分页(`page_size` 默认 8):先 `{"t":"tools",page,pages,n}`,再**每条描述符一行** `{"t":"tool","item":{…}}` |
-| `state` | `GET /api/state` / SSE `state` | 行通知,默认 **1 Hz**,上限 5 Hz |
-| `event`/`log` | SSE `event`/`log`,`since` 可回放 | 行通知,无回放(从连接时 cursor 起) |
-| `cmd` | `POST /api/cmd`,202 + ack | 写入行,ack 通知 |
-| `wifi` | `POST /api/wifi {"ssid","pass"}` → `{"ok":1}`(AP 保持,STA 异步连接);`POST /api/wifi/clear` → AP-only | —(BLE 暂无配网命令) |
-| `ack` | 同上(响应体) | 行通知 |
-| `auth` | 不适用(HTTP 无登录) | `{"t":"auth","pin":"1234","cseq":N}`(也接受裸 `1234`)→ `{"t":"auth","ok":1}`;**5 次错误断开**;未鉴权命令回 `{"t":"err","code":12,"line":"auth first"}` |
-| 分片 | 不需要(≤2 KB 帧) | 输入行 ≤512 B;输出逻辑行按 `MTU-3` 分片、以 `\n` 结束(描述符可 ~1 KB) |
+| 对象 | BLE(JSON 行,v2.0 唯一外部传输) |
+|---|---|
+| GATT | service `5a3d0001-7c1f-4b8e-9a55-52464c414231`;RX `…0002`(write)、TX `…0003`(notify);广播名 `RF-Lab-DIV` |
+| `hello` | 订阅 TX 后首行;`tools` 省略、只给 `tools_meta`(未订阅前不发,notify 会被丢弃) |
+| `tools` | `get` 分页(`page_size` 默认 8):先 `{"t":"tools",page,pages,n}`,再**每条描述符一行** `{"t":"tool","item":{…}}` |
+| `state` | 行通知,默认 **1 Hz**,上限 5 Hz |
+| `event`/`log` | 行通知,无回放(从连接时 cursor 起) |
+| `cmd` | 写入行,ack 通知 |
+| `ack` | 行通知 |
+| `auth` | `{"t":"auth","pin":"1234","cseq":N}`(也接受裸 `1234`)→ `{"t":"auth","ok":1}`;**5 次错误断开**;未鉴权命令回 `{"t":"err","code":12,"line":"auth first"}` |
+| 分片 | 输入行 ≤512 B;输出逻辑行按 `MTU-3` 分片、以 `\n` 结束(描述符可 ~1 KB);手机要求 MTU≥247,手表 23 B 兼容 |
+| 更新 | 无 BLE OTA;固件只经 USB `div_flash.py` |
 
-**同一状态只有一份**:HTTP 与 BLE 同时连接时,`state` 由同一序列器分发;BLE 端超限时**降采样**
-(不改变 `seq` 语义,只丢帧)。SSE 最多 2 连接 + BLE 1 连接,超限断最旧并记 `conn_drop`(05 §6.1)。
+**单连接**:BLE 只允许 1 个客户端;断开后重新广播。没有 HTTP/SSE 并发,也不再有
+`conn_drop` 的 SSE 淘汰。
 
-**BLE 实现约束(v1.3)**:解析/派发/通知都在主循环 `divrt::tick()` 执行(NimBLE 回调只入队一行);
+**BLE 实现约束(v2.0)**:解析/派发/通知都在主循环 `divrt::tick()` 执行(NimBLE 回调只入队一行);
 `GRP_RADIO` 被占用或 legacy `while()` 功能运行时**暂停广播**,避免与 WiFi scan 抢驻留时间;
-PIN 只是应用层门(无配对/加密),与 HTTP 同级。
+PIN 只是应用层门(无配对/加密)。`wifi.scan` 只临时开 STA 扫描,不建立上行,扫完恢复 WiFi off。
 
 ## 4. 工具描述符 schema
 

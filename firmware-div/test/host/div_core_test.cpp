@@ -36,11 +36,11 @@ static void writeFile(const std::string& dir, const char* name, const std::strin
 static void initState() {
   State& s = state();
   s.uptime_ms = 12345;
-  s.net.mode = "ap";
-  s.net.ap_on = 1;
+  s.net.mode = "off";
+  s.net.ap_on = 0;
   s.net.has_creds = 0;
-  snprintf(s.net.ap_ssid, sizeof s.net.ap_ssid, "DIV-R1");
-  snprintf(s.net.ap_ip, sizeof s.net.ap_ip, "192.168.4.1");
+  s.net.ap_ssid[0] = '\0';
+  s.net.ap_ip[0] = '\0';
   s.net.sta_connected = 0;
   s.net.rssi = 0;
   s.ble.on = 1;

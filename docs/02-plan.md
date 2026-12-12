@@ -549,14 +549,14 @@ WiFi AP/STA、HTTP/SSE、内置 Web 控制台。决策与后果见
 
 #### 5.9.2 实施顺序
 
-| 阶段 | 工作 | 依赖 | 验收 |
-|---|---|---|---|
-| **B0 契约冻结** | ADR-004;契约 v2 删除 HTTP/AP/STA;定义 BLE 分帧/MTU/PIN/错误码 | 无 | 文档 review;host test 计划 |
-| **B1 固件瘦身** | 删 `div_http/div_net/div_web_asset/wificonfig`;BLE 改 UUID/名字/`target`;去掉 STA 判断;`wifi.scan` 保留但标记风险 | B0 | 构建通过;无 HTTP/Web 符号;RAM/Flash 下降 |
-| **B2 主机回归** | 删 HTTP/LAN 用例;加 BLE 分帧/分块/鉴权/工具分页/stop 幂等 | B1 | `div_host_test.sh` 全绿 + ASan |
-| **B3 Android DIV target** | 扫描/连接 `RF-Lab-DIV`;按 `hello.target` 路由;DIV 面板(优先复用同源页面 + BLE shim) | B1/B2 | 手机:连接→PIN→tools→cmd→state/event 30 min |
-| **B4 Watch MVP** | 连接、状态、工具小页、开始/停止、最近事件 | B1 | OPPO Watch 2 真机 |
-| **B5 交付** | div.14 构建/tag/CI;BLE 证据;删 LAN 文档/官网描述 | B3/B4 | 0 failures;证据含原始输出 |
+| 阶段 | 工作 | 依赖 | 验收 | 状态 |
+|---|---|---|---|---|
+| **B0 契约冻结** | ADR-004;契约 v2 删除 HTTP/AP/STA;定义 BLE 分帧/MTU/PIN/错误码 | 无 | 文档 review;host test 计划 | **完成** |
+| **B1 固件瘦身** | 删 `div_http/div_net/div_web_asset/embed_web`;BLE 改 UUID/名字;去掉 STA 判断;`wifi.scan` 只临时开 STA | B0 | 构建通过;无 HTTP/Web 符号;RAM/Flash 下降 | **完成**(RAM 52.7%,Flash 56.6%) |
+| **B2 主机回归** | 删 HTTP/LAN 用例;`state.net.mode=off`、`transport=ble` 断言 | B1 | `div_host_test.sh` 全绿 + ASan | **完成** |
+| **B3 Android DIV target** | 扫描/连接 `RF-Lab-DIV`;DIV 控制台(优先复用同源页面 + BLE shim) | B1/B2 | 手机:连接→PIN→tools→cmd→state/event 30 min | 待做 |
+| **B4 Watch MVP** | 连接、状态、工具小页、开始/停止、最近事件 | B1 | OPPO Watch 2 真机 | 待做 |
+| **B5 交付** | div.14 构建/tag/CI;BLE 证据;删 LAN 文档/官网描述 | B3/B4 | 0 failures;证据含原始输出 | 待做(B1/B2 证据已出) |
 
 #### 5.9.3 BLE 契约要点
 

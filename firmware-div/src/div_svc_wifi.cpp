@@ -1,6 +1,7 @@
-// wifi.scan — non-blocking AP scan service. The console softAP must stay up for
-// the whole scan (contract docs/06-div-ui-contract.md §2.4 radio group, §3.3-3.6
-// state/event/cmd/ack, §5.3.1 wifi.scan row); design firmware-div/docs/mvp1-design.md §2-§3.
+// wifi.scan — non-blocking AP scan service. BLE-only build: there is no console
+// AP/uplink, so the scan temporarily enables the STA radio, scans, and restores
+// WiFi off. Contract: docs/06-div-ui-contract.md §2.4 radio group, §3.3-3.6
+// state/event/cmd/ack, §5.3.1 wifi.scan row; design firmware-div/docs/mvp1-design.md §2-§3.
 //
 // Upstream reuse (firmware-div/src/wifi.cpp, namespace WifiScan — reading only,
 // no TFT drawing):
@@ -35,7 +36,7 @@ constexpr uint8_t kMaxAps = 32;
 // from this value (_scanTimeout = dwell * 20 => 4 s at 200 ms), so keep the scan
 // well inside it: 13 channels * 200 ms ~= 2.6 s nominal.
 constexpr uint32_t kDwellMs = 200;
-constexpr uint32_t kSettleMs = 300;   // AP->APSTA driver restart settle
+constexpr uint32_t kSettleMs = 300;   // WiFi-off->STA driver restart settle
 // Hard bound for the whole run; also bounds the group hold when a stop is lost.
 constexpr uint32_t kDeadlineMs = 8000;
 // How long a cancelled scan may keep reporting WIFI_SCAN_RUNNING before we close it.
@@ -51,7 +52,7 @@ uint32_t s_cseq = 0;
 uint32_t s_startMs = 0;
 uint32_t s_stopMs = 0;
 bool s_stopReq = false;
-wifi_mode_t s_prevMode = WIFI_AP;
+wifi_mode_t s_prevMode = WIFI_OFF;
 
 const char* phaseName() {
   switch (s_phase) {
@@ -91,19 +92,17 @@ void clipCopy(char* dst, size_t cap, const char* src, size_t maxChars) {
   dst[n] = '\0';
 }
 
-// AP stays up: scanNetworks() internally does WiFi.enableSTA(true), which from
-// WIFI_AP already yields WIFI_AP_STA, but be explicit so the mode is never dropped.
-void enterApSta() {
+// No console AP: scan from STA mode only, then restore the previous mode (OFF in
+// a normal BLE-only boot). This is a scan, not a STA uplink.
+void enterSta() {
   s_prevMode = WiFi.getMode();
-  if (s_prevMode != WIFI_AP && s_prevMode != WIFI_STA && s_prevMode != WIFI_AP_STA)
-    s_prevMode = WIFI_AP;
-  WiFi.mode(WIFI_AP_STA);
+  if (s_prevMode != WIFI_OFF && s_prevMode != WIFI_STA) s_prevMode = WIFI_OFF;
+  WiFi.mode(WIFI_STA);
 }
 
 void restoreMode() {
   WiFi.mode(s_prevMode);
-  Serial.printf("[svc] wifi.scan mode=%d ap_ip=%s\n", static_cast<int>(s_prevMode),
-                WiFi.softAPIP().toString().c_str());
+  Serial.printf("[svc] wifi.scan restore mode=%d\n", static_cast<int>(s_prevMode));
 }
 
 // Copy the first n scan results into the static table, strongest first.
@@ -185,7 +184,7 @@ uint16_t startScan(const divcore::CmdIn& cmd, const char** busyGroup) {
     if (busyGroup) *busyGroup = divrt::heldNames();
     return divcore::BUSY;
   }
-  enterApSta();
+  enterSta();
   WiFi.scanDelete();
   // Starting esp_wifi_scan_start in the same tick as the AP->APSTA switch fails
   // (measured 2026-12-06: scan_done with WIFI_SCAN_FAILED after ~4 s, while a

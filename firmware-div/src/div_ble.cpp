@@ -5,7 +5,6 @@
 // slot; parsing, dispatch and notifications run from divrt::tick() on the main
 // loop, so services never run concurrently with the shell.
 #include <Arduino.h>
-#include <WiFi.h>
 #include <NimBLEDevice.h>
 #include <stdlib.h>
 #include <string.h>
@@ -20,9 +19,12 @@ extern bool feature_active;  // Touchscreen.cpp: legacy while() feature running
 
 namespace {
 
-constexpr char kSvcUuid[] = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
-constexpr char kRxUuid[] = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
-constexpr char kTxUuid[] = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
+// RF-Lab BLE transport: same NUS-style service as the C3 firmware so the Android
+// and Watch clients use one GATT stack. Payload stays DIV JSON (hello.target=div).
+constexpr char kSvcUuid[] = "5a3d0001-7c1f-4b8e-9a55-52464c414231";
+constexpr char kRxUuid[] = "5a3d0002-7c1f-4b8e-9a55-52464c414231";
+constexpr char kTxUuid[] = "5a3d0003-7c1f-4b8e-9a55-52464c414231";
+constexpr char kDevName[] = "RF-Lab-DIV";
 constexpr char kPin[] = "1234";
 constexpr size_t kInMax = 512;      // contract limits.line_max
 constexpr uint32_t kStatePeriodMs = 1000;  // <= 5 Hz per contract
@@ -351,13 +353,13 @@ void begin() {
   svc->start();
   NimBLEAdvertising* adv = NimBLEDevice::getAdvertising();
   if (adv) {
-    adv->setName("DIV-R1");
+    adv->setName(kDevName);
     adv->addServiceUUID(kSvcUuid);
     adv->setScanResponse(true);
     adv->start();
   }
   s_ready = true;
-  Serial.printf("[ble] console service up, name=DIV-R1 heap=%u\n",
+  Serial.printf("[ble] console service up, name=%s heap=%u\n", kDevName,
                 (unsigned)ESP.getFreeHeap());
 }
 
@@ -385,13 +387,12 @@ void tick() {
       sendJson(j);
     }
   }
-  // Advertising shares the 2.4 GHz radio with WiFi/BLE features. While a
+  // Advertising shares the 2.4 GHz radio with BLE/WiFi scan features. While a
   // service holds GRP_RADIO (wifi.scan, ble.scan, ...) or a legacy while()
   // feature runs, pause advertising so scans keep their dwell budget; resume
-  // when the radio is free again.
+  // when the radio is free again. There is no WiFi uplink any more.
   NimBLEAdvertising* adv = NimBLEDevice::getAdvertising();
-  const bool radioBusy = (divrt::heldGroups() & divrt::GRP_RADIO) != 0 || feature_active ||
-                         WiFi.status() == WL_CONNECTED;  // STA uplink owns the RF budget
+  const bool radioBusy = (divrt::heldGroups() & divrt::GRP_RADIO) != 0 || feature_active;
   if (!s_conn && adv) {
     if (radioBusy) {
       if (adv->isAdvertising()) adv->stop();

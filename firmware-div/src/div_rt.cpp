@@ -1,13 +1,10 @@
 #include "div_rt.h"
 
-#include "div_net.h"
 #include "div_ble.h"
 
 #include <Arduino.h>
-#include <WiFi.h>
 #include <string.h>
 
-#include "div_http.h"
 #include "div_services.h"
 #include "SettingsStore.h"
 #include "shared.h"
@@ -33,23 +30,15 @@ void updateSlow() {
   s.sys.heap_max_block_b = ESP.getMaxAllocHeap();
   s.sys.sd_mounted = sdCardPresent ? 1 : 0;
   s.sys.sd_mount_hz = sdCardPresent ? 1000000 : 0;
-  s.net.ap_on = (WiFi.getMode() & WIFI_AP) ? 1 : 0;
-  s.net.sta_connected = (WiFi.status() == WL_CONNECTED) ? 1 : 0;
-  s.net.has_creds = divnet::hasCreds() ? 1 : 0;
-  if (s.net.sta_connected) {
-    snprintf(s.net.sta_ip, sizeof s.net.sta_ip, "%s", WiFi.localIP().toString().c_str());
-    s.net.rssi = static_cast<int16_t>(WiFi.RSSI());
-    s.net.mode = s.net.ap_on ? "apsta" : "sta";
-  } else if (s.net.ap_on) {
-    snprintf(s.net.ap_ip, sizeof s.net.ap_ip, "%s", WiFi.softAPIP().toString().c_str());
-    s.net.sta_ip[0] = '\0';
-    s.net.mode = "ap";
-    s.net.rssi = 0;
-  } else {
-    s.net.sta_ip[0] = '\0';
-    s.net.mode = "off";
-    s.net.rssi = 0;
-  }
+  // BLE-only transport: no AP/STA. Keep the state fields zeroed for clients that
+  // still read the object; "off" is the only possible mode.
+  s.net.ap_on = 0;
+  s.net.sta_connected = 0;
+  s.net.has_creds = 0;
+  s.net.sta_ip[0] = '\0';
+  s.net.ap_ip[0] = '\0';
+  s.net.rssi = 0;
+  s.net.mode = "off";
 }
 
 }  // namespace
@@ -74,15 +63,15 @@ uint8_t groupsFor(const char* id) {
 void begin() {
   divcore::State& s = divcore::state();
   memset(&s, 0, sizeof s);
-  s.net.mode = "ap";
-  s.net.ap_on = 1;
-  s.net.has_creds = divnet::hasCreds() ? 1 : 0;
-  snprintf(s.net.ap_ssid, sizeof s.net.ap_ssid, "DIV-R1");
-  snprintf(s.net.ap_ip, sizeof s.net.ap_ip, "192.168.4.1");
+  s.net.mode = "off";
+  s.net.ap_on = 0;
+  s.net.has_creds = 0;
+  s.net.ap_ssid[0] = '\0';
+  s.net.ap_ip[0] = '\0';
   s.ble.on = 1;
   s.ble.conn = divble::connected() ? 1 : 0;
   s.ble.pin_set = 1;
-  snprintf(s.ble.name, sizeof s.ble.name, "DIV-R1");
+  snprintf(s.ble.name, sizeof s.ble.name, "RF-Lab-DIV");
   s.sys.psram_b = 0;
   s.sys.boot_ms = millis();
   g_boot_ms = millis();
@@ -94,8 +83,7 @@ void begin() {
   g_caps = divcore::CAP_DISPLAY | divcore::CAP_TOUCH | divcore::CAP_PCF |
            divcore::CAP_I2C | divcore::CAP_IR | divcore::CAP_LED |
            divcore::CAP_CC1101 | divcore::CAP_NRF24 | divcore::CAP_WIFI |
-           divcore::CAP_BLE | divcore::CAP_HTTP | divcore::CAP_SSE |
-           divcore::CAP_SERIAL;
+           divcore::CAP_BLE | divcore::CAP_SERIAL;
   if (sdCardPresent) g_caps |= divcore::CAP_SD;
 
   // The upstream background scanners switch the radio to WIFI_STA every 15 s,
@@ -104,27 +92,16 @@ void begin() {
   settings().autoWifiScan = false;
   settings().autoBleScan = false;
 
-  divnet::begin();
   updateSlow();
   divsvc::beginAll();
-  divhttp::begin();
-  if (divnet::hasCreds()) {
-    // STA + BLE coexistence kills the WiFi link under sustained TX on this unit.
-    // With credentials the console runs STA-only, so the BLE console is off.
-    s.ble.on = 0;
-    Serial.println("[net] STA mode: BLE console disabled");
-  } else {
-    divble::begin();
-  }
-  Serial.printf("[div] console http://%s/ caps=0x%x\n",
-                WiFi.softAPIP().toString().c_str(), static_cast<unsigned>(g_caps));
+  divble::begin();
+  Serial.printf("[div] BLE-only console name=%s caps=0x%x\n", s.ble.name,
+                static_cast<unsigned>(g_caps));
 }
 
 void tick() {
   const uint32_t now = millis();
   divsvc::tickAll(now);
-  divnet::tick();
-  divhttp::tick();
   divble::tick();
   if (now - g_last_slow >= 1000) {
     g_last_slow = now;
@@ -207,7 +184,6 @@ void emit(const char* kind, const char* tool, const char* action, uint32_t cseq,
   snprintf(e.line, sizeof e.line, "%s", line ? line : "");
   snprintf(e.data, sizeof e.data, "%s", (data && data[0]) ? data : "{}");
   divcore::eventPush(e);
-  divhttp::wake();
 }
 
 void emitDone(const char* tool, const char* action, uint32_t cseq, uint8_t ok,

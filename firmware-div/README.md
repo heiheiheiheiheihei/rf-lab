@@ -38,11 +38,10 @@ SmartRC-CC1101 驱动按上游 zip vendored 到 `lib/SmartRC-CC1101-Driver-Lib/`
 | `src/div_core.*` | 49 描述符注册表、JSON 信封、cmd 校验、LED/事件(纯 C++,可主机测试) |
 | `src/div_rt.*` | caps/state/事件环、资源组(radio/spi/ir)、SD 在线状态、控制台 tick |
 | `src/div_services.*` + `div_svc_*.cpp` | 服务派发与 12 个工具实现(wifi/ble/nrf/subghz/ir/sys) |
-| `src/div_http.*` | `WiFiServer` 上的最小 HTTP/1.1 + SSE(`/api/hello|state|tools|events|sse|cmd`) |
 | `src/ui_shell.*` + `ui_tool.*` | TFT 外壳与通用/专用面板(ARM/confirm、STOP、LEGACY 交接) |
-| `src/div_debug.*` | 串口测试钩子:`UI …` / `HTTP …` / `NET …` |
-| `tools/` | `tools.json`(注册表源)、`gen_tools_header.py`、契约测试、`div_host_test.sh`、`div_ui.py`、`div_device_check.py` |
-| `scripts/embed_web.py` | 构建前由 `web/` 生成 `src/web/index.html.gz` + `div_web_asset.h` |
+| `src/div_debug.*` | 串口测试钩子:`UI …` / `BLE INFO` / `SUBGHZ …` |
+| `tools/` | `tools.json`(注册表源)、`gen_tools_header.py`、契约测试、`div_host_test.sh`、`div_ui.py` |
+| `scripts/div_version.py` | 构建前注入 `DIV_BUILD`(git SHA)与 `DIV_UI` |
 | `lib/SmartRC-CC1101-Driver-Lib/` | 上游随附驱动(仅 `spi` 改名,见 `patches/`) |
 | `patches/0001-smartrc-rename-spi.patch` | 与 TFT_eSPI `SPIClass spi` 重名的兼容补丁 |
 | `platformio.ini` | `env:div`;锁 `espressif32@7.1.3`(Arduino core 2.0.17)与依赖版本 |
@@ -130,30 +129,21 @@ R2 基线锁 `espressif32@7.1.3`(core 2.0.17);升级 core 3.x 是单独移植,�
    先拉高 CC1101/触摸/nRF CS,1 MHz 首挂,失败回退 4 MHz;补丁
    `patches/0003-sd-1mhz-retry.patch`。
 
-## 5. MVP-1 控制台(2026-12-06)
+## 5. MVP-1 控制台:Ble-only(2026-12-12)
 
-设备启动后 AP `DIV-R1`(`192.168.4.1`),同一页面按 `/api/hello` 的 `target` 自动切到 DIV
-控制台;C3 路径不变。C3/DIV 共用 `web/` 单一源,`tools/build_web.py --target div` 生成 gzip
-页面并由 `scripts/embed_web.py` 注入 `-DDIV_BUILD/-DDIV_UI`。
+> **v2.0 变更**:取消 AP/STA、HTTP/SSE 与设备内置 Web(ADR-004)。外部控制只剩 BLE,
+> 广播名 `RF-Lab-DIV`;Android/Watch 通过 BLE JSON 行协议控制。TFT 仍是本地主界面。
 
 | 入口 | 说明 |
 |---|---|
-| `GET /` | 内嵌 gzip 页面(49,482 B,gz) |
-| `GET /api/hello` | chunked 流式(49 条摘要 + caps/limits;不占 16 KB 堆);`?lite=1` 只回 caps/limits |
-| `GET /api/state` / `/api/events?since=` | 状态与事件环回放(支持 `Last-Event-ID`) |
-| `GET /api/tools` | chunked 49 条完整描述符;附加 `?page=&n=` 供小堆客户端 |
-| `GET /api/rows?tool=` | AP/BLE/SD 表格行快照(事件 data 仅 192 B,放不下 32 行) |
-| `GET /api/events` | 事件环逐条 chunked 流式(满环 ~16 KB,不再 malloc 大块) |
-| `GET /api/sse` | 未命名 `data:` 帧:hello → state(≤5 Hz 唤醒/1 Hz 空闲)→ event → ping |
-| `POST /api/cmd` | 校验 → 资源组/ARM/confirm → 派发;`ack.accepted` 只表示受理 |
+| BLE GATT | service `5a3d0001-…`;RX `…0002`(write)、TX `…0003`(notify);PIN `1234` |
+| `hello` | 订阅 TX 后首行;`tools_meta` 49 条,完整描述符用 `get tools` 分页 |
+| `state` | 1 Hz 行通知 |
+| `cmd` | JSON 行写入;`ack` 通知;ARM/confirm 与资源组 BUSY 语义不变 |
+| USB 串口 | 仅烧录/救援;`div_flash.py` 是唯一固件更新路径 |
 
-串口测试钩子(115200):`UI INFO|PING|HOME|TOOL <id>|KEY UP|DOWN|LEFT|RIGHT|SELECT|TAP x y|SNAP`、
-`HTTP GET|POST|SSE`、`SSE HEX <secs> [since]`、`SUBGHZ EDGES|TXTEST`、`NET INFO|JOIN`;客户端
-`tools/div_ui.py`、`tools/div_device_check.py`。
-
-主机浏览器验收(主机无 Wi-Fi 网卡,不走 AP):`tools/div_serial_http_proxy.py` 把
-`http://127.0.0.1:8099/` 的页面与 `/api/*` 经串口隧道转给固件回环 HTTP 服务,页面用固件内嵌
-同一份 gzip;真机结果见 [`../docs/evidence/2026-12-06-div-browser.md`](../docs/evidence/2026-12-06-div-browser.md)。
+串口测试钩子(115200):`UI INFO|PING|HOME|TOOL <id>|KEY …|TAP x y|SNAP`、`BLE INFO`、
+`SUBGHZ EDGES|TXTEST`;客户端 `tools/div_ui.py`。
 
 主机守门:
 

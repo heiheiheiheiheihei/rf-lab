@@ -23,6 +23,8 @@ def main(d):
     rfid = [t for t in hello["tools"] if t["id"] == "rfid.reader"][0]
     assert rfid["gate"] == "ok", "all caps means no gate"  # gate uses provided mask
     assert hello["limits"]["state_hz"] == 5
+    assert "http" not in hello["caps"]["transport"] and "sse" not in hello["caps"]["transport"]
+    assert hello["caps"]["transport"]["ble"]["name"] == "RF-Lab-DIV"
 
     tools = load(d, "tools.json")
     items = tools["items"]
@@ -45,7 +47,8 @@ def main(d):
     state = load(d, "state.json")
     assert state["t"] == "state"
     assert state["data"]["target"] == "div"
-    assert state["data"]["net"]["mode"] == "ap"
+    assert state["data"]["net"]["mode"] == "off"
+    assert state["data"]["net"]["ap_on"] == 0
     assert state["data"]["rf"]["busy"] == 0
 
     caps = load(d, "caps.json")

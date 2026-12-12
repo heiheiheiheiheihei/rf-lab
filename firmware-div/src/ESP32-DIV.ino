@@ -6,7 +6,6 @@
 #include "Touchscreen.h"
 #include "config.h"
 #include "div_debug.h"
-#include "div_http.h"
 #include "div_rt.h"
 #include "ducky.h"
 #include "icon.h"
@@ -14,7 +13,6 @@
 #include "gps.h"
 #include "rfid.h"
 #include "shared.h"
-#include "div_net.h"
 #include "ui_shell.h"
 #include "utils.h"
 
@@ -1174,10 +1172,8 @@ const uint16_t icon_colors[NUM_MENU_ITEMS] = {
 // reset the legacy paint/cursor state, repaint the vendored main menu, and let
 // the original loop() take over handleButtons()/updateStatusBar() again.
 void divShellLegacyHandoff() {
-    // The legacy features own port 80 through their own WebServer; release the
-    // console sockets first so their begin() can bind. The shell is one-way, so
-    // the console comes back with the next reboot (documented in the contract).
-    divhttp::stop();
+    // BLE-only build: there is no device HTTP server to release. The shell is
+    // one-way until reboot; the BLE console stays up (divrt::tick()).
     feature_active = false;
     feature_exit_requested = false;
     in_sub_menu = false;
@@ -4583,13 +4579,10 @@ void setup() {
   // (2026-12-06) and panicked. The upstream *background scanners* stay off -
   // they cost another ~65 KB and fragmented the heap enough that the 16 KB hello
   // buffer could not be allocated (measured: 33 KB free, hello "oom").
-  divnet::preload();
-  if (!divnet::hasCreds()) {
-    ensureBleStackReady();
-    Serial.println("[boot] BLE up, background scanners deferred to features");
-  } else {
-    Serial.println("[boot] STA mode: BLE stack not initialised");
-  }
+  // BLE is the only external control channel and must be up before features can
+  // ask for it; upstream background scanners stay deferred.
+  ensureBleStackReady();
+  Serial.println("[boot] BLE up (BLE-only console), background scanners deferred");
 #else
   // Classic ESP32: defer NimBLE; also skip boot-time WiFi scan task (heap/WDT).
   Serial.println("[boot] BLE/WiFi-bg deferred (v1)");
