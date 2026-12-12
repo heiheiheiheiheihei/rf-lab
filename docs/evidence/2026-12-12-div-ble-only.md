@@ -60,13 +60,15 @@ BLE conn=0 mtu=23 heap=129752
 - 新增 `android/app/src/main/assets/div-console.html`:DIV BLE 控制台(扫描/连接/PIN/
   tools 分页/参数表单/ARM+confirm/state/event/ack)。
 - `MainActivity` 启动时选择 **C3 实验台** 或 **DIV 掌机**;两者共用现有 BLE 桥。
-- `./gradlew assembleDebug` 通过;APK 含 `assets/div-console.html`,大小 1,416,595 B。
+- `./gradlew assembleDebug` 通过;APK 含 `assets/div-console.html`,大小 1,431,931 B。
 
 ### Watch
 
 - 新增 `DivWatchActivity`(独立入口 "DIV BLE"):扫描/连接/PIN/状态/Sub-GHz
   CAPTURE/REPLAY/STOP/BAND 切换。
-- `watch` debug APK 构建通过;新增 `DivWatchActivity` 入口 "DIV BLE"。
+- `watch` debug APK 构建通过(140,650 B,sha256 `ac6c1cee…44661f0`);`watch/check.sh`
+通过(protocol tests + lint + manifest),manifest 有两个 launchable activity,
+第二个为 `DIV BLE`。
 - 手表模拟器(API 27,402×476,`rflab-watch`)安装并启动 UI;截图
   `docs/evidence/2026-12-12-div-ble-watch.png`。
   **模拟器无 BLE 硬件**,界面显示 `NO BLE HARDWARE`,只验证布局与入口。
@@ -80,6 +82,7 @@ BLE conn=0 mtu=23 heap=129752
 
 ### 真机缺口
 
+- CI:DIV build `48979840243`(head `65aa67f`)成功。
 - 手机/手表都没有在线设备;B1 的 BLE 初始化只到 `[ble] console service up`(串口),
   没有 central 完成 GATT 连接、鉴权、tools 分页和命令回环。
 - 因此 `hello/state/tools/cmd/event` 的 BLE 端到端仍是 **U**;不能把本次构建写成
