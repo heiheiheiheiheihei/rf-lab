@@ -8,6 +8,9 @@
 //   UI SNAP            RLE dump: "SNAP 240 320" then <pixel><count> hex pairs
 //   UI PING            liveness
 //
+//   SUBGHZ PROBE      one line: CC1101 ver/partnum/marcstate/rssi + MISO health
+//   SUBGHZ KICK       force the SPI clock-out recovery, then report the version
+//
 //   SERIAL JSON        switch the console into the envelope channel: every line
 //                      starting with '{' is a divcore command, and every ack /
 //                      event is printed as one JSON line (same path as BLE, so

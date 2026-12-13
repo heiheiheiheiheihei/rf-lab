@@ -1,0 +1,6 @@
+# 场景脚本:抓一帧再回放。一行一个 CmdIn 信封(和 BLE 客户端同一份),
+# 额外字段 wait=秒(不发给设备)、note=证据表格里的步骤名。
+#   python3 firmware-div/tools/div_console.py --port /dev/ttyUSB0 script firmware-div/bench/scn-capture.txt
+{"t":"cmd","cseq":1,"tool":"subghz.replay","action":"capture","params":{"freq":433.92,"repeat":3},"wait":1.5,"note":"capture 433.92 起"}
+{"t":"cmd","cseq":2,"tool":"subghz.replay","action":"stop","wait":2.0,"note":"stop(应回 done/pulses)"}
+{"t":"cmd","cseq":3,"tool":"subghz.replay","action":"replay","arm":1,"confirm":"replay","params":{"freq":433.92,"repeat":3},"wait":2.0,"note":"replay(arm+confirm)"}

@@ -43,6 +43,34 @@ def validate_app(path: Path) -> int:
     return size
 
 
+def autodiscover_backup() -> Path:
+    """Newest 16 MiB backup that already has a matching .sha256 sidecar.
+
+    The gate stays: a backup must exist, be 16 MiB and hash-match. Only the
+    "remember which file" part is automated, because a wrong path guess used to
+    cost a full round trip (backup missing / sidecar missing) before any byte
+    was written.
+    """
+    dirs = [Path.home() / "DSH/Dev/div-backups", Path("/tmp"), Path.cwd()]
+    best: tuple[float, Path] | None = None
+    for d in dirs:
+        if not d.is_dir():
+            continue
+        for cand in d.glob("*.bin"):
+            if cand.stat().st_size != db.FLASH_SIZE:
+                continue
+            if not cand.with_suffix(cand.suffix + ".sha256").is_file():
+                continue
+            mtime = cand.stat().st_mtime
+            if best is None or mtime > best[0]:
+                best = (mtime, cand)
+    if best is None:
+        raise SystemExit(
+            "no 16 MiB backup with a .sha256 sidecar found in ~/DSH/Dev/div-backups, "
+            "/tmp or .; make one (div_backup.py) or pass --backup")
+    return best[1]
+
+
 def verify_backup(path: Path) -> str:
     sidecar = path.with_suffix(path.suffix + ".sha256")
     if not path.is_file():
@@ -89,11 +117,15 @@ def main() -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("flash-app", parents=[common])
     p.add_argument("--bin", required=True, type=Path)
-    p.add_argument("--backup", required=True, type=Path)
+    p.add_argument("--backup", type=Path, default=None,
+                   help="16 MiB image with .sha256 sidecar; default: newest found")
     p.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
     if args.cmd == "flash-app":
-        flash(args.port, args.baud, args.bin, args.backup, args.dry_run)
+        backup = args.backup or autodiscover_backup()
+        if args.backup is None:
+            print(f"backup: auto-discovered {backup}")
+        flash(args.port, args.baud, args.bin, backup, args.dry_run)
     return 0
 
 

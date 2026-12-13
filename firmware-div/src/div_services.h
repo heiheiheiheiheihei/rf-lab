@@ -50,6 +50,10 @@ const SdRow* sdRow(int i);
 
 // Bench-only diagnostics for the Sub-GHz service (serial debug commands).
 void subghzDebugEdges();
+// Bench diagnostics: one JSON-ish line with the CC1101 registers that decide
+// "does the radio answer at all", and a manual SPI kick for a latched SO line.
+void subghzDebugProbe();
+void subghzDebugKick();
 void subghzDebugTx();
 void subghzDebugCode(const char* hex);
 void subghzDebugRead(const char* name);

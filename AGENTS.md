@@ -19,6 +19,7 @@
 | 改 DIV UI/能力契约/描述符/49 工具 | `docs/06-div-ui-contract.md` |
 | 射频抽象 / CC1101 接口 / 码库与 RAW 存储决策 | `docs/adr/ADR-001-radio-hal.md`、`docs/adr/ADR-003-codebook-raw.md` |
 | CI 守门 / 回归门槛 | `.github/workflows/ci.yml`、`docs/02-plan.md` §3.2 |
+| 怎么调试最省时间(串口 JSON / PROBE / soak) | `docs/08-bench-debug.md` |
 | 新会话接手、执行顺序、交接 | `docs/03-execution.md` |
 | 看/改官网、配装器、价格与文案 | `site/README.md`、`site/index.html`、`site/app.js` |
 | 接线、引脚、上电检查 | `hardware/wiring.json`、`hardware/README.md` |

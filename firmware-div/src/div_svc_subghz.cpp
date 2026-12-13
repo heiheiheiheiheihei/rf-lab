@@ -1502,6 +1502,34 @@ size_t status_(const char* tool, char* out, size_t n) {
 
 const Service kSubghzService = {"subghz", owns_, begin_, tick_, dispatch_, status_};
 
+void subghzDebugProbe() {
+  // Read-only: SRES would reset the chip, so this only parks CS and reads.
+  pinMode(kCcCs, OUTPUT);
+  digitalWrite(kCcCs, HIGH);
+  holdSdInactiveOnSharedSpi();
+  uint8_t ver = 0, part = 0, marc = 0, rssi = 0;
+  // Status registers are read with the burst bit set (0xC0|x): VERSION 0x31 ->
+  // 0xF1, PARTNUM 0x30 -> 0xF0. Reading them with the raw address writes the
+  // register instead, which is how this probe first came back 0x5F/0xFF.
+  const bool okVer = ccReadStatus(0x31, &ver, 50);
+  const bool okPart = ccReadStatus(0x30, &part, 50);
+  const bool okMarc = ccReadStatus(0x35, &marc, 50);
+  const bool okRssi = ccReadStatus(0x34, &rssi, 50);
+  Serial.printf("[sg] probe miso=%d ver=0x%02X partnum=0x%02X marcstate=0x%02X "
+                "rssi_raw=%d rssi_dbm=%.1f job=%d edges=%u\n",
+                (okVer && okPart && okMarc) ? 1 : 0, ver, part, marc,
+                static_cast<int>(static_cast<int8_t>(rssi)),
+                (static_cast<float>(static_cast<int8_t>(rssi)) / 2.0f) - 74.0f,
+                static_cast<int>(g_job), static_cast<unsigned>(s_edgeCount));
+}
+
+void subghzDebugKick() {
+  ccSpiKick();
+  uint8_t ver = 0;
+  const bool ok = ccReadStatus(0x31, &ver, 50);
+  Serial.printf("[sg] kick ok=%d ver=0x%02X\n", ok ? 1 : 0, ver);
+}
+
 void subghzDebugEdges() {
   Serial.printf("[sg] edges=%u frames=%u\n", s_edgeCount, static_cast<unsigned>(s_frameCount));
   const uint16_t n = s_edgeCount < 64 ? s_edgeCount : 64;

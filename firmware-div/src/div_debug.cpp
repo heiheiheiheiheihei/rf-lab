@@ -175,6 +175,10 @@ void handle(char* cmd) {
     } else {
       Serial.println("UI ERR tap");
     }
+  } else if (strcmp(cmd, "SUBGHZ PROBE") == 0) {
+    divsvc::subghzDebugProbe();
+  } else if (strcmp(cmd, "SUBGHZ KICK") == 0) {
+    divsvc::subghzDebugKick();
   } else if (strcmp(cmd, "SUBGHZ EDGES") == 0) {
     divsvc::subghzDebugEdges();
   } else if (strcmp(cmd, "SUBGHZ TXTEST") == 0) {
