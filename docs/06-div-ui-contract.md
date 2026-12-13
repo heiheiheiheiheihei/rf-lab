@@ -1,6 +1,6 @@
 # 06 · DIV UI 契约(R3)
 
-状态:**v2.0(2026-12-12)BLE-only;实现 0.8.0-div.15** · 适用分支 `hw/esp32div` · 目标 `hello.target="div"`
+状态:**v2.0(2026-12-12)BLE-only;实现 0.8.0-div.16** · 适用分支 `hw/esp32div` · 目标 `hello.target="div"`
 
 > **v2.0 变更(ADR-004)**:取消 AP/STA、HTTP/SSE 与设备内置 Web。外部控制只剩 **BLE**;
 > TFT 仍是本地主界面。§3.11 的 HTTP/SSE 列与 `transport.http/sse`、`net.*` 的 AP/STA 语义
@@ -24,7 +24,7 @@
    `cap_missing` 并禁用,**不隐藏、不画假按钮**;无专用面板的工具一律走通用面板。
 6. **版本 `v<ver>-div.<n>`**(如 `v0.8.0-div.14`),`proto` 只增不减;PIN 是应用层门、
    ARM 只是防误触、固件更新只走 USB —— 不写成"加密/鉴权/硬门控"。
-7. **现状:BLE-only + TFT(0.8.0-div.15,2026-12-13 手机 BLE 上机验收 15/15 + 3 min soak)。**
+7. **现状:BLE-only + TFT(0.8.0-div.16,2026-12-13 手机 BLE 上机验收 + §3.7.1 `rows` 表格)。**
    已实现:49 条描述符(`tools.json` → `div_tools.h`)、`hello/state/event/cmd/ack`、
    TFT 通用面板 + 6 个专用面板、ARM/confirm、STOP 幂等、资源组 BUSY、
    SD/IR/CC1101/nRF24/WiFi-scan/BLE 服务、BLE 控制通道、315/433 MHz 子 GHz 闭环。
@@ -511,7 +511,7 @@ Watch 800 ms 长按;TFT 长按/确认页)。设备只校验字段是否存在且
 | `get` | — | `{"t":"get","v":1,"cseq":9,"what":"tools","page":0,"page_size":8}` | 分页取完整描述符/资料 |
 | `tools` | `GET /api/tools` → `{"t":"tools","seq":N,"items":[...]}` | `{"t":"tools","seq":N,"cseq":9,"page":0,"pages":7,"items":[...]}` | `items` 元素 = §4 完整描述符 |
 | `profiles` | `GET /api/profiles?kind=subghz\|ir` → `{"t":"profiles",...}` | `get.what="profiles"` | **未实现(MVP-1)**:404,客户端对 `ref` 参数回落自由输入;R6 补 |
-| `rows` | —(div.13 历史) | 未实现 | AP/BLE/SD 表格行快照;v2.0 客户端先用事件摘要,TFT 仍用同一 getter |
+| `rows` | —(div.13 历史) | `{"t":"get","what":"rows","tool":"wifi.scan","page":0,"page_size":8}` → `{"t":"rows",…}` | AP/BLE/NRF/SD 表格行快照(div.15 起实现,见下) |
 
 **历史(v1.1,div.13)**：`GET /api/tools` 用 chunked 逐条输出,并接受**附加**查询
 `?page=<n>&n=<1-16>`;缺省仍是一次返回 49 条。`GET /api/hello` 也用 chunked 分片输出
@@ -521,7 +521,35 @@ Watch 800 ms 长按;TFT 长按/确认页)。设备只校验字段是否存在且
 供小堆/慢速客户端先进入 DIV 模式,再用 `/api/tools` 取全量;缺省仍返回完整 hello。
 `/api/sse` 接受 `?since=<seq>`(与 `Last-Event-ID` 同义),重连时回放间隙事件。
 
-`what` 枚举:`tools`/`profiles`;未知 `what` → `BAD_PARAM`。`page_size` 1–12,BLE 默认 8。
+`what` 枚举:`tools`/`profiles`/`rows`;未知 `what` → `BAD_PARAM`。`page_size` 1–12(BLE `tools`)/1–8(`rows`),BLE 默认 8。
+
+### 3.7.1 `rows`(表格快照,div.15 实现)
+
+只有 `stream.k="table"` 的工具可查,当前为 `wifi.scan`、`ble.scan`、`nrf.scanner`、
+`subghz.saved`、`tools.sd_manager`。列顺序**恒等于**描述符 `stream.fields[].k` 顺序,客户端用它
+渲染表头并交叉校验 `cols`。
+
+```json
+{"t":"rows","v":1,"seq":41,"cseq":9,"tool":"wifi.scan",
+ "n":16,"page":0,"pages":2,
+ "cols":["ssid","rssi","ch","auth"],
+ "rows":[["Mark",-42,6,"WPA2"],["CMCC-2.4G",-58,11,"WPA*"]]}
+```
+
+| 字段 | 类型 | 约束 |
+|---|---|---|
+| `tool` | text | 必须是声明了 `stream.k="table"` 的工具 |
+| `n` | u32 | **总行数**(不是本页行数) |
+| `page`/`pages` | u32 | 0 基;BEL 一行最多 8 行,超过客户端续 `page+1` |
+| `cols` | array\<text\> | 与 `stream.fields` 同序同长 |
+| `rows` | array\<array\> | 值类型按 `stream.fields[].t`:`text` 字符串、`i16/u16/u32` 数字 |
+| `truncated` | 0/1 | 可选;设备侧行数被 `stream.max` 截断时为 1 |
+
+- 无数据 → `n=0`、`rows=[]`(不是错误)。
+- 未声明表格的工具 → `ack.code=5`(`BAD_PARAM`)。
+- 触发时机:客户端**选中表格工具时**拉一次;每次 `done`/`err` 后**再拉一次**(TFT 用同一 getter,
+  不另存第二份数据)。
+- `nrf.scanner` 只列 `hits>0` 的信道(最多 128 行);行内 `ch` 为 0–127。
 `tools` 的 `hash` 必须与 `hello.tools_meta.hash` 一致;不一致时客户端**重新** `get` 全量(说明描述符变了)。
 
 ### 3.8 错误码

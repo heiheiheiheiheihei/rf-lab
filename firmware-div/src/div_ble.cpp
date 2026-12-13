@@ -201,6 +201,60 @@ void sendTools(uint32_t cseq, uint32_t page, uint32_t pageSize) {
   }
 }
 
+// Extract `"<key>":"<value>"` into out. The get-query lines are flat, so a
+// substr scan keeps this dependency-free (no JSON parser on the hot path).
+bool jsonString(const char* line, const char* key, char* out, size_t n) {
+  char pat[24];
+  snprintf(pat, sizeof pat, "\"%s\"", key);
+  const char* p = strstr(line, pat);
+  if (!p) return false;
+  p = strchr(p + strlen(pat), ':');
+  if (!p) return false;
+  ++p;
+  while (*p == ' ') ++p;
+  if (*p != '"') return false;
+  ++p;
+  const char* e = strchr(p, '"');
+  if (!e) return false;
+  size_t len = static_cast<size_t>(e - p);
+  if (n) {
+    if (len > n - 1) len = n - 1;
+    memcpy(out, p, len);
+    out[len] = '\0';
+  }
+  return true;
+}
+
+// `get what=rows`: table snapshot for a tool that declares stream.k=="table".
+void sendRows(uint32_t cseq, const char* tool, uint32_t page, uint32_t pageSize) {
+  const divcore::ToolDef* td = divcore::findTool(tool);
+  if (!td || !td->stream || strcmp(td->stream->k, "table") != 0) {
+    sendErr(divcore::BAD_PARAM, "no table");
+    return;
+  }
+  if (pageSize < 1) pageSize = 8;
+  if (pageSize > 8) pageSize = 8;  // one line must stay small on MTU 23 links
+  uint32_t total = 0;
+  divsvc::rowsJson(tool, 0, 0, nullptr, &total);  // count only (n/pages first)
+  const uint32_t pages = (total + pageSize - 1) / pageSize;
+  divcore::Json j(s_out, sizeof s_out);
+  j.raw("{\"t\":\"rows\",\"v\":1,\"seq\":"); j.unum(divcore::nextSeq());
+  j.raw(",\"cseq\":"); j.unum(cseq);
+  j.raw(",\"tool\":"); j.str(tool);
+  j.raw(",\"n\":"); j.unum(total);
+  j.raw(",\"page\":"); j.unum(page);
+  j.raw(",\"pages\":"); j.unum(pages);
+  j.raw(",\"cols\":[");
+  for (uint8_t i = 0; i < td->stream->nfields; ++i) {
+    if (i) j.ch(',');
+    j.str(td->stream->fields[i].k);
+  }
+  j.raw("],\"rows\":");
+  divsvc::rowsJson(tool, page, pageSize, &j, &total);
+  j.ch('}');
+  sendJson(j);
+}
+
 bool pinMatches(const char* line) {
   const char* p = strstr(line, "\"pin\"");
   if (!p) return false;
@@ -252,6 +306,15 @@ void handleLine(char* line) {
     if (p && strchr(p, ':')) page = static_cast<uint32_t>(strtoul(strchr(p, ':') + 1, nullptr, 10));
     const char* s = strstr(line, "\"page_size\"");
     if (s) pageSize = static_cast<uint32_t>(strtoul(strchr(s, ':') + 1, nullptr, 10));
+    if (strstr(line, "\"rows\"")) {
+      char tool[48] = {0};
+      if (!jsonString(line, "tool", tool, sizeof tool)) {
+        sendErr(divcore::BAD_PARAM, "rows: no tool");
+        return;
+      }
+      sendRows(cseq, tool, page, pageSize);
+      return;
+    }
     if (strstr(line, "\"tools\"")) {
       sendTools(cseq, page, pageSize);
     } else {

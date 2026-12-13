@@ -44,6 +44,11 @@ font:11px/1.45 "JetBrains Mono",monospace;white-space:pre-wrap;word-break:break-
 .tool .cat{display:block;font:10px monospace;color:var(--muted)}
 #detail{display:none}
 #detail.on{display:block}
+#tcap{font:10px monospace;color:var(--muted);margin:6px 0 2px}
+#rtable{width:100%;border-collapse:collapse;font:11px monospace}
+#rtable th,#rtable td{border:1px solid var(--line);padding:3px 5px;text-align:left}
+#rtable th{color:var(--muted);font-weight:400}
+#rtable td.num{text-align:right}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .hidden{display:none!important}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
@@ -91,6 +96,8 @@ pre{margin:0;white-space:pre-wrap;word-break:break-all}
       <span class="small grow" id="dNote"></span>
     </div>
     <div class="row" id="actions" style="margin-top:8px"></div>
+    <div id="tcap" class="hidden"></div>
+    <div id="tableWrap" class="hidden"><table id="rtable"></table></div>
   </section>
 
   <div id="log"></div>
@@ -192,6 +199,8 @@ function handleLine(line){
       break;
     case 'tools':
       onToolsPage(m); break;
+    case 'rows':
+      onRowsPage(m); break;
     case 'tool':
       if(m.item){ byId[m.item.id]=m.item; tools.push(m.item); }
       onToolItem(m); break;
@@ -282,6 +291,10 @@ function selectTool(id){
     input.dataset.k = p.k; input.dataset.t = p.t;
     wrap.append(input); form.append(wrap);
   });
+  // Table tools (wifi.scan, ble.scan, nrf.scanner, subghz.saved, tools.sd_manager)
+  // pull a row snapshot on select and again after every done/err.
+  rowTool = (t.stream && t.stream.k === 'table') ? t.id : '';
+  if(rowTool) requestRows(rowTool); else showTable(null);
   $('arm').checked = false;
   const box = $('actions'); box.textContent='';
   (t.actions||[]).forEach(a => {
@@ -305,6 +318,51 @@ function paramsOf(t){
   });
   return out;
 }
+/* ---------- rows (contract §3.7) ---------- */
+let rowTool = '', rowAcc = [], rowPages = 0, rowGot = 0, rowCols = [];
+function requestRows(tool){
+  rowAcc = []; rowPages = 0; rowGot = 0; rowCols = [];
+  sendJson({t:'get', what:'rows', tool, page:0, page_size:8, cseq:next()});
+}
+function onRowsPage(m){
+  if(m.tool !== rowTool) return;
+  rowCols = m.cols || rowCols;
+  if(m.cseq && pending[m.cseq]){ pending[m.cseq](m); delete pending[m.cseq]; }
+  rowAcc = rowAcc.concat(m.rows || []);
+  rowPages = m.pages || 0;
+  rowGot = Math.max(rowGot, (m.page||0)+1);
+  if(rowGot < rowPages){
+    sendJson({t:'get', what:'rows', tool:m.tool, page:rowGot, page_size:8, cseq:next()});
+    return;
+  }
+  showTable({cols: rowCols, rows: rowAcc, n: m.n});
+}
+function showTable(snap){
+  const cap = $('tcap'), wrap = $('tableWrap'), tbl = $('rtable');
+  if(!snap){ cap.classList.add('hidden'); wrap.classList.add('hidden'); tbl.textContent=''; return; }
+  cap.classList.remove('hidden'); wrap.classList.remove('hidden');
+  cap.textContent = (snap.n||0)+' 行'+(snap.rows.length < (snap.n||0) ? '（显示前 '+snap.rows.length+' 行）' : '');
+  tbl.textContent = '';
+  const head = document.createElement('tr');
+  (snap.cols||[]).forEach(k => { const th=document.createElement('th'); th.textContent=k; head.append(th); });
+  tbl.append(head);
+  if(!snap.rows.length){
+    const tr=document.createElement('tr'); const td=document.createElement('td');
+    td.colSpan = Math.max(1,(snap.cols||[]).length); td.textContent='无数据'; tr.append(td); tbl.append(tr);
+    return;
+  }
+  snap.rows.forEach(r => {
+    const tr=document.createElement('tr');
+    r.forEach(v => {
+      const td=document.createElement('td');
+      td.textContent = (v===null||v===undefined) ? '' : String(v);
+      if(typeof v === 'number') td.className='num';
+      tr.append(td);
+    });
+    tbl.append(tr);
+  });
+}
+
 function runAction(t, a){
   const go = () => {
     const cmd = {t:'cmd', cseq:next(), tool:t.id, action:a.k, params:paramsOf(t)};
@@ -348,6 +406,7 @@ function onEvent(m){
   log(kind.toUpperCase()+' '+(m.tool||'')+' '+(m.action||'')+' '+(line||''));
   if(m.kind === 'done' || m.kind === 'err'){
     if(m.cseq && pending[m.cseq]){ pending[m.cseq](m); delete pending[m.cseq]; }
+    if(rowTool && (!m.tool || m.tool === rowTool)) requestRows(rowTool);
   }
 }
 

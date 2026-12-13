@@ -269,6 +269,22 @@ class Checker:
         self.check("stop when idle acked", ok)
         self.shot("06-after-stop")
 
+        # rows (contract §3.7.1): a full scan must produce a table on the phone
+        c.eval("""(()=>{const r=[...document.querySelectorAll('#toolList .tool')]
+            .find(d=>d.textContent.includes('wifi.scan')); if(r) r.click(); return !!r;})()""")
+        time.sleep(0.6)
+        c.eval("""(()=>{const b=[...document.querySelectorAll('#actions button')]
+            .find(x=>x.textContent==='SCAN'); if(b){b.click(); return true;} return false;})()""")
+        ok = self.wait("document.getElementById('log').textContent.includes('DONE wifi.scan')", 45,
+                       "scan done for rows")
+        time.sleep(2.0)
+        rows = c.eval("document.querySelectorAll('#rtable tr').length") or 0
+        cap = c.eval("document.getElementById('tcap').textContent") or ""
+        cols = c.eval("JSON.stringify([...document.querySelectorAll('#rtable th')].map(t=>t.textContent))") or ""
+        self.check("rows table has data", rows >= 2 and "行" in cap, f"tr={rows} cap={cap}")
+        self.check("rows columns match descriptor", '"ssid"' in cols and '"rssi"' in cols, cols)
+        self.shot("07-rows")
+
         if soak:
             errs0 = self.log().count("ERR ")
             corrupt0 = self.log().count("<< ")

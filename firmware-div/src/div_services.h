@@ -19,6 +19,13 @@ uint16_t dispatch(const divcore::CmdIn& cmd, char* why, size_t whyN,
 // Live status object body for a tool ("{"state":"idle",...}") or "{}".
 size_t statusJson(const char* tool, char* out, size_t n);
 
+// Table snapshot for `get rows` (contract §3.7). Writes a JSON array of row
+// arrays following the tool's `stream.fields` order and returns true; `total`
+// gets the full row count before paging. When `j` is null only the count is
+// computed (the transport needs `n`/`pages` before it can write the envelope).
+bool rowsJson(const char* tool, uint32_t page, uint32_t pageSize,
+              divcore::Json* j, uint32_t* total);
+
 // Snapshot rows for TFT/Web specialized panels.
 struct ApRow { char ssid[33]; int16_t rssi; uint16_t ch; char auth[10]; };
 int wifiRows();
