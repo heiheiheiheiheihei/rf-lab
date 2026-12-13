@@ -579,6 +579,7 @@ WiFi AP/STA、HTTP/SSE、内置 Web 控制台。决策与后果见
 | `wifi.scan` 与 BLE 连接争射频 | 连接期间实测;失败则 BLE 连接时拒绝 scan 或默认禁用 |
 | 失去 LAN 排障 | 保留 USB 串口救援;TFT 显示错误码;文档写清现场流程 |
 | 无 BLE OTA | USB 更新;发布说明明确 |
+| **CC1101 一次 capture 后不再响应**(2026-12-13 待修) | 现象:`capture` 之后所有 CC1101 操作回 `CC1101 NO RESPONSE (miso timeout)`,串口 `SUBGHZ TXTEST` 同样失败;**ESP32 复位不恢复**,疑似模块侧卡死,需整机断电复测。在复测前 subghz 发射/回放按"未验证"处理;若断电可恢复 → 优先查 `div_svc_subghz.cpp` 的 SRES/IDLE 时序与 CS 收尾,必要时加"bring-up 失败后断电级重试(仅 TFT 提示,不静默)" |
 
 #### 5.9.5 开放决策
 
