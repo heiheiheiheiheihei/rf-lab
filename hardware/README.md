@@ -147,3 +147,22 @@
 **首件先打** [`pcb/fab/check-1to1.pdf`](pcb/fab/check-1to1.pdf) **1:1 纸样**,
 核对 15 个插座孔;跨距不是 15.24 mm 的批次需要改布局重画。打样/上机后把结果写进
 `docs/evidence/`,不要把“DRC 通过”写成“已上机”。
+
+## 11. 外壳(3 个 STL,待打样)
+
+| 文件 | 件 | 尺寸 mm | 体积 |
+|---|---|---|---|
+| [`case-slim-base.stl`](case-slim-base.stl) | 底壳(腔体朝上,端口开孔) | 57.9 × 105.9 × 20.6 | 21.773 cm³ |
+| [`case-slim-top.stl`](case-slim-top.stl) | 面框(大窗口 + 按键槽) | 57.9 × 105.9 × 6.0 | 7.726 cm³ |
+| [`case-slim-slider.stl`](case-slim-slider.stl) | 侧滑键 | 4.2 × 11.0 × 4.4 | 0.142 cm³ |
+
+三件合计 29.641 cm³(PLA ≈ 36.8 g),均免支撑、水密、可同盘。**首件走 FDM PLA**:
+
+- **嘉立创 3D 打印**(`jlc-3dp.cn`,原三维猴)工程塑料 PLA-P:**0.2 元/g 起、2 元起步、全国包邮**,
+  最快 12H → 3 件约 **¥8–15**,最便宜。树脂(SLA)9600 约 ¥16 / 8001 约 ¥29,首件不值得。
+- **外发前必须跑** `python3 tools/case_check.py hardware/case-slim-*.stl`:平台硬线是
+  「壁厚 >1.2mm、薄处 ≥0.8mm」,**自动报价不查壁厚、人工审图才查**。当前 base 前缘卡舌 0.36mm、
+  slider 挂板 0.58mm **不达标**,先回 CAD 加厚再上传。
+- 报价明细、壁厚点位与未验证项:[`../docs/evidence/2026-12-13-div-case-print.md`](../docs/evidence/2026-12-13-div-case-print.md)。
+
+外壳不是接线/供电的一部分,改外壳不动 [`wiring.json`](wiring.json)。
