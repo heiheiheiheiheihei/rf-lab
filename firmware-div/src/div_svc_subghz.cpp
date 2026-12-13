@@ -94,7 +94,8 @@ constexpr uint32_t kOokDefaultHz = 433920000UL;
 float s_freqMhz = kOokDefaultMhz;
 uint32_t s_freqHz = kOokDefaultHz;
 bool s_noSave = false;
-uint8_t s_agc2 = 0x1C;  // AGCCTRL2 override for capture (bench gain experiments)
+uint8_t s_agc2 = 0x1C;
+bool s_rawReplay = false;  // replay the captured edges instead of the synthesised frame  // AGCCTRL2 override for capture (bench gain experiments)
 
 constexpr uint16_t kMaxEdges = 4096;
 constexpr uint32_t kCaptureMaxMs = 10000;
@@ -1023,7 +1024,7 @@ uint16_t dispatch_(const divcore::CmdIn& c, char* why, size_t whyN,
         const int v = static_cast<int>(rp->num);
         if (v >= 1 && v <= 10) s_repeat = static_cast<uint16_t>(v);
       }
-      if (s_codeValid) synthEv1527();
+      if (s_codeValid && !s_rawReplay) synthEv1527();
       else buildFrames();
       if (s_frameCount == 0) {
         releaseGroup();
@@ -1545,6 +1546,7 @@ void subghzDebugProbe() {
 
 void subghzSetNoSave(bool on) { s_noSave = on; }
 void subghzSetAgc(uint8_t v) { s_agc2 = v; }
+void subghzSetRawReplay(bool on) { s_rawReplay = on; }
 
 void subghzDebugRssi(float mhz) {
   // Tune, listen OOK, report the strongest RSSI over ~120 ms. Used to find the

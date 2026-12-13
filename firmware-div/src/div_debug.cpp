@@ -187,6 +187,11 @@ void handle(char* cmd) {
     const unsigned v = static_cast<unsigned>(strtoul(cmd + 12, nullptr, 16));
     divsvc::subghzSetAgc(static_cast<uint8_t>(v & 0xFF));
     Serial.printf("[sg] agc2=0x%02X\n", v & 0xFFu);
+  } else if (strcmp(cmd, "SUBGHZ RAWRP") == 0) {
+    static bool raw = false;
+    raw = !raw;
+    divsvc::subghzSetRawReplay(raw);
+    Serial.printf("[sg] rawreplay=%d\n", raw ? 1 : 0);
   } else if (strcmp(cmd, "SUBGHZ NOSAVE") == 0) {
     static bool noSave = false;
     noSave = !noSave;
