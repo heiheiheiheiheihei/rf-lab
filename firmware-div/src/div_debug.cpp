@@ -192,11 +192,15 @@ void handle(char* cmd) {
     raw = !raw;
     divsvc::subghzSetRawReplay(raw);
     Serial.printf("[sg] rawreplay=%d\n", raw ? 1 : 0);
-  } else if (strcmp(cmd, "SUBGHZ NOSAVE") == 0) {
-    static bool noSave = false;
-    noSave = !noSave;
-    divsvc::subghzSetNoSave(noSave);
-    Serial.printf("[sg] nosave=%d\n", noSave ? 1 : 0);
+  } else if (strncmp(cmd, "SUBGHZ NOSAVE", 13) == 0) {
+    // Idempotent: "SUBGHZ NOSAVE ON|OFF" (bare form sets ON). The old toggle
+    // flipped on every call, so two scripts in a row silently re-enabled SD
+    // saves and the capture appeared to hang (measured 2026-12-13).
+    const char* arg = cmd + 13;
+    while (*arg == ' ') ++arg;
+    const bool on = !(arg[0] == 'O' && arg[1] == 'F' && arg[2] == 'F');
+    divsvc::subghzSetNoSave(on);
+    Serial.printf("[sg] nosave=%d\n", on ? 1 : 0);
   } else if (strncmp(cmd, "SUBGHZ RSSI ", 12) == 0) {
     divsvc::subghzDebugRssi(static_cast<float>(atof(cmd + 12)));
   } else if (strncmp(cmd, "SUBGHZ CODE ", 12) == 0) {

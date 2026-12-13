@@ -45,9 +45,10 @@ static void synth(uint32_t code, uint16_t* dur, uint8_t* lvl, uint16_t* n) {
 int main() {
   const uint32_t bench = decodeBench();
   std::printf("bench capture  -> 0x%06X\n", bench);
-  // The C3's own SEND/LONG frames decode one LSB below the stored code
-  // (open question on the module's encoder); lock the measured behaviour.
-  expect(bench == 0x555502u, "bench capture decodes to 0x555502");
+  // The module transmits 23 payload bits + a mandatory 1 end bit, so the raw
+  // EV1527 decode of this bench frame is one LSB low; the service normalises it
+  // back with |= 1 (the module's receiver only accepts frames ending in 1).
+  expect(bench == 0x555502u, "raw bench decode is 0x555502 (module clears LSB on air)");
 
   uint16_t dur[64];
   uint8_t lvl[64];

@@ -446,6 +446,12 @@ bool decodeEv1527() {
   auto dur = [](uint16_t i) { return edgeDur(i); };
   auto lvl = [](uint16_t i) { return edgeLvl(i); };
   if (!divev::decode(s_edgeCount, dur, lvl, &code)) return false;
+  // This module family transmits 23 payload bits plus a mandatory 1 end bit
+  // (measured 2026-12-13: codes 0x555503/0x555509/0x555501 go out as
+  // 0x555502/0x555508/0x555500, i.e. the LSB is always cleared on air), and its
+  // receiver only accepts frames whose end bit is 1. Normalise to the module's
+  // odd-code convention so a capture can be replayed to a C3/remote unchanged.
+  code |= 1u;
   s_code = code;
   s_codeBits = 24;
   s_codeValid = true;
