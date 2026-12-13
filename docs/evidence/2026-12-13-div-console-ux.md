@@ -1,0 +1,59 @@
+# DIV 手机控制台可用性修复(§0.5/§2.1 诚实门控 + 分类,2026-12-13)
+
+前置:[`2026-12-13-div-rows-table.md`](2026-12-13-div-rows-table.md) ·
+契约:[`../06-div-ui-contract.md`](../06-div-ui-contract.md) §0.5(不隐藏工具)、§2.1(只点亮实测能力)、
+§4(`gate`/`legacy` 字段)、§3.8(错误码)
+
+**问题**:控制台拿到 49 条描述符后**完全忽略 `gate` 与 `legacy`**,把 37 个未桥接的 legacy 工具
+和缺硬件工具(RFID/GPS、无卡时的 SD 类)渲染成可点按钮 —— 用户点了只会收到
+`code=16`/`code=6`,这正是"操作逻辑不好用"的另一半。
+
+## 改动(仅客户端,不涉及固件)
+
+| 改动 | 说明 |
+|---|---|
+| 分类 chip | `全部 49 / wifi 11 / ble 9 / nrf 6 / subghz 5 / ir 3 / rfid 8 / gps 2 / sys 5`,带计数,点选即筛选(49 条不再靠翻) |
+| `旧` 徽标 + 禁用 | `legacy=1` 的工具在列表与详情都标 `旧`;**动作按钮禁用**,说明写"未桥接:请在设备屏幕选 OPEN LEGACY 操作" |
+| `缺` 徽标 + 禁用 | `gate!="ok"` 标 `缺`,按钮禁用,说明带上 `gate` 值(`cap_missing`) |
+| STOP 永远可点 | `stop` 动作不受禁用影响(幂等,是丢失状态时唯一的退出手段,契约 §3.6) |
+| 默认选中 | 优先选第一个"非 legacy 且 gate=ok"的工具 |
+
+## 上机验证(手机 realme RMX3706 / Android 16,固件 0.8.0-div.16)
+
+```bash
+python3 firmware-div/tools/div_ble_check.py --screens docs/evidence/img/div-console-ux-2026-12-13
+```
+
+| 项 | 结果 |
+|---|---|
+| 回归(13 项) | **13/13 PASS**(连接/PIN/49 工具/state/cmd/STOP/rows 表格) |
+| chip 计数 | `["全部 49","wifi 11","ble 9","nrf 6","subghz 5","ir 3","rfid 8","gps 2","sys 5"]` |
+| legacy 门控 | 选 `rfid.reader` → 说明"未桥接:请在设备屏幕选 OPEN LEGACY 操作",`OPEN` 按钮 `disabled=true` |
+| 分类筛选 | 点 `subghz 5` → 列表变 `Replay Attack / SubGHz Jammer / De Bruijn / Jamming Detector / Saved Profile` |
+| 截图 | [`img/div-console-ux-2026-12-13/`](img/div-console-ux-2026-12-13/)(chips、缺硬件详情、subghz 分类) |
+
+## 附:错误码实测(顺手把 danger 门控探清楚)
+
+对原生工具 `subghz.replay` 直接发命令,观察设备回码(纠正上一份证据里"code=16 是 danger 拒绝"的措辞):
+
+| 发送 | 回码 | 含义 |
+|---|---|---|
+| `{"t":"cmd","tool":"subghz.replay","action":"replay"}` | **8** | `NOT_ARMED`:需要 `arm=1` |
+| 加 `"arm":1` | **9** | `DANGER_CONFIRM`:需要 `confirm="replay"` |
+| 加 `"arm":1,"confirm":"replay"` | **5** | `BAD_PARAM`:缺 `profile` 参数(ref 无值) |
+| legacy `subghz.jammer` + `arm`/`confirm` | **16** | `UNSUPPORTED`:仍是 legacy,没有命令桥 |
+| `wifi.scan` + 未声明动作 `nope` | **4** | `UNKNOWN_ACTION` |
+
+**结论**:设备侧 danger 门控(§3.5)按 8→9 逐级生效;`code=16` 只代表"没桥接",
+不能当作门控证据 —— 这也是为什么客户端必须自己按 `max(action, tool)` 的 `danger` 弹确认框。
+
+## Unverified
+
+- 分类 chip 与徽标只在 1240×2772(1 台机型)看过布局;竖屏/小平板未测。
+- 缺硬件徽标只在 `rfid.*`/`gps.*` 上验过;插卡后 SD 类工具(`subghz.saved`/`tools.sd_manager`)
+  的 `cap_missing` → 可用切换未验(本机 SD 仍 Card Failed)。
+
+## 结论
+
+**客户端可用性:GO** —— 49 条工具按分类可筛、legacy/缺硬件诚实标注并禁用、STOP 始终可用;
+13/13 回归通过。**未新增固件变更**(固件仍是 0.8.0-div.16)。

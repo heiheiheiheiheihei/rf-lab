@@ -76,11 +76,14 @@ tick 恢复非阻塞(契约 §3.5)。
 
 | 现象 | 数据 |
 |---|---|
-| 点 `subghz.jammer`(工具 `danger=2`,`open` 动作 `danger=0`)未勾 ARM 就直接发出 | 设备回 `ERR subghz.jammer open code=16` |
+| 点 `subghz.jammer`(工具 `danger=2`,`open` 动作 `danger=0`)未勾 ARM 就直接发出 | 设备回 `code=16`(**UNSUPPORTED**:该工具仍是 legacy,没有命令桥;不是 danger 拒绝) |
 | 页面**没有**确认框 | `#ask` 未展开 |
 
 **修法**:页面按 `max(动作 danger, 工具 danger)` 判断,`>=1` 必须勾 ARM 且弹 `ARM=1, confirm=<action>`
-确认框。设备侧仍会拒未确认的 danger 命令(`code=16`),两边都有门。
+确认框。设备侧的门是另一套码,2026-12-13 单独探过(原生 `subghz.replay`):
+无 `arm` → `code=8`(NOT_ARMED),只 `arm` → `code=9`(DANGER_CONFIRM),`arm`+`confirm` →
+`code=5`(缺 `profile` 参数);legacy 工具(`subghz.jammer open`)→ `code=16`(UNSUPPORTED);
+未知动作 → `code=4`。**注意:`code=16` 是"没桥接",不能当成 danger 门控证据。**
 
 **重测**:未勾 ARM → 只记录 `危险动作:先勾选 ARM`、**未外发**;勾 ARM → 弹出确认框(正文
 `ARM=1, confirm=open`),取消后**未外发**。

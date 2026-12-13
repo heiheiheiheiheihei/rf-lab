@@ -49,6 +49,11 @@ font:11px/1.45 "JetBrains Mono",monospace;white-space:pre-wrap;word-break:break-
 #rtable th,#rtable td{border:1px solid var(--line);padding:3px 5px;text-align:left}
 #rtable th{color:var(--muted);font-weight:400}
 #rtable td.num{text-align:right}
+#cats{margin:6px 0;gap:6px}
+.chip{font:11px monospace;padding:3px 8px;border:1px solid var(--line2);color:var(--muted);cursor:pointer;background:#0b0e08}
+.chip.on{border-color:var(--amber);color:var(--amber)}
+.tag{font:9px monospace;border:1px solid var(--line2);padding:0 4px;margin-left:4px;color:var(--muted)}
+.tag.warn{border-color:var(--amber);color:var(--amber)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .hidden{display:none!important}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
@@ -85,6 +90,7 @@ pre{margin:0;white-space:pre-wrap;word-break:break-all}
   <section class="card">
     <div class="row"><b>工具</b><span class="small grow" id="toolsMsg">连接后加载</span>
       <input id="filter" placeholder="过滤 id/名称" style="max-width:180px"></div>
+    <div id="cats" class="row"></div>
     <div id="toolList"></div>
   </section>
 
@@ -115,6 +121,7 @@ pre{margin:0;white-space:pre-wrap;word-break:break-all}
 const $ = (id) => document.getElementById(id);
 const bridge = window.RFBridge;
 let connected = false, authed = false, cseq = 1, selected = null, tools = [], byId = {};
+let catFilter = '';   // '' = all; otherwise a tool cat
 let pending = Object.create(null), state = null, hp = null;
 
 function post(obj){ try{ bridge.postMessage(JSON.stringify(obj)); }catch(e){ log('bridge: '+e.message); } }
@@ -247,17 +254,45 @@ function onToolItem(m){ clearTimeout(toolTimer); toolTimer = setTimeout(finishTo
 function finishTools(){
   if(!tools.length){ $('toolsMsg').textContent='无工具'; return; }
   $('toolsMsg').textContent = tools.length+' 个工具';
+  renderCats();
   renderTools();
-  if(!selected){ const first = tools.find(t=>!t.legacy) || tools[0]; selectTool(first.id); }
+  if(!selected){
+    const first = tools.find(t => !t.legacy && (!t.gate || t.gate === 'ok')) || tools[0];
+    selectTool(first.id);
+  }
+}
+function cats(){
+  const seen = [];
+  tools.forEach(t => { if(t.cat && !seen.includes(t.cat)) seen.push(t.cat); });
+  return seen;
+}
+function renderCats(){
+  const box = $('cats'); if(!box) return;
+  box.textContent = '';
+  const mk = (label, value, n) => {
+    const b = document.createElement('span');
+    b.className = 'chip' + (catFilter===value ? ' on' : '');
+    b.textContent = label + (n==null ? '' : ' '+n);
+    b.onclick = () => { catFilter = value; renderCats(); renderTools(); };
+    box.append(b);
+  };
+  mk('全部', '', tools.length);
+  cats().forEach(c => mk(c, c, tools.filter(t=>t.cat===c).length));
 }
 function renderTools(){
   const q = ($('filter').value||'').toLowerCase();
   const box = $('toolList'); box.textContent='';
-  tools.filter(t => !q || t.id.toLowerCase().includes(q) || (t.name||'').toLowerCase().includes(q))
+  tools.filter(t => (!catFilter || t.cat === catFilter) &&
+                    (!q || t.id.toLowerCase().includes(q) || (t.name||'').toLowerCase().includes(q)))
     .forEach(t => {
       const d = document.createElement('div');
       d.className = 'tool'+(selected===t.id?' sel':'');
-      d.innerHTML = '<b>'+esc(t.name||t.id)+'</b><span class="cat">'+esc(t.id)+'</span>';
+      // Honest status: legacy tools have no command bridge, and tools whose caps
+      // are missing would only answer CAP_MISSING. Both stay visible (contract
+      // §0.5: never hide tools) but are marked and disabled in the detail pane.
+      const badges = (t.legacy ? '<span class="tag">旧</span>' : '') +
+                     (t.gate && t.gate !== 'ok' ? '<span class="tag warn">缺</span>' : '');
+      d.innerHTML = '<b>'+esc(t.name||t.id)+'</b>'+badges+'<span class="cat">'+esc(t.id)+'</span>';
       d.onclick = () => selectTool(t.id);
       box.append(d);
     });
@@ -270,7 +305,12 @@ function selectTool(id){
   $('detail').classList.add('on');
   $('dName').textContent = t.name || t.id;
   $('dMeta').textContent = t.id+' // '+(t.caps||[]).join(',')+' // danger '+t.danger;
-  $('dNote').textContent = t.note || '';
+  const blocked = (t.gate && t.gate !== 'ok') || !!t.legacy;
+  $('dNote').textContent = t.legacy
+    ? (t.note ? t.note + ' · ' : '') + '未桥接:请在设备屏幕选 OPEN LEGACY 操作'
+    : ((t.gate && t.gate !== 'ok')
+        ? (t.note ? t.note + ' · ' : '') + '缺少硬件(caps 不满足):' + t.gate
+        : (t.note || ''));
   const form = $('params'); form.textContent='';
   (t.params||[]).forEach(p => {
     const wrap = document.createElement('div');
@@ -302,6 +342,13 @@ function selectTool(id){
     b.textContent = a.k.toUpperCase();
     if(a.stop) b.className='danger';
     if(a.danger) b.className='danger';
+    // A stop button always stays usable: it is idempotent and may be the only
+    // way to leave a running tool after the client lost track of state.
+    const isStop = !!a.stop;
+    if(blocked && !isStop){
+      b.disabled = true;
+      b.title = t.legacy ? '未桥接(legacy):在设备 TFT 上操作' : '缺少硬件:' + t.gate;
+    }
     b.onclick = () => runAction(t, a);
     box.append(b);
   });
@@ -378,8 +425,9 @@ function runAction(t, a){
   };
   // Gate on the higher of tool- and action-level danger: legacy tools carry the
   // danger flag on the tool (subghz.jammer is danger=2 with an `open` action),
-  // so gating on a.danger alone sent the command straight out and the device
-  // refused it with code 16 (measured 2026-12-13 on the phone).
+  // so gating on a.danger alone sent the command straight out without ARM or a
+  // confirm dialog (measured 2026-12-13 on the phone; the device answers such a
+  // legacy action with code 16 UNSUPPORTED, so the UI must gate on its own).
   const dz = Math.max(a.danger||0, t.danger||0);
   if(dz >= 1){
     if(!$('arm').checked){ log('危险动作:先勾选 ARM'); return; }
