@@ -2,6 +2,7 @@
 
 #include "div_services.h"
 #include "div_ble.h"
+#include "div_rt.h"
 
 #include <Arduino.h>
 #include <TFT_eSPI.h>
@@ -61,9 +62,79 @@ void info() {
                 static_cast<unsigned>(ESP.getFreeHeap()));
 }
 
+// ── serial JSON transport (bench path) ──────────────────────────────────────
+// Driving the DIV from a host means either BLE (needs a phone) or the TFT (needs
+// screenshots). Neither is scriptable, so `SERIAL JSON` turns the USB console
+// into the same envelope channel the BLE link uses: host sends one JSON command
+// per line, the device answers with ack/event envelopes, one per line. Same
+// divcore parse/validate/dispatch path as BLE, so nothing can drift.
+// The physical USB cable is the trust boundary here, exactly like UI TAP.
+bool s_json = false;
+uint32_t s_jsonSince = 0;
+
+void serialJsonAck(const char* line, uint16_t code, const char* why) {
+  static divcore::CmdIn cmd;
+  memset(&cmd, 0, sizeof cmd);
+  char whyParse[48] = "";
+  uint16_t pcode = divcore::parseCmd(line, &cmd, whyParse, sizeof whyParse);
+  const char* reason = whyParse;
+  uint16_t fcode = pcode;
+  if (pcode == divcore::OK) {
+    const char* busy = nullptr;
+    fcode = divcore::validateCmd(cmd, divrt::caps(), nullptr, whyParse, sizeof whyParse);
+    if (fcode == divcore::OK) fcode = divsvc::dispatch(cmd, whyParse, sizeof whyParse, &busy);
+    reason = whyParse;
+  }
+  char buf[320];
+  divcore::Json j(buf, sizeof buf);
+  const divcore::ToolDef* td = pcode == divcore::OK ? divcore::findTool(cmd.tool) : nullptr;
+  const divcore::ActionDef* ad = (td && td) ? divcore::findAction(*td, cmd.action) : nullptr;
+  const int accepted = (!(ad && ad->stop) && fcode == divcore::OK) ? 1 : 0;
+  if (pcode == divcore::OK) {
+    divcore::ackJson(j, cmd, fcode, accepted, nullptr, 0, reason);
+  } else {
+    j.raw("{\"t\":\"ack\",\"ok\":0,\"code\":"); j.unum(fcode);
+    j.raw(",\"line\":"); j.str(reason ? reason : "");
+    j.ch('}');
+  }
+  if (j.ok && j.len) Serial.println(buf);
+}
+
+void serialJsonEvents() {
+  const uint32_t latest = divcore::eventsCursor();
+  if (latest == s_jsonSince) return;
+  const int n = divcore::eventsCount();
+  for (int i = 0; i < n; ++i) {
+    const divcore::Event* ev = divcore::eventsAt(i);
+    if (!ev || (s_jsonSince && ev->seq <= s_jsonSince)) continue;
+    char buf[320];
+    divcore::Json j(buf, sizeof buf);
+    if (divcore::eventJson(j, *ev) == 0 || !j.ok) continue;
+    Serial.println(buf);
+  }
+  s_jsonSince = latest;
+}
+
 void handle(char* cmd) {
   // cmd is a mutable NUL-terminated line.
   while (*cmd == ' ') ++cmd;
+  if (strcmp(cmd, "SERIAL JSON") == 0) {
+    s_json = true;
+    s_jsonSince = divcore::eventsCursor();
+    const divcore::HelloInfo h = divrt::hello();
+    Serial.printf("{\"t\":\"serial\",\"json\":1,\"fw\":\"%s\",\"build\":\"%s\"}\n",
+                  h.fw, h.build);
+    return;
+  }
+  if (strcmp(cmd, "SERIAL OFF") == 0) {
+    s_json = false;
+    Serial.println("SERIAL OK off");
+    return;
+  }
+  if (cmd[0] == '{') {
+    serialJsonAck(cmd, divcore::OK, nullptr);
+    return;
+  }
   if (strcmp(cmd, "UI PING") == 0) {
     Serial.println("UI PONG");
   } else if (strcmp(cmd, "UI INFO") == 0) {
@@ -125,7 +196,8 @@ void handle(char* cmd) {
 }  // namespace
 
 void tick() {
-  if (!shellActive()) {
+  if (s_json) serialJsonEvents();
+  if (!shellActive() && !s_json) {
     s_len = 0;
     return;
   }

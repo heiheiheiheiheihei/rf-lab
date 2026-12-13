@@ -8,7 +8,15 @@
 //   UI SNAP            RLE dump: "SNAP 240 320" then <pixel><count> hex pairs
 //   UI PING            liveness
 //
-// Host side: firmware-div/tools/div_ui.py. Commands only run while the shell
+//   SERIAL JSON        switch the console into the envelope channel: every line
+//                      starting with '{' is a divcore command, and every ack /
+//                      event is printed as one JSON line (same path as BLE, so
+//                      scripts see identical envelopes). The USB cable is the
+//                      trust boundary, exactly like UI TAP.
+//   SERIAL OFF         back to plain text commands.
+//
+// Host side: firmware-div/tools/div_ui.py (TFT), firmware-div/tools/div_console.py
+// (serial JSON). Commands only run while the shell
 // owns the screen, so they never race a legacy feature's own serial CLI.
 #pragma once
 
