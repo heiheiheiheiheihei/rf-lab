@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import glob
 import json
+import os
 import struct
 import sys
 
@@ -142,6 +143,29 @@ def wall_stats(tris: np.ndarray, samples: int, seed: int = 7) -> dict:
     }
 
 
+def write_stl(path: str, tris: np.ndarray) -> None:
+    """写二进制 STL(带面法向),给打印平台用。"""
+    dt = np.dtype([("n", "<f4", (3,)), ("v", "<f4", (3, 3)), ("attr", "<u2")])
+    arr = np.zeros(len(tris), dtype=dt)
+    arr["v"] = tris.astype("<f4")
+    nor = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
+    ln = np.linalg.norm(nor, axis=1)
+    ln[ln == 0] = 1.0
+    arr["n"] = (nor / ln[:, None]).astype("<f4")
+    with open(path, "wb") as fh:
+        fh.write(b"case_check.py normalize".ljust(80, b" "))
+        fh.write(struct.pack("<I", len(tris)))
+        fh.write(arr.tobytes())
+
+
+def drop_to_bed(tris: np.ndarray) -> tuple[np.ndarray, list[float]]:
+    """平移到「底面贴 Z=0、XY 居中」,不旋转(保持设计姿态)。"""
+    v = tris.reshape(-1, 3)
+    lo, hi = v.min(0), v.max(0)
+    shift = np.array([-(lo[0] + hi[0]) / 2.0, -(lo[1] + hi[1]) / 2.0, -lo[2]])
+    return tris + shift, [round(float(x), 3) for x in shift]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="外壳 STL 外发打印前自检")
     ap.add_argument("files", nargs="+", help="STL 文件或通配符")
@@ -149,11 +173,16 @@ def main() -> int:
     ap.add_argument("--min-wall", type=float, default=PLATFORM_HARD_MIN_MM,
                     help=f"判定为薄壁的阈值(默认 {PLATFORM_HARD_MIN_MM}mm,平台硬线)")
     ap.add_argument("--json", help="把结果写到 JSON")
+    ap.add_argument("--normalize-out", metavar="DIR",
+                    help="把每件搬到「底面 Z=0、XY 居中」后写到 DIR(不改几何,只平移)")
     args = ap.parse_args()
 
     paths: list[str] = []
     for f in args.files:
         paths.extend(sorted(glob.glob(f)) or [f])
+
+    if args.normalize_out:
+        os.makedirs(args.normalize_out, exist_ok=True)
 
     failed = False
     report = {}
@@ -167,6 +196,19 @@ def main() -> int:
         if not st["watertight"]:
             st["flag"] = f"{st['open_edges']} 条非二流形边"
             failed = True
+        if args.normalize_out:
+            moved, shift = drop_to_bed(tris)
+            out = os.path.join(args.normalize_out, os.path.basename(path))
+            write_stl(out, moved)
+            # 回读校验:体积与三角面数必须一致,平移不许改形
+            back = load_stl(out)
+            bst = mesh_stats(back)
+            same = (abs(bst["volume_cm3"] - st["volume_cm3"]) < 0.002
+                    and bst["tris"] == st["tris"] and bst["watertight"])
+            st["normalized"] = {"path": out, "shift_mm": shift, "verified": same}
+            if not same:
+                st["flag"] = "normalize 后体积/面数/水密不一致"
+                failed = True
         report[path] = {**st, "wall": ws}
         print(f"\n{path}")
         print(f"  尺寸  {' x '.join(str(x) for x in st['bbox_mm'])} mm   三角面 {st['tris']}")
@@ -178,6 +220,10 @@ def main() -> int:
                   f"<1.2mm {ws['below_1.2_pct']}%")
             for spot in ws["thin_spots"][:5]:
                 print(f"        {spot['mm']} mm @ X={spot['xyz'][0]} Y={spot['xyz'][1]} Z={spot['xyz'][2]}")
+        if "normalized" in st:
+            nz = st["normalized"]
+            print(f"  -> {nz['path']}  平移 {nz['shift_mm']} mm  "
+                  f"{'体积/水密复核 OK' if nz['verified'] else '复核 FAIL'}")
         if st.get("flag"):
             print(f"  !! {st['flag']}")
 

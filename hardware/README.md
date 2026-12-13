@@ -162,7 +162,12 @@
   最快 12H → 3 件约 **¥8–15**,最便宜。树脂(SLA)9600 约 ¥16 / 8001 约 ¥29,首件不值得。
 - **外发前必须跑** `python3 tools/case_check.py hardware/case-slim-*.stl`:平台硬线是
   「壁厚 >1.2mm、薄处 ≥0.8mm」,**自动报价不查壁厚、人工审图才查**。当前 base 前缘卡舌 0.36mm、
-  slider 挂板 0.58mm **不达标**,先回 CAD 加厚再上传。
-- 报价明细、壁厚点位与未验证项:[`../docs/evidence/2026-12-13-div-case-print.md`](../docs/evidence/2026-12-13-div-case-print.md)。
+  slider 挂板 0.58mm **不达标**。
+- **本轮(2026-12-13)按原图打,不修薄壁**:先拿实物验装配,薄壁断裂当已知风险接受;
+  修模放下一轮。建议一次下 2 套,卡舌断了还有备份。
+- 上传用 `hardware/print/`(落床居中版,已 gitignore):
+  `python3 tools/case_check.py --normalize-out hardware/print hardware/case-slim-*.stl`。
+- 报价明细、壁厚点位、首件验收表与未验证项:
+  [`../docs/evidence/2026-12-13-div-case-print.md`](../docs/evidence/2026-12-13-div-case-print.md)。
 
 外壳不是接线/供电的一部分,改外壳不动 [`wiring.json`](wiring.json)。

@@ -64,3 +64,6 @@ hardware/pcb/~*.lck
 
 # PlatformIO/g++ scratch from .ino preprocessing
 firmware-div/src/*.ino.cpp
+
+# 外发打印用的落地版 STL(仅平移,由 tools/case_check.py --normalize-out 生成)
+hardware/print/
