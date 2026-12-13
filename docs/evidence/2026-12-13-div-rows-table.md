@@ -78,6 +78,20 @@ python3 firmware-div/tools/div_ble_check.py --soak 30 \
 
 按 RSSI 降序(设备侧插入排序),`DONE wifi.scan … aps=15` 与表格行数 **一致**。
 
+## 补测:另外两张表(同一会话,div.16)
+
+`rows` 的另外两个非 SD 表格也在手机上跑通:
+
+| 工具 | 结果 | 证据 |
+|---|---|---|
+| `ble.scan` | **32 行**、列 `name/rssi/mac`,如 `(unknown) -50 3F:7B:6D:EC:45:84`、`linp.switch.t2dbw4 -54 …`;`DONE … devices=32` 与行数一致 | 本节命令输出 |
+| `nrf.scanner` | **30 个信道有 hits**、列 `ch/hits`,如 `1:2 2:2 3:1 4:1`;`DONE nrf.scanner start OK stop peak_ch=13 peak=3` | 本节命令输出 |
+
+```text
+PASS ble.scan  table: cap="32 行" tr=33 head=["name","rssi","mac"]
+PASS nrf.scan  table: cap="30 行" tr=31 head=["ch","hits"]  peak_ch=13 peak=3
+```
+
 ## 产物
 
 | 文件 | 变更 |
@@ -90,8 +104,8 @@ python3 firmware-div/tools/div_ble_check.py --soak 30 \
 
 ## Unverified
 
-- `ble.scan` / `nrf.scanner` / `subghz.saved` / `tools.sd_manager` 的表格**未逐个上机**:
-  只验了 `wifi.scan`;后两者还依赖 SD(本机 SD 仍 `Card Failed`,无卡)。
+- `subghz.saved` / `tools.sd_manager` 两张表**未上机**:依赖 SD,本机仍 `Card Failed`(无卡)。
+  `wifi.scan` / `ble.scan` / `nrf.scanner` 三张表已在手机上验过(见上)。
 - MTU 23 下 rows 分页未复测(本次 255)。
 - Watch、IR 发射、over-air replay 仍未验;公开 Release 仍 NO-GO(GPL 冲突)。
 
