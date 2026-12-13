@@ -356,7 +356,7 @@ void setEdgesFromAlternatingLevels(uint16_t count, uint8_t firstLvl);
 
 // Collapse sub-70 us glitches (ESD/edges of the OOK slicer) so the frame
 // builder sees the modulation, not noise. Two adjacent short segments are
-// merged into the previous one, which keeps the level alternation intact.
+// merged into the previous one.
 void filterGlitches() {
   const uint16_t n = s_edgeCount;
   if (n < 3) return;
@@ -455,6 +455,7 @@ bool decodeEv1527() {
     if (edgeLvl(i) || edgeDur(i) < 3000) continue;
     uint32_t code = 0;
     if (decodeAt(static_cast<uint16_t>(i + 1), code) ||        // sync first
+        (i + 2 < n && decodeAt(static_cast<uint16_t>(i + 2), code)) ||  // inverted phase
         (i >= 49 && decodeAt(static_cast<uint16_t>(i - 49), code)) ||  // sync last
         (i >= 48 && decodeAt(static_cast<uint16_t>(i - 48), code))) {
       s_code = code;
@@ -951,11 +952,23 @@ uint16_t handleStop(const divcore::CmdIn& c) {
     detachInterrupt(digitalPinToInterrupt(kGdo0));
     radioIdle();
     if (s_stage >= 4 && s_io.path[0]) SD.remove(s_io.path);  // drop partial file
+    // A manual stop must run the same post-processing as the automatic end,
+    // otherwise the caller holds a raw glitchy buffer: no decode, no frame
+    // trimming, and a replay that the receiver cannot read (measured
+    // 2026-12-13: every externally-stopped capture replayed as noise).
+    s_lastRssi = ccRssiDbm();
+    filterGlitches();
+    keepBestFrame();
+    decodeEv1527();
     buildFrames();
     s_replayState = (s_edgeCount && s_frameCount) ? "ready" : "idle";
-    snprintf(line, sizeof line, "OK capture stopped pulses=%u", s_edgeCount);
-    char data[96];
-    snprintf(data, sizeof data, "{\"stopped\":1,\"pulses\":%u}", s_edgeCount);
+    snprintf(line, sizeof line, "OK capture stopped pulses=%u frames=%u%s", s_edgeCount,
+             static_cast<unsigned>(s_frameCount), s_codeValid ? " decoded" : "");
+    char data[128];
+    snprintf(data, sizeof data,
+             "{\"stopped\":1,\"pulses\":%u,\"frames\":%u,\"rssi\":%d,\"code\":%06lX}",
+             s_edgeCount, static_cast<unsigned>(s_frameCount), s_lastRssi,
+             static_cast<unsigned long>(s_code));
     finishJob(true, divcore::OK, line, data);
     return divcore::OK;
   }
