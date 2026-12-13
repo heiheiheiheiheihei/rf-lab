@@ -115,6 +115,23 @@ python3 firmware-div/tools/div_ble_check.py --soak 120 \
 - 真实 AP 数据:`DONE wifi.scan … aps=13`、`aps=16`(两次完整扫描)。
 - 危险动作门控:见 B-3 重测。
 
+## 提交后干净构建复跑(交付版)
+
+首次上机用的是未提交工作区(`af02bf4+dirty`)。修复合入 `3081e3a` 后**重新构建、重烧、重跑**:
+
+```bash
+~/.platformio/penv/bin/pio run -d firmware-div -e div   # [div-version] build=3081e3a
+python3 firmware-div/scripts/div_flash.py flash-app ... # verify_flash OK
+python3 firmware-div/tools/div_ble_check.py --soak 60 \
+        --screens docs/evidence/img/div-phone-2026-12-13-clean
+```
+
+- RAM **181,016 / 327,680 = 55.2%**;Flash **1,892,481 / 3,342,336 = 56.6%**;app 1,892,848 B
+- `firmware.bin` sha256 **`2d56d9b2c9e2bf985ad1907f96cee63fefa19b4bef3d63d133e48b1a63bada95`**
+  (`DIV_BUILD=3081e3a`,工作区干净)
+- 结果 **14/14 + 60 s 长连全绿**:`HELLO 0.8.0-div.15 build=3081e3a`、49 工具 **1.0 s**、
+  `wifi.scan aps=6`(1 s 后 STOP)、`corrupt=0`、`ERR delta=0`
+
 ## 产物
 
 | 文件 | 说明 |
