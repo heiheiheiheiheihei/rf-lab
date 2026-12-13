@@ -558,6 +558,7 @@ WiFi AP/STA、HTTP/SSE、内置 Web 控制台。决策与后果见
 | **B4 Watch MVP** | 独立 `DivWatchActivity`:连接、状态、CAPTURE/REPLAY/STOP、BAND | B1 | OPPO Watch 2 真机 | **代码/构建完成,真机待验** |
 | **B7 控制台诚实门控** | 按 `gate`/`legacy` 禁用并标注;分类 chip;STOP 恒可用 | B3 | 49 条可分筛、legacy/缺硬件不可误发 | **完成(2026-12-13,客户端)**:13/13 回归通过,证据 [`evidence/2026-12-13-div-console-ux.md`](evidence/2026-12-13-div-console-ux.md) |
 | **B6 表格快照** | `get rows`(契约 §3.7.1):wifi/ble/nrf/sd 行快照,客户端渲染表格 | B3 | 手机端表格行数与 `aps` 一致、列序与 `stream.fields` 一致 | **完成(2026-12-13,div.16)**:`wifi.scan` 15 行/4 列上机通过;`ble.scan`/`nrf.scanner`/SD 两张表未逐个上机。证据 [`evidence/2026-12-13-div-rows-table.md`](evidence/2026-12-13-div-rows-table.md) |
+| **B8 射频稳定性 + 控制台门控收尾** | CC1101 bring-up 重试、未鉴权不下发、danger 分级规则 | B3/B6 | 上机 capture/replay 闭环 + 16/16 验收 | **完成(2026-12-13,div.17)**:断电后 14 轮 capture/replay + 3 次 TXTEST 正常;`capture→stop pulses=34`、`replay pulses=34 freq=315.000 x3`;16 checks 0 failed;CC1101 偶发锁死只能整机断电清,已加 2 次重试兜底。证据 [`evidence/2026-12-13-div-console-ux.md`](evidence/2026-12-13-div-console-ux.md) |
 | **B5 交付** | div.14 构建/tag/CI;BLE 证据;删 LAN 文档/官网描述 | B3/B4 | 0 failures;证据含原始输出 | **完成(2026-12-13)**:tag `v0.8.0-div.14`(交付版);手机验收后修缺陷并以 **`v0.8.0-div.15`** 重发(发送环 + 客户端重发 + danger 门控),证据 [`evidence/2026-12-13-div-delivery.md`](evidence/2026-12-13-div-delivery.md) / [`evidence/2026-12-13-div-phone-ble.md`](evidence/2026-12-13-div-phone-ble.md) |
 
 #### 5.9.3 BLE 契约要点
