@@ -183,6 +183,8 @@ void handle(char* cmd) {
     divsvc::subghzDebugEdges();
   } else if (strcmp(cmd, "SUBGHZ TXTEST") == 0) {
     divsvc::subghzDebugTx();
+  } else if (strncmp(cmd, "SUBGHZ RSSI ", 12) == 0) {
+    divsvc::subghzDebugRssi(static_cast<float>(atof(cmd + 12)));
   } else if (strncmp(cmd, "SUBGHZ CODE ", 12) == 0) {
     divsvc::subghzDebugCode(cmd + 12);
   } else if (strncmp(cmd, "SUBGHZ READ ", 12) == 0) {

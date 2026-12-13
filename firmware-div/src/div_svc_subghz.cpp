@@ -1523,6 +1523,50 @@ void subghzDebugProbe() {
                 static_cast<int>(g_job), static_cast<unsigned>(s_edgeCount));
 }
 
+void subghzDebugRssi(float mhz) {
+  // Tune, listen OOK, report the strongest RSSI over ~120 ms. Used to find the
+  // real carrier of a transmitter (a sweep of 25 kHz steps answers "what
+  // frequency is the C3 actually on?" without a spectrum analyser).
+  if (mhz < 300.0f || mhz > 500.0f) {
+    Serial.printf("[sg] rssi bad mhz=%.3f\n", mhz);
+    return;
+  }
+  s_freqMhz = mhz;
+  s_freqHz = static_cast<uint32_t>(mhz * 1000000.0f + 0.5f);
+  char err[48] = "";
+  uint8_t stage = 0;
+  uint32_t tp = 0;
+  for (int i = 0; i < 200; ++i) {
+    const St st = radioBringUp(stage, false, tp, err, sizeof err);
+    if (st == St::Ok) break;
+    if (st == St::Fail) {
+      Serial.printf("[sg] rssi fail %.3f: %s\n", mhz, err);
+      return;
+    }
+    delay(1);
+  }
+  // radioBringUp only configures; the capture path starts RX with SRX too.
+  // Without this the chip stays in IDLE and RSSI reads 0x80 (-128 dBm).
+  // MDMCFG4 = 0x8F -> RX filter ~43 kHz (the capture profile is ~200 kHz, which
+  // makes the RSSI plateau too wide to locate a carrier centre).
+  ccWriteReg(0x1A, 0x8F);
+  ccStrobe(0x34);  // SRX
+  delay(3);
+  int8_t best = -128;
+  const uint32_t t0 = millis();
+  while (millis() - t0 < 120) {
+    uint8_t raw = 0;
+    if (ccReadStatus(0x34, &raw)) {
+      const int8_t v = static_cast<int8_t>(raw);
+      if (v > best) best = v;
+    }
+    delay(3);
+  }
+  Serial.printf("[sg] rssi mhz=%.3f raw=%d dbm=%.1f\n", mhz, static_cast<int>(best),
+                static_cast<float>(best) / 2.0f - 74.0f);
+  radioIdle();
+}
+
 void subghzDebugKick() {
   ccSpiKick();
   uint8_t ver = 0;

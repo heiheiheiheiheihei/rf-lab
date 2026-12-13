@@ -41,6 +41,10 @@
 ```bash
 # 一眼看无线电是否活着(ver 应为 0x14 / partnum 0x00)
 python3 firmware-div/tools/div_console.py --port /dev/ttyUSB0 probe
+# 测某个发射机的频点:关掉 43 kHz 滤波器前的平台,逐点读 RSSI
+#   SUBGHZ RSSI 433.920  ->  [sg] rssi mhz=433.920 raw=59 dbm=-44.5
+#   配合 C3 的 LONG <id>(连续发),扫 433.86..434.06 / 步进 10 kHz,
+#   再用"回放能否被 C3 解出"做功能确认(比 RSSI 平台更准)
 # 锁死自救(不动电源)
 python3 firmware-div/tools/div_console.py --port /dev/ttyUSB0 kick
 # 发一条命令,拿 ack + event JSON
