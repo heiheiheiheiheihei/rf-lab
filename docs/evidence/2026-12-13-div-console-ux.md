@@ -124,3 +124,26 @@ TXTEST(收尾)         -> marcstate=0x13
 
 **客户端可用性:GO** —— 49 条工具按分类可筛、legacy/缺硬件诚实标注并禁用、STOP 始终可用;
 13/13 回归通过。**未新增固件变更**(固件仍是 0.8.0-div.16)。
+
+## div.17 交付记录(2026-12-13,上机)
+
+| 项 | 值 |
+|---|---|
+| 版本 | `0.8.0-div.17`(code `5f4fa7c`,tag `v0.8.0-div.17` 已推) |
+| 构建 | RAM **181,016/327,680 = 55.2%**、Flash **1,893,837/3,342,336 = 56.7%**、bin sha256 `83b91aa7c94c57d0f675a25bbf547a7c5a9f94dc6f2e30da7774e368cd1394d0` |
+| 指纹 | 设备上线 `HELLO 0.8.0-div.17 build=5f4fa7c`(= 提交号) |
+| 主机门 | host_test 0 failure、tools 头一致、8 MB 表、check_size 56.7% ≤70% |
+| 上机 | `div_ble_check.py --soak 15`:**16 checks / 0 failed**;截图 `docs/evidence/img/div-accept-2026-12-13-d` |
+| 射频 | capture → stop `pulses=34`;replay `pulses=34 freq=315.000 x3`;随后 10 轮 capture/stop 全通过;收尾 `TXTEST marcstate=0x13` |
+
+**改动**
+
+1. `div_svc_subghz.cpp::radioBringUp()`:VERSION 读失败自动重新 SRES 重试 2 次
+   (仍分 tick,单次 tick 不阻塞),最终失败文案带 "power-cycle the board"。
+2. `div-console.html`:未鉴权时拒绝下发命令并提示"先鉴权",HELLO 带 `pin_required`
+   时把 PIN 卡直接打开(设备会回 `code=12 auth first`,不再让用户白点)。
+3. danger 门控规则修正(见上):动作 danger 永远门控、工具 danger=2 全门控、
+   工具 danger=1 不拦 benign 动作。
+
+**仍未验证**:空口闭环(另一台设备解到本次 replay)、IR 发射、手表客户端、
+MTU 23 分包、SD 卡(本机无卡,`f_mount failed: (3)` 为已知现象)。
