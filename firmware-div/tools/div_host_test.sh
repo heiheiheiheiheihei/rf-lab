@@ -18,6 +18,11 @@ g++ -std=c++17 -Wall -Wextra -Werror -fsanitize=address,undefined -I "$ROOT/firm
   -o "$OUT/div_core_test"
 "$OUT/div_core_test" "$OUT"
 
+echo "== EV1527 decoder (bench frame) =="
+g++ -std=c++17 -Wall -Wextra -Werror -fsanitize=address,undefined -I "$ROOT/firmware-div/src" \
+  "$ROOT/firmware-div/test/host/div_ev1527_test.cpp" -o "$OUT/div_ev1527_test"
+"$OUT/div_ev1527_test"
+
 echo "== envelope JSON =="
 python3 "$ROOT/firmware-div/test/host/check_json.py" "$OUT"
 

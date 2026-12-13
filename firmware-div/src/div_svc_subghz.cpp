@@ -73,6 +73,7 @@
 #include "div_rt.h"
 #include "div_services.h"
 #include "div_svc.h"
+#include "div_ev1527.h"
 #include "div_svc_sys.h"
 #include "shared.h"
 #include "utils.h"
@@ -431,41 +432,17 @@ uint32_t s_code = 0;
 uint8_t s_codeBits = 0;
 bool s_codeValid = false;
 
-// Decode the captured OOK frame as EV1527. A frame is sync(H ~380, L ~10 ms)
-// followed by 24 (H,L) pairs; bit=1 when the HIGH is the long one. Captures may
-// start inside the bit stream (sync at the end), so try both directions around
-// the long sync LOW.
+// Decode the captured OOK frame as EV1527 (portable, host-tested in
+// test/host/div_ev1527_test.cpp).
 bool decodeEv1527() {
-  const uint16_t n = s_edgeCount;
-  auto decodeAt = [&](uint16_t start, uint32_t& code) -> bool {
-    if (static_cast<uint32_t>(start) + 48 > n) return false;
-    uint32_t v = 0;
-    for (uint16_t k = 0; k < 24; ++k) {
-      const uint16_t hiIdx = static_cast<uint16_t>(start + 2 * k);
-      const uint16_t loIdx = static_cast<uint16_t>(hiIdx + 1);
-      if (!edgeLvl(hiIdx) || edgeLvl(loIdx)) return false;
-      const uint16_t hi = edgeDur(hiIdx);
-      const uint16_t lo = edgeDur(loIdx);
-      if (hi < 150 || lo < 150 || hi > 5000 || lo > 5000) return false;
-      v = (v << 1) | (hi > lo ? 1u : 0u);
-    }
-    code = v;
-    return true;
-  };
-  for (uint16_t i = 1; i < n; ++i) {
-    if (edgeLvl(i) || edgeDur(i) < 3000) continue;
-    uint32_t code = 0;
-    if (decodeAt(static_cast<uint16_t>(i + 1), code) ||        // sync first
-        (i + 2 < n && decodeAt(static_cast<uint16_t>(i + 2), code)) ||  // inverted phase
-        (i >= 49 && decodeAt(static_cast<uint16_t>(i - 49), code)) ||  // sync last
-        (i >= 48 && decodeAt(static_cast<uint16_t>(i - 48), code))) {
-      s_code = code;
-      s_codeBits = 24;
-      s_codeValid = true;
-      return true;
-    }
-  }
-  return false;
+  uint32_t code = 0;
+  auto dur = [](uint16_t i) { return edgeDur(i); };
+  auto lvl = [](uint16_t i) { return edgeLvl(i); };
+  if (!divev::decode(s_edgeCount, dur, lvl, &code)) return false;
+  s_code = code;
+  s_codeBits = 24;
+  s_codeValid = true;
+  return true;
 }
 
 // Regenerate the decoded code with textbook EV1527 timings instead of replaying
