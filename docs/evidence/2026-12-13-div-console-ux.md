@@ -90,7 +90,29 @@ python3 firmware-div/tools/div_ble_check.py --screens docs/evidence/img/div-cons
 - 待验证的假设:**CC1101 模块侧卡死,只有整机断电才恢复**(MCU 复位不给模块断电)。
   需要人工拔插 USB 一次后复测 `SUBGHZ TXTEST`。
 
-**在断电复测之前,subghz 的发射/回放一律视为未验证。**
+**结论(同日晚复测):整机断电后 CC1101 立即恢复,重启 MCU 无用。**
+断电后用同一份 flasher 重烧并复测:
+
+```text
+TXTEST x3            -> [sg] tx marcstate=0x13 (TX 正常)
+capture 09:25:49 ACK -> stop pulses=34
+replay  09:25:56     -> DONE replay pulses=34 freq=315.000 x3
+capture 09:26:00 ACK -> stop pulses=13
+10 轮 capture/stop   -> 10/10 成功,0 次超时
+TXTEST(收尾)         -> marcstate=0x13
+```
+
+即:**不是软件确定性缺陷**(14 轮 capture/replay 复现不出),是模块侧的 SPI 锁死,
+只有断开模块供电能清。仍然采取了两条工程措施:
+
+1. `radioBringUp()` 的 VERSION 读失败时**自动重来 2 次**(重新 SRES,每轮 35 ms,
+   仍然分 tick 不阻塞),失败才报错,并把错误文案改成
+   `CC1101 NO RESPONSE (miso timeout) after 3 tries - power-cycle the board if it persists`
+   ——把"静默变砖"变成"重试 + 明确指引"。
+2. 触发条件仍未知;已知**不是** nRF24 引起的(跑完 `nrf.scanner` 后 TXTEST 依旧正常),
+   也不是 SPI 事务未收尾(每次 CS 都拉高)。
+
+**边界:subghz 仍然只算"能收能发",空中闭环(另一台设备解码到本次 replay)未复测。**
 
 ## Unverified
 

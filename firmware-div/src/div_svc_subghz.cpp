@@ -250,6 +250,14 @@ void radioIdle() {
 
 enum class St : uint8_t { Busy, Ok, Fail };
 
+// Bring-up retry budget. A CC1101 that stops driving SO (MISO stays high) was
+// observed once after a capture session; only a board power cycle cleared it.
+// Re-running SRES from a clean CS usually revives a latched SPI state, so the
+// bring-up retries twice before it reports the fault and tells the operator to
+// power-cycle instead of leaving the radio silently dead.
+uint8_t s_bringRetry = 0;
+constexpr uint8_t kBringRetries = 2;
+
 // Staged CC1101 bring-up so no single tick() call sleeps the console for 30+ ms.
 // stage 0 = SRES, 1 = VERSION check + config, 2 = frequency/modulation/PA,
 // 3 = wait for SCAL (2 ms).
@@ -266,9 +274,18 @@ St radioBringUp(uint8_t& stage, bool tx, uint32_t& tPhase, char* lineOut,
       if (millis() - tPhase < 35) return St::Busy;
       uint8_t ver = 0;
       if (!ccReadStatus(0x31, &ver)) {
-        snprintf(lineOut, lineN, "CC1101 NO RESPONSE (miso timeout)");
+        if (s_bringRetry < kBringRetries) {
+          ++s_bringRetry;
+          stage = 0;  // clean CS + SRES again, then re-check VERSION
+          return St::Busy;
+        }
+        snprintf(lineOut, lineN,
+                 "CC1101 NO RESPONSE (miso timeout) after %u tries - power-cycle "
+                 "the board if it persists",
+                 static_cast<unsigned>(kBringRetries + 1));
         return St::Fail;
       }
+      s_bringRetry = 0;
       s_ccVersion = ver;
       for (int i = 0; i < kOokRegCount; ++i) {
         if (!ccWriteReg(kOokRegs[i][0], kOokRegs[i][1])) {
@@ -563,6 +580,7 @@ void releaseGroup() {
 
 void clearJob() {
   g_job = Job::None;
+  s_bringRetry = 0;
   s_stage = 0;
   s_radioStage = 0;
 }

@@ -187,7 +187,7 @@ function handleLine(line){
     case 'hello':
       hp = m; $('fw').textContent = (m.fw||'?')+' // '+((m.tools_meta&&m.tools_meta.n)||'?')+' TOOLS';
       log('HELLO '+(m.fw||'')+' build='+(m.build||''));
-      if(m.pin_required) showPin(); else authOk();
+      if(m.pin_required){ showPin(); log('设备要求 PIN:点“鉴权”后才能下发命令'); } else authOk();
       break;
     case 'auth':
       if(m.ok){ authOk(); } else { $('pinMsg').textContent='PIN 错误'; log('AUTH 失败 code='+m.code); }
@@ -411,6 +411,7 @@ function showTable(snap){
 }
 
 function runAction(t, a){
+  if(!authed){ log('先鉴权(PIN 1234):设备对未鉴权命令回 code=12 auth first'); return; }
   const go = () => {
     const cmd = {t:'cmd', cseq:next(), tool:t.id, action:a.k, params:paramsOf(t)};
     if(a.arm && $('arm').checked) cmd.arm = 1;
