@@ -133,6 +133,7 @@ TXTEST(收尾)         -> marcstate=0x13
 | 构建 | RAM **181,016/327,680 = 55.2%**、Flash **1,893,837/3,342,336 = 56.7%**、bin sha256 `83b91aa7c94c57d0f675a25bbf547a7c5a9f94dc6f2e30da7774e368cd1394d0` |
 | 指纹 | 设备上线 `HELLO 0.8.0-div.17 build=5f4fa7c`(= 提交号) |
 | 主机门 | host_test 0 failure、tools 头一致、8 MB 表、check_size 56.7% ≤70% |
+| CI | run on `5f4fa7c` **success** |
 | 上机 | `div_ble_check.py --soak 15`:**16 checks / 0 failed**;截图 `docs/evidence/img/div-accept-2026-12-13-d` |
 | 射频 | capture → stop `pulses=34`;replay `pulses=34 freq=315.000 x3`;随后 10 轮 capture/stop 全通过;收尾 `TXTEST marcstate=0x13` |
 
