@@ -183,6 +183,10 @@ void handle(char* cmd) {
     divsvc::subghzDebugEdges();
   } else if (strcmp(cmd, "SUBGHZ TXTEST") == 0) {
     divsvc::subghzDebugTx();
+  } else if (strncmp(cmd, "SUBGHZ AGC ", 12) == 0) {
+    const unsigned v = static_cast<unsigned>(strtoul(cmd + 12, nullptr, 16));
+    divsvc::subghzSetAgc(static_cast<uint8_t>(v & 0xFF));
+    Serial.printf("[sg] agc2=0x%02X\n", v & 0xFFu);
   } else if (strcmp(cmd, "SUBGHZ NOSAVE") == 0) {
     static bool noSave = false;
     noSave = !noSave;

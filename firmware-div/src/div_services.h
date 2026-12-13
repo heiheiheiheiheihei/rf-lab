@@ -55,6 +55,7 @@ void subghzDebugEdges();
 void subghzDebugProbe();
 void subghzDebugRssi(float mhz);
 void subghzSetNoSave(bool on);
+void subghzSetAgc(uint8_t v);
 void subghzDebugKick();
 void subghzDebugTx();
 void subghzDebugCode(const char* hex);

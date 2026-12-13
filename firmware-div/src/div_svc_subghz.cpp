@@ -94,6 +94,7 @@ constexpr uint32_t kOokDefaultHz = 433920000UL;
 float s_freqMhz = kOokDefaultMhz;
 uint32_t s_freqHz = kOokDefaultHz;
 bool s_noSave = false;
+uint8_t s_agc2 = 0x1C;  // AGCCTRL2 override for capture (bench gain experiments)
 
 constexpr uint16_t kMaxEdges = 4096;
 constexpr uint32_t kCaptureMaxMs = 10000;
@@ -308,10 +309,15 @@ St radioBringUp(uint8_t& stage, bool tx, uint32_t& tPhase, char* lineOut,
       s_bringRetry = 0;
       s_ccVersion = ver;
       for (int i = 0; i < kOokRegCount; ++i) {
+        if (kOokRegs[i][0] == 0x1A) continue;  // AGCCTRL2 applied below (bench override)
         if (!ccWriteReg(kOokRegs[i][0], kOokRegs[i][1])) {
           snprintf(lineOut, lineN, "CC1101 REG WRITE FAIL");
           return St::Fail;
         }
+      }
+      if (!ccWriteReg(0x1A, s_agc2)) {  // AGCCTRL2: DEM_DCFILT_OFF? no - RX gain target
+        snprintf(lineOut, lineN, "CC1101 AGC WRITE FAIL");
+        return St::Fail;
       }
       stage = 2;
       return St::Busy;
@@ -1024,6 +1030,11 @@ uint16_t dispatch_(const divcore::CmdIn& c, char* why, size_t whyN,
         if (why && whyN) snprintf(why, whyN, "no frame");
         return divcore::BAD_PARAM;
       }
+      // Restart the bit cursor. Only the file replay path did this, so a RAM
+      // replay inherited the previous run's cursor: the second replay after a
+      // boot transmitted nothing (or only a tail), which looks like "the C3
+      // cannot hear the DIV" (measured 2026-12-13).
+      replayStartCursor();
       s_fileName[0] = '\0';
       s_replayState = "replaying";
       armJob(Job::Replay, c);
@@ -1533,6 +1544,7 @@ void subghzDebugProbe() {
 }
 
 void subghzSetNoSave(bool on) { s_noSave = on; }
+void subghzSetAgc(uint8_t v) { s_agc2 = v; }
 
 void subghzDebugRssi(float mhz) {
   // Tune, listen OOK, report the strongest RSSI over ~120 ms. Used to find the

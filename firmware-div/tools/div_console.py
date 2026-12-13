@@ -28,6 +28,12 @@ class Console:
         self.s.read(4096)
         self.s.write(b"SERIAL JSON\n")
         self.s.flush()
+        # The DIV only prints job events while its SERIAL JSON mode is on, and
+        # that mode does not survive a reboot: a session that sends JSON
+        # commands without enabling it gets acks but never a done (measured
+        # 2026-12-12: every capture looked like it hung after a flash).
+        self.s.write(b"SERIAL JSON\n")
+        self.s.flush()
         self.hello = self.drain(0.6)
 
     def drain(self, seconds):
