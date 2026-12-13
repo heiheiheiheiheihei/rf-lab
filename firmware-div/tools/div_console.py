@@ -143,6 +143,8 @@ def main():
     c.add_argument("action")
     c.add_argument("--param", action="append", default=[], metavar="K=V")
     c.add_argument("--arm", action="store_true")
+    c.add_argument("--confirm", default=None,
+                   help="confirm string for danger>=1 tools (e.g. 'replay')")
     c.add_argument("--cseq", type=int, default=1)
     c.add_argument("--wait", type=float, default=1.5)
 
@@ -171,7 +173,13 @@ def main():
                 params[k] = float(v) if "." in v else int(v)
             except ValueError:
                 params[k] = v
-        for line in con.cmd(a.tool, a.action, params, a.arm, cseq=a.cseq, wait=a.wait):
+        out = con.cmd(a.tool, a.action, params, a.arm, a.confirm,
+                      cseq=a.cseq, wait=a.wait)
+        if not out:
+            print("(local) no reply: the command failed before reaching the device",
+                  file=sys.stderr)
+            return 1
+        for line in out:
             print(line)
         for line in con.drain(0.8):
             if line.startswith("{"):
