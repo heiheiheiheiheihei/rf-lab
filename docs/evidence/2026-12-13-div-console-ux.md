@@ -47,6 +47,51 @@ python3 firmware-div/tools/div_ble_check.py --screens docs/evidence/img/div-cons
 **结论**:设备侧 danger 门控(§3.5)按 8→9 逐级生效;`code=16` 只代表"没桥接",
 不能当作门控证据 —— 这也是为什么客户端必须自己按 `max(action, tool)` 的 `danger` 弹确认框。
 
+## 追加:参数面板与 danger 规则的二次修正
+
+第一次上机跑 subghz 参数面板时暴露了我自己引入的过度门控:**按 `max(动作, 工具) danger`
+判断**会把 `subghz.replay` 的 `capture`(动作 danger=0、工具 danger=1)也拦下来,页面写
+`危险动作:先勾选 ARM`,而设备本身对 capture 根本不要求 ARM。
+
+改成两条规则:
+
+| 规则 | 例子 |
+|---|---|
+| 动作自身的 `danger` 永远门控 | `replay`(danger 1)、`delete`、`send` |
+| **工具级 `danger=2`** 才把所有动作都当危险 | `subghz.jammer`(工具 2、`open` 动作 0) |
+| 工具级 `danger=1` 只表示"有危险动作",不拦 benign 动作 | `subghz.replay.capture` 不再要求 ARM |
+
+重测(手机,div.16):
+
+```text
+09:03:31  >> subghz.replay capture {"freq":315,"repeat":3}
+09:03:31  OK subghz.replay capture ms=0
+09:03:31  ACK 8 code=0                    ← 未勾 ARM 也能 capture
+09:03:41  >> subghz.replay replay {"freq":315,"repeat":3}   ← 勾 ARM 后才发
+(确认框正文 ARM=1, confirm=replay)
+```
+
+即:**参数面板(enum 315 / range 3)传值正确、danger 分级正确**。
+
+## 追加发现:CC1101 一次 capture 后不再响应(未解决)
+
+同一次会话里,`capture` 之后所有 CC1101 操作都回 `CC1101 NO RESPONSE (miso timeout)`:
+
+```text
+09:03:42  ERR subghz.replay replay CC1101 NO RESPONSE (miso timeout)
+09:04:39  ERR subghz.replay replay CC1101 NO RESPONSE (miso timeout)
+09:05:12  ERR subghz.replay capture CC1101 NO RESPONSE (miso timeout)
+串口 SUBGHZ TXTEST -> [sg] tx cfg fail: CC1101 NO RESPONSE (miso timeout)
+```
+
+- **ESP32 复位也不恢复**(`DTR/RTS` 复位后 TXTEST 仍失败)→ 不是 MCU 侧残留状态。
+- 该 MISO 等待在 `div_svc_subghz.cpp::ccWaitMiso()`(等待 SO 拉低,超时即报错),
+  CS 每次操作都会拉高,所以不是"事务没关"。
+- 待验证的假设:**CC1101 模块侧卡死,只有整机断电才恢复**(MCU 复位不给模块断电)。
+  需要人工拔插 USB 一次后复测 `SUBGHZ TXTEST`。
+
+**在断电复测之前,subghz 的发射/回放一律视为未验证。**
+
 ## Unverified
 
 - 分类 chip 与徽标只在 1240×2772(1 台机型)看过布局;竖屏/小平板未测。

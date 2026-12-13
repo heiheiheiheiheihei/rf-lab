@@ -423,12 +423,15 @@ function runAction(t, a){
     log('>> '+t.id+' '+a.k+' '+JSON.stringify(cmd.params));
     sendJson(cmd);
   };
-  // Gate on the higher of tool- and action-level danger: legacy tools carry the
-  // danger flag on the tool (subghz.jammer is danger=2 with an `open` action),
-  // so gating on a.danger alone sent the command straight out without ARM or a
-  // confirm dialog (measured 2026-12-13 on the phone; the device answers such a
-  // legacy action with code 16 UNSUPPORTED, so the UI must gate on its own).
-  const dz = Math.max(a.danger||0, t.danger||0);
+  // Danger gating, two rules (measured on the phone 2026-12-13):
+  //  * the action's own danger always gates (replay/delete/send are danger=1);
+  //  * a tool whose *tool-level* danger is 2 (jammer/spoof class) gates every
+  //    action, because its actions carry danger=0 while still opening a
+  //    transmitting mode (subghz.jammer `open`). Tool danger 1 means "some
+  //    action is dangerous" and must NOT block a benign action such as
+  //    subghz.replay's `capture` — gating on max(tool, action) made capture
+  //    require ARM, which the device itself does not ask for.
+  const dz = Math.max(a.danger||0, (t.danger||0) >= 2 ? t.danger : 0);
   if(dz >= 1){
     if(!$('arm').checked){ log('危险动作:先勾选 ARM'); return; }
     ask('确认 '+t.id+' '+a.k, (t.note||'')+'\n\nARM=1, confirm='+a.k, go);
