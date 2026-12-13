@@ -132,6 +132,14 @@ python3 firmware-div/tools/div_ble_check.py --soak 60 \
 - 结果 **14/14 + 60 s 长连全绿**:`HELLO 0.8.0-div.15 build=3081e3a`、49 工具 **1.0 s**、
   `wifi.scan aps=6`(1 s 后 STOP)、`corrupt=0`、`ERR delta=0`
 
+### 客户端 UI 小修(仅 APK,不影响固件 tag)
+
+首轮截图暴露头部排版:`fw` 徽标被挤成 4 行并叠到"扫描"按钮上。改成
+`header{flex-wrap:wrap}` + `#fw{flex:1 1 100%;order:9}` 后,版本行独占一行
+(截图 [`img/div-phone-2026-12-13-final/04-tools.png`](img/div-phone-2026-12-13-final/04-tools.png))。
+同一次复跑里日志出现 `WARN write retry 1 status=17`,**重试后会话保持 ONLINE、49 工具照常**,
+等于把 B-2 的修复在真机上又验了一次。
+
 ## 产物
 
 | 文件 | 说明 |
