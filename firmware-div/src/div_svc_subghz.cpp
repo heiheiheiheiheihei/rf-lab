@@ -232,6 +232,23 @@ constexpr int kOokRegCount = static_cast<int>(sizeof(kOokRegs) / sizeof(kOokRegs
 
 uint8_t s_ccVersion = 0;
 
+// Hard SPI recovery. A CC1101 that stops driving SO has been seen to survive
+// both an SRES strobe and an ESP32 reset in this firmware (2026-12-13): the
+// module only came back after its supply was cycled. Before giving up we add a
+// software attempt that is harmless when the chip is healthy: drive ~80 clocks
+// with CS held low (no command header, so the chip cannot act on it), raise CS,
+// wait, then let the normal SRES bring-up run again. If that also fails the
+// module really is unpowered/latched and the operator has to power-cycle.
+void ccSpiKick() {
+  pinMode(kCcCs, OUTPUT);
+  digitalWrite(kCcCs, LOW);
+  SPI.beginTransaction(SPISettings(1000000, MSBFIRST, SPI_MODE0));
+  for (int i = 0; i < 10; ++i) SPI.transfer(0xFF);
+  SPI.endTransaction();
+  digitalWrite(kCcCs, HIGH);
+  delay(2);
+}
+
 void radioBusBegin() {
   // Keep the microSD mounted: an SD.end()/SD.begin() cycle per capture broke the
   // second auto-save on the shared HSPI (esp_vfs_fat_register 0x101, measured
@@ -276,6 +293,7 @@ St radioBringUp(uint8_t& stage, bool tx, uint32_t& tPhase, char* lineOut,
       if (!ccReadStatus(0x31, &ver)) {
         if (s_bringRetry < kBringRetries) {
           ++s_bringRetry;
+          if (s_bringRetry == 1) ccSpiKick();  // clock-out recovery before SRES
           stage = 0;  // clean CS + SRES again, then re-check VERSION
           return St::Busy;
         }
