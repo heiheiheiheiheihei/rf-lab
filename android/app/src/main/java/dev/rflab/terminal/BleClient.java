@@ -53,6 +53,7 @@ public final class BleClient {
         void onConnected(String name, String address);
         void onDisconnected();
         void onLine(String line);
+        void onWarn(String message);
         void onError(String message);
     }
 
@@ -73,6 +74,10 @@ public final class BleClient {
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Map<String, Device> found = new LinkedHashMap<>();
     private final ArrayDeque<byte[]> writes = new ArrayDeque<>();
+    private static final int kWriteRetries = 3;
+    private static final long kWriteRetryMs = 80L;
+    private byte[] lastChunk;
+    private int writeRetries;
     private final StringBuilder rxLine = new StringBuilder();
 
     private BluetoothAdapter adapter;
@@ -371,11 +376,31 @@ public final class BleClient {
         @Override
         public void onCharacteristicWrite(BluetoothGatt g, BluetoothGattCharacteristic ch, int status) {
             if (status == BluetoothGatt.GATT_SUCCESS) {
+                writeRetries = 0;
                 writeNext();
-            } else {
-                writes.clear();
-                listener.onError("BLE write failed: " + status);
+                return;
             }
+            // A single ATT failure used to drop the whole queue, which silently
+            // lost a tools-page request and latched the console into ERROR
+            // (measured 2026-12-13: pagination stopped at 24/49 tools, status 17).
+            // Re-queue the same chunk and retry a few times before giving up.
+            final byte[] retry = lastChunk;
+            if (retry != null && writeRetries < kWriteRetries) {
+                writeRetries++;
+                listener.onWarn("write retry " + writeRetries + " status=" + status);
+                main.postDelayed(() -> {
+                    if (!connected || gatt == null) {
+                        return;
+                    }
+                    writes.addFirst(retry);
+                    writeNext();
+                }, kWriteRetryMs);
+                return;
+            }
+            writes.clear();
+            lastChunk = null;
+            writeRetries = 0;
+            listener.onError("BLE write failed: " + status);
         }
 
         @Override
@@ -446,8 +471,10 @@ public final class BleClient {
         }
         byte[] next = writes.poll();
         if (next == null) {
+            lastChunk = null;
             return;
         }
+        lastChunk = next;
         try {
             rxChar.setWriteType(BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT);
             rxChar.setValue(next);

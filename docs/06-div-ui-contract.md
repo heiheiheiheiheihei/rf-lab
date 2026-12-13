@@ -1,6 +1,6 @@
 # 06 · DIV UI 契约(R3)
 
-状态:**v2.0(2026-12-12)BLE-only;实现 0.8.0-div.14** · 适用分支 `hw/esp32div` · 目标 `hello.target="div"`
+状态:**v2.0(2026-12-12)BLE-only;实现 0.8.0-div.15** · 适用分支 `hw/esp32div` · 目标 `hello.target="div"`
 
 > **v2.0 变更(ADR-004)**:取消 AP/STA、HTTP/SSE 与设备内置 Web。外部控制只剩 **BLE**;
 > TFT 仍是本地主界面。§3.11 的 HTTP/SSE 列与 `transport.http/sse`、`net.*` 的 AP/STA 语义
@@ -24,7 +24,7 @@
    `cap_missing` 并禁用,**不隐藏、不画假按钮**;无专用面板的工具一律走通用面板。
 6. **版本 `v<ver>-div.<n>`**(如 `v0.8.0-div.14`),`proto` 只增不减;PIN 是应用层门、
    ARM 只是防误触、固件更新只走 USB —— 不写成"加密/鉴权/硬门控"。
-7. **现状:BLE-only + TFT(0.8.0-div.14,2026-12-12 上机启动验证)。**
+7. **现状:BLE-only + TFT(0.8.0-div.15,2026-12-13 手机 BLE 上机验收 15/15 + 3 min soak)。**
    已实现:49 条描述符(`tools.json` → `div_tools.h`)、`hello/state/event/cmd/ack`、
    TFT 通用面板 + 6 个专用面板、ARM/confirm、STOP 幂等、资源组 BUSY、
    SD/IR/CC1101/nRF24/WiFi-scan/BLE 服务、BLE 控制通道、315/433 MHz 子 GHz 闭环。
@@ -617,6 +617,14 @@ DISARMED --arm(显式 UI 操作)--> ARMED --cmd(危险动作, 带 confirm)--> RU
 **BLE 实现约束(v2.0)**:解析/派发/通知都在主循环 `divrt::tick()` 执行(NimBLE 回调只入队一行);
 `GRP_RADIO` 被占用或 legacy `while()` 功能运行时**暂停广播**,避免与 WiFi scan 抢驻留时间;
 PIN 只是应用层门(无配对/加密)。`wifi.scan` 只临时开 STA 扫描,不建立上行,扫完恢复 WiFi off。
+
+**发流控(v2.0,2026-12-13 实测定型)**:完整行先进 8 KB 发送环,**只在 `tick()` 里**按
+`min(MTU-3,244)` 分片发,一次 tick 最多 4 片,并在 NimBLE msys 空闲块 `< 2` 时停手;
+环满则丢弃新行并计入 `BLE INFO` 的 `drop=`。原因:连续 `notify()` 会打空 msys 池且
+NimBLE-Arduino 1.4.2 的 `notify()` 返回 `void`,失败是**静默丢包** —— 真机上 12 条一页
+只到 7 条 + 1 条残行,`tools` 头行丢失导致分页停在 24/49。修好后同一手机 MTU 255、
+itvl 7 ms 下 49 条 **1.5 s** 到齐、0 残行。客户端收到单次写失败(如 Android status 17)
+必须**重发同一分片**,不得丢弃整个队列或把控制台锁进 ERROR(div.15 客户端已如此)。
 
 ## 4. 工具描述符 schema
 

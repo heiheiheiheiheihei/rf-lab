@@ -159,6 +159,14 @@ public class MainActivity extends Activity {
             }
 
             @Override
+            public void onWarn(String message) {
+                try {
+                    emit(new JSONObject().put("op", "warn").put("message", message));
+                } catch (JSONException ignored) {
+                }
+            }
+
+            @Override
             public void onError(String message) {
                 emitError(message);
             }

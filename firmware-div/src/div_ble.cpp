@@ -6,6 +6,7 @@
 // loop, so services never run concurrently with the shell.
 #include <Arduino.h>
 #include <NimBLEDevice.h>
+#include "nimble/porting/nimble/include/os/os_mbuf.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -54,37 +55,77 @@ volatile bool s_pendingReady = false;
 char s_out[4096];
 divcore::CmdIn s_cmd;
 
+// TX queue: completed lines are queued here and drained from tick(), never sent
+// from a service call. Back-to-back notify() calls exhaust the NimBLE msys pool
+// and the failed notifications are dropped silently (notify() returns void in
+// NimBLE-Arduino 1.4.2), which corrupted tools pages on a real phone
+// (2026-12-13: a 12-tool page arrived as 7 lines + 1 corrupted line, and the
+// page header was lost). Queueing decouples production from the controller's TX
+// budget and lets the msys free count act as the pacing signal.
+constexpr size_t kTxRing = 8192;  // one 12-tool page (~5.2 KB) plus hello headroom
+constexpr int kTxBurst = 4;       // chunks per tick; the msys gate paces the rest
+constexpr int kMsysMinFree = 2;   // keep headroom for the host's own traffic
+
+char s_txRing[kTxRing];
+size_t s_txHead = 0;
+size_t s_txUsed = 0;
+uint32_t s_txDrop = 0;
+uint16_t s_itvlMs = 12;
+
 void notifyRaw(const void* p, size_t n) {
   if (!s_tx || !s_conn || n == 0) return;
   if (s_tx->getSubscribedCount() == 0) return;  // nobody is listening
   s_tx->notify(static_cast<const uint8_t*>(p), n, true);
 }
 
-// One logical JSON line = MTU-3 byte notifications; the last chunk appends '\n'
-// so the client can reassemble. The contract's 512 B input limit does not apply
-// to output frames (a descriptor can be ~1 KB).
-void sendLine(const char* s, size_t n) {
-  if (!s_conn || n == 0) return;
+size_t txChunk() {
   size_t chunk = (s_mtu > 3) ? static_cast<size_t>(s_mtu) - 3 : 20;
   if (chunk > 244) chunk = 244;
-  size_t off = 0;
-  while (n - off > chunk) {
-    notifyRaw(s + off, chunk);
-    off += chunk;
-    // Pace the controller queue: at the default 23-byte MTU one state frame is
-    // ~33 notifications and a descriptor ~50; back-to-back notify() drops mbufs
-    // (measured 2026-12-06: corrupt/concatenated lines). Small MTUs therefore
-    // wait roughly one connection interval per chunk; high-MTU links (247) stay
-    // fast. This is rate control, not flow control — NimBLE-Arduino 1.4.2 hides
-    // the ble_gatts_notify_custom return value.
-    delay(chunk < 64 ? 25 : 2);
+  return chunk;
+}
+
+void txClear() {
+  s_txHead = 0;
+  s_txUsed = 0;
+}
+
+// Queue one complete line (the '\n' terminator is added here). A full queue
+// drops the new line and counts it, so a stuck client cannot stall the firmware.
+void sendLine(const char* s, size_t n) {
+  if (n == 0) return;
+  if (s_txUsed + n + 1 > kTxRing) {
+    ++s_txDrop;
+    return;
   }
-  char tail[260];
-  size_t rem = n - off;
-  if (rem > sizeof(tail) - 1) rem = sizeof(tail) - 1;
-  memcpy(tail, s + off, rem);
-  tail[rem++] = '\n';
-  notifyRaw(tail, rem);
+  size_t tail = (s_txHead + s_txUsed) % kTxRing;
+  for (size_t i = 0; i < n; ++i) {
+    s_txRing[tail] = s[i];
+    tail = (tail + 1) % kTxRing;
+  }
+  s_txRing[tail] = '\n';
+  s_txUsed += n + 1;
+}
+
+// Push as much of the queue as the controller can take right now: stop when the
+// msys pool runs low (the gate) or after kTxBurst chunks (keeps tick() bounded).
+void drainTx() {
+  if (!s_conn || !s_tx || s_tx->getSubscribedCount() == 0) return;
+  const size_t chunk = txChunk();
+  int burst = 0;
+  while (s_txUsed && burst < kTxBurst) {
+    if (os_msys_num_free() < kMsysMinFree) break;
+    size_t n = s_txUsed < chunk ? s_txUsed : chunk;
+    if (s_txHead + n <= kTxRing) {
+      notifyRaw(s_txRing + s_txHead, n);
+    } else {
+      uint8_t tmp[256];
+      for (size_t i = 0; i < n; ++i) tmp[i] = s_txRing[(s_txHead + i) % kTxRing];
+      notifyRaw(tmp, n);
+    }
+    s_txHead = (s_txHead + n) % kTxRing;
+    s_txUsed -= n;
+    ++burst;
+  }
 }
 
 void sendJson(divcore::Json& j) {
@@ -271,6 +312,7 @@ class ServerCb : public NimBLEServerCallbacks {
     s_conn = true;
     s_handle = desc->conn_handle;
     s_mtu = srv->getPeerMTU(desc->conn_handle);
+    s_itvlMs = desc->conn_itvl ? static_cast<uint16_t>(desc->conn_itvl * 5 / 4) : 12;
     s_auth = false;
     s_wrong = 0;
     s_inLen = 0;
@@ -278,22 +320,29 @@ class ServerCb : public NimBLEServerCallbacks {
     s_helloNeeded = true;
     s_since = divcore::lastSeq();
     s_lastState = 0;
+    txClear();
     divrt::setTransportClient(1);
-    Serial.printf("[ble] console connected mtu=%u heap=%u\n", (unsigned)s_mtu,
-                  (unsigned)ESP.getFreeHeap());
+    Serial.printf("[ble] console connected mtu=%u itvl=%ums msys=%d/%d heap=%u\n",
+                  (unsigned)s_mtu, (unsigned)s_itvlMs, os_msys_num_free(),
+                  os_msys_count(), (unsigned)ESP.getFreeHeap());
   }
   void onDisconnect(NimBLEServer*) override {
     s_conn = false;
     s_auth = false;
     s_inLen = 0;
     s_pendingReady = false;
+    txClear();
     divrt::setTransportClient(-1);
     Serial.println("[ble] console disconnected");
     if (s_ready) NimBLEDevice::startAdvertising();
   }
-  void onMTUChange(uint16_t mtu, ble_gap_conn_desc*) override {
+  void onMTUChange(uint16_t mtu, ble_gap_conn_desc* desc) override {
     s_mtu = mtu;
-    Serial.printf("[ble] console mtu=%u\n", (unsigned)mtu);
+    if (desc && desc->conn_itvl) {
+      s_itvlMs = static_cast<uint16_t>(desc->conn_itvl * 5 / 4);
+    }
+    Serial.printf("[ble] console mtu=%u itvl=%ums\n", (unsigned)mtu,
+                  (unsigned)s_itvlMs);
   }
 };
 
@@ -387,6 +436,7 @@ void tick() {
       sendJson(j);
     }
   }
+  drainTx();
   // Advertising shares the 2.4 GHz radio with BLE/WiFi scan features. While a
   // service holds GRP_RADIO (wifi.scan, ble.scan, ...) or a legacy while()
   // feature runs, pause advertising so scans keep their dwell budget; resume
@@ -405,6 +455,9 @@ void tick() {
 
 bool connected() { return s_conn; }
 uint16_t mtu() { return s_mtu; }
+uint32_t txQueued() { return static_cast<uint32_t>(s_txUsed); }
+uint32_t txDropped() { return s_txDrop; }
+uint16_t connIntervalMs() { return s_itvlMs; }
 bool advertising() {
   NimBLEAdvertising* adv = NimBLEDevice::getAdvertising();
   return adv && adv->isAdvertising();

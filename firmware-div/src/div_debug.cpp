@@ -74,8 +74,13 @@ void handle(char* cmd) {
   } else if (strcmp(cmd, "UI SNAP") == 0) {
     snap();
   } else if (strcmp(cmd, "BLE INFO") == 0) {
-    Serial.printf("BLE conn=%d mtu=%u adv=%d heap=%u\n", divble::connected() ? 1 : 0,
-                  static_cast<unsigned>(divble::mtu()), divble::advertising() ? 1 : 0,
+    Serial.printf("BLE conn=%d mtu=%u itvl=%ums q=%lu drop=%lu adv=%d heap=%u\n",
+                  divble::connected() ? 1 : 0,
+                  static_cast<unsigned>(divble::mtu()),
+                  static_cast<unsigned>(divble::connIntervalMs()),
+                  static_cast<unsigned long>(divble::txQueued()),
+                  static_cast<unsigned long>(divble::txDropped()),
+                  divble::advertising() ? 1 : 0,
                   static_cast<unsigned>(ESP.getFreeHeap()));
   } else if (strncmp(cmd, "UI KEY ", 7) == 0) {
     const char* k = cmd + 7;

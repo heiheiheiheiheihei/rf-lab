@@ -154,6 +154,13 @@ window.__rflabNative = (raw) => {
     return;
   }
   if(m.op === 'line'){ handleLine(m.line); return; }
+  if(m.op === 'warn'){
+    // Transient transport warnings (write retry) must not latch the console
+    // into ERROR: the link is still usable and the request was re-sent.
+    log('WARN '+m.message);
+    if(connected) setLink(authed?'ONLINE':'CONNECTED', authed?'ok':'warn');
+    return;
+  }
   if(m.op === 'error'){ log('ERR '+m.message); setLink('ERROR','bad'); }
 };
 
@@ -310,7 +317,12 @@ function runAction(t, a){
     log('>> '+t.id+' '+a.k+' '+JSON.stringify(cmd.params));
     sendJson(cmd);
   };
-  if(a.danger){
+  // Gate on the higher of tool- and action-level danger: legacy tools carry the
+  // danger flag on the tool (subghz.jammer is danger=2 with an `open` action),
+  // so gating on a.danger alone sent the command straight out and the device
+  // refused it with code 16 (measured 2026-12-13 on the phone).
+  const dz = Math.max(a.danger||0, t.danger||0);
+  if(dz >= 1){
     if(!$('arm').checked){ log('危险动作:先勾选 ARM'); return; }
     ask('确认 '+t.id+' '+a.k, (t.note||'')+'\n\nARM=1, confirm='+a.k, go);
   } else go();

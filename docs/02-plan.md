@@ -554,9 +554,9 @@ WiFi AP/STA、HTTP/SSE、内置 Web 控制台。决策与后果见
 | **B0 契约冻结** | ADR-004;契约 v2 删除 HTTP/AP/STA;定义 BLE 分帧/MTU/PIN/错误码 | 无 | 文档 review;host test 计划 | **完成** |
 | **B1 固件瘦身** | 删 `div_http/div_net/div_web_asset/embed_web`;BLE 改 UUID/名字;去掉 STA 判断;`wifi.scan` 只临时开 STA | B0 | 构建通过;无 HTTP/Web 符号;RAM/Flash 下降 | **完成**(RAM 52.7%,Flash 56.6%) |
 | **B2 主机回归** | 删 HTTP/LAN 用例;`state.net.mode=off`、`transport=ble` 断言 | B1 | `div_host_test.sh` 全绿 + ASan | **完成** |
-| **B3 Android DIV target** | 扫描/连接 `RF-Lab-DIV`;DIV 控制台(本版为独立 BLE 页面,后续可换同源页面 shim) | B1/B2 | 手机:连接→PIN→tools→cmd→state/event 30 min | **代码/构建完成,真机待验** |
+| **B3 Android DIV target** | 扫描/连接 `RF-Lab-DIV`;DIV 控制台(本版为独立 BLE 页面,后续可换同源页面 shim) | B1/B2 | 手机:连接→PIN→tools→cmd→state/event 30 min | **完成(2026-12-13,div.15)**:realme RMX3706/Android 16 实测 14/14 + 120 s 长连;工具 49 条 0.8 s、`wifi.scan` aps=16、STOP 幂等;修掉板端发送丢包/客户端丢队列/danger 门控三处缺陷。证据 [`evidence/2026-12-13-div-phone-ble.md`](evidence/2026-12-13-div-phone-ble.md) |
 | **B4 Watch MVP** | 独立 `DivWatchActivity`:连接、状态、CAPTURE/REPLAY/STOP、BAND | B1 | OPPO Watch 2 真机 | **代码/构建完成,真机待验** |
-| **B5 交付** | div.14 构建/tag/CI;BLE 证据;删 LAN 文档/官网描述 | B3/B4 | 0 failures;证据含原始输出 | **完成(2026-12-13)**:tag `v0.8.0-div.14`;Build 52.7% RAM/56.6% Flash、主机门禁全绿、BLE-only 符号 0;证据 [`evidence/2026-12-13-div-delivery.md`](evidence/2026-12-13-div-delivery.md)。B3/B4 真机仍待验 |
+| **B5 交付** | div.14 构建/tag/CI;BLE 证据;删 LAN 文档/官网描述 | B3/B4 | 0 failures;证据含原始输出 | **完成(2026-12-13)**:tag `v0.8.0-div.14`(交付版);手机验收后修缺陷并以 **`v0.8.0-div.15`** 重发(发送环 + 客户端重发 + danger 门控),证据 [`evidence/2026-12-13-div-delivery.md`](evidence/2026-12-13-div-delivery.md) / [`evidence/2026-12-13-div-phone-ble.md`](evidence/2026-12-13-div-phone-ble.md) |
 
 #### 5.9.3 BLE 契约要点
 

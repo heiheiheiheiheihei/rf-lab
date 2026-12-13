@@ -1,11 +1,12 @@
 # firmware-div — ESP32-DIV V2.0 固件分支
 
-状态:**BLE-only + TFT(0.8.0-div.14,2026-12-12 起)** · 上游 v1.7.2 源码 vendored ·
+状态:**BLE-only + TFT(0.8.0-div.15,2026-12-13 手机 BLE 上机验收)** · 上游 v1.7.2 源码 vendored ·
 BLE JSON 控制台 + 12 个服务工具 + TFT 通用/6 个专用面板 + 49 条描述符;
 R1 已 GO(无电芯、NRF 三路在位,`battery=unsupported`)、SD 1 MHz 挂载;
 **AP/STA、HTTP/SSE、内置 Web 已于 div.14 删除(ADR-004)**;固件更新只走 USB。
-空口回放/IR 发射仍未闭环,手机端 BLE 控制仍未上机,见
-[`../docs/evidence/2026-12-12-div-ble-only.md`](../docs/evidence/2026-12-12-div-ble-only.md)、
+手机(realme RMX3706 / Android 16)已上机:扫描→连接→PIN→49 工具→state→cmd→STOP 14/14,
+120 s 长连无错误;空口回放/IR 发射仍未闭环,见
+[`../docs/evidence/2026-12-13-div-phone-ble.md`](../docs/evidence/2026-12-13-div-phone-ble.md)、
 [`../docs/evidence/2026-12-13-div-delivery.md`](../docs/evidence/2026-12-13-div-delivery.md)、
 [`../docs/evidence/2026-12-06-div-mvp1.md`](../docs/evidence/2026-12-06-div-mvp1.md)
 
@@ -146,6 +147,12 @@ R2 基线锁 `espressif32@7.1.3`(core 2.0.17);升级 core 3.x 是单独移植,�
 串口测试钩子(115200):`UI INFO|PING|HOME|TOOL <id>|KEY …|TAP x y|SNAP`、`BLE INFO`、
 `SUBGHZ EDGES|TXTEST`;客户端 `tools/div_ui.py`。
 
+真机验收(需要手机 debug APK + 板子,脚本自己用 adb/CDP 驱动 WebView):
+
+```bash
+python3 tools/div_ble_check.py --soak 120 --screens /tmp/div-shots
+```
+
 主机守门:
 
 ```bash
@@ -166,8 +173,8 @@ python3 scripts/check_size.py
 - 空口闭环(24 bit EV1527)已通过:C3 `SEND` → DIV 解码/存码 → 再生回放 → C3 `RX`;
   但 C3 的 YS-RF34DL 模块一次解码后失聪,连续批量测试需反复断电;C3 侧第 4 字节
   (元数据/振荡器)未完全解释。IR 发射未接真实家电验证。
-- 浏览器验收(串口隧道/AP 直连)与 SSE 全是 **div.13 历史**;div.14 已无 HTTP,**手机连
-  `RF-Lab-DIV` 的 BLE 控制仍未上机**(Android/Watch 代码与构建完成)。
+- 浏览器验收(串口隧道/AP 直连)与 SSE 全是 **div.13 历史**;div.14 起没有 HTTP。
+  **手机 BLE 已上机**(div.15,14/14 + 120 s);**Watch 仍未上机**,手机低 MTU(23)未复测。
 - BLE 通道用 C3 central 验过 hello/auth/tools/cmd/event/state/5 次错 PIN,以及 **MTU 23 与 247**
   的分片;**手机/nRF Connect 与中间 MTU(64/128/185)未验**,与 legacy BLE spam/sniffer
   同时运行未验。

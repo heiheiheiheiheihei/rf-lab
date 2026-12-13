@@ -13,8 +13,11 @@
 
 namespace divble {
 void begin();          // after ensureBleStackReady(); starts advertising
-void tick();           // pump state/event notifications
+void tick();           // pumps state/event notifications and drains the TX queue
 bool connected();
 uint16_t mtu();
+uint16_t connIntervalMs();  // negotiated interval, for diagnostics
+uint32_t txQueued();        // bytes waiting in the TX ring
+uint32_t txDropped();       // lines dropped because the ring was full
 bool advertising();
 }  // namespace divble
