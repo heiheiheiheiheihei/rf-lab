@@ -92,6 +92,7 @@ constexpr uint32_t kOokDefaultHz = 433920000UL;
 // a saved 315 capture replays on 315.
 float s_freqMhz = kOokDefaultMhz;
 uint32_t s_freqHz = kOokDefaultHz;
+bool s_noSave = false;
 
 constexpr uint16_t kMaxEdges = 4096;
 constexpr uint32_t kCaptureMaxMs = 10000;
@@ -1188,6 +1189,24 @@ void tick_(uint32_t now) {
           return;
         }
         case 4: {  // create + header (the SD mount happens here, once)
+          if (s_noSave) {
+            // Bench mode: the SD mount costs seconds and makes scripted
+            // capture/replay loops time out. Keep the capture in RAM only.
+            s_replayState = "ready";
+            char line[121];
+            char data[180];
+            snprintf(line, sizeof line, "OK capture pulses=%u frames=%u decoded=%u (no save)",
+                     s_edgeCount, static_cast<unsigned>(s_frameCount),
+                     s_codeValid ? 1u : 0u);
+            snprintf(data, sizeof data,
+                     "{\"pulses\":%u,\"freq_hz\":%lu,\"rssi\":%d,\"frames\":%u,"
+                     "\"decoded\":%u,\"saved\":0,\"code\":%06lX}",
+                     s_edgeCount, static_cast<unsigned long>(s_freqHz), s_lastRssi,
+                     static_cast<unsigned>(s_frameCount), s_codeValid ? 1u : 0u,
+                     static_cast<unsigned long>(s_code));
+            finishJob(true, divcore::OK, line, data);
+            return;
+          }
           char why[40] = "";
           if (!ioBeginSave(s_saveName, why, sizeof why)) {
             // The radio capture itself succeeded; only the auto-save side effect
@@ -1535,6 +1554,8 @@ void subghzDebugProbe() {
                 (static_cast<float>(static_cast<int8_t>(rssi)) / 2.0f) - 74.0f,
                 static_cast<int>(g_job), static_cast<unsigned>(s_edgeCount));
 }
+
+void subghzSetNoSave(bool on) { s_noSave = on; }
 
 void subghzDebugRssi(float mhz) {
   // Tune, listen OOK, report the strongest RSSI over ~120 ms. Used to find the

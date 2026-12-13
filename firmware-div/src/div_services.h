@@ -54,6 +54,7 @@ void subghzDebugEdges();
 // "does the radio answer at all", and a manual SPI kick for a latched SO line.
 void subghzDebugProbe();
 void subghzDebugRssi(float mhz);
+void subghzSetNoSave(bool on);
 void subghzDebugKick();
 void subghzDebugTx();
 void subghzDebugCode(const char* hex);

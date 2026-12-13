@@ -183,6 +183,11 @@ void handle(char* cmd) {
     divsvc::subghzDebugEdges();
   } else if (strcmp(cmd, "SUBGHZ TXTEST") == 0) {
     divsvc::subghzDebugTx();
+  } else if (strcmp(cmd, "SUBGHZ NOSAVE") == 0) {
+    static bool noSave = false;
+    noSave = !noSave;
+    divsvc::subghzSetNoSave(noSave);
+    Serial.printf("[sg] nosave=%d\n", noSave ? 1 : 0);
   } else if (strncmp(cmd, "SUBGHZ RSSI ", 12) == 0) {
     divsvc::subghzDebugRssi(static_cast<float>(atof(cmd + 12)));
   } else if (strncmp(cmd, "SUBGHZ CODE ", 12) == 0) {
