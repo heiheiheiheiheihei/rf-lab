@@ -34,9 +34,17 @@
 
 ## Flipper Zero Sub-GHz 复用(2026-12-19,`hw/esp32div`)
 
-`lib/flipper_subghz/` 直接引入 Flipper 固件 `lib/subghz` 的 33 个静态 OOK 协议与
+`lib/flipper_subghz/` 直接引入 Flipper 固件 `lib/subghz` 的 36 个静态 OOK 协议与
 blocks/registry(commit `17eb22ca34c9d2e31964431523ceb989e8a7322b`,GPL-3.0),
 并带有最小兼容层与本地端口修复(`encoder.front` 初始化)。许可文本见
 `lib/flipper_subghz/LICENSE-GPL-3.0.txt`;文件清单、排除项与接口见
 `lib/flipper_subghz/README.md`。本轮未引入任何动态/滚动码协议,也未引入 Flipper 的
 CC1101 HAL、RMT 或 UI。C3 主线(`master`)未包含该目录,仍是清洁室实现。
+
+## ESP32-DIV bridge helper 复用(2026-12-19,`hw/esp32div`)
+
+`div_svc_ble.cpp`/`div_svc_nrf.cpp`/`div_svc_wifi.cpp` 通过少量 bridge 函数复用已随
+`firmware-div` 引入的 ESP32-DIV 上游(MIT)逻辑:BleSpoofer/Beacon 等 payload 构建、
+MouseJack 分类/地址派生、HID 扫描码映射、deauth/probe/beacon 帧构建等。
+`div_nrf_facts.h` 从上游抄录了频道/载荷常量(文件内注明来源)。这些改动仍属于
+`LICENSE-ESP32-DIV.txt` 的 MIT 代码复用,未引入新的第三方许可。

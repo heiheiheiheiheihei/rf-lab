@@ -29,8 +29,9 @@
    TFT 通用面板 + 6 个专用面板、ARM/confirm、STOP 幂等、资源组 BUSY、
    SD/IR/CC1101/nRF24/WiFi-scan/BLE 服务、BLE 控制通道、315/433 MHz 子 GHz 闭环。
    **v2.0 删除**:AP/STA、`/api/*`、SSE、设备内置 Web、STA 凭证、`/divnet.txt`。
-   **未实现**:37 个 LEGACY 工具的命令桥(`divsvc::dispatch` 返回 `UNSUPPORTED`,由 TFT
-   一键 `OPEN LEGACY` 进旧菜单);Android/Watch 的 DIV target(客户端迁移中)。
+   **仍未桥接/范围外**:14 个 LEGACY(`ble.ducky`、`rfid.*` 8、`gps.*` 2、
+   `tools.serial`/`tools.firmware_update`/`tools.touch_calib` 3;详见 `docs/02-plan.md`
+   §5.9.6)。它们由 TFT 一键 `OPEN LEGACY` 进旧菜单;Android/Watch 的 DIV target(客户端迁移中)。
    证据见 [`evidence/2026-12-06-div-mvp1.md`](evidence/2026-12-06-div-mvp1.md)
    与 [`evidence/2026-12-12-div-ble-only.md`](evidence/2026-12-12-div-ble-only.md)。
 

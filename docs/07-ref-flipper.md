@@ -76,7 +76,7 @@ smc5326。注册表顺序跟上游 `protocol_items.c` 一致(同位宽平局时�
 ## 4. 验证口径与证据
 
 - **Host**:`./firmware-div/tools/div_host_test.sh` 末尾编译 vendored C 库并跑
-  `test/host/div_flipper_test.c`(33 协议、Key 编解码往返、RAW 解析、EV1527 时序 →
+  `test/host/div_flipper_test.c`(36 协议、Key 编解码往返、RAW 解析、EV1527 时序 →
   Princeton、未知协议/空 RAW 拒绝;ASan/UBSan)。
 - **Build**:`pio run -d firmware-div -e div` + `scripts/check_size.py`(记录 RAM/Flash)。
 - **Device(免射频)**:串口 `SUBGHZ CODE` → `SUBGHZ FSUB t.sub` → `SUBGHZ SUBLOAD t.sub`
