@@ -65,6 +65,7 @@
 // (capture 10 s, jam_detect 30 s) so a lost link cannot leave the radio keyed.
 
 #include <Arduino.h>
+#include <strings.h>
 #include <SD.h>
 #include <SPI.h>
 #include <stdio.h>
@@ -96,6 +97,76 @@ uint32_t s_freqHz = kOokDefaultHz;
 bool s_noSave = false;
 uint8_t s_agc2 = 0x1C;
 bool s_rawReplay = false;  // replay the captured edges instead of the synthesised frame  // AGCCTRL2 override for capture (bench gain experiments)
+
+// ── software-defined RF profile ────────────────────────────────────────────
+// Runtime-configurable transceiver settings so trying a new remote (frequency,
+// modulation, data rate, RX filter, sync word, PA) does not need a rebuild.
+// Defaults reproduce the R1 OOK setup: OOK, ~115 kbps, ~203 kHz RX filter,
+// no sync, PA 0xC0, AGCCTRL2 0x1C.
+struct RfProfile {
+  uint8_t mod;  // 0=2FSK 1=GFSK 2=ASK/OOK 3=4FSK 4=MSK
+  float rateKbps;
+  float bwKhz;
+  float devKhz;
+  bool useSync;
+  uint16_t syncWord;
+  uint8_t pa;
+};
+RfProfile s_profile = {2, 115.0f, 203.0f, 47.6f, false, 0, 0xC0};
+
+// CC1101 rate formula: R = (256 + DRATE_M) * 2^DRATE_E * f_xosc / 2^28.
+void rateToRegs(float kbps, uint8_t& e, uint8_t& m) {
+  const double R = static_cast<double>(kbps) * 1000.0;
+  double bestE = 12, bestM = 34, bestErr = 1e30;
+  for (int E = 0; E < 16; ++E) {
+    double M = R * 268435456.0 / (26e6 * static_cast<double>(1 << E)) - 256.0;
+    if (M < 0) M = 0;
+    if (M > 255) continue;
+    const double Rr = (256.0 + M) * static_cast<double>(1 << E) * 26e6 / 268435456.0;
+    const double err = Rr > R ? Rr - R : R - Rr;
+    if (err < bestErr) { bestErr = err; bestE = E; bestM = M; }
+  }
+  e = static_cast<uint8_t>(bestE);
+  m = static_cast<uint8_t>(bestM + 0.5);
+}
+
+// RX filter BW: BW = f_xosc / (8 * (4 + CHANBW_M) * 2^CHANBW_E).
+void bwToRegs(float khz, uint8_t& e, uint8_t& m) {
+  const double BW = static_cast<double>(khz) * 1000.0;
+  double bestE = 2, bestM = 0, bestErr = 1e30;
+  for (int E = 0; E < 4; ++E)
+    for (int M = 0; M < 4; ++M) {
+      const double B = 26e6 / (8.0 * (4 + M) * static_cast<double>(1 << E));
+      const double err = B > BW ? B - BW : BW - B;
+      if (err < bestErr) { bestErr = err; bestE = E; bestM = M; }
+    }
+  e = static_cast<uint8_t>(bestE);
+  m = static_cast<uint8_t>(bestM);
+}
+
+// FSK deviation: dev = f_xosc / 2^17 * (8 + DEVIATION_M) * 2^DEVIATION_E.
+void devToRegs(float khz, uint8_t& e, uint8_t& m) {
+  const double D = static_cast<double>(khz) * 1000.0;
+  double bestE = 4, bestM = 7, bestErr = 1e30;
+  for (int E = 0; E < 8; ++E)
+    for (int M = 0; M < 8; ++M) {
+      const double V = 26e6 / 131072.0 * (8 + M) * static_cast<double>(1 << E);
+      const double err = V > D ? V - D : D - V;
+      if (err < bestErr) { bestErr = err; bestE = E; bestM = M; }
+    }
+  e = static_cast<uint8_t>(bestE);
+  m = static_cast<uint8_t>(bestM);
+}
+
+uint8_t modBits(uint8_t mod) {
+  switch (mod) {
+    case 0: return 0x00;  // 2-FSK
+    case 1: return 0x10;  // GFSK
+    case 3: return 0x40;  // 4-FSK
+    case 4: return 0x70;  // MSK
+    default: return 0x30;  // ASK/OOK
+  }
+}
 
 constexpr uint16_t kMaxEdges = 4096;
 constexpr uint32_t kCaptureMaxMs = 10000;
@@ -325,18 +396,33 @@ St radioBringUp(uint8_t& stage, bool tx, uint32_t& tPhase, char* lineOut,
     }
     case 2: {
       const uint32_t f = static_cast<uint32_t>(s_freqMhz * 65536.0f / 26.0f) & 0xFFFFFFu;
-      // FREND0 = 0x11 selects PATABLE[1] (0xC0 = max OOK power). Keep the table
-      // as captured by R1; index 0 stays 0x00.
-      const uint8_t pa[8] = {0x00, 0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+      uint8_t de = 12, dm = 34, be = 2, bm = 0, ve = 4, vm = 7;
+      rateToRegs(s_profile.rateKbps, de, dm);
+      bwToRegs(s_profile.bwKhz, be, bm);
+      devToRegs(s_profile.devKhz, ve, vm);
+      const uint8_t mdmcfg4 = static_cast<uint8_t>((be << 6) | (bm << 4) | (de & 0x0F));
+      const uint8_t mdmcfg2 = static_cast<uint8_t>(modBits(s_profile.mod) | (s_profile.useSync ? 0x03 : 0x00));
+      const uint8_t dev = static_cast<uint8_t>((ve << 4) | (vm & 0x07));
+      // FREND0 = 0x11 selects PATABLE[1] (PA power from the profile).
+      const uint8_t pa[8] = {0x00, s_profile.pa, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
       const uint8_t iocfg0 = tx ? 0x0E : 0x0D;  // TX data in / RX async data out
-      if (!ccWriteReg(0x0D, static_cast<uint8_t>((f >> 16) & 0xFF)) ||
-          !ccWriteReg(0x0E, static_cast<uint8_t>((f >> 8) & 0xFF)) ||
-          !ccWriteReg(0x0F, static_cast<uint8_t>(f & 0xFF)) ||
-          !ccWriteReg(0x12, 0x30) ||  // MDMCFG2: ASK/OOK, no preamble/sync
-          !ccWriteReg(0x08, 0x32) ||  // PKTCTRL0: async serial, infinite length
-          !ccWriteReg(0x22, 0x11) ||  // FREND0: ASK PA table index 0
-          !ccWriteBurst(0x3E, pa, 8) ||
-          !ccWriteReg(0x02, iocfg0)) {
+      bool ok = ccWriteReg(0x0D, static_cast<uint8_t>((f >> 16) & 0xFF)) &&
+                ccWriteReg(0x0E, static_cast<uint8_t>((f >> 8) & 0xFF)) &&
+                ccWriteReg(0x0F, static_cast<uint8_t>(f & 0xFF)) &&
+                ccWriteReg(0x10, mdmcfg4) &&
+                ccWriteReg(0x11, dm) &&
+                ccWriteReg(0x12, mdmcfg2) &&
+                ccWriteReg(0x15, dev) &&
+                ccWriteReg(0x1A, s_agc2) &&
+                ccWriteReg(0x08, 0x32) &&  // PKTCTRL0: async serial, infinite length
+                ccWriteReg(0x22, 0x11) &&  // FREND0: ASK PA table index 0
+                ccWriteBurst(0x3E, pa, 8) &&
+                ccWriteReg(0x02, iocfg0);
+      if (ok && s_profile.useSync) {
+        ok = ccWriteReg(0x04, static_cast<uint8_t>((s_profile.syncWord >> 8) & 0xFF)) &&
+             ccWriteReg(0x05, static_cast<uint8_t>(s_profile.syncWord & 0xFF));
+      }
+      if (!ok) {
         snprintf(lineOut, lineN, "CC1101 CONFIG FAIL");
         return St::Fail;
       }
@@ -513,7 +599,10 @@ void applyFreqParam(const divcore::CmdIn& c) {
   const divcore::ParamVal* fp = findParam(c, "freq");
   if (!fp || !fp->is_num) return;
   const uint32_t hz = static_cast<uint32_t>(fp->num * 1000000.0 + 0.5);
-  if (hz >= 300000000UL && hz <= 500000000UL) {
+  // CC1101 bands: 300-348 (covers the 315 family), 387-464 (433 family) and
+  // 779-928 (868/915 family). Frequencies in the synthesizer gaps are rejected.
+  if ((hz >= 300000000UL && hz <= 500000000UL) ||
+      (hz >= 779000000UL && hz <= 928000000UL)) {
     s_freqHz = hz;
     s_freqMhz = static_cast<float>(hz) / 1000000.0f;
   }
@@ -743,7 +832,9 @@ bool ioBeginLoad(const char* name, char* errLine, size_t errN) {
   if (haveHdr) {
     fileHz = static_cast<uint32_t>(hdr[10]) | (static_cast<uint32_t>(hdr[11]) << 8) |
              (static_cast<uint32_t>(hdr[12]) << 16) | (static_cast<uint32_t>(hdr[13]) << 24);
-    if (fileHz < 300000000UL || fileHz > 500000000UL) fileHz = kOokDefaultHz;
+    if (!((fileHz >= 300000000UL && fileHz <= 500000000UL) ||
+          (fileHz >= 779000000UL && fileHz <= 928000000UL)))
+      fileHz = kOokDefaultHz;
     count = static_cast<uint16_t>(hdr[8] | (hdr[9] << 8));
     firstLvl = static_cast<uint8_t>(hdr[7] & 1u);
     if (count == 0 || count > kMaxEdges ||
@@ -1554,11 +1645,12 @@ void subghzSetNoSave(bool on) { s_noSave = on; }
 void subghzSetAgc(uint8_t v) { s_agc2 = v; }
 void subghzSetRawReplay(bool on) { s_rawReplay = on; }
 
-void subghzDebugRssi(float mhz) {
+void subghzDebugRssi(float mhz, float bwKhz) {
   // Tune, listen OOK, report the strongest RSSI over ~120 ms. Used to find the
   // real carrier of a transmitter (a sweep of 25 kHz steps answers "what
   // frequency is the C3 actually on?" without a spectrum analyser).
-  if (mhz < 300.0f || mhz > 500.0f) {
+  if (!((mhz >= 300.0f && mhz <= 500.0f) ||
+        (mhz >= 779.0f && mhz <= 928.0f))) {
     Serial.printf("[sg] rssi bad mhz=%.3f\n", mhz);
     return;
   }
@@ -1578,9 +1670,17 @@ void subghzDebugRssi(float mhz) {
   }
   // radioBringUp only configures; the capture path starts RX with SRX too.
   // Without this the chip stays in IDLE and RSSI reads 0x80 (-128 dBm).
-  // MDMCFG4 = 0x8F -> RX filter ~43 kHz (the capture profile is ~200 kHz, which
-  // makes the RSSI plateau too wide to locate a carrier centre).
-  ccWriteReg(0x1A, 0x8F);
+  // A narrow RX filter (~43 kHz when bwKhz is 0 / 43) makes the RSSI plateau
+  // narrow enough to locate a carrier centre. Write MDMCFG4/MDMCFG3 (0x10/0x11)
+  // - the earlier code wrote 0x1A (AGCCTRL2) here, so the filter never changed.
+  {
+    uint8_t be = 2, bm = 0;
+    bwToRegs(bwKhz > 0.0f ? bwKhz : 43.0f, be, bm);
+    uint8_t de = 12, dm = 34;
+    rateToRegs(s_profile.rateKbps, de, dm);
+    ccWriteReg(0x10, static_cast<uint8_t>((be << 6) | (bm << 4) | (de & 0x0F)));
+    ccWriteReg(0x11, dm);
+  }
   ccStrobe(0x34);  // SRX
   delay(3);
   int8_t best = -128;
@@ -1607,7 +1707,7 @@ void subghzDebugKick() {
 
 void subghzDebugEdges() {
   Serial.printf("[sg] edges=%u frames=%u\n", s_edgeCount, static_cast<unsigned>(s_frameCount));
-  const uint16_t n = s_edgeCount < 64 ? s_edgeCount : 64;
+  const uint16_t n = s_edgeCount < 320 ? s_edgeCount : 320;
   for (uint16_t i = 0; i < n; ++i)
     Serial.printf("[sg] %u %c %u\n", i, edgeLvl(i) ? 'H' : 'L', edgeDur(i));
 }
@@ -1680,4 +1780,94 @@ const SubghzInfo& subghzInfo() {
   return g_info;
 }
 
+// ── runtime RF profile console command ──────────────────────────────────────
+// "SUBGHZ PROFILE"              print the current profile
+// "SUBGHZ PROFILE RESET"        restore the R1 OOK defaults (keeps frequency)
+// "SUBGHZ PROFILE k=v ..."      set any of: freq mod rate bw dev sync agc pa
+void subghzDebugProfile(const char* args) {
+  while (args && *args == ' ') ++args;
+  if (args && strcasecmp(args, "reset") == 0) {
+    s_profile = {2, 115.0f, 203.0f, 47.6f, false, 0, 0xC0};
+    s_agc2 = 0x1C;
+    Serial.println("[sg] profile reset");
+  } else if (args && *args) {
+    char buf[220];
+    strncpy(buf, args, sizeof buf - 1);
+    buf[sizeof buf - 1] = '\0';
+    char* tok = strtok(buf, " ");
+    bool ok = true;
+    while (tok) {
+      char* eq = strchr(tok, '=');
+      if (!eq) { tok = strtok(nullptr, " "); continue; }
+      *eq = '\0';
+      const char* k = tok;
+      const char* v = eq + 1;
+      if (strcasecmp(k, "freq") == 0) {
+        const float mhz = static_cast<float>(atof(v));
+        const uint32_t hz = static_cast<uint32_t>(mhz * 1000000.0f + 0.5f);
+        if ((hz >= 300000000UL && hz <= 500000000UL) ||
+            (hz >= 779000000UL && hz <= 928000000UL)) {
+          s_freqHz = hz;
+          s_freqMhz = mhz;
+        } else {
+          ok = false;
+        }
+      } else if (strcasecmp(k, "mod") == 0) {
+        if (!strcasecmp(v, "ook") || !strcasecmp(v, "ask")) s_profile.mod = 2;
+        else if (!strcasecmp(v, "2fsk")) s_profile.mod = 0;
+        else if (!strcasecmp(v, "gfsk")) s_profile.mod = 1;
+        else if (!strcasecmp(v, "4fsk")) s_profile.mod = 3;
+        else if (!strcasecmp(v, "msk")) s_profile.mod = 4;
+        else ok = false;
+      } else if (strcasecmp(k, "rate") == 0) {
+        float r = static_cast<float>(atof(v));
+        if (r < 0.6f) r = 0.6f;
+        if (r > 600.0f) r = 600.0f;
+        s_profile.rateKbps = r;
+      } else if (strcasecmp(k, "bw") == 0) {
+        float b = static_cast<float>(atof(v));
+        if (b < 10.0f) b = 10.0f;
+        if (b > 800.0f) b = 800.0f;
+        s_profile.bwKhz = b;
+      } else if (strcasecmp(k, "dev") == 0) {
+        float d = static_cast<float>(atof(v));
+        if (d < 0.0f) d = 0.0f;
+        s_profile.devKhz = d;
+      } else if (strcasecmp(k, "sync") == 0) {
+        if (!strcasecmp(v, "off") || !strcasecmp(v, "0")) {
+          s_profile.useSync = false;
+          s_profile.syncWord = 0;
+        } else {
+          const unsigned long sw = strtoul(v, nullptr, 16) & 0xFFFFUL;
+          s_profile.syncWord = static_cast<uint16_t>(sw);
+          s_profile.useSync = sw != 0;
+        }
+      } else if (strcasecmp(k, "agc") == 0) {
+        s_agc2 = static_cast<uint8_t>(strtoul(v, nullptr, 16) & 0xFFUL);
+      } else if (strcasecmp(k, "pa") == 0) {
+        s_profile.pa = static_cast<uint8_t>(strtoul(v, nullptr, 16) & 0xFFUL);
+      } else if (strcasecmp(k, "reset") == 0) {
+        s_profile = {2, 115.0f, 203.0f, 47.6f, false, 0, 0xC0};
+        s_agc2 = 0x1C;
+      } else {
+        ok = false;
+      }
+      tok = strtok(nullptr, " ");
+    }
+    Serial.printf("[sg] profile %s\n", ok ? "ok" : "err");
+  }
+  const char* modName = "ook";
+  if (s_profile.mod == 0) modName = "2fsk";
+  else if (s_profile.mod == 1) modName = "gfsk";
+  else if (s_profile.mod == 3) modName = "4fsk";
+  else if (s_profile.mod == 4) modName = "msk";
+  Serial.printf("[sg] profile freq=%.3f mod=%s rate=%.1f bw=%.1f dev=%.1f sync=%04X agc=0x%02X pa=0x%02X\n",
+                static_cast<float>(s_freqHz) / 1e6f, modName,
+                static_cast<float>(s_profile.rateKbps), static_cast<float>(s_profile.bwKhz),
+                static_cast<float>(s_profile.devKhz),
+                static_cast<unsigned>(s_profile.useSync ? s_profile.syncWord : 0),
+                static_cast<unsigned>(s_agc2), static_cast<unsigned>(s_profile.pa));
+}
+
 }  // namespace divsvc
+

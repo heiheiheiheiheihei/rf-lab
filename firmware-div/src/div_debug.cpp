@@ -3,6 +3,7 @@
 #include "div_services.h"
 #include "div_ble.h"
 #include "div_rt.h"
+#include "div_ota.h"
 
 #include <Arduino.h>
 #include <TFT_eSPI.h>
@@ -17,7 +18,7 @@ extern TFT_eSPI tft;
 namespace divdebug {
 namespace {
 
-char s_line[256];
+char s_line[768];  // serial console line buffer; OTA chunks are base64 lines
 size_t s_len = 0;
 
 void snap() {
@@ -135,6 +136,19 @@ void handle(char* cmd) {
     serialJsonAck(cmd, divcore::OK, nullptr);
     return;
   }
+  if (divota::handle(cmd)) return;
+  if (strncmp(cmd, "BAUD ", 5) == 0) {
+    const unsigned long rate = strtoul(cmd + 5, nullptr, 10);
+    if (rate >= 9600 && rate <= 3000000) {
+      Serial.printf("[baud] ok %lu\n", rate);
+      Serial.flush();
+      delay(20);
+      Serial.updateBaudRate(rate);
+    } else {
+      Serial.println("[baud] bad");
+    }
+    return;
+  }
   if (strcmp(cmd, "UI PING") == 0) {
     Serial.println("UI PONG");
   } else if (strcmp(cmd, "UI INFO") == 0) {
@@ -202,7 +216,11 @@ void handle(char* cmd) {
     divsvc::subghzSetNoSave(on);
     Serial.printf("[sg] nosave=%d\n", on ? 1 : 0);
   } else if (strncmp(cmd, "SUBGHZ RSSI ", 12) == 0) {
-    divsvc::subghzDebugRssi(static_cast<float>(atof(cmd + 12)));
+    float mhz = 0.0f, bw = 0.0f;
+    const int n = sscanf(cmd + 12, "%f %f", &mhz, &bw);
+    divsvc::subghzDebugRssi(mhz, n >= 2 ? bw : 0.0f);
+  } else if (strncmp(cmd, "SUBGHZ PROFILE", 14) == 0) {
+    divsvc::subghzDebugProfile(cmd + 14);
   } else if (strncmp(cmd, "SUBGHZ CODE ", 12) == 0) {
     divsvc::subghzDebugCode(cmd + 12);
   } else if (strncmp(cmd, "SUBGHZ READ ", 12) == 0) {

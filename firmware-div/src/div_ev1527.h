@@ -24,7 +24,7 @@ bool decode(uint16_t n, DurFn dur, LvlFn lvl, uint32_t* code) {
       if (lvl(a) == lvl(b)) return false;  // levels must alternate
       const uint16_t da = dur(a);
       const uint16_t db = dur(b);
-      if (da < 150 || db < 150 || da > 5000 || db > 5000) return false;
+      if (da < 80 || db < 80 || da > 5000 || db > 5000) return false;
       v = (v << 1) | ((da > db) ? 1u : 0u);
     }
     out = v;

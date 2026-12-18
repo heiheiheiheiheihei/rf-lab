@@ -54,9 +54,19 @@ python3 firmware-div/tools/div_console.py --port /dev/ttyUSB0 cmd subghz.replay 
 python3 firmware-div/tools/div_console.py --port /dev/ttyUSB0 soak --cycles 20
 # 场景脚本 -> markdown 证据表格
 python3 firmware-div/tools/div_console.py --port /dev/ttyUSB0 script bench/scn-capture.txt
-# 烧录(备份自动挑,门禁不变)
+# 串口 OTA(写非当前 OTA 槽 + SHA-256 + 切槽重启;日常改固件用这条,不接 esptool)
+python3 firmware-div/tools/div_serial_ota.py --port /dev/ttyUSB0 \
+    --bin firmware-div/.pio/build/div/firmware.bin --baud 460800
+# 烧录(备份自动挑,门禁不变;救砖/恢复原厂走这条)
 python3 firmware-div/scripts/div_flash.py flash-app --port /dev/ttyUSB0 \
     --bin firmware-div/.pio/build/div/firmware.bin
+
+# 运行时射频 profile(不用重烧:频率/调制/速率/带宽/同步字/AGC/PA)
+#   SUBGHZ PROFILE                          -> 打印当前 profile
+#   SUBGHZ PROFILE freq=434.775 mod=ook rate=4.8 bw=43 sync=D391 agc=1C pa=C0
+#   SUBGHZ PROFILE reset                    -> 回到 R1 默认(OOK 115k/203kHz)
+# 窄带 RSSI(第二个参数是带宽 kHz,不填=43)
+#   SUBGHZ RSSI 434.775 43                  -> 窄带定位载波中心
 # 等 CI 一次到底
 gh run watch $(gh run list --branch hw/esp32div --limit 1 --json databaseId -q '.[0].databaseId') --exit-status
 # 手机端(仅 UX):全量验收

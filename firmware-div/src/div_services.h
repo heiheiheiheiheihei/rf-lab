@@ -53,7 +53,8 @@ void subghzDebugEdges();
 // Bench diagnostics: one JSON-ish line with the CC1101 registers that decide
 // "does the radio answer at all", and a manual SPI kick for a latched SO line.
 void subghzDebugProbe();
-void subghzDebugRssi(float mhz);
+void subghzDebugRssi(float mhz, float bwKhz = 0.0f);
+void subghzDebugProfile(const char* args);
 void subghzSetNoSave(bool on);
 void subghzSetAgc(uint8_t v);
 void subghzSetRawReplay(bool on);

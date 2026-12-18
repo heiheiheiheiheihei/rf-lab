@@ -40,7 +40,7 @@ def main(d):
     sub = [t for t in items if t["id"] == "subghz.replay"][0]
     assert sub["legacy"] == 0
     assert [a["k"] for a in sub["actions"]] == ["capture", "replay", "stop"]
-    assert sub["params"][0]["k"] == "freq" and sub["params"][0]["v"] == [315, 433.92]
+    assert sub["params"][0]["k"] == "freq" and sub["params"][0]["v"] == [315, 390, 433.075, 433.42, 433.92, 434.42, 434.65, 434.7, 434.75, 434.775, 868.35, 915]
     assert sub["params"][0]["d"] == 433.92
     assert sub["stream"]["k"] == "log"
 

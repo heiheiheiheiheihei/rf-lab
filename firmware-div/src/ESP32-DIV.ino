@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include <esp_ota_ops.h>
 #include <PCF8574.h>
 #include <TFT_eSPI.h>
 #include <Wire.h>
@@ -4527,6 +4528,7 @@ void handleButtons() {
 }
 
 void setup() {
+  Serial.setRxBufferSize(4096);  // OTA chunk pipelining over the JSON console
   Serial.begin(115200);
   delay(50);
   Serial.println("[boot] start");
@@ -4611,6 +4613,10 @@ void setup() {
 
   // DIV console (HTTP/SSE), services and caps snapshot (MVP-1 R4/R5).
   divrt::begin();
+
+  // Confirm the running OTA slot so the bootloader does not roll back to the
+  // previous firmware on the next reset (serial OTA, div_ota.cpp).
+  esp_ota_mark_app_valid_cancel_rollback();
 
   last_interaction_time = millis();
   Serial.println("[boot] ready");
