@@ -475,29 +475,59 @@
       "danger": 1,
       "actions": [
         {
-          "k": "open",
+          "k": "start",
+          "danger": 1,
+          "arm": true,
+          "confirm": true
+        },
+        {
+          "k": "stop",
           "danger": 0,
           "arm": false,
           "confirm": false,
+          "stop": true,
           "result": "none"
         }
       ],
-      "legacy": true,
+      "legacy": false,
       "phone_only": false,
-      "note": "21 设备名/5 广播型",
-      "params": [],
+      "note": "21 设备(1-21)",
+      "params": [
+        {
+          "k": "device",
+          "t": "range",
+          "min": 1,
+          "max": 21,
+          "step": 1,
+          "d": 1
+        }
+      ],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle"
+            "idle",
+            "running"
           ]
+        },
+        {
+          "k": "device",
+          "t": "u16"
+        },
+        {
+          "k": "tx",
+          "t": "u32"
         }
       ],
       "stream": {
         "k": "log",
         "max": 100
+      },
+      "limits": {
+        "max_hz": 2,
+        "buf": 512,
+        "timeout_ms": 30000
       }
     },
     {
@@ -510,29 +540,46 @@
       "danger": 2,
       "actions": [
         {
-          "k": "open",
+          "k": "start",
+          "danger": 2,
+          "arm": true,
+          "confirm": true
+        },
+        {
+          "k": "stop",
           "danger": 0,
           "arm": false,
           "confirm": false,
+          "stop": true,
           "result": "none"
         }
       ],
-      "legacy": true,
+      "legacy": false,
       "phone_only": false,
-      "note": "自动循环",
+      "note": "Apple 广播循环",
       "params": [],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle"
+            "idle",
+            "running"
           ]
+        },
+        {
+          "k": "tx",
+          "t": "u32"
         }
       ],
       "stream": {
         "k": "log",
         "max": 100
+      },
+      "limits": {
+        "max_hz": 2,
+        "buf": 512,
+        "timeout_ms": 30000
       }
     },
     {
@@ -545,29 +592,56 @@
       "danger": 2,
       "actions": [
         {
-          "k": "open",
+          "k": "start",
+          "danger": 2,
+          "arm": true,
+          "confirm": true
+        },
+        {
+          "k": "stop",
           "danger": 0,
           "arm": false,
           "confirm": false,
+          "stop": true,
           "result": "none"
         }
       ],
-      "legacy": true,
+      "legacy": false,
       "phone_only": false,
-      "note": "两型号",
-      "params": [],
+      "note": "Continency 0x07 两型号",
+      "params": [
+        {
+          "k": "model",
+          "t": "enum",
+          "v": [
+            "airtag",
+            "alt"
+          ],
+          "d": "airtag"
+        }
+      ],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle"
+            "idle",
+            "running"
           ]
+        },
+        {
+          "k": "tx",
+          "t": "u32"
         }
       ],
       "stream": {
         "k": "log",
         "max": 100
+      },
+      "limits": {
+        "max_hz": 2,
+        "buf": 512,
+        "timeout_ms": 30000
       }
     },
     {
@@ -580,29 +654,61 @@
       "danger": 0,
       "actions": [
         {
-          "k": "open",
+          "k": "start",
+          "danger": 0,
+          "arm": false,
+          "confirm": false
+        },
+        {
+          "k": "stop",
           "danger": 0,
           "arm": false,
           "confirm": false,
+          "stop": true,
           "result": "none"
         }
       ],
-      "legacy": true,
+      "legacy": false,
       "phone_only": false,
-      "note": "列表",
+      "note": "FindMy/NewAT 列表",
       "params": [],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle"
+            "idle",
+            "running",
+            "error"
           ]
+        },
+        {
+          "k": "count",
+          "t": "u16"
         }
       ],
       "stream": {
-        "k": "log",
-        "max": 100
+        "k": "table",
+        "max": 32,
+        "fields": [
+          {
+            "k": "name",
+            "t": "text"
+          },
+          {
+            "k": "rssi",
+            "t": "i16"
+          },
+          {
+            "k": "mac",
+            "t": "text"
+          }
+        ]
+      },
+      "limits": {
+        "max_hz": 2,
+        "buf": 1024,
+        "timeout_ms": 30000
       }
     },
     {
@@ -771,29 +877,61 @@
       "danger": 0,
       "actions": [
         {
-          "k": "open",
+          "k": "start",
+          "danger": 0,
+          "arm": false,
+          "confirm": false
+        },
+        {
+          "k": "stop",
           "danger": 0,
           "arm": false,
           "confirm": false,
+          "stop": true,
           "result": "none"
         }
       ],
-      "legacy": true,
+      "legacy": false,
       "phone_only": false,
-      "note": "可疑模块名",
+      "note": "可疑模块名(仅告警)",
       "params": [],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle"
+            "idle",
+            "running",
+            "error"
           ]
+        },
+        {
+          "k": "count",
+          "t": "u16"
         }
       ],
       "stream": {
-        "k": "log",
-        "max": 100
+        "k": "table",
+        "max": 32,
+        "fields": [
+          {
+            "k": "name",
+            "t": "text"
+          },
+          {
+            "k": "rssi",
+            "t": "i16"
+          },
+          {
+            "k": "mac",
+            "t": "text"
+          }
+        ]
+      },
+      "limits": {
+        "max_hz": 2,
+        "buf": 1024,
+        "timeout_ms": 30000
       }
     },
     {

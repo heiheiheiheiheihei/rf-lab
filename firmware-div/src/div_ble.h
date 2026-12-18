@@ -20,4 +20,9 @@ uint16_t connIntervalMs();  // negotiated interval, for diagnostics
 uint32_t txQueued();        // bytes waiting in the TX ring
 uint32_t txDropped();       // lines dropped because the ring was full
 bool advertising();
+// While a service owns the advertiser (ble.spoofer/sour_apple/airtag_spoof), the
+// console must not stop/restart advertising in its auto-management branch.
+void setAdvertiseOverride(bool on);
+// Restore the control advertisement (name + GATT UUID) after an override tool ends.
+void restoreAdvertising();
 }  // namespace divble

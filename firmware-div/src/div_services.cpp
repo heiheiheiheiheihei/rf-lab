@@ -68,7 +68,8 @@ enum TableKind : uint8_t { T_NONE = 0, T_WIFI, T_BLE, T_NRF, T_SD };
 TableKind tableOf(const char* tool) {
   if (!tool) return T_NONE;
   if (strcmp(tool, "wifi.scan") == 0) return T_WIFI;
-  if (strcmp(tool, "ble.scan") == 0) return T_BLE;
+  if (strcmp(tool, "ble.scan") == 0 || strcmp(tool, "ble.airtag_sniff") == 0 ||
+      strcmp(tool, "ble.skimmer") == 0) return T_BLE;
   if (strcmp(tool, "nrf.scanner") == 0) return T_NRF;
   if (strcmp(tool, "subghz.saved") == 0 || strcmp(tool, "ir.saved") == 0 ||
       strcmp(tool, "tools.sd_manager") == 0) return T_SD;

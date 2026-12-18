@@ -23,8 +23,9 @@ ACTION_RE = re.compile(r"^[a-z][a-z0-9_]{0,15}$")
 SERVICE_TOOLS = {
     "wifi.scan", "ble.scan", "ble.sniffer", "nrf.scanner", "nrf.esb_sniff",
     "subghz.replay", "subghz.saved", "subghz.jam_detect", "subghz.jammer",
-    "subghz.brute", "ir.record", "ir.universal", "ir.saved", "sys.settings",
-    "tools.sd_manager",
+    "subghz.brute", "ble.airtag_sniff", "ble.skimmer", "ble.spoofer",
+    "ble.sour_apple", "ble.airtag_spoof", "ir.record", "ir.universal",
+    "ir.saved", "sys.settings", "tools.sd_manager",
 }
 
 

@@ -44,6 +44,7 @@ uint8_t s_wrong = 0;
 uint32_t s_since = 0;
 uint32_t s_lastState = 0;
 uint32_t s_lastAdv = 0;
+bool s_advOverride = false;
 
 char s_in[kInMax + 1];
 size_t s_inLen = 0;
@@ -506,7 +507,7 @@ void tick() {
   // when the radio is free again. There is no WiFi uplink any more.
   NimBLEAdvertising* adv = NimBLEDevice::getAdvertising();
   const bool radioBusy = (divrt::heldGroups() & divrt::GRP_RADIO) != 0 || feature_active;
-  if (!s_conn && adv) {
+  if (!s_advOverride && !s_conn && adv) {
     if (radioBusy) {
       if (adv->isAdvertising()) adv->stop();
     } else if (now - s_lastAdv > 2000) {
@@ -524,6 +525,26 @@ uint16_t connIntervalMs() { return s_itvlMs; }
 bool advertising() {
   NimBLEAdvertising* adv = NimBLEDevice::getAdvertising();
   return adv && adv->isAdvertising();
+}
+
+void setAdvertiseOverride(bool on) {
+  s_advOverride = on;
+  NimBLEAdvertising* adv = NimBLEDevice::getAdvertising();
+  if (on && adv && !s_conn && adv->isAdvertising()) adv->stop();
+}
+
+void restoreAdvertising() {
+  s_advOverride = false;
+  NimBLEAdvertising* adv = NimBLEDevice::getAdvertising();
+  if (!adv) return;
+  adv->stop();
+  adv->removeServices();
+  adv->reset();
+  adv->setName(kDevName);
+  adv->addServiceUUID(kSvcUuid);
+  adv->setScanResponse(true);
+  if (!s_conn) adv->start();
+  s_lastAdv = millis();
 }
 
 }  // namespace divble

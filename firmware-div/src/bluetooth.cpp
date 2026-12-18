@@ -1727,6 +1727,15 @@ void exit() {
   teardown();
 }
 
+// Service bridge: reuse the upstream proximity-packet builder (random model MAC
+// and payload) without duplicating the 31-byte Continuity format.
+void buildPayloadForService(int modelIndex, uint8_t* outPacket, uint8_t* outMac) {
+  s_modelIndex = ((modelIndex % kAirTagModelCount) + kAirTagModelCount) % kAirTagModelCount;
+  buildProximityPacket();
+  if (outPacket) memcpy(outPacket, s_packet, 31);
+  if (outMac) memcpy(outMac, s_mac, 6);
+}
+
 }  // namespace AirTagSpoofer
 
 
@@ -2323,6 +2332,15 @@ void airTagSnifferLoop() {
 
 void exit() {
   teardown();
+}
+
+// Service bridge: same Apple manufacturer-data parser as the TFT sniffer.
+bool parseAppleAdvForService(
+    const uint8_t* data,
+    size_t len,
+    uint8_t* kindOut,
+    uint8_t* statusOut) {
+  return parseAppleAdv(data, len, kindOut, statusOut);
 }
 
 }  // namespace AirTagSniffer
@@ -3114,6 +3132,20 @@ void bleSkimmerLoop() {
 
 void exit() {
   teardown();
+}
+
+// Service bridges: reuse the normalized skimmer signature table + matcher and
+// the advertised-name extraction from the vendored feature.
+bool matchSignatureForService(
+    const char* name,
+    char* labelOut,
+    size_t labelSz,
+    uint8_t* threatOut) {
+  return matchSignature(name, labelOut, labelSz, threatOut);
+}
+
+void extractNameForService(BLEAdvertisedDevice* device, char* out, size_t outSz) {
+  extractName(device, out, outSz);
 }
 
 }  // namespace BleSkimmer
