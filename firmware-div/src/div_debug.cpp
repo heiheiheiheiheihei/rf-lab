@@ -110,7 +110,7 @@ void serialJsonEvents() {
   for (int i = 0; i < n; ++i) {
     const divcore::Event* ev = divcore::eventsAt(i);
     if (!ev || (s_jsonSince && ev->seq <= s_jsonSince)) continue;
-    char buf[320];
+    char buf[512];
     divcore::Json j(buf, sizeof buf);
     if (divcore::eventJson(j, *ev) == 0 || !j.ok) continue;
     Serial.println(buf);
@@ -191,6 +191,17 @@ void handle(char* cmd) {
     } else {
       Serial.println("UI ERR tap");
     }
+  } else if (strcmp(cmd, "WIFI ROWS") == 0) {
+    const int n = divsvc::wifiRows();
+    for (int i = 0; i < n; ++i) {
+      const divsvc::ApRow* r = divsvc::wifiRow(i);
+      if (!r) continue;
+      Serial.printf("[wifi] %d %s ch=%u rssi=%d bssid=%02X:%02X:%02X:%02X:%02X:%02X auth=%s\n",
+                    i, r->ssid, static_cast<unsigned>(r->ch),
+                    static_cast<int>(r->rssi), r->bssid[0], r->bssid[1], r->bssid[2],
+                    r->bssid[3], r->bssid[4], r->bssid[5], r->auth);
+    }
+    Serial.printf("[wifi] rows=%d\n", n);
   } else if (strcmp(cmd, "SUBGHZ PROBE") == 0) {
     divsvc::subghzDebugProbe();
   } else if (strcmp(cmd, "SUBGHZ KICK") == 0) {

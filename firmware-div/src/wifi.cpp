@@ -150,13 +150,10 @@ struct PcapSlot {
   uint16_t caplen;
   uint8_t  data[SNAP_LEN + RADIOTAP_LEN];
 };
-#if BOARD_HAS_ESP32S3
-static PcapSlot pcapPoolStorage[PCAP_POOL_SIZE];
-static PcapSlot* pcapPool = pcapPoolStorage;
-#else
-// Classic ESP32: keep ~1.6KB+ out of .bss; allocate only when PCAP logging starts.
+// Keep the ~24 KB PCAP slot pool out of .bss on every target and allocate it
+// only when PCAP logging starts. (S3 branch previously made it static; on a
+// no-PSRAM BLE+WiFi build that left too little heap for HOSTAP/DHCP/HTTP.)
 static PcapSlot* pcapPool = nullptr;
-#endif
 static QueueHandle_t pcapFreeQ = nullptr;
 static QueueHandle_t pcapWriteQ = nullptr;
 
@@ -246,7 +243,6 @@ static void pcapStart() {
     return;
   }
 
-#if !BOARD_HAS_ESP32S3
   if (!pcapPool) {
     pcapPool = (PcapSlot*)malloc(sizeof(PcapSlot) * PCAP_POOL_SIZE);
     if (!pcapPool) {
@@ -254,7 +250,6 @@ static void pcapStart() {
       return;
     }
   }
-#endif
 
   for (uint8_t i = 0; i < PCAP_POOL_SIZE; i++) {
     xQueueSend(pcapFreeQ, &i, 0);

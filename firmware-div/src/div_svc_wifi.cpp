@@ -19,12 +19,14 @@
 #include <DNSServer.h>
 #include <WebServer.h>
 #include <WiFi.h>
+#include <esp_netif.h>
 #include <esp_wifi.h>
 #include <lwip/etharp.h>
 #include <lwip/netif.h>
 #include <stdio.h>
 #include <string.h>
 
+#include "div_ble.h"
 #include "div_rt.h"
 #include "div_svc.h"
 #include "shared.h"
@@ -151,7 +153,6 @@ volatile bool s_hiddenCallbackOn = false;
 
 // WPS scan
 uint8_t s_wpsState = 0;  // 1 settle, 2 scanning
-wifi_ap_record_t s_wpsRecs[kMaxAps];
 uint32_t s_wpsStartMs = 0;
 
 // ARP scan
@@ -195,6 +196,19 @@ netif* staNetif() {
     if (netif_is_up(n) && !ip4_addr_isany_val(*netif_ip4_addr(n))) return n;
   }
   return netif_default;
+}
+
+// IPAddress::operator uint32_t() returns the bytes in link order, so numeric
+// sub/shift arithmetic must be done in host order; lwIP wants link order back.
+uint32_t ipv4Host(const IPAddress& ip) {
+  return (static_cast<uint32_t>(ip[0]) << 24) |
+         (static_cast<uint32_t>(ip[1]) << 16) |
+         (static_cast<uint32_t>(ip[2]) << 8) | static_cast<uint32_t>(ip[3]);
+}
+
+void ipv4ToLwip(uint32_t host, ip4_addr_t* out) {
+  IP4_ADDR(out, static_cast<uint8_t>(host >> 24), static_cast<uint8_t>(host >> 16),
+           static_cast<uint8_t>(host >> 8), static_cast<uint8_t>(host));
 }
 
 const char* phaseName() {
@@ -244,8 +258,13 @@ void enterSta() {
 }
 
 void restoreMode() {
-  WiFi.mode(s_prevMode);
-  Serial.printf("[svc] wifi.scan restore mode=%d\n", static_cast<int>(s_prevMode));
+  // Do not call WiFi.mode(WIFI_OFF): esp_wifi_deinit() times out while BLE is
+  // active and leaves Arduino's lowLevelInitDone=true with a stopped driver;
+  // the next AP start then panics in ieee80211_hostap_attach. Keep the driver
+  // initialized and idle in STA mode instead.
+  WiFi.mode(WIFI_STA);
+  Serial.printf("[svc] wifi.scan restore mode=%d\n",
+                static_cast<int>(WiFi.getMode()));
 }
 
 // Copy the first n scan results into the static table, strongest first.
@@ -404,6 +423,14 @@ uint16_t beginTool(ToolMode mode, const divcore::CmdIn& cmd, const char* tool,
   s_toolPrevMode = WiFi.getMode();
   s_toolUsedAp = false;
   s_toolUsedSta = false;
+  // Stop the BLE control advertisement synchronously before bringing up the
+  // WiFi radio; divble::tick would only stop it after this dispatch returns.
+  divble::setAdvertiseOverride(true);
+  // Initialize the driver/netif in STA mode first. Starting directly from
+  // WIFI_OFF into WIFI_AP left the AP netif down on this Arduino core build
+  // (measured: up=0, dhcps=0; association impossible). Switching from STA to
+  // AP after low-level init brings the AP netif and DHCP server up.
+  if (WiFi.getMode() == WIFI_OFF) WiFi.mode(WIFI_STA);
   return divcore::OK;
 }
 
@@ -413,17 +440,19 @@ void stopToolRadio() {
   esp_wifi_set_promiscuous_rx_cb(nullptr);
   esp_wifi_set_promiscuous_filter(nullptr);
   if (s_toolUsedAp) {
-    WiFi.softAPdisconnect(true);
+    // false: keep the AP interface enabled while switching mode; WiFi.mode(OFF)
+    // would run the same broken deinit path (see restoreMode note).
+    WiFi.softAPdisconnect(false);
     s_toolUsedAp = false;
   }
   if (s_toolUsedSta) {
-    WiFi.disconnect(true, true);
+    WiFi.disconnect(false, true);
     s_toolUsedSta = false;
   }
   WiFi.scanDelete();
-  WiFi.mode(s_toolPrevMode);
+  WiFi.mode(WIFI_STA);
   Serial.printf("[svc] %s restore mode=%d\n", s_toolName ? s_toolName : "wifi",
-                static_cast<int>(s_toolPrevMode));
+                static_cast<int>(WiFi.getMode()));
 }
 
 void finishTool(uint16_t code, const char* line, const char* data) {
@@ -437,6 +466,8 @@ void finishTool(uint16_t code, const char* line, const char* data) {
   divrt::emitDone(tool, action, cseq, code == divcore::OK, code, line, data, ms);
   divrt::setTool(tool, "idle");
   divrt::release(tool);
+  divble::setAdvertiseOverride(false);
+  divble::restoreAdvertising();
 }
 
 void emitToolEvent(const char* kind, const char* line, const char* data) {
@@ -860,7 +891,7 @@ uint16_t startWps(const divcore::CmdIn& cmd, const char** busyGroup) {
   s_wpsErr = false;
   WiFi.mode(WIFI_STA);
   s_toolUsedSta = true;
-  WiFi.disconnect(true, true);
+  WiFi.disconnect(false, true);
   WiFi.scanDelete();
   divrt::setTool(kWpsTool, "scanning");
   return divcore::OK;
@@ -894,7 +925,7 @@ uint16_t startArp(const divcore::CmdIn& cmd, const char** busyGroup, char* why,
   s_arpErr = false;
   WiFi.mode(WIFI_STA);
   s_toolUsedSta = true;
-  WiFi.disconnect(true, true);
+  WiFi.disconnect(false, true);
   WiFi.begin(s_arpSsid, s_arpPass);
   divrt::setTool(kArpTool, "connecting");
   return divcore::OK;
@@ -924,13 +955,23 @@ uint16_t startPortal(ToolMode mode, const divcore::CmdIn& cmd, const char** busy
   s_portalCredCount = 0;
   s_portalLastUser[0] = '\0';
   WiFi.mode(WIFI_AP);
-  WiFi.softAP(ssid, nullptr, ch);
+  bool apOk = WiFi.softAP(ssid, nullptr, ch);
+  // Explicit IP + lease range, then make sure the AP DHCPS is running. On this
+  // Arduino core/IDF build plain WiFi.softAP from WIFI_OFF left the AP netif
+  // down; this path also starts DHCP deterministically after the PCAP .bss fix.
+  bool cfgOk = WiFi.softAPConfig(IPAddress(192, 168, 4, 1), IPAddress(192, 168, 4, 1),
+                                 IPAddress(255, 255, 255, 0), IPAddress(192, 168, 4, 10));
+  esp_netif_t* apn = esp_netif_get_handle_from_ifkey("WIFI_AP_DEF");
+  if (apn) (void)esp_netif_dhcps_start(apn);
   s_toolUsedAp = true;
   s_dns.setErrorReplyCode(DNSReplyCode::NoError);
-  s_dns.start(53, "*", WiFi.softAPIP());
+  const bool dnsOk = s_dns.start(53, "*", WiFi.softAPIP());
   portalRegisterRoutes();
   s_http.begin();
   s_portalHttpUp = true;
+  Serial.printf("[svc] portal up ap=%d cfg=%d dns=%d heap=%u\n", apOk ? 1 : 0,
+                cfgOk ? 1 : 0, dnsOk ? 1 : 0,
+                static_cast<unsigned>(ESP.getFreeHeap()));
   s_toolLastMs = millis();
   divrt::setTool(tool, "running");
   return divcore::OK;
@@ -1141,20 +1182,27 @@ void tickTool(uint32_t now) {
       s_n = 0;
       if (n > 0) {
         uint16_t apNum = static_cast<uint16_t>(n > kMaxAps ? kMaxAps : n);
-        if (esp_wifi_scan_get_ap_records(&apNum, s_wpsRecs) == ESP_OK) {
-          for (uint16_t i = 0; i < apNum && s_n < kMaxAps; ++i) {
-            if (!s_wpsRecs[i].wps) continue;
-            ApRow& r = s_rows[s_n];
-            clipCopy(r.ssid, sizeof r.ssid,
-                     reinterpret_cast<const char*>(s_wpsRecs[i].ssid),
-                     sizeof r.ssid - 1);
-            r.rssi = static_cast<int16_t>(s_wpsRecs[i].rssi);
-            r.ch = static_cast<uint16_t>(s_wpsRecs[i].primary);
-            clipCopy(r.auth, sizeof r.auth, authName(s_wpsRecs[i].authmode),
-                     sizeof r.auth - 1);
-            memcpy(r.bssid, s_wpsRecs[i].bssid, 6);
-            ++s_n;
+        // Allocated only during the scan: keeping 32 wifi_ap_record_t (≈3.5 KB)
+        // static left too little heap for WiFi AP start on this BLE+WiFi build.
+        wifi_ap_record_t* recs = static_cast<wifi_ap_record_t*>(
+            malloc(sizeof(wifi_ap_record_t) * apNum));
+        if (recs) {
+          if (esp_wifi_scan_get_ap_records(&apNum, recs) == ESP_OK) {
+            for (uint16_t i = 0; i < apNum && s_n < kMaxAps; ++i) {
+              if (!recs[i].wps) continue;
+              ApRow& r = s_rows[s_n];
+              clipCopy(r.ssid, sizeof r.ssid,
+                       reinterpret_cast<const char*>(recs[i].ssid),
+                       sizeof r.ssid - 1);
+              r.rssi = static_cast<int16_t>(recs[i].rssi);
+              r.ch = static_cast<uint16_t>(recs[i].primary);
+              clipCopy(r.auth, sizeof r.auth, authName(recs[i].authmode),
+                       sizeof r.auth - 1);
+              memcpy(r.bssid, recs[i].bssid, 6);
+              ++s_n;
+            }
           }
+          free(recs);
         }
       }
       for (uint8_t i = 1; i < s_n; ++i) {
@@ -1184,8 +1232,8 @@ void tickTool(uint32_t now) {
           finishArp(divcore::HW_FAULT, "no netif");
           return;
         }
-        const uint32_t localIp = static_cast<uint32_t>(WiFi.localIP());
-        const uint32_t mask = static_cast<uint32_t>(WiFi.subnetMask());
+        const uint32_t localIp = ipv4Host(WiFi.localIP());
+        const uint32_t mask = ipv4Host(WiFi.subnetMask());
         const uint32_t network = localIp & mask;
         const uint32_t broadcast = network | (~mask);
         uint32_t startHost = network + 1;
@@ -1219,7 +1267,7 @@ void tickTool(uint32_t now) {
         if (now < s_arpWaitUntil) return;
         for (uint32_t ip = s_arpBatchStart; ip <= s_arpBatchEnd; ++ip) {
           ip4_addr_t target;
-          target.addr = ip;
+          ipv4ToLwip(ip, &target);
           struct eth_addr* eth = nullptr;
           const ip4_addr_t* tip = nullptr;
           if (etharp_find_addr(nif, &target, &eth, &tip) >= 0 && eth &&
@@ -1243,11 +1291,11 @@ void tickTool(uint32_t now) {
       s_arpBatchStart = s_arpNextHost;
       s_arpBatchEnd = s_arpBatchStart + 7;
       if (s_arpBatchEnd > s_arpLastHost) s_arpBatchEnd = s_arpLastHost;
-      const uint32_t localIp = static_cast<uint32_t>(WiFi.localIP());
+      const uint32_t localIp = ipv4Host(WiFi.localIP());
       for (uint32_t ip = s_arpBatchStart; ip <= s_arpBatchEnd; ++ip) {
         if (ip == localIp) continue;
         ip4_addr_t target;
-        target.addr = ip;
+        ipv4ToLwip(ip, &target);
         etharp_request(nif, &target);
       }
       s_arpNextHost = s_arpBatchEnd + 1;
@@ -1257,9 +1305,8 @@ void tickTool(uint32_t now) {
         s_toolEventMs = now;
         char line[120];
         char data[96];
-        snprintf(line, sizeof line, "ARP hosts=%u up_to=%lu",
-                 static_cast<unsigned>(s_arpHostCount),
-                 static_cast<unsigned long>(s_arpBatchEnd));
+        snprintf(line, sizeof line, "ARP hosts=%u",
+                 static_cast<unsigned>(s_arpHostCount));
         snprintf(data, sizeof data, "{\"hosts\":%u}",
                  static_cast<unsigned>(s_arpHostCount));
         emitToolEvent("rx", line, data);
@@ -1274,8 +1321,10 @@ void tickTool(uint32_t now) {
       finishPortal(s_tool, divcore::OK, s_toolStopReq ? "client stop" : "60s limit");
       return;
     }
-    s_dns.processNextRequest();
-    s_http.handleClient();
+    if (s_portalHttpUp) {
+      s_dns.processNextRequest();
+      s_http.handleClient();
+    }
     if (now - s_toolLastMs >= 500) {
       s_toolLastMs = now;
       const unsigned clients = static_cast<unsigned>(WiFi.softAPgetStationNum());

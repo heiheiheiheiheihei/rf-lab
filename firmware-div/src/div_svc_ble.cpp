@@ -582,6 +582,7 @@ uint16_t startAdv(AdvKind kind, const divcore::CmdIn& cmd, const char** busyGrou
   s_advTool = tool;
   s_cseq = cmd.cseq;
   s_startMs = millis();
+  s_advStartMs = millis();
   s_stopReq = false;
   s_advTx = 0;
   s_advLastBurstMs = 0;
@@ -592,6 +593,9 @@ uint16_t startAdv(AdvKind kind, const divcore::CmdIn& cmd, const char** busyGrou
   adv->stop();
   adv->removeServices();
   adv->reset();
+  // Do not leak the RF-Lab control name in the scan response while spoofing.
+  adv->setName("");
+  adv->setScanResponse(false);
   adv->addServiceUUID(kAdvUuid);
   adv->setMinInterval(0x20);
   adv->setMaxInterval(0x20);
