@@ -244,7 +244,7 @@ bool handle(const char* line) {
       fail("not armed");
       return true;
     }
-    uint8_t out[600];
+    uint8_t out[4200];
     size_t outN = 0;
     unsigned acc = 0;
     int bits = 0;

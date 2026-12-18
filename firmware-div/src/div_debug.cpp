@@ -20,7 +20,7 @@ extern TFT_eSPI tft;
 namespace divdebug {
 namespace {
 
-char s_line[768];  // serial console line buffer; OTA chunks are base64 lines
+char s_line[8192];  // serial console line buffer; OTA chunks are base64 lines
 size_t s_len = 0;
 
 void snap() {

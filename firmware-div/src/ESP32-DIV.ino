@@ -4529,7 +4529,7 @@ void handleButtons() {
 }
 
 void setup() {
-  Serial.setRxBufferSize(4096);  // OTA chunk pipelining over the JSON console
+  Serial.setRxBufferSize(16384);  // OTA chunk pipelining over the JSON console
   Serial.begin(115200);
   delay(50);
   Serial.println("[boot] start");

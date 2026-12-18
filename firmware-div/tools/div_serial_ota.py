@@ -50,6 +50,9 @@ class Ota:
                 self.s = serial.Serial(port, baud, timeout=0.02)
                 self.s.reset_input_buffer()
                 time.sleep(0.2)
+                self.s.write(b"\n")  # flush a partial line left by the mis-bauded probe
+                self.s.flush()
+                time.sleep(0.1)
                 self.send("OTA STATUS")
                 if "[ota]" not in self._wait("[ota]", 2.0):
                     sys.exit("device did not accept baud %d (reset the board)" % baud)
@@ -123,7 +126,7 @@ def main():
     ap.add_argument("--port", default="/dev/ttyUSB0")
     ap.add_argument("--bin", required=True)
     ap.add_argument("--baud", type=int, default=460800)
-    ap.add_argument("--chunk", type=int, default=512)
+    ap.add_argument("--chunk", type=int, default=4096)
     ap.add_argument("--window", type=int, default=1)
     a = ap.parse_args()
 
