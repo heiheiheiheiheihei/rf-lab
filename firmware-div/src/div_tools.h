@@ -281,7 +281,7 @@ static const divcore::StatusDef SD31[] = {
 };
 static const divcore::StreamDef ST31 = {"log", 100, nullptr, 0};
 static const divcore::ParamDef PA32[] = {
-  {"profile", "ref", "", 0, 0, 0, 0, "", 1, "", 24, "ir"},
+  {"profile", "ref", "", 0, 0, 0, 0, "", 0, "", 24, "ir"},
 };
 static const divcore::ActionDef AC32[] = {
   {"list", "LIST", 0, 0, 0, 0, 0, 30000},

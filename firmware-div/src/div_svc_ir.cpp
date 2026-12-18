@@ -297,8 +297,10 @@ bool sendSavedIrFile(const char* name, char* proto, size_t protoN, char* err, si
     if (proto && protoN) snprintf(proto, protoN, "%s", typeToString(p.type).c_str());
     return true;
   }
-  if (n >= kUpstreamIrHdr && buf[0] == 'I' && buf[1] == 'R' && buf[2] == 'R' &&
-      buf[3] == '1') {
+  if (n >= kUpstreamIrHdr &&
+      (static_cast<uint32_t>(buf[0]) | (static_cast<uint32_t>(buf[1]) << 8) |
+       (static_cast<uint32_t>(buf[2]) << 16) | (static_cast<uint32_t>(buf[3]) << 24)) ==
+          kUpstreamIrMagic) {
     const uint16_t version = u16(4);
     const uint16_t khz = u16(6);
     const uint16_t rawLen = u16(8);

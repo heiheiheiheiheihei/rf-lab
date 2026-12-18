@@ -952,6 +952,8 @@ bool loadSubFromPath(const char* name, char* errLine, size_t errN) {
   }
   s_freqHz = freq;
   s_freqMhz = static_cast<float>(freq) / 1000000.0f;
+  s_edgeLastUs = micros();
+  s_segLvl = 0;
   s_flipper = sig;
   s_flipperValid = (strcmp(kind, "KEY") == 0);
   s_frameCount = 1;

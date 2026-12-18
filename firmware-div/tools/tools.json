@@ -1458,8 +1458,7 @@
         {
           "k": "profile",
           "t": "ref",
-          "kind": "ir",
-          "req": 1
+          "kind": "ir"
         }
       ],
       "status": [
