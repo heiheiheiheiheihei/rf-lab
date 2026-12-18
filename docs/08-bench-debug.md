@@ -21,6 +21,7 @@
 | 11 | 两个句柄同时开 `/dev/ttyUSB0` | 读流互相吞字节,现象诡异 | **单句柄**规则:一个脚本一个 `Console`,不要并行 open 同口 | `div_console.py` |
 | 12 | 靠 `grep shared.h` 猜引脚,并在分支里迷路 | 十几分钟查"某板某脚" | 先看 `hardware/wiring.json`(唯一源)+ 生成头 `wiring_config.h`;DIV 侧用 `SUBGHZ PROBE` 验真 | §二 |
 | 13 | 用截图证明"CAPS OK / 工具在不在" | 只能看到屏幕写了什么 | `hello`/`tools` 的 JSON(串口或 BLE) | div.18 |
+| 14 | **异常慢只忍着/换更快的参数绕过**,不查为什么慢 | 串口 OTA 推 1.9 MB 要 13.5 分钟;实际是主机 `serial.Serial(timeout=0.2)` + `read(4096)` 每块都等满 0.2 s。改 timeout=0.02 后 261→81 ms/块,460800 下 38 ms/块,窗口 2 实测 27.6 ms/块 | **"慢"本身就是缺陷**:先量单步耗时(命令 RTT、每块耗时、单次 build/flash 时长)定位瓶颈再解决;不要靠"忍"或"换参数"收场 | div.39/47,提交 `5169087`/`ca31771`/`f050faa` |
 
 ## 二、默认调试路线(按顺序,不跳步)
 
