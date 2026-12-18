@@ -62,6 +62,10 @@ python3 firmware-div/tools/div_serial_ota.py --port /dev/ttyUSB0 \
 python3 firmware-div/scripts/div_flash.py flash-app --port /dev/ttyUSB0 \
     --bin firmware-div/.pio/build/div/firmware.bin
 
+# Flipper 协议解码 / .sub(div.50):
+#   SUBGHZ DECODE [n]          用当前 RAM 边沿跑 Flipper 33 协议;n=重复次数(单帧常见 needs 3)
+#   SUBGHZ FSUB <name.sub>     把当前解码(或 EV1527 码)写成 Flipper .sub Key 到 /subghz
+#   SUBGHZ SUBLOAD <name.sub>  读 /subghz 的 .sub(Key/RAW)进 RAM,不发 RF
 # 运行时射频 profile(不用重烧:频率/调制/速率/带宽/同步字/AGC/PA)
 #   SUBGHZ PROFILE                          -> 打印当前 profile
 #   SUBGHZ PROFILE freq=434.775 mod=ook rate=4.8 bw=43 sync=D391 agc=1C pa=C0
