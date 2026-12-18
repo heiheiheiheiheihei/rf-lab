@@ -13,29 +13,54 @@
       "danger": 0,
       "actions": [
         {
-          "k": "open",
+          "k": "start",
+          "danger": 0,
+          "arm": false,
+          "confirm": false
+        },
+        {
+          "k": "stop",
           "danger": 0,
           "arm": false,
           "confirm": false,
+          "stop": true,
           "result": "none"
         }
       ],
-      "legacy": true,
+      "legacy": false,
       "phone_only": false,
-      "note": "SD 可选;PCAP 流",
       "params": [],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle"
+            "idle",
+            "running",
+            "error"
           ]
+        },
+        {
+          "k": "ch",
+          "t": "u16"
+        },
+        {
+          "k": "packets",
+          "t": "u32"
+        },
+        {
+          "k": "rssi",
+          "t": "i16"
         }
       ],
       "stream": {
         "k": "log",
         "max": 100
+      },
+      "limits": {
+        "max_hz": 2,
+        "buf": 512,
+        "timeout_ms": 30000
       }
     },
     {
@@ -48,29 +73,58 @@
       "danger": 2,
       "actions": [
         {
-          "k": "open",
+          "k": "start",
+          "danger": 2,
+          "arm": true,
+          "confirm": true
+        },
+        {
+          "k": "stop",
           "danger": 0,
           "arm": false,
           "confirm": false,
+          "stop": true,
           "result": "none"
         }
       ],
-      "legacy": true,
+      "legacy": false,
       "phone_only": false,
-      "note": "37 个内置 SSID,不可新增",
-      "params": [],
+      "params": [
+        {
+          "k": "ch",
+          "t": "range",
+          "min": 1,
+          "max": 13,
+          "step": 1,
+          "d": 1
+        }
+      ],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle"
+            "idle",
+            "running"
           ]
+        },
+        {
+          "k": "ch",
+          "t": "u16"
+        },
+        {
+          "k": "tx",
+          "t": "u32"
         }
       ],
       "stream": {
         "k": "log",
         "max": 100
+      },
+      "limits": {
+        "max_hz": 2,
+        "buf": 512,
+        "timeout_ms": 30000
       }
     },
     {
@@ -83,30 +137,60 @@
       "danger": 2,
       "actions": [
         {
-          "k": "open",
+          "k": "start",
+          "danger": 2,
+          "arm": true,
+          "confirm": true
+        },
+        {
+          "k": "stop",
           "danger": 0,
           "arm": false,
           "confirm": false,
+          "stop": true,
           "result": "none"
         }
       ],
-      "legacy": true,
+      "legacy": false,
       "phone_only": false,
-      "note": "目标 AP 选择",
-      "params": [],
+      "params": [
+        {
+          "k": "target",
+          "t": "range",
+          "min": 0,
+          "max": 31,
+          "step": 1,
+          "d": 0
+        }
+      ],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle"
+            "idle",
+            "running"
           ]
+        },
+        {
+          "k": "ch",
+          "t": "u16"
+        },
+        {
+          "k": "tx",
+          "t": "u32"
         }
       ],
       "stream": {
         "k": "log",
         "max": 100
-      }
+      },
+      "limits": {
+        "max_hz": 2,
+        "buf": 512,
+        "timeout_ms": 30000
+      },
+      "note": "scan first"
     },
     {
       "id": "wifi.probe_flood",
@@ -118,30 +202,66 @@
       "danger": 2,
       "actions": [
         {
-          "k": "open",
+          "k": "start",
+          "danger": 2,
+          "arm": true,
+          "confirm": true
+        },
+        {
+          "k": "stop",
           "danger": 0,
           "arm": false,
           "confirm": false,
+          "stop": true,
           "result": "none"
         }
       ],
-      "legacy": true,
+      "legacy": false,
       "phone_only": false,
-      "note": "随机 MAC",
-      "params": [],
+      "params": [
+        {
+          "k": "ssid",
+          "t": "text",
+          "maxlen": 32,
+          "d": ""
+        },
+        {
+          "k": "ch",
+          "t": "range",
+          "min": 1,
+          "max": 13,
+          "step": 1,
+          "d": 1
+        }
+      ],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle"
+            "idle",
+            "running"
           ]
+        },
+        {
+          "k": "ch",
+          "t": "u16"
+        },
+        {
+          "k": "tx",
+          "t": "u32"
         }
       ],
       "stream": {
         "k": "log",
         "max": 100
-      }
+      },
+      "limits": {
+        "max_hz": 2,
+        "buf": 512,
+        "timeout_ms": 30000
+      },
+      "note": "random MAC"
     },
     {
       "id": "wifi.deauth_detect",
@@ -153,29 +273,49 @@
       "danger": 0,
       "actions": [
         {
-          "k": "open",
+          "k": "start",
+          "danger": 0,
+          "arm": false,
+          "confirm": false
+        },
+        {
+          "k": "stop",
           "danger": 0,
           "arm": false,
           "confirm": false,
+          "stop": true,
           "result": "none"
         }
       ],
-      "legacy": true,
+      "legacy": false,
       "phone_only": false,
-      "note": "监听/事件",
       "params": [],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle"
+            "idle",
+            "running"
           ]
+        },
+        {
+          "k": "deauths",
+          "t": "u32"
+        },
+        {
+          "k": "events",
+          "t": "u32"
         }
       ],
       "stream": {
         "k": "log",
         "max": 100
+      },
+      "limits": {
+        "max_hz": 5,
+        "buf": 512,
+        "timeout_ms": 60000
       }
     },
     {
@@ -204,7 +344,6 @@
       ],
       "legacy": false,
       "phone_only": false,
-      "note": "表格+详情",
       "params": [],
       "status": [
         {
@@ -265,29 +404,64 @@
       "danger": 2,
       "actions": [
         {
-          "k": "open",
+          "k": "start",
+          "danger": 2,
+          "arm": true,
+          "confirm": true
+        },
+        {
+          "k": "stop",
           "danger": 0,
           "arm": false,
           "confirm": false,
+          "stop": true,
           "result": "none"
         }
       ],
-      "legacy": true,
+      "legacy": false,
       "phone_only": false,
-      "note": "凭据表/导出",
-      "params": [],
+      "params": [
+        {
+          "k": "ssid",
+          "t": "text",
+          "maxlen": 32,
+          "d": "FreeWiFi"
+        },
+        {
+          "k": "ch",
+          "t": "range",
+          "min": 1,
+          "max": 13,
+          "step": 1,
+          "d": 6
+        }
+      ],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle"
+            "idle",
+            "running"
           ]
+        },
+        {
+          "k": "clients",
+          "t": "u16"
+        },
+        {
+          "k": "creds",
+          "t": "u16"
         }
       ],
       "stream": {
         "k": "log",
         "max": 100
+      },
+      "limits": {
+        "max_hz": 2,
+        "buf": 512,
+        "timeout_ms": 60000
       }
     },
     {
@@ -300,30 +474,65 @@
       "danger": 2,
       "actions": [
         {
-          "k": "open",
+          "k": "start",
+          "danger": 2,
+          "arm": true,
+          "confirm": true
+        },
+        {
+          "k": "stop",
           "danger": 0,
           "arm": false,
           "confirm": false,
+          "stop": true,
           "result": "none"
         }
       ],
-      "legacy": true,
+      "legacy": false,
       "phone_only": false,
-      "note": "仅 Force 发 deauth",
-      "params": [],
+      "params": [
+        {
+          "k": "target",
+          "t": "range",
+          "min": 0,
+          "max": 31,
+          "step": 1,
+          "d": 0
+        }
+      ],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle"
+            "idle",
+            "running",
+            "done"
           ]
+        },
+        {
+          "k": "ssid",
+          "t": "text"
+        },
+        {
+          "k": "mgmt",
+          "t": "u32"
+        },
+        {
+          "k": "hits",
+          "t": "u32"
         }
       ],
       "stream": {
         "k": "log",
         "max": 100
-      }
+      },
+      "limits": {
+        "max_hz": 2,
+        "buf": 512,
+        "timeout_ms": 30000
+      },
+      "note": "scan first"
     },
     {
       "id": "wifi.wps_scan",
@@ -335,29 +544,65 @@
       "danger": 0,
       "actions": [
         {
-          "k": "open",
+          "k": "scan",
+          "danger": 0,
+          "arm": false,
+          "confirm": false
+        },
+        {
+          "k": "stop",
           "danger": 0,
           "arm": false,
           "confirm": false,
+          "stop": true,
           "result": "none"
         }
       ],
-      "legacy": true,
+      "legacy": false,
       "phone_only": false,
-      "note": "只扫描",
       "params": [],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle"
+            "idle",
+            "scanning",
+            "done",
+            "error"
           ]
+        },
+        {
+          "k": "count",
+          "t": "u16"
         }
       ],
       "stream": {
-        "k": "log",
-        "max": 100
+        "k": "table",
+        "max": 32,
+        "fields": [
+          {
+            "k": "ssid",
+            "t": "text"
+          },
+          {
+            "k": "rssi",
+            "t": "i16"
+          },
+          {
+            "k": "ch",
+            "t": "u16"
+          },
+          {
+            "k": "auth",
+            "t": "text"
+          }
+        ]
+      },
+      "limits": {
+        "max_hz": 2,
+        "buf": 1024,
+        "timeout_ms": 30000
       }
     },
     {
@@ -370,30 +615,63 @@
       "danger": 1,
       "actions": [
         {
-          "k": "open",
+          "k": "start",
+          "danger": 1,
+          "arm": true,
+          "confirm": true
+        },
+        {
+          "k": "stop",
           "danger": 0,
           "arm": false,
           "confirm": false,
+          "stop": true,
           "result": "none"
         }
       ],
-      "legacy": true,
+      "legacy": false,
       "phone_only": false,
-      "note": "需加入目标网络",
-      "params": [],
+      "params": [
+        {
+          "k": "ssid",
+          "t": "text",
+          "maxlen": 32,
+          "d": ""
+        },
+        {
+          "k": "pass",
+          "t": "text",
+          "maxlen": 64,
+          "d": ""
+        }
+      ],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle"
+            "idle",
+            "connecting",
+            "scanning",
+            "done",
+            "error"
           ]
+        },
+        {
+          "k": "hosts",
+          "t": "u16"
         }
       ],
       "stream": {
         "k": "log",
         "max": 100
-      }
+      },
+      "limits": {
+        "max_hz": 2,
+        "buf": 512,
+        "timeout_ms": 30000
+      },
+      "note": "join STA"
     },
     {
       "id": "wifi.karma",
@@ -405,30 +683,66 @@
       "danger": 2,
       "actions": [
         {
-          "k": "open",
+          "k": "start",
+          "danger": 2,
+          "arm": true,
+          "confirm": true
+        },
+        {
+          "k": "stop",
           "danger": 0,
           "arm": false,
           "confirm": false,
+          "stop": true,
           "result": "none"
         }
       ],
-      "legacy": true,
+      "legacy": false,
       "phone_only": false,
-      "note": "学习/门户",
-      "params": [],
+      "params": [
+        {
+          "k": "ssid",
+          "t": "text",
+          "maxlen": 32,
+          "d": "FreeWiFi"
+        },
+        {
+          "k": "ch",
+          "t": "range",
+          "min": 1,
+          "max": 13,
+          "step": 1,
+          "d": 6
+        }
+      ],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle"
+            "idle",
+            "running"
           ]
+        },
+        {
+          "k": "clients",
+          "t": "u16"
+        },
+        {
+          "k": "creds",
+          "t": "u16"
         }
       ],
       "stream": {
         "k": "log",
         "max": 100
-      }
+      },
+      "limits": {
+        "max_hz": 2,
+        "buf": 512,
+        "timeout_ms": 60000
+      },
+      "note": "AP+portal"
     },
     {
       "id": "ble.jammer",
@@ -456,7 +770,6 @@
       ],
       "legacy": false,
       "phone_only": false,
-      "note": "实际 3×NRF24;不要写 ble",
       "params": [
         {
           "k": "mode",
@@ -522,7 +835,6 @@
       ],
       "legacy": false,
       "phone_only": false,
-      "note": "21 设备(1-21)",
       "params": [
         {
           "k": "device",
@@ -559,7 +871,8 @@
         "max_hz": 2,
         "buf": 512,
         "timeout_ms": 30000
-      }
+      },
+      "note": "device 1-21"
     },
     {
       "id": "ble.sour_apple",
@@ -587,7 +900,6 @@
       ],
       "legacy": false,
       "phone_only": false,
-      "note": "Apple 广播循环",
       "params": [],
       "status": [
         {
@@ -639,7 +951,6 @@
       ],
       "legacy": false,
       "phone_only": false,
-      "note": "Continency 0x07 两型号",
       "params": [
         {
           "k": "model",
@@ -701,7 +1012,6 @@
       ],
       "legacy": false,
       "phone_only": false,
-      "note": "FindMy/NewAT 列表",
       "params": [],
       "status": [
         {
@@ -768,7 +1078,6 @@
       ],
       "legacy": false,
       "phone_only": false,
-      "note": "异常事件",
       "params": [],
       "status": [
         {
@@ -820,7 +1129,6 @@
       ],
       "legacy": false,
       "phone_only": false,
-      "note": "表格+详情",
       "params": [],
       "status": [
         {
@@ -882,7 +1190,6 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "S3-only;脚本在 SD",
       "params": [],
       "status": [
         {
@@ -924,7 +1231,6 @@
       ],
       "legacy": false,
       "phone_only": false,
-      "note": "可疑模块名(仅告警)",
       "params": [],
       "status": [
         {
@@ -991,7 +1297,6 @@
       ],
       "legacy": false,
       "phone_only": false,
-      "note": "128 信道频谱",
       "params": [],
       "status": [
         {
@@ -1057,7 +1362,6 @@
       ],
       "legacy": false,
       "phone_only": false,
-      "note": "实际 3×NRF24",
       "params": [
         {
           "k": "mode",
@@ -1130,7 +1434,6 @@
       ],
       "legacy": false,
       "phone_only": false,
-      "note": "日志可选",
       "params": [],
       "status": [
         {
@@ -1188,7 +1491,6 @@
       ],
       "legacy": false,
       "phone_only": false,
-      "note": "捕获/重放",
       "params": [
         {
           "k": "index",
@@ -1222,7 +1524,8 @@
         "max_hz": 2,
         "buf": 512,
         "timeout_ms": 30000
-      }
+      },
+      "note": "capture then replay"
     },
     {
       "id": "nrf.mousejack_scan",
@@ -1250,7 +1553,6 @@
       ],
       "legacy": false,
       "phone_only": false,
-      "note": "需目标接收器",
       "params": [],
       "status": [
         {
@@ -1310,7 +1612,6 @@
       ],
       "legacy": false,
       "phone_only": false,
-      "note": "6 条内置 payload",
       "params": [
         {
           "k": "target",
@@ -1360,7 +1661,8 @@
         "max_hz": 2,
         "buf": 512,
         "timeout_ms": 30000
-      }
+      },
+      "note": "scan first"
     },
     {
       "id": "subghz.replay",
@@ -1395,7 +1697,6 @@
       ],
       "legacy": false,
       "phone_only": false,
-      "note": "18 频点;profile 存 SD",
       "params": [
         {
           "k": "freq",
@@ -1484,7 +1785,6 @@
       ],
       "legacy": false,
       "phone_only": false,
-      "note": "Cont/Noise;自动扫频",
       "params": [
         {
           "k": "freq",
@@ -1556,7 +1856,8 @@
         "max_hz": 5,
         "buf": 512,
         "timeout_ms": 30000
-      }
+      },
+      "note": "RF TX armed"
     },
     {
       "id": "subghz.brute",
@@ -1584,7 +1885,6 @@
       ],
       "legacy": false,
       "phone_only": false,
-      "note": "De Bruijn / RCSwitch 1-12",
       "params": [
         {
           "k": "freq",
@@ -1676,7 +1976,8 @@
         "max_hz": 5,
         "buf": 512,
         "timeout_ms": 60000
-      }
+      },
+      "note": "RF TX armed"
     },
     {
       "id": "subghz.jam_detect",
@@ -1705,7 +2006,6 @@
       ],
       "legacy": false,
       "phone_only": false,
-      "note": "RSSI/Duty",
       "params": [],
       "status": [
         {
@@ -1768,7 +2068,6 @@
       ],
       "legacy": false,
       "phone_only": false,
-      "note": "`/subghz/*.bin`",
       "params": [
         {
           "k": "profile",
@@ -1845,7 +2144,6 @@
       ],
       "legacy": false,
       "phone_only": false,
-      "note": "采样/保存/重放",
       "params": [],
       "status": [
         {
@@ -1910,7 +2208,6 @@
       ],
       "legacy": false,
       "phone_only": false,
-      "note": "`/ir/ir_*.bin` DIVIR1 + 上游 IRR1",
       "params": [
         {
           "k": "profile",
@@ -1981,7 +2278,6 @@
       ],
       "legacy": false,
       "phone_only": false,
-      "note": "内置+`/ir_profiles.json`",
       "params": [
         {
           "k": "profile",
@@ -2032,7 +2328,6 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "无 PN532 → cap_missing",
       "params": [],
       "status": [
         {
@@ -2067,7 +2362,6 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "源卡+空白卡",
       "params": [],
       "status": [
         {
@@ -2102,7 +2396,6 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "Classic block4",
       "params": [],
       "status": [
         {
@@ -2137,7 +2430,6 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "Classic/UL/NTAG",
       "params": [],
       "status": [
         {
@@ -2172,7 +2464,6 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "block7 trailer",
       "params": [],
       "status": [
         {
@@ -2207,7 +2498,6 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "干扰外部 reader",
       "params": [],
       "status": [
         {
@@ -2242,7 +2532,6 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "可 brick 卡",
       "params": [],
       "status": [
         {
@@ -2277,7 +2566,6 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "FF/00/random",
       "params": [],
       "status": [
         {
@@ -2315,7 +2603,6 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "无 SD/模块直接退",
       "params": [],
       "status": [
         {
@@ -2350,7 +2637,6 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "NMEA 诊断",
       "params": [],
       "status": [
         {
@@ -2385,7 +2671,6 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "5 档波特率",
       "params": [],
       "status": [
         {
@@ -2421,7 +2706,6 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "SD/Web OTA;不可逆",
       "params": [],
       "status": [
         {
@@ -2457,7 +2741,6 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "四点校准",
       "params": [],
       "status": [
         {
@@ -2491,7 +2774,6 @@
       ],
       "legacy": false,
       "phone_only": false,
-      "note": "浏览/删除",
       "params": [
         {
           "k": "path",
@@ -2561,7 +2843,6 @@
       ],
       "legacy": false,
       "phone_only": false,
-      "note": "Brightness/Theme/Accent/NeoPixel/Auto Scan",
       "params": [
         {
           "k": "brightness",

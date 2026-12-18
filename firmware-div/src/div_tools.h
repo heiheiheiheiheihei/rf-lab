@@ -5,38 +5,64 @@
 #include "div_core.h"
 
 static const divcore::ActionDef AC0[] = {
-  {"open", "OPEN", 0, 0, 0, 0, 1, 30000},
+  {"start", "START", 0, 0, 0, 0, 0, 30000},
+  {"stop", "STOP", 0, 0, 0, 1, 1, 30000},
 };
 static const divcore::StatusDef SD0[] = {
-  {"state", "enum", "idle", ""},
+  {"state", "enum", "idle,running,error", ""},
+  {"ch", "u16", "", ""},
+  {"packets", "u32", "", ""},
+  {"rssi", "i16", "", ""},
 };
 static const divcore::StreamDef ST0 = {"log", 100, nullptr, 0};
+static const divcore::ParamDef PA1[] = {
+  {"ch", "range", "", 1, 13, 1, 1, "1", 0, "", 24, ""},
+};
 static const divcore::ActionDef AC1[] = {
-  {"open", "OPEN", 0, 0, 0, 0, 1, 30000},
+  {"start", "START", 2, 1, 1, 0, 0, 30000},
+  {"stop", "STOP", 0, 0, 0, 1, 1, 30000},
 };
 static const divcore::StatusDef SD1[] = {
-  {"state", "enum", "idle", ""},
+  {"state", "enum", "idle,running", ""},
+  {"ch", "u16", "", ""},
+  {"tx", "u32", "", ""},
 };
 static const divcore::StreamDef ST1 = {"log", 100, nullptr, 0};
+static const divcore::ParamDef PA2[] = {
+  {"target", "range", "", 0, 31, 1, 0, "0", 0, "", 24, ""},
+};
 static const divcore::ActionDef AC2[] = {
-  {"open", "OPEN", 0, 0, 0, 0, 1, 30000},
+  {"start", "START", 2, 1, 1, 0, 0, 30000},
+  {"stop", "STOP", 0, 0, 0, 1, 1, 30000},
 };
 static const divcore::StatusDef SD2[] = {
-  {"state", "enum", "idle", ""},
+  {"state", "enum", "idle,running", ""},
+  {"ch", "u16", "", ""},
+  {"tx", "u32", "", ""},
 };
 static const divcore::StreamDef ST2 = {"log", 100, nullptr, 0};
+static const divcore::ParamDef PA3[] = {
+  {"ssid", "text", "", 0, 0, 0, 0, "", 0, "", 32, ""},
+  {"ch", "range", "", 1, 13, 1, 1, "1", 0, "", 24, ""},
+};
 static const divcore::ActionDef AC3[] = {
-  {"open", "OPEN", 0, 0, 0, 0, 1, 30000},
+  {"start", "START", 2, 1, 1, 0, 0, 30000},
+  {"stop", "STOP", 0, 0, 0, 1, 1, 30000},
 };
 static const divcore::StatusDef SD3[] = {
-  {"state", "enum", "idle", ""},
+  {"state", "enum", "idle,running", ""},
+  {"ch", "u16", "", ""},
+  {"tx", "u32", "", ""},
 };
 static const divcore::StreamDef ST3 = {"log", 100, nullptr, 0};
 static const divcore::ActionDef AC4[] = {
-  {"open", "OPEN", 0, 0, 0, 0, 1, 30000},
+  {"start", "START", 0, 0, 0, 0, 0, 30000},
+  {"stop", "STOP", 0, 0, 0, 1, 1, 30000},
 };
 static const divcore::StatusDef SD4[] = {
-  {"state", "enum", "idle", ""},
+  {"state", "enum", "idle,running", ""},
+  {"deauths", "u32", "", ""},
+  {"events", "u32", "", ""},
 };
 static const divcore::StreamDef ST4 = {"log", 100, nullptr, 0};
 static const divcore::ActionDef AC5[] = {
@@ -55,39 +81,74 @@ static const divcore::StatusDef SF5[] = {
   {"auth", "text", "", ""},
 };
 static const divcore::StreamDef ST5 = {"table", 32, SF5, 4};
+static const divcore::ParamDef PA6[] = {
+  {"ssid", "text", "", 0, 0, 0, 0, "FreeWiFi", 0, "", 32, ""},
+  {"ch", "range", "", 1, 13, 1, 6, "6", 0, "", 24, ""},
+};
 static const divcore::ActionDef AC6[] = {
-  {"open", "OPEN", 0, 0, 0, 0, 1, 30000},
+  {"start", "START", 2, 1, 1, 0, 0, 30000},
+  {"stop", "STOP", 0, 0, 0, 1, 1, 30000},
 };
 static const divcore::StatusDef SD6[] = {
-  {"state", "enum", "idle", ""},
+  {"state", "enum", "idle,running", ""},
+  {"clients", "u16", "", ""},
+  {"creds", "u16", "", ""},
 };
 static const divcore::StreamDef ST6 = {"log", 100, nullptr, 0};
+static const divcore::ParamDef PA7[] = {
+  {"target", "range", "", 0, 31, 1, 0, "0", 0, "", 24, ""},
+};
 static const divcore::ActionDef AC7[] = {
-  {"open", "OPEN", 0, 0, 0, 0, 1, 30000},
+  {"start", "START", 2, 1, 1, 0, 0, 30000},
+  {"stop", "STOP", 0, 0, 0, 1, 1, 30000},
 };
 static const divcore::StatusDef SD7[] = {
-  {"state", "enum", "idle", ""},
+  {"state", "enum", "idle,running,done", ""},
+  {"ssid", "text", "", ""},
+  {"mgmt", "u32", "", ""},
+  {"hits", "u32", "", ""},
 };
 static const divcore::StreamDef ST7 = {"log", 100, nullptr, 0};
 static const divcore::ActionDef AC8[] = {
-  {"open", "OPEN", 0, 0, 0, 0, 1, 30000},
+  {"scan", "SCAN", 0, 0, 0, 0, 0, 30000},
+  {"stop", "STOP", 0, 0, 0, 1, 1, 30000},
 };
 static const divcore::StatusDef SD8[] = {
-  {"state", "enum", "idle", ""},
+  {"state", "enum", "idle,scanning,done,error", ""},
+  {"count", "u16", "", ""},
 };
-static const divcore::StreamDef ST8 = {"log", 100, nullptr, 0};
+static const divcore::StatusDef SF8[] = {
+  {"ssid", "text", "", ""},
+  {"rssi", "i16", "", ""},
+  {"ch", "u16", "", ""},
+  {"auth", "text", "", ""},
+};
+static const divcore::StreamDef ST8 = {"table", 32, SF8, 4};
+static const divcore::ParamDef PA9[] = {
+  {"ssid", "text", "", 0, 0, 0, 0, "", 0, "", 32, ""},
+  {"pass", "text", "", 0, 0, 0, 0, "", 0, "", 64, ""},
+};
 static const divcore::ActionDef AC9[] = {
-  {"open", "OPEN", 0, 0, 0, 0, 1, 30000},
+  {"start", "START", 1, 1, 1, 0, 0, 30000},
+  {"stop", "STOP", 0, 0, 0, 1, 1, 30000},
 };
 static const divcore::StatusDef SD9[] = {
-  {"state", "enum", "idle", ""},
+  {"state", "enum", "idle,connecting,scanning,done,error", ""},
+  {"hosts", "u16", "", ""},
 };
 static const divcore::StreamDef ST9 = {"log", 100, nullptr, 0};
+static const divcore::ParamDef PA10[] = {
+  {"ssid", "text", "", 0, 0, 0, 0, "FreeWiFi", 0, "", 32, ""},
+  {"ch", "range", "", 1, 13, 1, 6, "6", 0, "", 24, ""},
+};
 static const divcore::ActionDef AC10[] = {
-  {"open", "OPEN", 0, 0, 0, 0, 1, 30000},
+  {"start", "START", 2, 1, 1, 0, 0, 30000},
+  {"stop", "STOP", 0, 0, 0, 1, 1, 30000},
 };
 static const divcore::StatusDef SD10[] = {
-  {"state", "enum", "idle", ""},
+  {"state", "enum", "idle,running", ""},
+  {"clients", "u16", "", ""},
+  {"creds", "u16", "", ""},
 };
 static const divcore::StreamDef ST10 = {"log", 100, nullptr, 0};
 static const divcore::ParamDef PA11[] = {
@@ -507,17 +568,17 @@ static const divcore::StatusDef SD48[] = {
 };
 static const divcore::StreamDef ST48 = {"log", 50, nullptr, 0};
 static const divcore::ToolDef DIV_TOOLS[] = {
-  {"wifi.packet_monitor", "Packet Monitor", "wifi", 528, 0, 1, 0, nullptr, 0, AC0, 1, SD0, 1, &ST0, {1, 0, 30000}},
-  {"wifi.beacon_spam", "Beacon Spammer", "wifi", 512, 2, 1, 0, nullptr, 0, AC1, 1, SD1, 1, &ST1, {1, 0, 30000}},
-  {"wifi.deauth", "WiFi Deauther", "wifi", 512, 2, 1, 0, nullptr, 0, AC2, 1, SD2, 1, &ST2, {1, 0, 30000}},
-  {"wifi.probe_flood", "Probe Flood", "wifi", 512, 2, 1, 0, nullptr, 0, AC3, 1, SD3, 1, &ST3, {1, 0, 30000}},
-  {"wifi.deauth_detect", "Deauth Detector", "wifi", 512, 0, 1, 0, nullptr, 0, AC4, 1, SD4, 1, &ST4, {1, 0, 30000}},
+  {"wifi.packet_monitor", "Packet Monitor", "wifi", 528, 0, 0, 0, nullptr, 0, AC0, 2, SD0, 4, &ST0, {2, 512, 30000}},
+  {"wifi.beacon_spam", "Beacon Spammer", "wifi", 512, 2, 0, 0, PA1, 1, AC1, 2, SD1, 3, &ST1, {2, 512, 30000}},
+  {"wifi.deauth", "WiFi Deauther", "wifi", 512, 2, 0, 0, PA2, 1, AC2, 2, SD2, 3, &ST2, {2, 512, 30000}},
+  {"wifi.probe_flood", "Probe Flood", "wifi", 512, 2, 0, 0, PA3, 2, AC3, 2, SD3, 3, &ST3, {2, 512, 30000}},
+  {"wifi.deauth_detect", "Deauth Detector", "wifi", 512, 0, 0, 0, nullptr, 0, AC4, 2, SD4, 3, &ST4, {5, 512, 60000}},
   {"wifi.scan", "WiFi Scanner", "wifi", 512, 0, 0, 0, nullptr, 0, AC5, 2, SD5, 3, &ST5, {1, 2048, 30000}},
-  {"wifi.captive_portal", "Captive Portal", "wifi", 528, 2, 1, 0, nullptr, 0, AC6, 1, SD6, 1, &ST6, {1, 0, 30000}},
-  {"wifi.hidden_ssid", "Hidden SSID Revealer", "wifi", 512, 2, 1, 0, nullptr, 0, AC7, 1, SD7, 1, &ST7, {1, 0, 30000}},
-  {"wifi.wps_scan", "WPS Scanner", "wifi", 512, 0, 1, 0, nullptr, 0, AC8, 1, SD8, 1, &ST8, {1, 0, 30000}},
-  {"wifi.arp_scan", "ARP Scanner", "wifi", 512, 1, 1, 0, nullptr, 0, AC9, 1, SD9, 1, &ST9, {1, 0, 30000}},
-  {"wifi.karma", "Karma Attack", "wifi", 512, 2, 1, 0, nullptr, 0, AC10, 1, SD10, 1, &ST10, {1, 0, 30000}},
+  {"wifi.captive_portal", "Captive Portal", "wifi", 528, 2, 0, 0, PA6, 2, AC6, 2, SD6, 3, &ST6, {2, 512, 60000}},
+  {"wifi.hidden_ssid", "Hidden SSID Revealer", "wifi", 512, 2, 0, 0, PA7, 1, AC7, 2, SD7, 4, &ST7, {2, 512, 30000}},
+  {"wifi.wps_scan", "WPS Scanner", "wifi", 512, 0, 0, 0, nullptr, 0, AC8, 2, SD8, 2, &ST8, {2, 1024, 30000}},
+  {"wifi.arp_scan", "ARP Scanner", "wifi", 512, 1, 0, 0, PA9, 2, AC9, 2, SD9, 2, &ST9, {2, 512, 30000}},
+  {"wifi.karma", "Karma Attack", "wifi", 512, 2, 0, 0, PA10, 2, AC10, 2, SD10, 3, &ST10, {2, 512, 60000}},
   {"ble.jammer", "BLE Jammer", "ble", 256, 2, 0, 0, PA11, 1, AC11, 2, SD11, 3, &ST11, {2, 512, 30000}},
   {"ble.spoofer", "BLE Spoofer", "ble", 1024, 1, 0, 0, PA12, 1, AC12, 2, SD12, 3, &ST12, {2, 512, 30000}},
   {"ble.sour_apple", "Sour Apple", "ble", 1024, 2, 0, 0, nullptr, 0, AC13, 2, SD13, 2, &ST13, {2, 512, 30000}},

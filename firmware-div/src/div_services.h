@@ -27,7 +27,7 @@ bool rowsJson(const char* tool, uint32_t page, uint32_t pageSize,
               divcore::Json* j, uint32_t* total);
 
 // Snapshot rows for TFT/Web specialized panels.
-struct ApRow { char ssid[33]; int16_t rssi; uint16_t ch; char auth[10]; };
+struct ApRow { char ssid[33]; int16_t rssi; uint16_t ch; char auth[10]; uint8_t bssid[6]; };
 int wifiRows();
 const ApRow* wifiRow(int i);
 

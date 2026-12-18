@@ -1511,6 +1511,19 @@ void beaconSpamLoop() {
     spammer();
   }
 }
+// Service bridges: reuse the upstream SSID list, stable-MAC formula and beacon
+// builder for wifi.beacon_spam without touching TFT state.
+uint16_t buildBeaconForService(uint8_t ssidIndex, uint8_t channel, uint8_t* out,
+                               uint16_t outMax) {
+  const int idx = ssidIndex % ssidCount;
+  uint8_t mac[6] = {0x02, 0xDE, 0xAD, (uint8_t)(0x10 + (idx % 200)),
+                    (uint8_t)(0x20 + ((idx * 3) % 200)),
+                    (uint8_t)(0x30 + ((idx * 7) % 200))};
+  return buildSpamBeacon(ssidList[idx], channel, out, outMax, mac);
+}
+
+int ssidCountForService() { return ssidCount; }
+
 }
 
 namespace DeauthDetect {
@@ -4853,6 +4866,15 @@ void deautherLoop() {
         last_status_time = current_time;
       }
   }
+// Service bridge: build/send the upstream deauth frame for a BSSID/channel.
+void sendDeauthForService(const uint8_t* bssid, uint8_t channel) {
+  if (!bssid) return;
+  wifi_ap_record_t ap = {};
+  memcpy(ap.bssid, bssid, 6);
+  ap.primary = channel;
+  wsl_bypasser_send_deauth_frame(&ap, channel);
+}
+
 }
 
 namespace ProbeRequestFlood {
@@ -5541,6 +5563,14 @@ void probeRequestFloodLoop() {
         last_status_time = current_time;
       }
   }
+// Service bridge: send the upstream random-MAC probe frame for an AP record.
+void sendProbeForService(const wifi_ap_record_t* ap, uint8_t channel) {
+  if (!ap) return;
+  selectedAp = *ap;
+  selectedChannel = (channel >= 1 && channel <= 14) ? channel : 1;
+  sendProbeFrame();
+}
+
 }
 
 namespace HiddenSsidReveal {
@@ -6665,6 +6695,15 @@ void hiddenSsidLoop() {
       s_lastStatusMs = now;
     }
   }
+}
+
+// Service bridges: SSID IE parser and force-deauth (used by wifi.hidden_ssid).
+bool parseSsidIeForService(const uint8_t* ie, int ieLen, char* out, size_t outSz) {
+  return parseSsidIe(ie, ieLen, out, outSz);
+}
+
+void forceDeauthForService(const uint8_t* bssid, uint8_t channel) {
+  sendForceDeauth(bssid, channel);
 }
 
 }  // namespace HiddenSsidReveal
