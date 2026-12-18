@@ -5,6 +5,7 @@
 #include "config.h"
 #include "icon.h"
 #include "shared.h"
+#include "div_brute.h"
 
 
 namespace {
@@ -2931,54 +2932,6 @@ static int rowTextY(int row) {
   return settingsPanelY() + kBoxHeaderH + 2 + row * kLineH;
 }
 
-// Fibonacci LFSR feedback: taps are 1-indexed from LSB.
-static uint32_t bruteLfsrFeedback(uint8_t n, uint32_t state) {
-  uint32_t fb = 0;
-  switch (n) {
-    case 8:
-      fb ^= (state >> (8 - 1)) & 1u;
-      fb ^= (state >> (6 - 1)) & 1u;
-      fb ^= (state >> (5 - 1)) & 1u;
-      fb ^= (state >> (4 - 1)) & 1u;
-      break;
-    case 10:
-      fb ^= (state >> (10 - 1)) & 1u;
-      fb ^= (state >> (7 - 1)) & 1u;
-      break;
-    case 12:
-      fb ^= (state >> (12 - 1)) & 1u;
-      fb ^= (state >> (11 - 1)) & 1u;
-      fb ^= (state >> (8 - 1)) & 1u;
-      fb ^= (state >> (6 - 1)) & 1u;
-      break;
-    case 16:
-      fb ^= (state >> (16 - 1)) & 1u;
-      fb ^= (state >> (14 - 1)) & 1u;
-      fb ^= (state >> (13 - 1)) & 1u;
-      fb ^= (state >> (11 - 1)) & 1u;
-      break;
-    case 18:
-      fb ^= (state >> (18 - 1)) & 1u;
-      fb ^= (state >> (11 - 1)) & 1u;
-      break;
-    case 20:
-      fb ^= (state >> (20 - 1)) & 1u;
-      fb ^= (state >> (17 - 1)) & 1u;
-      break;
-    case 24:
-      fb ^= (state >> (24 - 1)) & 1u;
-      fb ^= (state >> (23 - 1)) & 1u;
-      fb ^= (state >> (22 - 1)) & 1u;
-      fb ^= (state >> (17 - 1)) & 1u;
-      break;
-    default:
-      fb = (state >> (n - 1)) & 1u;
-      break;
-  }
-  (void)n;
-  return fb & 1u;
-}
-
 static void bruteRadioIdle() {
   ELECHOUSE_cc1101.setSidle();
   digitalWrite(BRUTE_TX_PIN, LOW);
@@ -3352,7 +3305,7 @@ static void runDeBruijnStream() {
     digitalWrite(BRUTE_TX_PIN, bit ? HIGH : LOW);
     delayMicroseconds(pulse);
 
-    const uint32_t fb = bruteLfsrFeedback(n, state);
+    const uint32_t fb = divbrute::lfsrFeedback(n, state);
     state = ((state << 1) | fb) & mask;
   }
 

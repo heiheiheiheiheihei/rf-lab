@@ -30,7 +30,7 @@ FuriString* furi_string_alloc(void);
 FuriString* furi_string_alloc_set(const char* value);
 void furi_string_free(FuriString* string);
 void furi_string_set(FuriString* string, const char* value);
-void furi_string_set_n(FuriString* string, const char* value, size_t length);
+void furi_string_set_n(FuriString* string, const FuriString* source, size_t offset, size_t length);
 void furi_string_cat(FuriString* string, const char* value);
 void furi_string_cat_printf(FuriString* string, const char* format, ...);
 void furi_string_printf(FuriString* string, const char* format, ...);

@@ -1,6 +1,6 @@
 {
   "ver": 1,
-  "source": "docs/06-div-ui-contract.md \u00a75.3.1",
+  "source": "docs/06-div-ui-contract.md §5.3.1",
   "tools": [
     {
       "id": "wifi.packet_monitor",
@@ -22,7 +22,7 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "SD \u53ef\u9009;PCAP \u6d41",
+      "note": "SD 可选;PCAP 流",
       "params": [],
       "status": [
         {
@@ -57,7 +57,7 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "37 \u4e2a\u5185\u7f6e SSID,\u4e0d\u53ef\u65b0\u589e",
+      "note": "37 个内置 SSID,不可新增",
       "params": [],
       "status": [
         {
@@ -92,7 +92,7 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "\u76ee\u6807 AP \u9009\u62e9",
+      "note": "目标 AP 选择",
       "params": [],
       "status": [
         {
@@ -127,7 +127,7 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "\u968f\u673a MAC",
+      "note": "随机 MAC",
       "params": [],
       "status": [
         {
@@ -162,7 +162,7 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "\u76d1\u542c/\u4e8b\u4ef6",
+      "note": "监听/事件",
       "params": [],
       "status": [
         {
@@ -204,7 +204,7 @@
       ],
       "legacy": false,
       "phone_only": false,
-      "note": "\u8868\u683c+\u8be6\u60c5",
+      "note": "表格+详情",
       "params": [],
       "status": [
         {
@@ -274,7 +274,7 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "\u51ed\u636e\u8868/\u5bfc\u51fa",
+      "note": "凭据表/导出",
       "params": [],
       "status": [
         {
@@ -309,7 +309,7 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "\u4ec5 Force \u53d1 deauth",
+      "note": "仅 Force 发 deauth",
       "params": [],
       "status": [
         {
@@ -344,7 +344,7 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "\u53ea\u626b\u63cf",
+      "note": "只扫描",
       "params": [],
       "status": [
         {
@@ -379,7 +379,7 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "\u9700\u52a0\u5165\u76ee\u6807\u7f51\u7edc",
+      "note": "需加入目标网络",
       "params": [],
       "status": [
         {
@@ -414,7 +414,7 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "\u5b66\u4e60/\u95e8\u6237",
+      "note": "学习/门户",
       "params": [],
       "status": [
         {
@@ -449,7 +449,7 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "\u5b9e\u9645 3\u00d7NRF24;\u4e0d\u8981\u5199 ble",
+      "note": "实际 3×NRF24;不要写 ble",
       "params": [],
       "status": [
         {
@@ -484,7 +484,7 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "21 \u8bbe\u5907\u540d/5 \u5e7f\u64ad\u578b",
+      "note": "21 设备名/5 广播型",
       "params": [],
       "status": [
         {
@@ -519,7 +519,7 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "\u81ea\u52a8\u5faa\u73af",
+      "note": "自动循环",
       "params": [],
       "status": [
         {
@@ -554,7 +554,7 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "\u4e24\u578b\u53f7",
+      "note": "两型号",
       "params": [],
       "status": [
         {
@@ -589,7 +589,7 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "\u5217\u8868",
+      "note": "列表",
       "params": [],
       "status": [
         {
@@ -631,7 +631,7 @@
       ],
       "legacy": false,
       "phone_only": false,
-      "note": "\u5f02\u5e38\u4e8b\u4ef6",
+      "note": "异常事件",
       "params": [],
       "status": [
         {
@@ -683,7 +683,7 @@
       ],
       "legacy": false,
       "phone_only": false,
-      "note": "\u8868\u683c+\u8be6\u60c5",
+      "note": "表格+详情",
       "params": [],
       "status": [
         {
@@ -745,7 +745,7 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "S3-only;\u811a\u672c\u5728 SD",
+      "note": "S3-only;脚本在 SD",
       "params": [],
       "status": [
         {
@@ -780,7 +780,7 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "\u53ef\u7591\u6a21\u5757\u540d",
+      "note": "可疑模块名",
       "params": [],
       "status": [
         {
@@ -822,7 +822,7 @@
       ],
       "legacy": false,
       "phone_only": false,
-      "note": "128 \u4fe1\u9053\u9891\u8c31",
+      "note": "128 信道频谱",
       "params": [],
       "status": [
         {
@@ -881,7 +881,7 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "\u5b9e\u9645 3\u00d7NRF24",
+      "note": "实际 3×NRF24",
       "params": [],
       "status": [
         {
@@ -924,7 +924,7 @@
       ],
       "legacy": false,
       "phone_only": false,
-      "note": "\u65e5\u5fd7\u53ef\u9009",
+      "note": "日志可选",
       "params": [],
       "status": [
         {
@@ -969,7 +969,7 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "\u6355\u83b7/\u91cd\u653e",
+      "note": "捕获/重放",
       "params": [],
       "status": [
         {
@@ -1004,7 +1004,7 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "\u9700\u76ee\u6807\u63a5\u6536\u5668",
+      "note": "需目标接收器",
       "params": [],
       "status": [
         {
@@ -1039,7 +1039,7 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "6 \u6761\u5185\u7f6e payload",
+      "note": "6 条内置 payload",
       "params": [],
       "status": [
         {
@@ -1088,7 +1088,7 @@
       ],
       "legacy": false,
       "phone_only": false,
-      "note": "18 \u9891\u70b9;profile \u5b58 SD",
+      "note": "18 频点;profile 存 SD",
       "params": [
         {
           "k": "freq",
@@ -1161,29 +1161,94 @@
       "danger": 2,
       "actions": [
         {
-          "k": "open",
+          "k": "start",
+          "danger": 2,
+          "arm": true,
+          "confirm": true
+        },
+        {
+          "k": "stop",
           "danger": 0,
           "arm": false,
           "confirm": false,
+          "stop": true,
           "result": "none"
         }
       ],
-      "legacy": true,
+      "legacy": false,
       "phone_only": false,
-      "note": "Auto/Manual;Cont/Noise",
-      "params": [],
+      "note": "Cont/Noise;自动扫频",
+      "params": [
+        {
+          "k": "freq",
+          "t": "enum",
+          "v": [
+            315,
+            390,
+            433.075,
+            433.42,
+            433.92,
+            434.42,
+            434.65,
+            434.7,
+            434.75,
+            434.775,
+            868.35,
+            915
+          ],
+          "d": 433.92,
+          "unit": "MHz"
+        },
+        {
+          "k": "mode",
+          "t": "enum",
+          "v": [
+            "cont",
+            "noise"
+          ],
+          "d": "cont"
+        },
+        {
+          "k": "sweep",
+          "t": "enum",
+          "v": [
+            "off",
+            "auto"
+          ],
+          "d": "off"
+        }
+      ],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle"
+            "idle",
+            "running"
           ]
+        },
+        {
+          "k": "freq",
+          "t": "u32",
+          "unit": "kHz"
+        },
+        {
+          "k": "auto",
+          "t": "bool"
+        },
+        {
+          "k": "noise",
+          "t": "bool"
         }
       ],
       "stream": {
         "k": "log",
         "max": 100
+      },
+      "limits": {
+        "max_hz": 5,
+        "buf": 512,
+        "timeout_ms": 30000
       }
     },
     {
@@ -1196,29 +1261,114 @@
       "danger": 2,
       "actions": [
         {
-          "k": "open",
+          "k": "start",
+          "danger": 2,
+          "arm": true,
+          "confirm": true
+        },
+        {
+          "k": "stop",
           "danger": 0,
           "arm": false,
           "confirm": false,
+          "stop": true,
           "result": "none"
         }
       ],
-      "legacy": true,
+      "legacy": false,
       "phone_only": false,
-      "note": "Bits/Pulse/Proto",
-      "params": [],
+      "note": "De Bruijn / RCSwitch 1-12",
+      "params": [
+        {
+          "k": "freq",
+          "t": "enum",
+          "v": [
+            315,
+            390,
+            433.075,
+            433.42,
+            433.92,
+            434.42,
+            434.65,
+            434.7,
+            434.75,
+            434.775,
+            868.35,
+            915
+          ],
+          "d": 433.92,
+          "unit": "MHz"
+        },
+        {
+          "k": "mode",
+          "t": "enum",
+          "v": [
+            "debruijn",
+            "brute"
+          ],
+          "d": "debruijn"
+        },
+        {
+          "k": "bits",
+          "t": "enum",
+          "v": [
+            8,
+            10,
+            12,
+            16,
+            18,
+            20,
+            24
+          ],
+          "d": 12
+        },
+        {
+          "k": "pulse",
+          "t": "enum",
+          "v": [
+            250,
+            350,
+            400,
+            500
+          ],
+          "d": 350,
+          "unit": "us"
+        },
+        {
+          "k": "protocol",
+          "t": "range",
+          "min": 1,
+          "max": 12,
+          "step": 1,
+          "d": 1
+        }
+      ],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle"
+            "idle",
+            "running"
           ]
+        },
+        {
+          "k": "index",
+          "t": "u32"
+        },
+        {
+          "k": "total",
+          "t": "u32"
         }
       ],
       "stream": {
         "k": "log",
         "max": 100
+      },
+      "limits": {
+        "max_hz": 5,
+        "buf": 512,
+        "timeout_ms": 60000
       }
     },
     {
@@ -1388,7 +1538,7 @@
       ],
       "legacy": false,
       "phone_only": false,
-      "note": "\u91c7\u6837/\u4fdd\u5b58/\u91cd\u653e",
+      "note": "采样/保存/重放",
       "params": [],
       "status": [
         {
@@ -1524,7 +1674,7 @@
       ],
       "legacy": false,
       "phone_only": false,
-      "note": "\u5185\u7f6e+`/ir_profiles.json`",
+      "note": "内置+`/ir_profiles.json`",
       "params": [
         {
           "k": "profile",
@@ -1575,7 +1725,7 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "\u65e0 PN532 \u2192 cap_missing",
+      "note": "无 PN532 → cap_missing",
       "params": [],
       "status": [
         {
@@ -1610,7 +1760,7 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "\u6e90\u5361+\u7a7a\u767d\u5361",
+      "note": "源卡+空白卡",
       "params": [],
       "status": [
         {
@@ -1750,7 +1900,7 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "\u5e72\u6270\u5916\u90e8 reader",
+      "note": "干扰外部 reader",
       "params": [],
       "status": [
         {
@@ -1785,7 +1935,7 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "\u53ef brick \u5361",
+      "note": "可 brick 卡",
       "params": [],
       "status": [
         {
@@ -1858,7 +2008,7 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "\u65e0 SD/\u6a21\u5757\u76f4\u63a5\u9000",
+      "note": "无 SD/模块直接退",
       "params": [],
       "status": [
         {
@@ -1893,7 +2043,7 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "NMEA \u8bca\u65ad",
+      "note": "NMEA 诊断",
       "params": [],
       "status": [
         {
@@ -1928,7 +2078,7 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "5 \u6863\u6ce2\u7279\u7387",
+      "note": "5 档波特率",
       "params": [],
       "status": [
         {
@@ -1964,7 +2114,7 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "SD/Web OTA;\u4e0d\u53ef\u9006",
+      "note": "SD/Web OTA;不可逆",
       "params": [],
       "status": [
         {
@@ -2000,7 +2150,7 @@
       ],
       "legacy": true,
       "phone_only": false,
-      "note": "\u56db\u70b9\u6821\u51c6",
+      "note": "四点校准",
       "params": [],
       "status": [
         {
@@ -2034,7 +2184,7 @@
       ],
       "legacy": false,
       "phone_only": false,
-      "note": "\u6d4f\u89c8/\u5220\u9664",
+      "note": "浏览/删除",
       "params": [
         {
           "k": "path",

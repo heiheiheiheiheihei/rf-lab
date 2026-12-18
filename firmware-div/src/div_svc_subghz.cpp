@@ -65,6 +65,7 @@
 // (capture 10 s, jam_detect 30 s) so a lost link cannot leave the radio keyed.
 
 #include <Arduino.h>
+#include <RCSwitch.h>
 #include <strings.h>
 #include <SD.h>
 #include <SPI.h>
@@ -76,6 +77,7 @@
 #include "div_services.h"
 #include "div_svc.h"
 #include "div_ev1527.h"
+#include "div_brute.h"
 #include "div_svc_sys.h"
 #include "shared.h"
 #include "utils.h"
@@ -718,6 +720,8 @@ enum class Job : uint8_t {
   FileReplay,
   DeleteSaved,
   JamStart,
+  JammerStart,
+  BruteStart,
 };
 
 Job g_job = Job::None;
@@ -758,6 +762,37 @@ uint16_t s_jamDuty = 0;
 uint8_t s_jamWin[kJamWindow] = {0};
 uint8_t s_jamIdx = 0;
 uint8_t s_jamCount = 0;
+
+// subghz.jammer / subghz.brute sessions (ported upstream ESP32-DIV features).
+constexpr uint32_t kJammerSessionMs = 30000;
+constexpr uint32_t kJammerSweepMs = 1000;
+constexpr uint32_t kBruteSessionMs = 60000;
+constexpr uint32_t kBruteBudgetUs = 4000;
+constexpr uint32_t kStatusEventMs = 500;
+constexpr uint8_t kJammerModeCont = 0;
+constexpr uint8_t kJammerModeNoise = 1;
+
+bool s_jammerRunning = false;
+uint32_t s_jammerCseq = 0;
+uint32_t s_jammerStartMs = 0;
+uint32_t s_jammerLastSweepMs = 0;
+uint32_t s_jammerLastEventMs = 0;
+uint8_t s_jammerMode = kJammerModeCont;
+bool s_jammerAuto = false;
+uint8_t s_jammerFreqIdx = 11;  // 433.92 MHz in divbrute::kFreqsHz
+
+bool s_bruteRunning = false;
+uint32_t s_bruteCseq = 0;
+uint32_t s_bruteStartMs = 0;
+uint32_t s_bruteLastEventMs = 0;
+bool s_bruteDebruijn = true;
+uint8_t s_bruteBits = 12;
+uint16_t s_brutePulseUs = 350;
+uint8_t s_bruteProtocol = 1;
+uint32_t s_bruteState = 1;
+uint32_t s_bruteIndex = 0;
+uint32_t s_bruteTotal = 0;
+RCSwitch s_bruteSwitch;
 
 bool holdGroup(const char* tool) {
   if (!divrt::acquire(divrt::GRP_SPI, tool)) return false;
@@ -1199,6 +1234,152 @@ void jamStop(const char* why) {
   releaseGroup();
 }
 
+// Retune an already-configured async-serial TX path without a full bring-up.
+void jammerRetune() {
+  const uint32_t f = static_cast<uint32_t>(s_freqMhz * 65536.0f / 26.0f) & 0xFFFFFFu;
+  ccStrobe(0x36, kTimeoutFastMs);  // SIDLE
+  ccWriteReg(0x0D, static_cast<uint8_t>((f >> 16) & 0xFF));
+  ccWriteReg(0x0E, static_cast<uint8_t>((f >> 8) & 0xFF));
+  ccWriteReg(0x0F, static_cast<uint8_t>(f & 0xFF));
+  ccStrobe(0x35, kTimeoutFastMs);  // STX
+}
+
+void jammerStop(const char* why) {
+  digitalWrite(kGdo0, LOW);
+  radioIdle();
+  s_jammerRunning = false;
+  clearJob();
+  char line[121];
+  char data[160];
+  snprintf(line, sizeof line, "OK jammer stopped (%s)", why);
+  snprintf(data, sizeof data,
+           "{\"state\":\"idle\",\"freq_hz\":%lu,\"mode\":\"%s\",\"auto\":%u}",
+           static_cast<unsigned long>(s_freqHz),
+           s_jammerMode == kJammerModeNoise ? "noise" : "cont", s_jammerAuto ? 1u : 0u);
+  divrt::emitDone("subghz.jammer", "start", s_jammerCseq, 1, divcore::OK, line, data,
+                  millis() - s_jammerStartMs);
+  releaseGroup();
+}
+
+void bruteStop(const char* why, bool done) {
+  digitalWrite(kGdo0, LOW);
+  if (!s_bruteDebruijn) s_bruteSwitch.disableTransmit();
+  radioIdle();
+  s_bruteRunning = false;
+  clearJob();
+  char line[121];
+  char data[200];
+  snprintf(line, sizeof line, "OK brute %s (%s)", done ? "done" : "stopped", why);
+  snprintf(data, sizeof data,
+           "{\"state\":\"idle\",\"index\":%lu,\"total\":%lu,\"mode\":\"%s\",\"bits\":%u}",
+           static_cast<unsigned long>(s_bruteIndex),
+           static_cast<unsigned long>(s_bruteTotal),
+           s_bruteDebruijn ? "debruijn" : "brute", static_cast<unsigned>(s_bruteBits));
+  divrt::emitDone("subghz.brute", "start", s_bruteCseq, 1, divcore::OK, line, data,
+                  millis() - s_bruteStartMs);
+  releaseGroup();
+}
+
+void jammerSessionTick(uint32_t now) {
+  if (now - s_jammerStartMs >= kJammerSessionMs) {
+    jammerStop("30s limit");
+    return;
+  }
+  if (s_jammerAuto && now - s_jammerLastSweepMs >= kJammerSweepMs) {
+    s_jammerLastSweepMs = now;
+    s_jammerFreqIdx =
+        static_cast<uint8_t>((s_jammerFreqIdx + 1) % divbrute::kFreqCount);
+    s_freqHz = divbrute::kFreqsHz[s_jammerFreqIdx];
+    s_freqMhz = static_cast<float>(s_freqHz) / 1000000.0f;
+    jammerRetune();
+  }
+  if (s_jammerMode == kJammerModeNoise) {
+    // Bounded noise burst per tick; the upstream feature wrote random bytes to
+    // the TX FIFO, this async-serial path randomises the GDO0 level instead.
+    const uint32_t t0 = micros();
+    while (micros() - t0 < 3500) {
+      digitalWrite(kGdo0, random(2) ? HIGH : LOW);
+      delayMicroseconds(50);
+    }
+  } else {
+    digitalWrite(kGdo0, HIGH);
+  }
+  divrt::setTool("subghz.jammer", "running", 0, 0, now - s_jammerStartMs);
+  if (now - s_jammerLastEventMs >= kStatusEventMs) {
+    s_jammerLastEventMs = now;
+    char line[121];
+    char data[128];
+    snprintf(line, sizeof line, "TX jammer %s %.3fMHz%s",
+             s_jammerMode == kJammerModeNoise ? "noise" : "cont", s_freqMhz,
+             s_jammerAuto ? " auto" : "");
+    snprintf(data, sizeof data, "{\"freq_hz\":%lu,\"mode\":\"%s\",\"auto\":%u}",
+             static_cast<unsigned long>(s_freqHz),
+             s_jammerMode == kJammerModeNoise ? "noise" : "cont",
+             s_jammerAuto ? 1u : 0u);
+    divrt::emit("tx", "subghz.jammer", "start", s_jammerCseq, 1, 0, line, data);
+  }
+}
+
+void bruteSessionTick(uint32_t now) {
+  if (now - s_bruteStartMs >= kBruteSessionMs) {
+    bruteStop("60s limit", false);
+    return;
+  }
+  if (s_bruteDebruijn) {
+    const uint32_t pulse = s_brutePulseUs;
+    uint32_t steps = kBruteBudgetUs / pulse;
+    if (steps < 1) steps = 1;
+    for (uint32_t i = 0; i < steps && s_bruteIndex < s_bruteTotal; ++i) {
+      const uint8_t bit = static_cast<uint8_t>(s_bruteState & 1u);
+      digitalWrite(kGdo0, bit ? HIGH : LOW);
+      delayMicroseconds(pulse);
+      const uint32_t fb = divbrute::lfsrFeedback(s_bruteBits, s_bruteState);
+      s_bruteState = ((s_bruteState << 1) | fb) & divbrute::lfsrMask(s_bruteBits);
+      ++s_bruteIndex;
+    }
+    if (s_bruteIndex >= s_bruteTotal) {
+      bruteStop("done", true);
+      return;
+    }
+  } else {
+    if (s_bruteIndex >= s_bruteTotal) {
+      bruteStop("done", true);
+      return;
+    }
+    // RCSwitch::send blocks for one frame; keep it to one code per tick so a
+    // stop/other command is observed between codes (upstream used a while-loop).
+    s_bruteSwitch.send(s_bruteIndex, s_bruteBits);
+    ++s_bruteIndex;
+    if (s_bruteIndex >= s_bruteTotal) {
+      bruteStop("done", true);
+      return;
+    }
+  }
+  const uint32_t pct =
+      s_bruteTotal
+          ? static_cast<uint32_t>((static_cast<uint64_t>(s_bruteIndex) * 100u) /
+                                  s_bruteTotal)
+          : 0;
+  divrt::setTool("subghz.brute", "running", 0,
+                 pct > 100 ? 100 : static_cast<uint16_t>(pct), now - s_bruteStartMs);
+  if (now - s_bruteLastEventMs >= kStatusEventMs) {
+    s_bruteLastEventMs = now;
+    char line[128];
+    char data[160];
+    snprintf(line, sizeof line, "TX brute %s index=%lu/%lu",
+             s_bruteDebruijn ? "debruijn" : "brute",
+             static_cast<unsigned long>(s_bruteIndex),
+             static_cast<unsigned long>(s_bruteTotal));
+    snprintf(data, sizeof data,
+             "{\"index\":%lu,\"total\":%lu,\"mode\":\"%s\",\"bits\":%u}",
+             static_cast<unsigned long>(s_bruteIndex),
+             static_cast<unsigned long>(s_bruteTotal),
+             s_bruteDebruijn ? "debruijn" : "brute",
+             static_cast<unsigned>(s_bruteBits));
+    divrt::emit("tx", "subghz.brute", "start", s_bruteCseq, 1, 0, line, data);
+  }
+}
+
 // ── stop (handled before the busy gate, contract §3.9) ────────────────────
 uint16_t handleStop(const divcore::CmdIn& c) {
   char line[121];
@@ -1209,6 +1390,28 @@ uint16_t handleStop(const divcore::CmdIn& c) {
     } else {
       snprintf(line, sizeof line, "OK stop (idle)");
       divrt::emitDone("subghz.jam_detect", c.action, c.cseq, 1, divcore::OK, line,
+                      "{\"state\":\"idle\"}", 0);
+    }
+    return divcore::OK;
+  }
+
+  if (strcmp(c.tool, "subghz.jammer") == 0) {
+    if (s_jammerRunning) {
+      jammerStop("client stop");
+    } else {
+      snprintf(line, sizeof line, "OK stop (idle)");
+      divrt::emitDone("subghz.jammer", c.action, c.cseq, 1, divcore::OK, line,
+                      "{\"state\":\"idle\"}", 0);
+    }
+    return divcore::OK;
+  }
+
+  if (strcmp(c.tool, "subghz.brute") == 0) {
+    if (s_bruteRunning) {
+      bruteStop("client stop", false);
+    } else {
+      snprintf(line, sizeof line, "OK stop (idle)");
+      divrt::emitDone("subghz.brute", c.action, c.cseq, 1, divcore::OK, line,
                       "{\"state\":\"idle\"}", 0);
     }
     return divcore::OK;
@@ -1276,17 +1479,142 @@ uint16_t dispatch_(const divcore::CmdIn& c, char* why, size_t whyN,
   // terminate a running session instead of being rejected as BUSY.
   if (strcmp(c.action, "stop") == 0) return handleStop(c);
 
-  if (g_job != Job::None || s_jamRunning) {
+  if (g_job != Job::None || s_jamRunning || s_jammerRunning || s_bruteRunning) {
     if (busyGroup) *busyGroup = divrt::heldNames();
     if (why && whyN) snprintf(why, whyN, "subghz busy");
     return divcore::BUSY;
   }
 
-  // Legacy while()-loop tools (contract §5.3.1): the shell opens them through
-  // OPEN LEGACY. Refuse instead of pretending the console drives them.
+  // subghz.jammer / subghz.brute: service sessions that reuse the upstream
+  // ESP32-DIV feature facts/algorithms (div_brute.h + RCSwitch for framed codes).
   if (strcmp(c.tool, "subghz.jammer") == 0 || strcmp(c.tool, "subghz.brute") == 0) {
-    if (why && whyN) snprintf(why, whyN, "legacy");
-    return divcore::UNSUPPORTED;
+    if (strcmp(c.action, "start") != 0) {
+      if (why && whyN) snprintf(why, whyN, "action");
+      return divcore::UNSUPPORTED;
+    }
+    if (strcmp(c.tool, "subghz.jammer") == 0) {
+      uint8_t mode = kJammerModeCont;
+      const divcore::ParamVal* mp = findParam(c, "mode");
+      if (mp) {
+        if (!mp->is_str) {
+          if (why && whyN) snprintf(why, whyN, "param:mode");
+          return divcore::BAD_PARAM;
+        }
+        if (strcmp(mp->s, "noise") == 0) mode = kJammerModeNoise;
+        else if (strcmp(mp->s, "cont") != 0) {
+          if (why && whyN) snprintf(why, whyN, "param:mode");
+          return divcore::BAD_PARAM;
+        }
+      }
+      bool autoSweep = false;
+      const divcore::ParamVal* sp = findParam(c, "sweep");
+      if (sp) {
+        if (!sp->is_str) {
+          if (why && whyN) snprintf(why, whyN, "param:sweep");
+          return divcore::BAD_PARAM;
+        }
+        if (strcmp(sp->s, "auto") == 0) autoSweep = true;
+        else if (strcmp(sp->s, "off") != 0) {
+          if (why && whyN) snprintf(why, whyN, "param:sweep");
+          return divcore::BAD_PARAM;
+        }
+      }
+      if (!holdGroup(c.tool)) {
+        if (busyGroup) *busyGroup = divrt::heldNames();
+        return divcore::BUSY;
+      }
+      applyFreqParam(c);
+      if (autoSweep) {
+        s_jammerFreqIdx = 0;
+        s_freqHz = divbrute::kFreqsHz[0];
+        s_freqMhz = static_cast<float>(s_freqHz) / 1000000.0f;
+      }
+      s_jammerMode = mode;
+      s_jammerAuto = autoSweep;
+      s_jammerCseq = c.cseq;
+      s_jammerStartMs = millis();
+      s_jammerLastSweepMs = millis();
+      s_jammerLastEventMs = millis();
+      s_jammerRunning = true;
+      armJob(Job::JammerStart, c);
+      divrt::setTool(c.tool, "running", 0, 0, 0);
+      return divcore::OK;
+    }
+
+    // subghz.brute
+    bool debruijn = true;
+    const divcore::ParamVal* mp = findParam(c, "mode");
+    if (mp) {
+      if (!mp->is_str) {
+        if (why && whyN) snprintf(why, whyN, "param:mode");
+        return divcore::BAD_PARAM;
+      }
+      if (strcmp(mp->s, "brute") == 0) debruijn = false;
+      else if (strcmp(mp->s, "debruijn") != 0) {
+        if (why && whyN) snprintf(why, whyN, "param:mode");
+        return divcore::BAD_PARAM;
+      }
+    }
+    uint8_t bits = 12;
+    const divcore::ParamVal* bp = findParam(c, "bits");
+    if (bp) {
+      const int v = bp->is_num ? static_cast<int>(bp->num + 0.5)
+                               : (bp->is_str ? atoi(bp->s) : -1);
+      bool ok = false;
+      for (int i = 0; i < divbrute::kBitsChoiceCount; ++i)
+        if (divbrute::kBitsChoices[i] == v) ok = true;
+      if (!ok) {
+        if (why && whyN) snprintf(why, whyN, "param:bits");
+        return divcore::BAD_PARAM;
+      }
+      bits = static_cast<uint8_t>(v);
+    }
+    uint16_t pulse = 350;
+    const divcore::ParamVal* pp = findParam(c, "pulse");
+    if (pp) {
+      const int v = pp->is_num ? static_cast<int>(pp->num + 0.5)
+                               : (pp->is_str ? atoi(pp->s) : -1);
+      bool ok = false;
+      for (int i = 0; i < divbrute::kPulseChoiceCount; ++i)
+        if (divbrute::kPulseChoicesUs[i] == v) ok = true;
+      if (!ok) {
+        if (why && whyN) snprintf(why, whyN, "param:pulse");
+        return divcore::BAD_PARAM;
+      }
+      pulse = static_cast<uint16_t>(v);
+    }
+    uint8_t proto = 1;
+    const divcore::ParamVal* rp = findParam(c, "protocol");
+    if (rp) {
+      const int v = rp->is_num ? static_cast<int>(rp->num + 0.5)
+                               : (rp->is_str ? atoi(rp->s) : -1);
+      if (v < 1 || v > 12) {
+        if (why && whyN) snprintf(why, whyN, "param:protocol");
+        return divcore::BAD_PARAM;
+      }
+      proto = static_cast<uint8_t>(v);
+    }
+    if (!holdGroup(c.tool)) {
+      if (busyGroup) *busyGroup = divrt::heldNames();
+      return divcore::BUSY;
+    }
+    applyFreqParam(c);
+    s_bruteDebruijn = debruijn;
+    s_bruteBits = bits;
+    s_brutePulseUs = pulse;
+    s_bruteProtocol = proto;
+    s_bruteState = 1;
+    s_bruteIndex = 0;
+    s_bruteTotal =
+        debruijn ? divbrute::debruijnTotal(bits)
+                 : (bits >= 31 ? 0x7FFFFFFFu : (1UL << bits));
+    s_bruteCseq = c.cseq;
+    s_bruteStartMs = millis();
+    s_bruteLastEventMs = millis();
+    s_bruteRunning = true;
+    armJob(Job::BruteStart, c);
+    divrt::setTool(c.tool, "running", 0, 0, 0);
+    return divcore::OK;
   }
 
   if (strcmp(c.tool, "subghz.replay") == 0) {
@@ -1408,6 +1736,14 @@ void tick_(uint32_t now) {
       return;
     }
     jamSample(now);
+    return;
+  }
+  if (s_jammerRunning && g_job == Job::None) {
+    jammerSessionTick(now);
+    return;
+  }
+  if (s_bruteRunning && g_job == Job::None) {
+    bruteSessionTick(now);
     return;
   }
   if (g_job == Job::None) return;
@@ -1830,6 +2166,83 @@ void tick_(uint32_t now) {
       }
     }
 
+    // ── subghz.jammer start ──────────────────────────────────────────────
+    case Job::JammerStart: {
+      switch (s_stage) {
+        case 0: {
+          const St st = radioBringUp(s_radioStage, true, s_tPhase, errLine, sizeof errLine);
+          if (st == St::Fail) {
+            s_jammerRunning = false;
+            finishJob(false, divcore::HW_FAULT, errLine, "{\"state\":\"idle\"}");
+            return;
+          }
+          if (st == St::Busy) return;
+          s_radioStage = 10;
+          pinMode(kGdo0, OUTPUT);
+          digitalWrite(kGdo0, LOW);
+          ccStrobe(0x35);  // STX
+          s_tPhase = millis();
+          s_stage = 1;
+          return;
+        }
+        case 1:
+          if (millis() - s_tPhase < 2) return;
+          s_jammerLastSweepMs = millis();
+          s_jammerLastEventMs = millis();
+          if (s_jammerMode == kJammerModeCont) digitalWrite(kGdo0, HIGH);
+          finishJob(true, divcore::OK, "OK jammer running (30s)",
+                    "{\"state\":\"running\"}", /*keepGroup=*/true);
+          divrt::setTool("subghz.jammer", "running", 0, 0, 0);
+          return;
+        default:
+          s_jammerRunning = false;
+          finishJob(false, divcore::HW_FAULT, "jammer state error",
+                    "{\"state\":\"idle\"}");
+          return;
+      }
+    }
+
+    // ── subghz.brute start ───────────────────────────────────────────────
+    case Job::BruteStart: {
+      switch (s_stage) {
+        case 0: {
+          const St st = radioBringUp(s_radioStage, true, s_tPhase, errLine, sizeof errLine);
+          if (st == St::Fail) {
+            s_bruteRunning = false;
+            finishJob(false, divcore::HW_FAULT, errLine, "{\"state\":\"idle\"}");
+            return;
+          }
+          if (st == St::Busy) return;
+          s_radioStage = 10;
+          pinMode(kGdo0, OUTPUT);
+          digitalWrite(kGdo0, LOW);
+          ccStrobe(0x35);  // STX
+          s_tPhase = millis();
+          s_stage = 1;
+          return;
+        }
+        case 1:
+          if (millis() - s_tPhase < 2) return;
+          if (!s_bruteDebruijn) {
+            s_bruteSwitch.disableReceive();
+            s_bruteSwitch.enableTransmit(kGdo0);
+            s_bruteSwitch.setProtocol(s_bruteProtocol);
+            s_bruteSwitch.setPulseLength(s_brutePulseUs);
+            s_bruteSwitch.setRepeatTransmit(1);
+          }
+          s_bruteLastEventMs = millis();
+          finishJob(true, divcore::OK, "OK brute running",
+                    "{\"state\":\"running\"}", /*keepGroup=*/true);
+          divrt::setTool("subghz.brute", "running", 0, 0, 0);
+          return;
+        default:
+          s_bruteRunning = false;
+          finishJob(false, divcore::HW_FAULT, "brute state error",
+                    "{\"state\":\"idle\"}");
+          return;
+      }
+    }
+
     default:
       clearJob();
       return;
@@ -1855,6 +2268,20 @@ size_t status_(const char* tool, char* out, size_t n) {
     j.key("state"); j.str(s_jamRunning ? "running" : "idle");
     j.raw(",\"rssi\":"); j.num(s_jamRssi);
     j.raw(",\"duty\":"); j.unum(static_cast<unsigned long long>(s_jamDuty));
+    j.ch('}');
+  } else if (strcmp(tool, "subghz.jammer") == 0) {
+    j.ch('{');
+    j.key("state"); j.str(s_jammerRunning ? "running" : "idle");
+    j.raw(",\"freq\":"); j.unum(static_cast<unsigned long long>(s_freqHz / 1000));
+    j.raw(",\"auto\":"); j.unum(s_jammerAuto ? 1u : 0u);
+    j.raw(",\"noise\":"); j.unum(s_jammerMode == kJammerModeNoise ? 1u : 0u);
+    j.ch('}');
+  } else if (strcmp(tool, "subghz.brute") == 0) {
+    j.ch('{');
+    j.key("state"); j.str(s_bruteRunning ? "running" : "idle");
+    j.raw(",\"mode\":"); j.str(s_bruteDebruijn ? "debruijn" : "brute");
+    j.raw(",\"index\":"); j.unum(static_cast<unsigned long long>(s_bruteIndex));
+    j.raw(",\"total\":"); j.unum(static_cast<unsigned long long>(s_bruteTotal));
     j.ch('}');
   } else {
     j.raw("{}");

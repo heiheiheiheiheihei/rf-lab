@@ -13,7 +13,7 @@ C3 主线（`master`）仍保持清洁室策略，不引入本目录。
 
 | 路径 | 来源（`lib/subghz/` 或 `lib/`） | 说明 |
 |---|---|---|
-| `types.h`、`registry.*`、`protocols/` | `subghz/` | 33 个 **Static** OOK 协议 + `base.*`；未改协议逻辑 |
+| `types.h`、`registry.*`、`protocols/` | `subghz/` | 36 个 **Static** OOK 协议 + `base.*`；未改协议逻辑 |
 | `blocks/` | `subghz/blocks/` | `decoder`/`encoder`/`generic`/`math`/`const` |
 | `protocols/*.c` 的 `encoder.front = 0` | 本地端口修复 | 上游 `encoder_*_alloc` 用 `malloc` 后未初始化 `encoder.front`；本端口在 host ASan 下复现了越界读，现于每个 `alloc` 里清零 |
 | `lib/toolbox/level_duration.h`、`float_tools.*`、`manchester_*` | `toolbox/` | 协议直接用到的纯 C 工具 |
@@ -30,7 +30,7 @@ RF-Lab 不做滚动码克隆/重放（`docs/02-plan.md` §3.4），`.sub` RAW �
 
 `div_flipper_subghz.h` 提供：
 
-- `divf_decode` / `divf_decode_iter`：把一段 `(level, duration)` 边沿序列喂给 33 个
+- `divf_decode` / `divf_decode_iter`：把一段 `(level, duration)` 边沿序列喂给 36 个
   解码器，返回最高位宽的匹配（含协议名、key、bit 数、TE、`sub_text`）。
 - `divf_encode_key_cb`：按 Flipper `.sub` Key File 用 **Flipper 自己的 encoder**
   生成一帧（`Repeat` 强制为 1，重复由调用方控制）。
@@ -47,5 +47,5 @@ RF-Lab 不做滚动码克隆/重放（`docs/02-plan.md` §3.4），`.sub` RAW �
 ./firmware-div/tools/div_host_test.sh
 ```
 
-`test/host/div_flipper_test.c` 覆盖：33 协议注册表、`.sub` Key 往返、RAW 解析、
+`test/host/div_flipper_test.c` 覆盖：36 协议注册表、`.sub` Key 往返、RAW 解析、
 EV1527 波形 → Princeton 解码、encoder 重编码边沿一致、未知协议/空 RAW 拒绝。

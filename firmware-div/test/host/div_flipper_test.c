@@ -52,7 +52,7 @@ static void add_ev1527_frame(uint16_t* d, uint8_t* l, size_t* n, uint32_t code) 
 }
 
 int main(void) {
-  CHECK(divf_protocol_count() == 33, "33 static protocols in registry");
+  CHECK(divf_protocol_count() == 36, "33 static protocols in registry");
   int have_princeton = 0;
   for (int i = 0; i < divf_protocol_count(); ++i) {
     const char* n = divf_protocol_name(i);
@@ -167,6 +167,6 @@ int main(void) {
     printf("FAILED: %d\n", g_fail);
     return 1;
   }
-  printf("OK: Flipper Sub-GHz wrapper (33 protocols, key/raw sub, encode/decode)\n");
+  printf("OK: Flipper Sub-GHz wrapper (36 protocols, key/raw sub, encode/decode)\n");
   return 0;
 }

@@ -12,7 +12,7 @@
 ## 0. 结论
 
 1. **Sub-GHz 协议解码/编码不再自研**:DIV 直接引入 Flipper `lib/subghz` 的
-   **33 个 Static OOK 协议** + blocks/registry,`.sub` Key/RAW 由同一套协议
+   **36 个 Static OOK 协议** + blocks/registry,`.sub` Key/RAW 由同一套协议
    `deserialize`/`serialize` 处理。落在 `firmware-div/lib/flipper_subghz/`。
 2. **只拿静态协议**:滚动码/动态协议(KeeLoq、SecPlus、Star Line、Nice Flor-S、
    Came Atomo、Somfy、Hay21…)、keystore/rainbow-table 依赖、`RAW`/`BinRAW` 协议
@@ -31,9 +31,9 @@
 
 | 项 | 上游 | 对 DIV 的用法 |
 |---|---|---|
-| 协议目录 | `lib/subghz/protocols/` 56 个 `.c`(2026-12-16) | 取 33 个 `SubGhzProtocolTypeStatic` |
+| 协议目录 | `lib/subghz/protocols/` 56 个 `.c`(2026-12-16) | 取 36 个 `SubGhzProtocolTypeStatic` |
 | 协议块 | `lib/subghz/blocks/{decoder,encoder,generic,math,const}` | 原样引入 |
-| 协议注册表 | `lib/subghz/registry.*` + `protocols/protocol_items.*` | 换成 DIV 的 33 条子集 |
+| 协议注册表 | `lib/subghz/registry.*` + `protocols/protocol_items.*` | 换成 DIV 的 36 条子集 |
 | `.sub` 格式 | `Protocol: <name>` / `Bit` / `Key`(8B 大端)/ `TE` / `Guard_time`;RAW 为 `RAW_Data:` 有符号 µs(正=high,0=停止,多行追加) | Key/RAW 解析与序列化 |
 | 解码确认 | 接受 24-bit 后需要 **重复帧/guard** 才回调(Princeton 的 `last_data` 判重) | capture 结束喂完整边沿序列,不去重 |
 | 编码 | 协议 encoder 产出 `LevelDuration` 列表,默认 `repeat=10`;`upload` 含 stop/guard | `Repeat` 强制 1,重复由 DIV `repeat` 参数控制 |
@@ -50,13 +50,18 @@
 | `.sub` 写 | decoder `serialize` → `sub_text` | capture 自动保存 `.bin` 时写同名 `.sub` Key 边车;`SUBGHZ FSUB <name>` 手写 |
 | 协议名/键/位宽 | decoder serialize 的 `Protocol`/`Key`/`Bit`/`TE` | done 事件 JSON 增加 `proto/key/fbits`(旧 `code/pulses/...` 保留) |
 | 兼容层 | FuriString/内存 FlipperFormat/Stream/Environment | `lib/flipper_subghz/{furi.h,compat.c,...}`(非上游,无 Arduino 依赖) |
-| 端口修复 | `encoder_*_alloc` 未初始化 `encoder.front`(host ASan 复现越界读) | 33 个 vendored 协议 alloc 中补 `encoder.front = 0` |
+| 端口修复 | `encoder_*_alloc` 未初始化 `encoder.front`(host ASan 复现越界读) | 36 个 vendored 协议 alloc 中补 `encoder.front = 0` |
+| 解码过滤 | 错喂时解码器可能报 >64 bit/0 bit 的伪值 | wrapper 丢弃 `bits==0 || bits>64` 的序列化结果 |
+| Sub-GHz jammer/brute | 上游 `subghz.cpp` 的 18 频点表、位宽/脉宽表与 LFSR taps | 抽到 `src/div_brute.h`(单一副本,旧 TFT 与新服务共用);`subghz.jammer`/`subghz.brute` 已接服务层,brute 帧模式直接调用 rc-switch 的 `RCSwitch::send` |
 
-**协议选择**:33 条 = ansonic, bett, came, came_twee, chamberlain_code, clemsa,
-doitrand, dooya, elplast, feron, gangqi, gate_tx, hollarm, holtek, holtek_ht12x,
-honeywell_wdb, hormann, intertechno_v3, legrand, linear, linear_delta3, magellan,
-marantec, marantec24, mastercode, megacode, nero_radio, nero_sketch, nice_flo,
-phoenix_v2, princeton, roger, smc5326。
+**协议选择**:36 条 = ansonic, bett, came, came_twee, chamberlain_code, clemsa,
+dickert_mahs, doitrand, dooya, elplast, feron, gangqi, gate_tx, hollarm, holtek,
+holtek_ht12x, honeywell_wdb, hormann, intertechno_v3, legrand, linear,
+linear_delta3, magellan, marantec, marantec24, mastercode, megacode, nero_radio,
+nero_sketch, nice_flo, phoenix_v2, power_smart, princeton, revers_rb2, roger,
+smc5326。注册表顺序跟上游 `protocol_items.c` 一致(同位宽平局时先注册者胜);
+`dickert_mahs` 用到上游的 `furi_string_set_n(string, source, offset, length)` 语义,
+兼容层已按该签名实现。
 
 ## 3. 不吸收清单
 

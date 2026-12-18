@@ -49,7 +49,7 @@ void furi_string_free(FuriString* s) {
   free(s);
 }
 
-void furi_string_set_n(FuriString* s, const char* value, size_t length) {
+static void fs_set_n(FuriString* s, const char* value, size_t length) {
   if (!s) return;
   if (!value) length = 0;
   fs_reserve(s, length);
@@ -58,8 +58,22 @@ void furi_string_set_n(FuriString* s, const char* value, size_t length) {
   s->len = length;
 }
 
+// Flipper signature: substring of another FuriString starting at offset.
+void furi_string_set_n(FuriString* s, const FuriString* source, size_t offset, size_t length) {
+  if (!s) return;
+  if (!source) {
+    fs_set_n(s, "", 0);
+    return;
+  }
+  const char* value = furi_string_get_cstr(source);
+  const size_t len = strlen(value);
+  if (offset > len) offset = len;
+  if (length > len - offset) length = len - offset;
+  fs_set_n(s, value + offset, length);
+}
+
 void furi_string_set(FuriString* s, const char* value) {
-  furi_string_set_n(s, value, value ? strlen(value) : 0);
+  fs_set_n(s, value ? value : "", value ? strlen(value) : 0);
 }
 
 void furi_string_cat(FuriString* s, const char* value) {
@@ -224,7 +238,7 @@ bool flipper_format_file_open_existing(FlipperFormat* ff, const char* path) {
   const size_t got = fread(buf, 1, (size_t)sz, f);
   fclose(f);
   buf[got] = '\0';
-  furi_string_set_n(ff->text, buf, got);
+  fs_set_n(ff->text, buf, got);
   free(buf);
   return true;
 }
@@ -387,7 +401,7 @@ bool flipper_format_read_header(FlipperFormat* ff, FuriString* type, uint32_t* v
   const char* v = NULL;
   size_t n = 0;
   if (!ff_find(ff, "Filetype", &v, &n)) return false;
-  if (type) furi_string_set_n(type, v, n);
+  if (type) fs_set_n(type, v, n);
   if (version) {
     if (!ff_find(ff, "Version", &v, &n)) return false;
     char tmp[32];
@@ -403,7 +417,7 @@ bool flipper_format_read_string(FlipperFormat* ff, const char* key, FuriString* 
   const char* v = NULL;
   size_t n = 0;
   if (!ff_find(ff, key, &v, &n) || !data) return false;
-  furi_string_set_n(data, v, n);
+  fs_set_n(data, v, n);
   return true;
 }
 

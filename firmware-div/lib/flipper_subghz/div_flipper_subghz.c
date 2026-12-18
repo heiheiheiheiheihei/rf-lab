@@ -117,6 +117,9 @@ static void divf_decode_cb(SubGhzProtocolDecoderBase* base, void* context) {
   flipper_format_free(ff);
   furi_string_free(preset);
 
+  // Drop failed serializations / impossible bit counts (a mis-fed decoder can
+  // report an uninitialised or >64-bit value; 64 bit is the generic data width).
+  if (cand.bits == 0 || cand.bits > 64) return;
   if (!ctx->have || cand.bits > ctx->best.bits) {
     ctx->best = cand;
     ctx->have = true;

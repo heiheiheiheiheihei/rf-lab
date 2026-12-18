@@ -228,18 +228,37 @@ static const divcore::StatusDef SD26[] = {
   {"pulses", "u32", "", ""},
 };
 static const divcore::StreamDef ST26 = {"log", 100, nullptr, 0};
+static const divcore::ParamDef PA27[] = {
+  {"freq", "enum", "315,390,433.075,433.42,433.92,434.42,434.65,434.7,434.75,434.775,868.35,915", 0, 0, 0, 433.92, "433.92", 0, "MHz", 24, ""},
+  {"mode", "enum", "cont,noise", 0, 0, 0, 0, "cont", 0, "", 24, ""},
+  {"sweep", "enum", "off,auto", 0, 0, 0, 0, "off", 0, "", 24, ""},
+};
 static const divcore::ActionDef AC27[] = {
-  {"open", "OPEN", 0, 0, 0, 0, 1, 30000},
+  {"start", "START", 2, 1, 1, 0, 0, 30000},
+  {"stop", "STOP", 0, 0, 0, 1, 1, 30000},
 };
 static const divcore::StatusDef SD27[] = {
-  {"state", "enum", "idle", ""},
+  {"state", "enum", "idle,running", ""},
+  {"freq", "u32", "", "kHz"},
+  {"auto", "bool", "", ""},
+  {"noise", "bool", "", ""},
 };
 static const divcore::StreamDef ST27 = {"log", 100, nullptr, 0};
+static const divcore::ParamDef PA28[] = {
+  {"freq", "enum", "315,390,433.075,433.42,433.92,434.42,434.65,434.7,434.75,434.775,868.35,915", 0, 0, 0, 433.92, "433.92", 0, "MHz", 24, ""},
+  {"mode", "enum", "debruijn,brute", 0, 0, 0, 0, "debruijn", 0, "", 24, ""},
+  {"bits", "enum", "8,10,12,16,18,20,24", 0, 0, 0, 12, "12", 0, "", 24, ""},
+  {"pulse", "enum", "250,350,400,500", 0, 0, 0, 350, "350", 0, "us", 24, ""},
+  {"protocol", "range", "", 1, 12, 1, 1, "1", 0, "", 24, ""},
+};
 static const divcore::ActionDef AC28[] = {
-  {"open", "OPEN", 0, 0, 0, 0, 1, 30000},
+  {"start", "START", 2, 1, 1, 0, 0, 30000},
+  {"stop", "STOP", 0, 0, 0, 1, 1, 30000},
 };
 static const divcore::StatusDef SD28[] = {
-  {"state", "enum", "idle", ""},
+  {"state", "enum", "idle,running", ""},
+  {"index", "u32", "", ""},
+  {"total", "u32", "", ""},
 };
 static const divcore::StreamDef ST28 = {"log", 100, nullptr, 0};
 static const divcore::ActionDef AC29[] = {
@@ -459,8 +478,8 @@ static const divcore::ToolDef DIV_TOOLS[] = {
   {"nrf.mousejack_scan", "MouseJack Scan", "nrf", 256, 0, 1, 0, nullptr, 0, AC24, 1, SD24, 1, &ST24, {1, 0, 30000}},
   {"nrf.mousejack_inject", "MouseJack Inject", "nrf", 256, 2, 1, 0, nullptr, 0, AC25, 1, SD25, 1, &ST25, {1, 0, 30000}},
   {"subghz.replay", "Replay Attack", "subghz", 144, 1, 0, 0, PA26, 2, AC26, 3, SD26, 3, &ST26, {1, 2048, 60000}},
-  {"subghz.jammer", "SubGHz Jammer", "subghz", 128, 2, 1, 0, nullptr, 0, AC27, 1, SD27, 1, &ST27, {1, 0, 30000}},
-  {"subghz.brute", "De Bruijn / Brute", "subghz", 128, 2, 1, 0, nullptr, 0, AC28, 1, SD28, 1, &ST28, {1, 0, 30000}},
+  {"subghz.jammer", "SubGHz Jammer", "subghz", 128, 2, 0, 0, PA27, 3, AC27, 2, SD27, 4, &ST27, {5, 512, 30000}},
+  {"subghz.brute", "De Bruijn / Brute", "subghz", 128, 2, 0, 0, PA28, 5, AC28, 2, SD28, 3, &ST28, {5, 512, 60000}},
   {"subghz.jam_detect", "Jamming Detector", "subghz", 144, 0, 0, 0, nullptr, 0, AC29, 2, SD29, 3, &ST29, {5, 512, 30000}},
   {"subghz.saved", "Saved Profile", "subghz", 144, 1, 0, 0, PA30, 1, AC30, 3, SD30, 2, &ST30, {1, 1024, 30000}},
   {"ir.record", "Record", "ir", 48, 1, 0, 0, nullptr, 0, AC31, 3, SD31, 3, &ST31, {1, 512, 30000}},

@@ -23,6 +23,11 @@ g++ -std=c++17 -Wall -Wextra -Werror -fsanitize=address,undefined -I "$ROOT/firm
   "$ROOT/firmware-div/test/host/div_ev1527_test.cpp" -o "$OUT/div_ev1527_test"
 "$OUT/div_ev1527_test"
 
+echo "== Sub-GHz brute facts =="
+g++ -std=c++17 -Wall -Wextra -Werror -fsanitize=address,undefined -I "$ROOT/firmware-div/src" \
+  "$ROOT/firmware-div/test/host/div_brute_test.cpp" -o "$OUT/div_brute_test"
+"$OUT/div_brute_test"
+
 echo "== Flipper Sub-GHz wrapper =="
 # Vendored Flipper protocol library is C (GPL-3.0, see lib/flipper_subghz/);
 # compile it with gcc so designated initializers / C idioms stay C.
