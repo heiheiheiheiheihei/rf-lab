@@ -168,7 +168,7 @@ Err ensureDir(const char* dir) {
   return (g_lastErr = E_IO);
 }
 
-int list(const char* dir, int maxRows, const char* suffix) {
+int listAny(const char* dir, int maxRows, const char* const* suffixes, int suffixCount) {
   g_rowCount = 0;
   g_lastErr = E_OK;
   if (maxRows > kRowCap) maxRows = kRowCap;
@@ -178,7 +178,6 @@ int list(const char* dir, int maxRows, const char* suffix) {
   if (!d) { g_lastErr = E_IO; return -1; }
   if (!d.isDirectory()) { d.close(); g_lastErr = E_NODIR; return -1; }
 
-  const size_t suffixLen = suffix ? strlen(suffix) : 0;
   int n = 0;
   // Bounded scan: a FAT directory can be enumerated forever on a damaged card.
   for (int guard = 0; guard < 256; ++guard) {
@@ -187,11 +186,17 @@ int list(const char* dir, int maxRows, const char* suffix) {
     if (f.isDirectory()) { f.close(); continue; }
     const char* nm = baseName(f.name());
     if (!nm || !nm[0] || nm[0] == '.') { f.close(); continue; }
-    if (suffixLen) {
+    bool match = suffixCount <= 0 || !suffixes;
+    if (!match) {
       const size_t L = strlen(nm);
-      if (L < suffixLen || strcmp(nm + L - suffixLen, suffix) != 0) { f.close(); continue; }
+      for (int si = 0; si < suffixCount && !match; ++si) {
+        const char* suffix = suffixes[si];
+        if (!suffix || !*suffix) { match = true; break; }
+        const size_t sl = strlen(suffix);
+        if (L >= sl && strcmp(nm + L - sl, suffix) == 0) match = true;
+      }
     }
-    if (n < maxRows) {
+    if (match && n < maxRows) {
       snprintf(g_rows[n].name, sizeof g_rows[n].name, "%s", nm);
       g_rows[n].size = static_cast<uint32_t>(f.size());
       ++n;
@@ -201,6 +206,11 @@ int list(const char* dir, int maxRows, const char* suffix) {
   d.close();
   g_rowCount = n;
   return n;
+}
+
+int list(const char* dir, int maxRows, const char* suffix) {
+  const char* one = suffix;
+  return listAny(dir, maxRows, suffix ? &one : nullptr, suffix ? 1 : 0);
 }
 
 Err writeFile(const char* path, const void* data, size_t n) {

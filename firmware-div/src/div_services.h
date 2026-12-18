@@ -63,5 +63,8 @@ void subghzDebugTx();
 void subghzDebugCode(const char* hex);
 void subghzDebugRead(const char* name);
 void subghzDebugSave(const char* name);
+void subghzDebugFsub(const char* name);
+void subghzDebugSubload(const char* name);
+void subghzDebugDecode();
 
 }  // namespace divsvc

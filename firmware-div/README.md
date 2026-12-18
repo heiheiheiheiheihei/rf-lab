@@ -41,10 +41,11 @@ SmartRC-CC1101 驱动按上游 zip vendored 到 `lib/SmartRC-CC1101-Driver-Lib/`
 | `src/div_rt.*` | caps/state/事件环、资源组(radio/spi/ir)、SD 在线状态、控制台 tick |
 | `src/div_services.*` + `div_svc_*.cpp` | 服务派发与 12 个工具实现(wifi/ble/nrf/subghz/ir/sys) |
 | `src/ui_shell.*` + `ui_tool.*` | TFT 外壳与通用/专用面板(ARM/confirm、STOP、LEGACY 交接) |
-| `src/div_debug.*` | 串口测试钩子:`UI …` / `BLE INFO` / `SUBGHZ …` |
+| `src/div_debug.*` | 串口测试钩子:`UI …` / `BLE INFO` / `SUBGHZ …`(含 `DECODE`/`FSUB`/`SUBLOAD`) |
 | `tools/` | `tools.json`(注册表源)、`gen_tools_header.py`、契约测试、`div_host_test.sh`、`div_ui.py` |
 | `scripts/div_version.py` | 构建前注入 `DIV_BUILD`(git SHA)与 `DIV_UI` |
 | `lib/SmartRC-CC1101-Driver-Lib/` | 上游随附驱动(仅 `spi` 改名,见 `patches/`) |
+| `lib/flipper_subghz/` | Flipper Zero GPL-3.0 Sub-GHz 协议子集(33 静态协议 + `.sub` + 兼容层;见其 README/NOTICE) |
 | `patches/0001-smartrc-rename-spi.patch` | 与 TFT_eSPI `SPIClass spi` 重名的兼容补丁 |
 | `platformio.ini` | `env:div`;锁 `espressif32@7.1.3`(Arduino core 2.0.17)与依赖版本 |
 | `partitions-div.csv` | **设备实测 8 MB 布局**(nvs/otadata/app0/app1/spiffs/coredump) |

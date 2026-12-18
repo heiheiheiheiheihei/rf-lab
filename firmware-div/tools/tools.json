@@ -1431,29 +1431,71 @@
       "danger": 1,
       "actions": [
         {
-          "k": "open",
+          "k": "list",
+          "danger": 0,
+          "arm": false,
+          "confirm": false
+        },
+        {
+          "k": "send",
+          "danger": 1,
+          "arm": true,
+          "confirm": true
+        },
+        {
+          "k": "stop",
           "danger": 0,
           "arm": false,
           "confirm": false,
+          "stop": true,
           "result": "none"
         }
       ],
-      "legacy": true,
+      "legacy": false,
       "phone_only": false,
-      "note": "`/ir/ir_*.bin`",
-      "params": [],
+      "note": "`/ir/ir_*.bin` DIVIR1 + 上游 IRR1",
+      "params": [
+        {
+          "k": "profile",
+          "t": "ref",
+          "kind": "ir",
+          "req": 1
+        }
+      ],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle"
+            "idle",
+            "listing",
+            "ready",
+            "error"
           ]
+        },
+        {
+          "k": "count",
+          "t": "u16"
         }
       ],
       "stream": {
-        "k": "log",
-        "max": 100
+        "k": "table",
+        "max": 32,
+        "fields": [
+          {
+            "k": "name",
+            "t": "text"
+          },
+          {
+            "k": "size",
+            "t": "u32"
+          }
+        ]
+      },
+      "limits": {
+        "max_hz": 1,
+        "buf": 1024,
+        "timeout_ms": 30000
       }
     },
     {

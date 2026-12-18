@@ -17,6 +17,7 @@
 | 0.8.0/0.9.0 调研、外部实现复用、`.sub`/CC1101 参考 | `docs/04-ref-mynova.md` |
 | ESP32-DIV V2.0 硬件分支、RF-Lab UI 复用/移植可行性 | `docs/05-ref-esp32div.md` |
 | 改 DIV UI/能力契约/描述符/49 工具 | `docs/06-div-ui-contract.md` |
+| 吸收 Flipper Zero Sub-GHz 协议 / `.sub` / 协议解码回放 | `docs/07-ref-flipper.md`、`firmware-div/lib/flipper_subghz/README.md` |
 | 射频抽象 / CC1101 接口 / 码库与 RAW 存储决策 | `docs/adr/ADR-001-radio-hal.md`、`docs/adr/ADR-003-codebook-raw.md` |
 | CI 守门 / 回归门槛 | `.github/workflows/ci.yml`、`docs/02-plan.md` §3.2 |
 | 怎么调试最省时间(串口 JSON / PROBE / soak) | `docs/08-bench-debug.md` |

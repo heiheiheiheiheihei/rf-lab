@@ -71,6 +71,18 @@ bool g_has = false;
 const char* g_recordState = "idle";
 const char* g_sendState = "idle";
 char g_lastSend[20] = "";
+const char* g_savedState = "idle";
+char g_savedName[40] = "";
+
+// Vendored upstream ESP32-DIV saved-profile format (firmware-div/src/ir.cpp
+// IRSavedProfile/IrCaptureHeader, packed, little-endian):
+//   0 u32 magic 0x31525249 ("IRR1"), 4 u16 version, 6 u16 khz, 8 u16 rawLen,
+//   10 u8 decodeType, 11 u8 reserved, 12 u16 bits, 14 u64 value, 22 char name[16],
+//   then rawLen x u16 timings. We read it so old upstream SD cards remain usable;
+// DIVIR1 (30 B) files keep the protocol codec path.
+constexpr uint32_t kUpstreamIrMagic = 0x31525249UL;
+constexpr size_t kUpstreamIrHdr = 38;
+constexpr uint16_t kMaxRawTimings = 512;
 
 // ── built-in universal profiles ─────────────────────────────────────────────
 // Documented vendor/protocol codes only; NOT verified against real appliances on
@@ -93,7 +105,7 @@ const Preset kPresets[] = {
 constexpr int kPresetCount = static_cast<int>(sizeof(kPresets) / sizeof(kPresets[0]));
 
 // ── job ────────────────────────────────────────────────────────────────────
-enum class Job : uint8_t { None, Record, Save, Send };
+enum class Job : uint8_t { None, Record, Save, Send, ListSaved, SendSaved };
 Job g_job = Job::None;
 char g_jobTool[24] = "";
 char g_jobAction[16] = "";
@@ -237,6 +249,78 @@ bool newestSavedIr(char* out, size_t n) {
   return true;
 }
 
+bool validSavedIrName(const char* s) {
+  if (!s) return false;
+  const size_t n = strlen(s);
+  if (n < 5 || n > 32) return false;
+  if (strchr(s, '/') || strstr(s, "..")) return false;
+  if (strcmp(s + n - 4, ".bin") != 0) return false;
+  for (size_t i = 0; i < n; ++i) {
+    const char c = s[i];
+    if (c < 0x20 || c > 0x7e) return false;
+  }
+  return true;
+}
+
+// Send one /ir/*.bin saved profile. Handles both DIVIR1 (our 30-byte protocol
+// codec format) and the vendored upstream IrCaptureHeader + raw timing format
+// (sent with IRremoteESP8266's sendRaw, reusing the upstream feature's format).
+bool sendSavedIrFile(const char* name, char* proto, size_t protoN, char* err, size_t errN) {
+  char path[48];
+  snprintf(path, sizeof path, "%s/%s", kIrDir, name);
+  static uint8_t buf[kUpstreamIrHdr + kMaxRawTimings * 2];
+  size_t n = 0;
+  const sdio::Err e = sdio::readFile(path, buf, sizeof buf, &n);
+  if (e != sdio::E_OK) {
+    snprintf(err, errN, "%s", e == sdio::E_TOOBIG ? "FILE TOO BIG" : sdio::errName(e));
+    return false;
+  }
+  auto u16 = [&](size_t o) -> uint16_t {
+    return static_cast<uint16_t>(buf[o] | (static_cast<uint16_t>(buf[o + 1]) << 8));
+  };
+  if (n >= sizeof kIrMagic && memcmp(buf, kIrMagic, sizeof kIrMagic) == 0) {
+    Preset p;
+    bool wide = false;
+    if (!decodeIrFile(buf, n, &p, &wide)) {
+      snprintf(err, errN, "BAD IR FILE");
+      return false;
+    }
+    if (wide) {
+      snprintf(err, errN, "IR FILE >32B VALUE");
+      return false;
+    }
+    s_send.begin();
+    if (!sendFrame(p.type, p.value, p.bits, p.repeat)) {
+      snprintf(err, errN, "PROTO NOT RESENDABLE");
+      return false;
+    }
+    if (proto && protoN) snprintf(proto, protoN, "%s", typeToString(p.type).c_str());
+    return true;
+  }
+  if (n >= kUpstreamIrHdr && buf[0] == 'I' && buf[1] == 'R' && buf[2] == 'R' &&
+      buf[3] == '1') {
+    const uint16_t version = u16(4);
+    const uint16_t khz = u16(6);
+    const uint16_t rawLen = u16(8);
+    if (version != 1 || khz == 0 || khz > 100 || rawLen == 0 ||
+        rawLen > kMaxRawTimings || n < kUpstreamIrHdr + static_cast<size_t>(rawLen) * 2) {
+      snprintf(err, errN, "BAD IR FILE");
+      return false;
+    }
+    static uint16_t raw[kMaxRawTimings];
+    for (uint16_t i = 0; i < rawLen; ++i) raw[i] = u16(kUpstreamIrHdr + i * 2);
+    char hname[17];
+    memcpy(hname, buf + 22, 16);
+    hname[16] = '\0';
+    s_send.begin();
+    s_send.sendRaw(raw, rawLen, khz);
+    if (proto && protoN) snprintf(proto, protoN, "%s", hname[0] ? hname : "RAW");
+    return true;
+  }
+  snprintf(err, errN, "BAD IR FILE");
+  return false;
+}
+
 void emitRxEvent(const char* tool, const char* action, uint32_t cseq) {
   char line[121];
   char data[128];
@@ -276,6 +360,19 @@ uint16_t handleStop(const divcore::CmdIn& c) {
                     "{\"stopped\":1}", 0);
     return divcore::OK;
   }
+  if (strcmp(c.tool, "ir.saved") == 0) {
+    g_savedState = "idle";
+    if (g_job == Job::SendSaved || g_job == Job::ListSaved) {
+      divrt::emitDone("ir.saved", g_jobAction, g_jobCseq, 1, divcore::OK,
+                      "OK saved stopped", "{\"stopped\":1}", millis() - g_jobStartMs);
+      g_job = Job::None;
+      releaseGroup();
+    } else {
+      divrt::emitDone("ir.saved", c.action, c.cseq, 1, divcore::OK, "OK stop (idle)",
+                      "{\"stopped\":1}", 0);
+    }
+    return divcore::OK;
+  }
   // ir.universal: a `send` is a bounded software-bitbang that only runs inside
   // tick(), so a stop observed between two ticks means the send already finished.
   g_sendState = "idle";
@@ -304,10 +401,28 @@ uint16_t dispatch_(const divcore::CmdIn& c, char* why, size_t whyN,
     return divcore::BUSY;
   }
 
-  // ir.saved is still a legacy while()-loop feature (contract §5.3.1): the shell
-  // opens it through OPEN LEGACY, so refuse instead of pretending to run it.
   if (strcmp(c.tool, "ir.saved") == 0) {
-    if (why && whyN) snprintf(why, whyN, "legacy");
+    if (strcmp(c.action, "list") == 0) {
+      g_savedState = "listing";
+      armJob(Job::ListSaved, c);
+      return divcore::OK;
+    }
+    if (strcmp(c.action, "send") == 0) {
+      const divcore::ParamVal* p = findParam(c, "profile");
+      if (!p || !p->is_str || !validSavedIrName(p->s)) {
+        if (why && whyN) snprintf(why, whyN, "param:profile");
+        return divcore::BAD_PARAM;
+      }
+      if (!divrt::acquire(divrt::GRP_IR, "ir.saved")) {
+        if (busyGroup) *busyGroup = divrt::heldNames();
+        return divcore::BUSY;
+      }
+      g_groupHeld = true;
+      snprintf(g_savedName, sizeof g_savedName, "%s", p->s);
+      armJob(Job::SendSaved, c);
+      return divcore::OK;
+    }
+    if (why && whyN) snprintf(why, whyN, "action");
     return divcore::UNSUPPORTED;
   }
 
@@ -385,6 +500,49 @@ void finishRecord() {
 
 void tick_(uint32_t now) {
   if (g_job == Job::None) return;
+
+  if (g_job == Job::ListSaved) {
+    const int cnt = sdio::list(kIrDir, 32, ".bin");
+    char line[121];
+    char data[64];
+    if (cnt < 0) {
+      const sdio::Err e = sdio::lastErr();
+      g_savedState = "error";
+      const char* msg = (e == sdio::E_NOCARD) ? "SD ABSENT"
+                        : (e == sdio::E_NODIR) ? "OK /ir empty (no dir)"
+                                               : "SD LIST FAILED";
+      snprintf(line, sizeof line, "%s", msg);
+      snprintf(data, sizeof data, "{\"count\":0}");
+      finish(e == sdio::E_NODIR, e == sdio::E_NODIR ? divcore::OK : divcore::HW_FAULT,
+             line, data);
+      return;
+    }
+    g_savedState = cnt ? "ready" : "idle";
+    snprintf(line, sizeof line, "OK /ir files=%d", cnt);
+    snprintf(data, sizeof data, "{\"count\":%d}", cnt);
+    finish(true, divcore::OK, line, data);
+    return;
+  }
+  if (g_job == Job::SendSaved) {
+    char proto[24] = "";
+    char err[32] = "";
+    if (!divrt::sdPresent() ||
+        !sendSavedIrFile(g_savedName, proto, sizeof proto, err, sizeof err)) {
+      g_savedState = "error";
+      releaseGroup();
+      finish(false, divcore::HW_FAULT, err[0] ? err : "NO IR FILE", "{\"sent\":0}");
+      return;
+    }
+    g_savedState = "ready";
+    char line[121];
+    char data[160];
+    snprintf(line, sizeof line, "OK saved %s %s", g_savedName, proto);
+    snprintf(data, sizeof data, "{\"sent\":1,\"profile\":\"%s\",\"proto\":\"%s\"}",
+             g_savedName, proto);
+    releaseGroup();
+    finish(true, divcore::OK, line, data);
+    return;
+  }
 
   if (g_job == Job::Record) {
     // Enable on the first tick so dispatch() stays under the 10 ms budget.
@@ -464,35 +622,34 @@ void tick_(uint32_t now) {
   }
 
   if (g_job == Job::Send) {
-    Preset p = g_sendPreset;
-    bool wide = false;
     if (g_sendFromSaved) {
       char name[40];
-      uint8_t buf[kIrFileSize];
-      size_t n = 0;
       if (!divrt::sdPresent() || !newestSavedIr(name, sizeof name)) {
         g_sendState = "idle";
         releaseGroup();
         finish(false, divcore::HW_FAULT, "NO IR FILE", "{\"sent\":0}");
         return;
       }
-      char path[48];
-      snprintf(path, sizeof path, "%s/%s", kIrDir, name);
-      if (sdio::readFile(path, buf, sizeof buf, &n) != sdio::E_OK ||
-          !decodeIrFile(buf, n, &p, &wide)) {
+      char proto[24] = "";
+      char err[32] = "";
+      if (!sendSavedIrFile(name, proto, sizeof proto, err, sizeof err)) {
         g_sendState = "idle";
         releaseGroup();
-        finish(false, divcore::BAD_PARAM, "BAD IR FILE", "{\"sent\":0}");
+        finish(false, divcore::BAD_PARAM, err, "{\"sent\":0}");
         return;
       }
-      if (wide) {
-        g_sendState = "idle";
-        releaseGroup();
-        finish(false, divcore::BAD_PARAM, "IR FILE >32B VALUE", "{\"sent\":0}");
-        return;
-      }
+      g_sendState = "idle";
+      snprintf(g_lastSend, sizeof g_lastSend, "saved");
+      char line[121];
+      char data[160];
+      snprintf(line, sizeof line, "OK send saved %s", proto);
+      snprintf(data, sizeof data, "{\"sent\":1,\"profile\":\"saved\",\"proto\":\"%s\"}",
+               proto);
+      releaseGroup();
+      finish(true, divcore::OK, line, data);
+      return;
     }
-
+    Preset p = g_sendPreset;
     s_send.begin();
     const bool sent = sendFrame(p.type, p.value, p.bits, p.repeat);
     g_sendState = "idle";
@@ -501,7 +658,7 @@ void tick_(uint32_t now) {
       finish(false, divcore::BAD_PARAM, "PROTO NOT RESENDABLE", "{\"sent\":0}");
       return;
     }
-    snprintf(g_lastSend, sizeof g_lastSend, "%s", g_sendFromSaved ? "saved" : p.id);
+    snprintf(g_lastSend, sizeof g_lastSend, "%s", p.id);
     char line[121];
     char data[128];
     snprintf(line, sizeof line, "OK send %s %s bits=%u", g_lastSend,
@@ -529,6 +686,11 @@ size_t status_(const char* tool, char* out, size_t n) {
     j.ch('{');
     j.key("state"); j.str(g_sendState);
     j.raw(",\"last\":"); j.str(g_lastSend);
+    j.ch('}');
+  } else if (strcmp(tool, "ir.saved") == 0) {
+    j.ch('{');
+    j.key("state"); j.str(g_savedState);
+    j.raw(",\"count\":"); j.unum(static_cast<unsigned long long>(sdRows()));
     j.ch('}');
   } else {
     j.raw("{}");

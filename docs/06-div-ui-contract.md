@@ -526,7 +526,7 @@ Watch 800 ms 长按;TFT 长按/确认页)。设备只校验字段是否存在且
 ### 3.7.1 `rows`(表格快照,div.15 实现)
 
 只有 `stream.k="table"` 的工具可查,当前为 `wifi.scan`、`ble.scan`、`nrf.scanner`、
-`subghz.saved`、`tools.sd_manager`。列顺序**恒等于**描述符 `stream.fields[].k` 顺序,客户端用它
+`subghz.saved`、`ir.saved`、`tools.sd_manager`。列顺序**恒等于**描述符 `stream.fields[].k` 顺序,客户端用它
 渲染表头并交叉校验 `cols`。
 
 ```json
@@ -976,9 +976,9 @@ JSON Schema 表达不了的规则(`d ∈ v`、`min<max`、`k` 唯一、`id` 前�
 | `subghz.jammer` | SubGHz Jammer | subghz | cc1101 | 2 | Auto/Manual;Cont/Noise |
 | `subghz.brute` | De Bruijn / Brute | subghz | cc1101 | 2 | Bits/Pulse/Proto |
 | `subghz.jam_detect` | Jamming Detector | subghz | cc1101,sd | 0 | RSSI/Duty |
-| `subghz.saved` | Saved Profile | subghz | cc1101,sd | 1 | `/subghz/*.bin` |
+| `subghz.saved` | Saved Profile | subghz | cc1101,sd | 1 | `/subghz/*.bin` + Flipper `.sub`(Key/RAW) |
 | `ir.record` | Record | ir | ir,sd | 1 | 采样/保存/重放 |
-| `ir.saved` | Saved Profile | ir | ir,sd | 1 | `/ir/ir_*.bin` |
+| `ir.saved` | Saved Profile | ir | ir,sd | 1 | `/ir/ir_*.bin`(DIVIR1 + 上游 IRR1;list/send) |
 | `ir.universal` | Universal Controller | ir | ir,sd | 1 | 内置+`/ir_profiles.json` |
 | `rfid.reader` | Card Reader | rfid | rfid | 0 | 无 PN532 → cap_missing |
 | `rfid.clone` | Card Clone | rfid | rfid | 1 | 源卡+空白卡 |

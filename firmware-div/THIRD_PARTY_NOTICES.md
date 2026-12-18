@@ -17,6 +17,7 @@
 | arduinoFFT | 1.9.0 | **GPL-3.0** | 与 GPL-2.0-only 的 RF24 **不兼容** |
 | ArduinoJson | 6.18.0 | MIT | 无 copyleft |
 | Adafruit PN532 | 1.3.4 | 待核(BSD 系) | 公开分发前确认 |
+| Flipper Zero firmware (`lib/subghz` 子集) | pin `17eb22ca34c9d2e31964431523ceb989e8a7322b` | **GPL-3.0** | 2026-12-19 操作者批准在 `hw/esp32div` 直接复用;私有自用可行,公开分发需整分支满足 GPL-3.0(并与 RF24 冲突一并解决)。见 `lib/flipper_subghz/README.md` |
 
 ## 已知许可冲突(R2 发现,必须先解决才能公开分发)
 
@@ -30,3 +31,12 @@
 
 > 这一条不阻塞 R2 本机构建与 R1 体检,但**阻塞公开 Release**(R11)。先记录,别让
 > 「能编译」掩盖许可问题。
+
+## Flipper Zero Sub-GHz 复用(2026-12-19,`hw/esp32div`)
+
+`lib/flipper_subghz/` 直接引入 Flipper 固件 `lib/subghz` 的 33 个静态 OOK 协议与
+blocks/registry(commit `17eb22ca34c9d2e31964431523ceb989e8a7322b`,GPL-3.0),
+并带有最小兼容层与本地端口修复(`encoder.front` 初始化)。许可文本见
+`lib/flipper_subghz/LICENSE-GPL-3.0.txt`;文件清单、排除项与接口见
+`lib/flipper_subghz/README.md`。本轮未引入任何动态/滚动码协议,也未引入 Flipper 的
+CC1101 HAL、RMT 或 UI。C3 主线(`master`)未包含该目录,仍是清洁室实现。

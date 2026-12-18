@@ -229,6 +229,12 @@ void handle(char* cmd) {
     divsvc::subghzDebugRead(cmd + 12);
   } else if (strncmp(cmd, "SUBGHZ SAVE ", 12) == 0) {
     divsvc::subghzDebugSave(cmd + 12);
+  } else if (strncmp(cmd, "SUBGHZ FSUB ", 12) == 0) {
+    divsvc::subghzDebugFsub(cmd + 12);
+  } else if (strncmp(cmd, "SUBGHZ SUBLOAD ", 15) == 0) {
+    divsvc::subghzDebugSubload(cmd + 15);
+  } else if (strcmp(cmd, "SUBGHZ DECODE") == 0) {
+    divsvc::subghzDebugDecode();
   } else if (strncmp(cmd, "FLASH ", 6) == 0) {
     // Debug: compare the app-side reads (esp_partition_read / esp_flash_read)
     // with what esptool sees, to diagnose the OTA image-verify failure.

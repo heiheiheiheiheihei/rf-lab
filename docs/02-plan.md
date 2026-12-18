@@ -559,6 +559,7 @@ WiFi AP/STA、HTTP/SSE、内置 Web 控制台。决策与后果见
 | **B7 控制台诚实门控** | 按 `gate`/`legacy` 禁用并标注;分类 chip;STOP 恒可用 | B3 | 49 条可分筛、legacy/缺硬件不可误发 | **完成(2026-12-13,客户端)**:13/13 回归通过,证据 [`evidence/2026-12-13-div-console-ux.md`](evidence/2026-12-13-div-console-ux.md) |
 | **B6 表格快照** | `get rows`(契约 §3.7.1):wifi/ble/nrf/sd 行快照,客户端渲染表格 | B3 | 手机端表格行数与 `aps` 一致、列序与 `stream.fields` 一致 | **完成(2026-12-13,div.16)**:`wifi.scan` 15 行/4 列上机通过;`ble.scan`/`nrf.scanner`/SD 两张表未逐个上机。证据 [`evidence/2026-12-13-div-rows-table.md`](evidence/2026-12-13-div-rows-table.md) |
 | **B8 射频稳定性 + 控制台门控收尾** | CC1101 bring-up 重试、未鉴权不下发、danger 分级规则 | B3/B6 | 上机 capture/replay 闭环 + 16/16 验收 | **完成(2026-12-13,div.17)**:断电后 14 轮 capture/replay + 3 次 TXTEST 正常;`capture→stop pulses=34`、`replay pulses=34 freq=315.000 x3`;16 checks 0 failed;CC1101 偶发锁死只能整机断电清,已加 2 次重试兜底。证据 [`evidence/2026-12-13-div-console-ux.md`](evidence/2026-12-13-div-console-ux.md) |
+| **B9 Flipper Sub-GHz 协议复用 + ir.saved 桥接** | 引入 Flipper 33 个静态 OOK 协议(含 `.sub` Key/RAW、Flipper encoder 回放);`ir.saved` 接入服务并兼容上游 IRR1 格式 | B8 | host 回归 + 免射频串口上机 + 空口待测 | **代码/Host 完成(2026-12-19,div.50)**;证据 [`evidence/2026-12-19-div-flipper-subghz.md`](evidence/2026-12-19-div-flipper-subghz.md)(空口未复测) |
 | **B5 交付** | div.14 构建/tag/CI;BLE 证据;删 LAN 文档/官网描述 | B3/B4 | 0 failures;证据含原始输出 | **完成(2026-12-13)**:tag `v0.8.0-div.14`(交付版);手机验收后修缺陷并以 **`v0.8.0-div.15`** 重发(发送环 + 客户端重发 + danger 门控),证据 [`evidence/2026-12-13-div-delivery.md`](evidence/2026-12-13-div-delivery.md) / [`evidence/2026-12-13-div-phone-ble.md`](evidence/2026-12-13-div-phone-ble.md) |
 
 #### 5.9.3 BLE 契约要点
@@ -619,11 +620,11 @@ WiFi AP/STA、HTTP/SSE、内置 Web 控制台。决策与后果见
 | 远程镜像/读屏/输入注入、全频段 SDR 瀑布 | 见 `docs/06` §1.3 与 §5.8.2 硬件限制 |
 | 设备端 OTA / BLE OTA | USB `div_flash.py` 是唯一更新路径(ADR-004) |
 
-**LEGACY 工具桥的真实拆分(49 描述符里 37 条待桥)**
+**LEGACY 工具桥的真实拆分(49 描述符里 36 条待桥;div.50 桥了 `ir.saved`)**
 
 | 分组 | 条数 | 处置 |
 |---|---|---|
-| 有硬件、值得桥的 | ~20(`wifi.*` 10、`ble.*` 7、`subghz.*` 2、`ir.saved` 1) | 按现场 ROI 排序,用「通用面板 + 描述符」逐条接;每条预期 100–200 行 |
+| 有硬件、值得桥的 | ~19(`wifi.*` 10、`ble.*` 7、`subghz.*` 2;`ir.saved` 已桥) | 按现场 ROI 排序,用「通用面板 + 描述符」逐条接;每条预期 100–200 行 |
 | 有硬件但需谨慎 | `nrf.*` 4(#1 失效,#2 发射弱,仅 #2/#3 可用) | 先修 #2 功率再桥,否则接了也只是 `cap_missing` 的变体 |
 | 无硬件 | `rfid.*` 8、`gps.*` 2 | 桥但不承诺可用,或直接标 `cap_missing` 不桥 |
 | 设备本地运维 | `tools.serial`、`tools.firmware_update`、`tools.touch_calib` | 走 TFT + USB,不进客户端契约 |

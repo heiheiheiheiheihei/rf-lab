@@ -70,7 +70,8 @@ TableKind tableOf(const char* tool) {
   if (strcmp(tool, "wifi.scan") == 0) return T_WIFI;
   if (strcmp(tool, "ble.scan") == 0) return T_BLE;
   if (strcmp(tool, "nrf.scanner") == 0) return T_NRF;
-  if (strcmp(tool, "subghz.saved") == 0 || strcmp(tool, "tools.sd_manager") == 0) return T_SD;
+  if (strcmp(tool, "subghz.saved") == 0 || strcmp(tool, "ir.saved") == 0 ||
+      strcmp(tool, "tools.sd_manager") == 0) return T_SD;
   return T_NONE;
 }
 

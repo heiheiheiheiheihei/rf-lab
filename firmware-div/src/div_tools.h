@@ -280,13 +280,23 @@ static const divcore::StatusDef SD31[] = {
   {"bits", "u16", "", ""},
 };
 static const divcore::StreamDef ST31 = {"log", 100, nullptr, 0};
+static const divcore::ParamDef PA32[] = {
+  {"profile", "ref", "", 0, 0, 0, 0, "", 1, "", 24, "ir"},
+};
 static const divcore::ActionDef AC32[] = {
-  {"open", "OPEN", 0, 0, 0, 0, 1, 30000},
+  {"list", "LIST", 0, 0, 0, 0, 0, 30000},
+  {"send", "SEND", 1, 1, 1, 0, 0, 30000},
+  {"stop", "STOP", 0, 0, 0, 1, 1, 30000},
 };
 static const divcore::StatusDef SD32[] = {
-  {"state", "enum", "idle", ""},
+  {"state", "enum", "idle,listing,ready,error", ""},
+  {"count", "u16", "", ""},
 };
-static const divcore::StreamDef ST32 = {"log", 100, nullptr, 0};
+static const divcore::StatusDef SF32[] = {
+  {"name", "text", "", ""},
+  {"size", "u32", "", ""},
+};
+static const divcore::StreamDef ST32 = {"table", 32, SF32, 2};
 static const divcore::ParamDef PA33[] = {
   {"profile", "ref", "", 0, 0, 0, 0, "", 0, "", 24, "ir"},
 };
@@ -454,7 +464,7 @@ static const divcore::ToolDef DIV_TOOLS[] = {
   {"subghz.jam_detect", "Jamming Detector", "subghz", 144, 0, 0, 0, nullptr, 0, AC29, 2, SD29, 3, &ST29, {5, 512, 30000}},
   {"subghz.saved", "Saved Profile", "subghz", 144, 1, 0, 0, PA30, 1, AC30, 3, SD30, 2, &ST30, {1, 1024, 30000}},
   {"ir.record", "Record", "ir", 48, 1, 0, 0, nullptr, 0, AC31, 3, SD31, 3, &ST31, {1, 512, 30000}},
-  {"ir.saved", "Saved Profile", "ir", 48, 1, 1, 0, nullptr, 0, AC32, 1, SD32, 1, &ST32, {1, 0, 30000}},
+  {"ir.saved", "Saved Profile", "ir", 48, 1, 0, 0, PA32, 1, AC32, 3, SD32, 2, &ST32, {1, 1024, 30000}},
   {"ir.universal", "Universal Controller", "ir", 48, 1, 0, 0, PA33, 1, AC33, 2, SD33, 2, &ST33, {1, 512, 10000}},
   {"rfid.reader", "Card Reader", "rfid", 32768, 0, 1, 0, nullptr, 0, AC34, 1, SD34, 1, &ST34, {1, 0, 30000}},
   {"rfid.clone", "Card Clone", "rfid", 32768, 1, 1, 0, nullptr, 0, AC35, 1, SD35, 1, &ST35, {1, 0, 30000}},

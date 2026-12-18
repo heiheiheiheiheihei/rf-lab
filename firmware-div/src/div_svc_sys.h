@@ -34,6 +34,9 @@ Err ensureDir(const char* dir);
 // files of `dir` whose name ends in `suffix` (nullptr = all). Returns the number
 // of rows written, or -1 on error (then lastErr() says why).
 int list(const char* dir, int maxRows, const char* suffix);
+// Same, but accepting any of `suffixes` (nullptr / 0 = all files). Used by the
+// Sub-GHz saved list, which holds both native .bin and Flipper .sub profiles.
+int listAny(const char* dir, int maxRows, const char* const* suffixes, int suffixCount);
 
 Err writeFile(const char* path, const void* data, size_t n);
 Err readFile(const char* path, void* buf, size_t cap, size_t* outN);

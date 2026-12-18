@@ -23,6 +23,17 @@ g++ -std=c++17 -Wall -Wextra -Werror -fsanitize=address,undefined -I "$ROOT/firm
   "$ROOT/firmware-div/test/host/div_ev1527_test.cpp" -o "$OUT/div_ev1527_test"
 "$OUT/div_ev1527_test"
 
+echo "== Flipper Sub-GHz wrapper =="
+# Vendored Flipper protocol library is C (GPL-3.0, see lib/flipper_subghz/);
+# compile it with gcc so designated initializers / C idioms stay C.
+gcc -std=gnu11 -O1 -g -fsanitize=address,undefined -Wall -Wextra \
+  -Wno-unused-parameter -Wno-unused-function \
+  -I "$ROOT/firmware-div/lib/flipper_subghz" \
+  "$ROOT/firmware-div/test/host/div_flipper_test.c" \
+  $(find "$ROOT/firmware-div/lib/flipper_subghz" -name '*.c' | sort) \
+  -lm -o "$OUT/div_flipper_test"
+"$OUT/div_flipper_test"
+
 echo "== envelope JSON =="
 python3 "$ROOT/firmware-div/test/host/check_json.py" "$OUT"
 
