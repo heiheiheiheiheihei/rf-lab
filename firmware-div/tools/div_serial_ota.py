@@ -41,9 +41,18 @@ class Ota:
         self.s.read(4096)
         if baud and baud != 115200:
             self.send("BAUD %d" % baud)
-            if not self._wait("[baud] ok", 2.0):
-                sys.exit("device did not accept baud %d" % baud)
-            self.s.baudrate = baud
+            if self._wait("[baud] ok", 2.0):
+                self.s.baudrate = baud
+            else:
+                # The device may already be at the requested baud (an earlier run
+                # switched it and never rebooted). Probe there before giving up.
+                self.s.close()
+                self.s = serial.Serial(port, baud, timeout=0.02)
+                self.s.reset_input_buffer()
+                time.sleep(0.2)
+                self.send("OTA STATUS")
+                if "[ota]" not in self._wait("[ota]", 2.0):
+                    sys.exit("device did not accept baud %d (reset the board)" % baud)
             time.sleep(0.2)
             self.s.reset_input_buffer()
         self.baud = baud or 115200
@@ -66,6 +75,9 @@ class Ota:
         return ""
 
     def begin(self, size, sha):
+        # A previous run may have been interrupted mid-session: clear it first.
+        self.send("OTA ABORT")
+        self._wait("[ota] aborted", 1.0)
         self.send("OTA BEGIN %d %s" % (size, sha))
         out = self._wait("[ota] ready", 3.0)
         if not out:
@@ -112,7 +124,7 @@ def main():
     ap.add_argument("--bin", required=True)
     ap.add_argument("--baud", type=int, default=460800)
     ap.add_argument("--chunk", type=int, default=512)
-    ap.add_argument("--window", type=int, default=2)
+    ap.add_argument("--window", type=int, default=1)
     a = ap.parse_args()
 
     blob = pathlib.Path(a.bin).read_bytes()

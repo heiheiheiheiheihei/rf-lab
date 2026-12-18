@@ -7,6 +7,7 @@
 #include "Touchscreen.h"
 #include "config.h"
 #include "div_debug.h"
+#include "div_ota.h"
 #include "div_rt.h"
 #include "ducky.h"
 #include "icon.h"
@@ -4615,8 +4616,10 @@ void setup() {
   divrt::begin();
 
   // Confirm the running OTA slot so the bootloader does not roll back to the
-  // previous firmware on the next reset (serial OTA, div_ota.cpp).
-  esp_ota_mark_app_valid_cancel_rollback();
+  // previous firmware on the next reset (serial OTA, div_ota.cpp). The stock
+  // esp_ota_mark_app_valid_cancel_rollback() reads otadata through the broken
+  // direct flash read, so use the mmap-based helper.
+  divota::confirmBoot();
 
   last_interaction_time = millis();
   Serial.println("[boot] ready");

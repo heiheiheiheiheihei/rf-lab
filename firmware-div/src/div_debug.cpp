@@ -6,6 +6,8 @@
 #include "div_ota.h"
 
 #include <Arduino.h>
+#include <esp_ota_ops.h>
+#include <esp_flash.h>
 #include <TFT_eSPI.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -227,6 +229,32 @@ void handle(char* cmd) {
     divsvc::subghzDebugRead(cmd + 12);
   } else if (strncmp(cmd, "SUBGHZ SAVE ", 12) == 0) {
     divsvc::subghzDebugSave(cmd + 12);
+  } else if (strncmp(cmd, "FLASH ", 6) == 0) {
+    // Debug: compare the app-side reads (esp_partition_read / esp_flash_read)
+    // with what esptool sees, to diagnose the OTA image-verify failure.
+    unsigned long addr = strtoul(cmd + 6, nullptr, 16);
+    const esp_partition_t* p1 = esp_partition_find_first(ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_APP_OTA_1, "app1");
+    uint8_t b1[16] = {0}, b2[16] = {0};
+    const esp_err_t e1 = p1 ? esp_partition_read(p1, 0, b1, 16) : ESP_ERR_NOT_FOUND;
+    const esp_err_t e2 = esp_flash_read(NULL, b2, addr, 16);
+    char h1[40] = "", h2[40] = "";
+    for (int i = 0; i < 16; ++i) {
+      snprintf(h1 + i * 2, 3, "%02X", b1[i]);
+      snprintf(h2 + i * 2, 3, "%02X", b2[i]);
+    }
+    Serial.printf("[flash] part=%s e=%d part_read=%s esp_flash_read(%lx)=%d %s\n",
+                  p1 ? p1->label : "?", static_cast<int>(e1), h1, addr, static_cast<int>(e2), h2);
+    if (p1) {
+      const void* ptr = nullptr;
+      spi_flash_mmap_handle_t h = 0;
+      const esp_err_t e3 = esp_partition_mmap(p1, 0, 16, SPI_FLASH_MMAP_DATA, &ptr, &h);
+      char h3[40] = "";
+      if (e3 == ESP_OK && ptr) {
+        for (int i = 0; i < 16; ++i) snprintf(h3 + i * 2, 3, "%02X", static_cast<const uint8_t*>(ptr)[i]);
+        spi_flash_munmap(h);
+      }
+      Serial.printf("[flash] mmap=%d %s\n", static_cast<int>(e3), h3);
+    }
   } else if (strncmp(cmd, "UI TOOL ", 8) == 0) {
     if (shellOpenTool(cmd + 8)) Serial.printf("UI OK tool %s\n", cmd + 8);
     else Serial.println("UI ERR tool");

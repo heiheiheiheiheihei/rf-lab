@@ -18,4 +18,7 @@ bool handle(const char* line);
 // True while an OTA session is armed/writing.
 bool active();
 
+// Confirm the running OTA slot after boot (mmap-based; direct reads are broken).
+void confirmBoot();
+
 }  // namespace divota
