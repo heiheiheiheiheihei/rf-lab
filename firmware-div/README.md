@@ -167,8 +167,9 @@ python3 scripts/check_size.py
 ### 5.1 已知边界(不是回归)
 
 - 码库 `profiles` 在 BLE 契约里没有实现;`ref` 参数回落自由输入。
-- 37 个 LEGACY 工具没有命令桥:BLE `cmd` 返回 `UNSUPPORTED`;TFT 提供 `OPEN LEGACY`(单向
-  交还旧菜单,重启回控制台)。
+- 14 个 LEGACY 工具没有命令桥(范围外:`ble.ducky`、`rfid.*`、`gps.*`、本地 `tools.*`;
+  见 `docs/02-plan.md` §5.9.6)。`ble.ducky` 因 BLE-only 控制通道与 HID 配对/GAP 冲突保留
+  LEGACY;TFT 提供 `OPEN LEGACY`(单向交还旧菜单,重启回控制台)。
 - `subghz.replay` 捕获在无外部信号时也会被噪声填满 4096 边(CC1101 OOK 灵敏度高);
   "捕获到的是信号还是噪声"由 UI 的 pulses/RSSI 呈现,不自动判定。
 - 空口闭环(24 bit EV1527)已通过:C3 `SEND` → DIV 解码/存码 → 再生回放 → C3 `RX`;

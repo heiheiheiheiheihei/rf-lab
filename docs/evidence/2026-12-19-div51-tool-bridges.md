@@ -23,6 +23,9 @@ sha256sum firmware-div/.pio/build/div/firmware.bin
 - Flash: `2027305 / 3342336` = **60.7%**
 - app 体积: `2,027,664 B / 3,342,336 B` = 60.7% (check_size 上限 70%)
 - `firmware.bin` sha256=`a2bb0586a4fa15c07235275109869cf391c94c8b25d9bdf138ddc25f0eb37c08`
+- CI: GitHub Actions **DIV build** run `50363236064`(head `449fb40`,2026-12-19)成功
+  (2m20s;Host tests / Contract+token gates / Core host tests / partition / Build env:div /
+  App size budget 全绿)。
 - 串口 OTA: `verify ok slot=app0`, 69.5 s;重启后 `hello` 回
   `{"fw":"0.8.0-div.51","build":"03fd9bc"}`。
 

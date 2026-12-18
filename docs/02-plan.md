@@ -560,10 +560,10 @@ WiFi AP/STA、HTTP/SSE、内置 Web 控制台。决策与后果见
 | **B6 表格快照** | `get rows`(契约 §3.7.1):wifi/ble/nrf/sd 行快照,客户端渲染表格 | B3 | 手机端表格行数与 `aps` 一致、列序与 `stream.fields` 一致 | **完成(2026-12-13,div.16)**:`wifi.scan` 15 行/4 列上机通过;`ble.scan`/`nrf.scanner`/SD 两张表未逐个上机。证据 [`evidence/2026-12-13-div-rows-table.md`](evidence/2026-12-13-div-rows-table.md) |
 | **B8 射频稳定性 + 控制台门控收尾** | CC1101 bring-up 重试、未鉴权不下发、danger 分级规则 | B3/B6 | 上机 capture/replay 闭环 + 16/16 验收 | **完成(2026-12-13,div.17)**:断电后 14 轮 capture/replay + 3 次 TXTEST 正常;`capture→stop pulses=34`、`replay pulses=34 freq=315.000 x3`;16 checks 0 failed;CC1101 偶发锁死只能整机断电清,已加 2 次重试兜底。证据 [`evidence/2026-12-13-div-console-ux.md`](evidence/2026-12-13-div-console-ux.md) |
 | **B9 Flipper Sub-GHz 协议复用 + ir.saved 桥接** | 引入 Flipper 静态 OOK 协议(含 `.sub` Key/RAW、Flipper encoder 回放);`ir.saved` 接入服务并兼容上游 IRR1 格式 | B8 | host 回归 + 免射频串口上机 + 空口待测 | **完成(2026-12-19,div.50)**:代码/Host 回归 + 免射频串口上机通过;空口与 `ir.saved` 真发送未复测。证据 [`evidence/2026-12-19-div-flipper-subghz.md`](evidence/2026-12-19-div-flipper-subghz.md) |
-| **B10 Sub-GHz jammer/brute + 36 静态协议** | 复用上游 SubBrute 的频点/LFSR(taps 抽到 `div_brute.h`),`subghz.jammer`/`subghz.brute` 接服务;补齐剩余 3 个静态 Flipper 协议 | B9 | host 回归 + 描述符门控;发射待操作者在场 | **代码/Host/门控完成(2026-12-19,div.51 `03fd9bc`)**;空口发射未验。证据 [`evidence/2026-12-19-div51-tool-bridges.md`](evidence/2026-12-19-div51-tool-bridges.md) |
-| **B11 BLE 工具桥(airtag/skimmer/spoofer/sour_apple/airtag_spoof)** | 被动检测复用上游 `parseAppleAdv`/skimmer 特征表;广播复用上游 `BleSpoofer`/`SourApple`/`AirTagSpoofer` payload;`divble` 增加广告 override/restore | B10 | host/构建;被动扫描与广播真机待验 | **代码/构建/被动上机完成(2026-12-19,div.51 `03fd9bc`)**;主动广播与 skimmer 主动扫描未验。证据同上 |
-| **B12 NRF 工具桥(proto_kill/ble.jammer/esb_replay/mousejack_scan/inject)** | 复用上游信道表/`MouseJack::analyzeForService`/`MouseJackInject` HID 映射;RF24 常量载波/捕获回放/注入状态机 | B11 | host/构建;发射/接收真机待验 | **代码/构建/被动上机完成(2026-12-19,div.51 `03fd9bc`)**;主动发射/注入未验。证据同上 |
-| **B13 WiFi 工具桥(packet_monitor/beacon/deauth/probe/deauth_detect/portal/hidden/wps/arp/karma)** | 被动监听/主动 raw 802.11 状态机;beacon/probe/deauth/hidden 复用上游 bridge;WPS 用 `wifi_ap_record_t.wps`;ARP 用 lwIP `etharp_*`;portal/karma 为 AP+DNS+HTTP 简化实现 | B12 | host/构建;各模式真机待验 | **代码/构建/被动上机+门控完成(2026-12-19,div.51 `03fd9bc`)**;主动发射/portal/ARP/WPS 未验。证据同上 |
+| **B10 Sub-GHz jammer/brute + 36 静态协议** | 复用上游 SubBrute 的频点/LFSR(taps 抽到 `div_brute.h`),`subghz.jammer`/`subghz.brute` 接服务;补齐剩余 3 个静态 Flipper 协议 | B9 | host 回归 + 描述符门控;发射待操作者在场 | **代码/Host/门控完成,CI 绿(2026-12-19,div.51 `03fd9bc`)**;空口发射未验。证据 [`evidence/2026-12-19-div51-tool-bridges.md`](evidence/2026-12-19-div51-tool-bridges.md) |
+| **B11 BLE 工具桥(airtag/skimmer/spoofer/sour_apple/airtag_spoof)** | 被动检测复用上游 `parseAppleAdv`/skimmer 特征表;广播复用上游 `BleSpoofer`/`SourApple`/`AirTagSpoofer` payload;`divble` 增加广告 override/restore | B10 | host/构建;被动扫描与广播真机待验 | **代码/构建/被动上机完成,CI 绿(2026-12-19,div.51 `03fd9bc`)**;主动广播与 skimmer 主动扫描未验。证据同上 |
+| **B12 NRF 工具桥(proto_kill/ble.jammer/esb_replay/mousejack_scan/inject)** | 复用上游信道表/`MouseJack::analyzeForService`/`MouseJackInject` HID 映射;RF24 常量载波/捕获回放/注入状态机 | B11 | host/构建;发射/接收真机待验 | **代码/构建/被动上机完成,CI 绿(2026-12-19,div.51 `03fd9bc`)**;主动发射/注入未验。证据同上 |
+| **B13 WiFi 工具桥(packet_monitor/beacon/deauth/probe/deauth_detect/portal/hidden/wps/arp/karma)** | 被动监听/主动 raw 802.11 状态机;beacon/probe/deauth/hidden 复用上游 bridge;WPS 用 `wifi_ap_record_t.wps`;ARP 用 lwIP `etharp_*`;portal/karma 为 AP+DNS+HTTP 简化实现 | B12 | host/构建;各模式真机待验 | **代码/构建/被动上机+门控完成,CI 绿(2026-12-19,div.51 `03fd9bc`)**;主动发射/portal/ARP/WPS 未验。证据同上 |
 | **B5 交付** | div.14 构建/tag/CI;BLE 证据;删 LAN 文档/官网描述 | B3/B4 | 0 failures;证据含原始输出 | **完成(2026-12-13)**:tag `v0.8.0-div.14`(交付版);手机验收后修缺陷并以 **`v0.8.0-div.15`** 重发(发送环 + 客户端重发 + danger 门控),证据 [`evidence/2026-12-13-div-delivery.md`](evidence/2026-12-13-div-delivery.md) / [`evidence/2026-12-13-div-phone-ble.md`](evidence/2026-12-13-div-phone-ble.md) |
 
 #### 5.9.3 BLE 契约要点
@@ -624,7 +624,7 @@ WiFi AP/STA、HTTP/SSE、内置 Web 控制台。决策与后果见
 | 远程镜像/读屏/输入注入、全频段 SDR 瀑布 | 见 `docs/06` §1.3 与 §5.8.2 硬件限制 |
 | 设备端 OTA / BLE OTA | USB `div_flash.py` 是唯一更新路径(ADR-004) |
 
-**LEGACY 工具桥的真实拆分(49 描述符里 14 条待桥/不做;div.51 桥了 subghz 2、BLE 5、NRF/ble.jammer 5、WiFi 10)**
+**LEGACY 工具桥的真实拆分(49 描述符里 14 条不桥/范围外;div.51 桥了 subghz 2、BLE 5、NRF/ble.jammer 5、WiFi 10)**
 
 | 分组 | 条数 | 处置 |
 |---|---|---|
