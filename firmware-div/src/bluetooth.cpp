@@ -8036,6 +8036,30 @@ void exit() {
   restoreSdAfterSharedSpi();
 }
 
+// Service bridge: classify a 32-byte MouseJack-class payload, derive its
+// tracking address and report the vendor string (same helpers as the TFT scan).
+bool analyzeForService(
+    const uint8_t* p,
+    int len,
+    char* vendorOut,
+    size_t vendorSz,
+    bool* vulnOut,
+    uint8_t addrOut[5]) {
+  const int tlen = mjTrimLen(p, len);
+  if (!mjPayloadInteresting(p, tlen)) return false;
+  MjVendor vendor;
+  bool vulnerable;
+  mjClassify(p, tlen, vendor, vulnerable);
+  uint8_t addr[5];
+  mjDeriveAddr(p, tlen, addr);
+  if (addrOut) memcpy(addrOut, addr, 5);
+  if (vulnOut) *vulnOut = vulnerable;
+  if (vendorOut && vendorSz) {
+    snprintf(vendorOut, vendorSz, "%s", mjVendorName(vendor));
+  }
+  return true;
+}
+
 }  // namespace MouseJack
 
 namespace MouseJackInject {
@@ -8899,6 +8923,19 @@ void exit() {
   injPowerDown();
   digitalWrite(CSN, HIGH);
   restoreSdAfterSharedSpi();
+}
+
+// Service bridges: reuse the upstream HID scancode map and Logitech checksum.
+bool charToHidForService(char c, uint8_t* modifier, uint8_t* key) {
+  uint8_t m = 0, k = 0;
+  if (!injCharToHid(c, m, k)) return false;
+  if (modifier) *modifier = m;
+  if (key) *key = k;
+  return true;
+}
+
+uint8_t logitechChecksumForService(const uint8_t* p, int len) {
+  return injLogitechChecksum(p, len);
 }
 
 }  // namespace MouseJackInject

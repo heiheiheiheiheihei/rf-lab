@@ -562,6 +562,7 @@ WiFi AP/STA、HTTP/SSE、内置 Web 控制台。决策与后果见
 | **B9 Flipper Sub-GHz 协议复用 + ir.saved 桥接** | 引入 Flipper 静态 OOK 协议(含 `.sub` Key/RAW、Flipper encoder 回放);`ir.saved` 接入服务并兼容上游 IRR1 格式 | B8 | host 回归 + 免射频串口上机 + 空口待测 | **完成(2026-12-19,div.50)**:代码/Host 回归 + 免射频串口上机通过;空口与 `ir.saved` 真发送未复测。证据 [`evidence/2026-12-19-div-flipper-subghz.md`](evidence/2026-12-19-div-flipper-subghz.md) |
 | **B10 Sub-GHz jammer/brute + 36 静态协议** | 复用上游 SubBrute 的频点/LFSR(taps 抽到 `div_brute.h`),`subghz.jammer`/`subghz.brute` 接服务;补齐剩余 3 个静态 Flipper 协议 | B9 | host 回归 + 描述符门控;发射待操作者在场 | **代码/Host 完成(2026-12-19,div.51 待发)** |
 | **B11 BLE 工具桥(airtag/skimmer/spoofer/sour_apple/airtag_spoof)** | 被动检测复用上游 `parseAppleAdv`/skimmer 特征表;广播复用上游 `BleSpoofer`/`SourApple`/`AirTagSpoofer` payload;`divble` 增加广告 override/restore | B10 | host/构建;被动扫描与广播真机待验 | **代码/构建完成(2026-12-19,div.51 待发)** |
+| **B12 NRF 工具桥(proto_kill/ble.jammer/esb_replay/mousejack_scan/inject)** | 复用上游信道表/`MouseJack::analyzeForService`/`MouseJackInject` HID 映射;RF24 常量载波/捕获回放/注入状态机 | B11 | host/构建;发射/接收真机待验 | **代码/构建完成(2026-12-19,div.51 待发)** |
 | **B5 交付** | div.14 构建/tag/CI;BLE 证据;删 LAN 文档/官网描述 | B3/B4 | 0 failures;证据含原始输出 | **完成(2026-12-13)**:tag `v0.8.0-div.14`(交付版);手机验收后修缺陷并以 **`v0.8.0-div.15`** 重发(发送环 + 客户端重发 + danger 门控),证据 [`evidence/2026-12-13-div-delivery.md`](evidence/2026-12-13-div-delivery.md) / [`evidence/2026-12-13-div-phone-ble.md`](evidence/2026-12-13-div-phone-ble.md) |
 
 #### 5.9.3 BLE 契约要点
@@ -622,11 +623,11 @@ WiFi AP/STA、HTTP/SSE、内置 Web 控制台。决策与后果见
 | 远程镜像/读屏/输入注入、全频段 SDR 瀑布 | 见 `docs/06` §1.3 与 §5.8.2 硬件限制 |
 | 设备端 OTA / BLE OTA | USB `div_flash.py` 是唯一更新路径(ADR-004) |
 
-**LEGACY 工具桥的真实拆分(49 描述符里 29 条待桥;div.50 桥了 `ir.saved`,div.51 桥了 `subghz.jammer`/`subghz.brute` 与 5 个 BLE 工具)**
+**LEGACY 工具桥的真实拆分(49 描述符里 24 条待桥;div.51 桥了 subghz 2、BLE 5、NRF/ble.jammer 5)**
 
 | 分组 | 条数 | 处置 |
 |---|---|---|
-| 有硬件、值得桥的 | ~12(`wifi.*` 10、`ble.jammer`/`ble.ducky` 2;`nrf.*` 4 见下一行) | 按现场 ROI 排序,用「通用面板 + 描述符」逐条接;每条预期 100–200 行 |
+| 有硬件、值得桥的 | ~11(`wifi.*` 10、`ble.ducky` 1) | 按现场 ROI 排序,用「通用面板 + 描述符」逐条接;每条预期 100–200 行 |
 | 有硬件但需谨慎 | `nrf.*` 4(#1 失效,#2 发射弱,仅 #2/#3 可用) | 先修 #2 功率再桥,否则接了也只是 `cap_missing` 的变体 |
 | 无硬件 | `rfid.*` 8、`gps.*` 2 | 桥但不承诺可用,或直接标 `cap_missing` 不桥 |
 | 设备本地运维 | `tools.serial`、`tools.firmware_update`、`tools.touch_calib` | 走 TFT + USB,不进客户端契约 |

@@ -24,8 +24,9 @@ SERVICE_TOOLS = {
     "wifi.scan", "ble.scan", "ble.sniffer", "nrf.scanner", "nrf.esb_sniff",
     "subghz.replay", "subghz.saved", "subghz.jam_detect", "subghz.jammer",
     "subghz.brute", "ble.airtag_sniff", "ble.skimmer", "ble.spoofer",
-    "ble.sour_apple", "ble.airtag_spoof", "ir.record", "ir.universal",
-    "ir.saved", "sys.settings", "tools.sd_manager",
+    "ble.sour_apple", "ble.airtag_spoof", "ble.jammer", "nrf.proto_kill",
+    "nrf.mousejack_scan", "nrf.mousejack_inject", "nrf.esb_replay",
+    "ir.record", "ir.universal", "ir.saved", "sys.settings", "tools.sd_manager",
 }
 
 

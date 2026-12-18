@@ -90,11 +90,17 @@ static const divcore::StatusDef SD10[] = {
   {"state", "enum", "idle", ""},
 };
 static const divcore::StreamDef ST10 = {"log", 100, nullptr, 0};
+static const divcore::ParamDef PA11[] = {
+  {"mode", "enum", "ble,bluetooth", 0, 0, 0, 0, "ble", 0, "", 24, ""},
+};
 static const divcore::ActionDef AC11[] = {
-  {"open", "OPEN", 0, 0, 0, 0, 1, 30000},
+  {"start", "START", 2, 1, 1, 0, 0, 30000},
+  {"stop", "STOP", 0, 0, 0, 1, 1, 30000},
 };
 static const divcore::StatusDef SD11[] = {
-  {"state", "enum", "idle", ""},
+  {"state", "enum", "idle,running", ""},
+  {"mode", "text", "", ""},
+  {"ch", "u16", "", ""},
 };
 static const divcore::StreamDef ST11 = {"log", 100, nullptr, 0};
 static const divcore::ParamDef PA12[] = {
@@ -203,11 +209,17 @@ static const divcore::StatusDef SF20[] = {
   {"hits", "u32", "", ""},
 };
 static const divcore::StreamDef ST20 = {"table", 128, SF20, 2};
+static const divcore::ParamDef PA21[] = {
+  {"mode", "enum", "wifi,bluetooth,ble,usb,video,rc,zigbee,nrf24", 0, 0, 0, 0, "wifi", 0, "", 24, ""},
+};
 static const divcore::ActionDef AC21[] = {
-  {"open", "OPEN", 0, 0, 0, 0, 1, 30000},
+  {"start", "START", 2, 1, 1, 0, 0, 30000},
+  {"stop", "STOP", 0, 0, 0, 1, 1, 30000},
 };
 static const divcore::StatusDef SD21[] = {
-  {"state", "enum", "idle", ""},
+  {"state", "enum", "idle,running", ""},
+  {"mode", "text", "", ""},
+  {"ch", "u16", "", ""},
 };
 static const divcore::StreamDef ST21 = {"log", 100, nullptr, 0};
 static const divcore::ActionDef AC22[] = {
@@ -219,25 +231,42 @@ static const divcore::StatusDef SD22[] = {
   {"packets", "u32", "", ""},
 };
 static const divcore::StreamDef ST22 = {"log", 100, nullptr, 0};
+static const divcore::ParamDef PA23[] = {
+  {"index", "range", "", 0, 7, 1, 0, "0", 0, "", 24, ""},
+};
 static const divcore::ActionDef AC23[] = {
-  {"open", "OPEN", 0, 0, 0, 0, 1, 30000},
+  {"capture", "CAPTURE", 0, 0, 0, 0, 0, 30000},
+  {"replay", "REPLAY", 1, 1, 1, 0, 0, 30000},
+  {"stop", "STOP", 0, 0, 0, 1, 1, 30000},
 };
 static const divcore::StatusDef SD23[] = {
-  {"state", "enum", "idle", ""},
+  {"state", "enum", "idle,capturing,replaying", ""},
+  {"count", "u16", "", ""},
 };
 static const divcore::StreamDef ST23 = {"log", 100, nullptr, 0};
 static const divcore::ActionDef AC24[] = {
-  {"open", "OPEN", 0, 0, 0, 0, 1, 30000},
+  {"scan", "SCAN", 0, 0, 0, 0, 0, 30000},
+  {"stop", "STOP", 0, 0, 0, 1, 1, 30000},
 };
 static const divcore::StatusDef SD24[] = {
-  {"state", "enum", "idle", ""},
+  {"state", "enum", "idle,scanning", ""},
+  {"devices", "u16", "", ""},
+  {"vuln", "u16", "", ""},
+  {"packets", "u32", "", ""},
 };
 static const divcore::StreamDef ST24 = {"log", 100, nullptr, 0};
+static const divcore::ParamDef PA25[] = {
+  {"target", "range", "", 0, 11, 1, 0, "0", 0, "", 24, ""},
+  {"payload", "enum", "hello,Hello World!,test123,ESP32-DIV,CiferTech,admin", 0, 0, 0, 0, "hello", 0, "", 24, ""},
+};
 static const divcore::ActionDef AC25[] = {
-  {"open", "OPEN", 0, 0, 0, 0, 1, 30000},
+  {"inject", "INJECT", 2, 1, 1, 0, 0, 30000},
+  {"stop", "STOP", 0, 0, 0, 1, 1, 30000},
 };
 static const divcore::StatusDef SD25[] = {
-  {"state", "enum", "idle", ""},
+  {"state", "enum", "idle,running", ""},
+  {"sent", "u32", "", ""},
+  {"target", "u16", "", ""},
 };
 static const divcore::StreamDef ST25 = {"log", 100, nullptr, 0};
 static const divcore::ParamDef PA26[] = {
@@ -489,7 +518,7 @@ static const divcore::ToolDef DIV_TOOLS[] = {
   {"wifi.wps_scan", "WPS Scanner", "wifi", 512, 0, 1, 0, nullptr, 0, AC8, 1, SD8, 1, &ST8, {1, 0, 30000}},
   {"wifi.arp_scan", "ARP Scanner", "wifi", 512, 1, 1, 0, nullptr, 0, AC9, 1, SD9, 1, &ST9, {1, 0, 30000}},
   {"wifi.karma", "Karma Attack", "wifi", 512, 2, 1, 0, nullptr, 0, AC10, 1, SD10, 1, &ST10, {1, 0, 30000}},
-  {"ble.jammer", "BLE Jammer", "ble", 256, 2, 1, 0, nullptr, 0, AC11, 1, SD11, 1, &ST11, {1, 0, 30000}},
+  {"ble.jammer", "BLE Jammer", "ble", 256, 2, 0, 0, PA11, 1, AC11, 2, SD11, 3, &ST11, {2, 512, 30000}},
   {"ble.spoofer", "BLE Spoofer", "ble", 1024, 1, 0, 0, PA12, 1, AC12, 2, SD12, 3, &ST12, {2, 512, 30000}},
   {"ble.sour_apple", "Sour Apple", "ble", 1024, 2, 0, 0, nullptr, 0, AC13, 2, SD13, 2, &ST13, {2, 512, 30000}},
   {"ble.airtag_spoof", "AirTag Spoofer", "ble", 1024, 2, 0, 0, PA14, 1, AC14, 2, SD14, 2, &ST14, {2, 512, 30000}},
@@ -499,11 +528,11 @@ static const divcore::ToolDef DIV_TOOLS[] = {
   {"ble.ducky", "BLE Rubber Ducky", "ble", 1040, 1, 1, 0, nullptr, 0, AC18, 1, SD18, 1, &ST18, {1, 0, 30000}},
   {"ble.skimmer", "Skimmer Detect", "ble", 1024, 0, 0, 0, nullptr, 0, AC19, 2, SD19, 2, &ST19, {2, 1024, 30000}},
   {"nrf.scanner", "Scanner", "nrf", 256, 0, 0, 0, nullptr, 0, AC20, 2, SD20, 3, &ST20, {10, 512, 30000}},
-  {"nrf.proto_kill", "Proto Kill", "nrf", 256, 2, 1, 0, nullptr, 0, AC21, 1, SD21, 1, &ST21, {1, 0, 30000}},
+  {"nrf.proto_kill", "Proto Kill", "nrf", 256, 2, 0, 0, PA21, 1, AC21, 2, SD21, 3, &ST21, {2, 512, 30000}},
   {"nrf.esb_sniff", "ESB Sniffer", "nrf", 272, 0, 0, 0, nullptr, 0, AC22, 2, SD22, 2, &ST22, {10, 512, 30000}},
-  {"nrf.esb_replay", "ESB Replay", "nrf", 256, 1, 1, 0, nullptr, 0, AC23, 1, SD23, 1, &ST23, {1, 0, 30000}},
-  {"nrf.mousejack_scan", "MouseJack Scan", "nrf", 256, 0, 1, 0, nullptr, 0, AC24, 1, SD24, 1, &ST24, {1, 0, 30000}},
-  {"nrf.mousejack_inject", "MouseJack Inject", "nrf", 256, 2, 1, 0, nullptr, 0, AC25, 1, SD25, 1, &ST25, {1, 0, 30000}},
+  {"nrf.esb_replay", "ESB Replay", "nrf", 256, 1, 0, 0, PA23, 1, AC23, 3, SD23, 2, &ST23, {2, 512, 30000}},
+  {"nrf.mousejack_scan", "MouseJack Scan", "nrf", 256, 0, 0, 0, nullptr, 0, AC24, 2, SD24, 4, &ST24, {5, 512, 30000}},
+  {"nrf.mousejack_inject", "MouseJack Inject", "nrf", 256, 2, 0, 0, PA25, 2, AC25, 2, SD25, 3, &ST25, {2, 512, 30000}},
   {"subghz.replay", "Replay Attack", "subghz", 144, 1, 0, 0, PA26, 2, AC26, 3, SD26, 3, &ST26, {1, 2048, 60000}},
   {"subghz.jammer", "SubGHz Jammer", "subghz", 128, 2, 0, 0, PA27, 3, AC27, 2, SD27, 4, &ST27, {5, 512, 30000}},
   {"subghz.brute", "De Bruijn / Brute", "subghz", 128, 2, 0, 0, PA28, 5, AC28, 2, SD28, 3, &ST28, {5, 512, 60000}},

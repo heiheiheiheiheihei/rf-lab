@@ -496,7 +496,7 @@ uint16_t startPassive(uint8_t cbKind, bool activeScan, const divcore::CmdIn& cmd
     if (busyGroup) *busyGroup = divrt::heldNames();
     return divcore::BUSY;
   }
-  const char* tool = cmd.tool;
+  const char* tool = (cbKind == 2) ? kAirtagTool : kSkimmerTool;
   const char* owner = (cbKind == 2) ? kAirtagOwner : kSkimmerOwner;
   if (!divrt::acquire(divrt::GRP_RADIO, owner)) {
     if (busyGroup) *busyGroup = divrt::heldNames();
@@ -561,7 +561,9 @@ uint16_t startAdv(AdvKind kind, const divcore::CmdIn& cmd, const char** busyGrou
     if (busyGroup) *busyGroup = divrt::heldNames();
     return divcore::BUSY;
   }
-  const char* tool = cmd.tool;
+  const char* tool = (kind == ADV_SPOOFER) ? kSpooferTool
+                     : (kind == ADV_SOUR)   ? kSourTool
+                                            : kAirSpoofTool;
   if (!divrt::acquire(divrt::GRP_RADIO, tool)) {
     if (busyGroup) *busyGroup = divrt::heldNames();
     return divcore::BUSY;
@@ -633,7 +635,9 @@ void finishAdv(uint16_t code, const char* why) {
   s_advTool = "";
 }
 
-bool owns_(const char* tool) { return tool && strncmp(tool, "ble.", 4) == 0; }
+bool owns_(const char* tool) {
+  return tool && strncmp(tool, "ble.", 4) == 0 && strcmp(tool, "ble.jammer") != 0;
+}
 
 void begin_() {}
 

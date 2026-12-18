@@ -440,29 +440,60 @@
       "danger": 2,
       "actions": [
         {
-          "k": "open",
+          "k": "start",
+          "danger": 2,
+          "arm": true,
+          "confirm": true
+        },
+        {
+          "k": "stop",
           "danger": 0,
           "arm": false,
           "confirm": false,
+          "stop": true,
           "result": "none"
         }
       ],
-      "legacy": true,
+      "legacy": false,
       "phone_only": false,
       "note": "实际 3×NRF24;不要写 ble",
-      "params": [],
+      "params": [
+        {
+          "k": "mode",
+          "t": "enum",
+          "v": [
+            "ble",
+            "bluetooth"
+          ],
+          "d": "ble"
+        }
+      ],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle"
+            "idle",
+            "running"
           ]
+        },
+        {
+          "k": "mode",
+          "t": "text"
+        },
+        {
+          "k": "ch",
+          "t": "u16"
         }
       ],
       "stream": {
         "k": "log",
         "max": 100
+      },
+      "limits": {
+        "max_hz": 2,
+        "buf": 512,
+        "timeout_ms": 30000
       }
     },
     {
@@ -1010,29 +1041,66 @@
       "danger": 2,
       "actions": [
         {
-          "k": "open",
+          "k": "start",
+          "danger": 2,
+          "arm": true,
+          "confirm": true
+        },
+        {
+          "k": "stop",
           "danger": 0,
           "arm": false,
           "confirm": false,
+          "stop": true,
           "result": "none"
         }
       ],
-      "legacy": true,
+      "legacy": false,
       "phone_only": false,
       "note": "实际 3×NRF24",
-      "params": [],
+      "params": [
+        {
+          "k": "mode",
+          "t": "enum",
+          "v": [
+            "wifi",
+            "bluetooth",
+            "ble",
+            "usb",
+            "video",
+            "rc",
+            "zigbee",
+            "nrf24"
+          ],
+          "d": "wifi"
+        }
+      ],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle"
+            "idle",
+            "running"
           ]
+        },
+        {
+          "k": "mode",
+          "t": "text"
+        },
+        {
+          "k": "ch",
+          "t": "u16"
         }
       ],
       "stream": {
         "k": "log",
         "max": 100
+      },
+      "limits": {
+        "max_hz": 2,
+        "buf": 512,
+        "timeout_ms": 30000
       }
     },
     {
@@ -1098,29 +1166,62 @@
       "danger": 1,
       "actions": [
         {
-          "k": "open",
+          "k": "capture",
+          "danger": 0,
+          "arm": false,
+          "confirm": false
+        },
+        {
+          "k": "replay",
+          "danger": 1,
+          "arm": true,
+          "confirm": true
+        },
+        {
+          "k": "stop",
           "danger": 0,
           "arm": false,
           "confirm": false,
+          "stop": true,
           "result": "none"
         }
       ],
-      "legacy": true,
+      "legacy": false,
       "phone_only": false,
       "note": "捕获/重放",
-      "params": [],
+      "params": [
+        {
+          "k": "index",
+          "t": "range",
+          "min": 0,
+          "max": 7,
+          "step": 1,
+          "d": 0
+        }
+      ],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle"
+            "idle",
+            "capturing",
+            "replaying"
           ]
+        },
+        {
+          "k": "count",
+          "t": "u16"
         }
       ],
       "stream": {
         "k": "log",
         "max": 100
+      },
+      "limits": {
+        "max_hz": 2,
+        "buf": 512,
+        "timeout_ms": 30000
       }
     },
     {
@@ -1133,14 +1234,21 @@
       "danger": 0,
       "actions": [
         {
-          "k": "open",
+          "k": "scan",
+          "danger": 0,
+          "arm": false,
+          "confirm": false
+        },
+        {
+          "k": "stop",
           "danger": 0,
           "arm": false,
           "confirm": false,
+          "stop": true,
           "result": "none"
         }
       ],
-      "legacy": true,
+      "legacy": false,
       "phone_only": false,
       "note": "需目标接收器",
       "params": [],
@@ -1149,13 +1257,31 @@
           "k": "state",
           "t": "enum",
           "v": [
-            "idle"
+            "idle",
+            "scanning"
           ]
+        },
+        {
+          "k": "devices",
+          "t": "u16"
+        },
+        {
+          "k": "vuln",
+          "t": "u16"
+        },
+        {
+          "k": "packets",
+          "t": "u32"
         }
       ],
       "stream": {
         "k": "log",
         "max": 100
+      },
+      "limits": {
+        "max_hz": 5,
+        "buf": 512,
+        "timeout_ms": 30000
       }
     },
     {
@@ -1168,29 +1294,72 @@
       "danger": 2,
       "actions": [
         {
-          "k": "open",
+          "k": "inject",
+          "danger": 2,
+          "arm": true,
+          "confirm": true
+        },
+        {
+          "k": "stop",
           "danger": 0,
           "arm": false,
           "confirm": false,
+          "stop": true,
           "result": "none"
         }
       ],
-      "legacy": true,
+      "legacy": false,
       "phone_only": false,
       "note": "6 条内置 payload",
-      "params": [],
+      "params": [
+        {
+          "k": "target",
+          "t": "range",
+          "min": 0,
+          "max": 11,
+          "step": 1,
+          "d": 0
+        },
+        {
+          "k": "payload",
+          "t": "enum",
+          "v": [
+            "hello",
+            "Hello World!",
+            "test123",
+            "ESP32-DIV",
+            "CiferTech",
+            "admin"
+          ],
+          "d": "hello"
+        }
+      ],
       "status": [
         {
           "k": "state",
           "t": "enum",
           "v": [
-            "idle"
+            "idle",
+            "running"
           ]
+        },
+        {
+          "k": "sent",
+          "t": "u32"
+        },
+        {
+          "k": "target",
+          "t": "u16"
         }
       ],
       "stream": {
         "k": "log",
         "max": 100
+      },
+      "limits": {
+        "max_hz": 2,
+        "buf": 512,
+        "timeout_ms": 30000
       }
     },
     {
