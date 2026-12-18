@@ -46,5 +46,7 @@ CC1101 HAL、RMT 或 UI。C3 主线(`master`)未包含该目录,仍是清洁室�
 `div_svc_ble.cpp`/`div_svc_nrf.cpp`/`div_svc_wifi.cpp` 通过少量 bridge 函数复用已随
 `firmware-div` 引入的 ESP32-DIV 上游(MIT)逻辑:BleSpoofer/Beacon 等 payload 构建、
 MouseJack 分类/地址派生、HID 扫描码映射、deauth/probe/beacon 帧构建等。
-`div_nrf_facts.h` 从上游抄录了频道/载荷常量(文件内注明来源)。这些改动仍属于
+`div_nrf_facts.h` 从上游抄录了频道/载荷常量(文件内注明来源)。另外把上游
+`wifi.cpp` PacketMonitor 的 PCAP slot pool 从静态 `.bss` 改为按需 `malloc`(无 PSRAM
+的 BLE+WiFi 构建需要释放约 24 KB heap)。这些改动仍属于
 `LICENSE-ESP32-DIV.txt` 的 MIT 代码复用,未引入新的第三方许可。
