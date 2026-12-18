@@ -32,7 +32,10 @@ except ImportError:
 
 class Ota:
     def __init__(self, port, baud):
-        self.s = serial.Serial(port, 115200, timeout=0.2)
+        # Small timeout: read(4096) returns when the timeout expires if fewer
+        # than 4096 bytes arrived, so a 0.2 s timeout cost a full 0.2 s per
+        # 512-byte chunk (measured 261 ms/chunk vs 82 ms at timeout=0.02).
+        self.s = serial.Serial(port, 115200, timeout=0.02)
         self.s.reset_input_buffer()
         time.sleep(0.4)
         self.s.read(4096)
