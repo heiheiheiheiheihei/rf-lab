@@ -110,7 +110,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", default="/dev/ttyUSB0")
     ap.add_argument("--bin", required=True)
-    ap.add_argument("--baud", type=int, default=115200)
+    ap.add_argument("--baud", type=int, default=460800)
     ap.add_argument("--chunk", type=int, default=512)
     ap.add_argument("--window", type=int, default=2)
     a = ap.parse_args()
