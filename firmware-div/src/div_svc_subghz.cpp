@@ -591,20 +591,23 @@ struct FlipFeedCtx {
   uint16_t stored;
   uint16_t openDur;
   uint8_t openLvl;
+  uint8_t repeat;
   bool addGuardLow;
 };
 
 uint16_t flipDurAt(size_t i, void* c) {
   const FlipFeedCtx* x = static_cast<const FlipFeedCtx*>(c);
-  if (i < x->stored) return edgeDur(static_cast<uint16_t>(i));
-  if (i == x->stored) return x->openDur;
+  const size_t total = static_cast<size_t>(x->stored) * x->repeat;
+  if (i < total) return edgeDur(static_cast<uint16_t>(i % x->stored));
+  if (i == total) return x->openDur;
   return 100000;
 }
 
 uint8_t flipLvlAt(size_t i, void* c) {
   const FlipFeedCtx* x = static_cast<const FlipFeedCtx*>(c);
-  if (i < x->stored) return edgeLvl(static_cast<uint16_t>(i));
-  if (i == x->stored) return x->openLvl;
+  const size_t total = static_cast<size_t>(x->stored) * x->repeat;
+  if (i < total) return edgeLvl(static_cast<uint16_t>(i % x->stored));
+  if (i == total) return x->openLvl;
   return 0;
 }
 
@@ -617,20 +620,22 @@ const char* flipperPresetName() {
 // Run the Flipper decoder registry over the glitch-filtered capture. Flipper
 // decoders confirm a frame by repetition/guard, so they need the open segment
 // and (if the line ended high) one trailing low to complete the last frame.
-void decodeFlipperCapture() {
+void decodeFlipperCapture(uint8_t repeat = 1) {
   s_flipperValid = false;
   memset(&s_flipper, 0, sizeof s_flipper);
   s_flipperMatches = 0;
   const uint16_t stored = s_edgeCount;
   if (!stored) return;
+  if (repeat < 1) repeat = 1;
   uint32_t elapsed = micros() - s_edgeLastUs;
   if (elapsed == 0) elapsed = 1;
   FlipFeedCtx ctx;
   ctx.stored = stored;
   ctx.openDur = static_cast<uint16_t>(elapsed > 65535UL ? 65535UL : elapsed);
   ctx.openLvl = s_segLvl ? 1 : 0;
+  ctx.repeat = repeat;
   ctx.addGuardLow = ctx.openLvl != 0;
-  const size_t total = stored + 1 + (ctx.addGuardLow ? 1 : 0);
+  const size_t total = static_cast<size_t>(stored) * repeat + 1 + (ctx.addGuardLow ? 1 : 0);
   if (divf_decode_iter(flipDurAt, flipLvlAt, &ctx, total, s_freqHz, flipperPresetName(),
                        &s_flipper, &s_flipperMatches)) {
     s_flipperValid = true;
@@ -2011,13 +2016,14 @@ void subghzDebugSubload(const char* name) {
                 static_cast<unsigned>(s_flipperValid ? s_flipper.bits : 0));
 }
 
-void subghzDebugDecode() {
-  decodeFlipperCapture();
-  Serial.printf("[sg] decode ok=%d proto=%s key=%016llX bits=%u matches=%d edges=%u\n",
+void subghzDebugDecode(uint8_t repeat) {
+  decodeFlipperCapture(repeat);
+  Serial.printf("[sg] decode ok=%d proto=%s key=%016llX bits=%u matches=%d edges=%u x%u\n",
                 s_flipperValid ? 1 : 0, s_flipperValid ? s_flipper.protocol : "-",
                 static_cast<unsigned long long>(s_flipperValid ? s_flipper.key : 0),
                 static_cast<unsigned>(s_flipperValid ? s_flipper.bits : 0),
-                s_flipperMatches, static_cast<unsigned>(s_edgeCount));
+                s_flipperMatches, static_cast<unsigned>(s_edgeCount),
+                static_cast<unsigned>(repeat));
 }
 
 void subghzDebugSave(const char* name) {

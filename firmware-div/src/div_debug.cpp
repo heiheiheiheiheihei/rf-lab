@@ -233,8 +233,14 @@ void handle(char* cmd) {
     divsvc::subghzDebugFsub(cmd + 12);
   } else if (strncmp(cmd, "SUBGHZ SUBLOAD ", 15) == 0) {
     divsvc::subghzDebugSubload(cmd + 15);
-  } else if (strcmp(cmd, "SUBGHZ DECODE") == 0) {
-    divsvc::subghzDebugDecode();
+  } else if (strncmp(cmd, "SUBGHZ DECODE", 13) == 0) {
+    // Optional repeat count lets a single captured/.sub frame satisfy Flipper's
+    // duplicate-frame confirmation without a second radio capture.
+    int rep = 1;
+    if (sscanf(cmd + 13, "%d", &rep) != 1) rep = 1;
+    if (rep < 1) rep = 1;
+    if (rep > 8) rep = 8;
+    divsvc::subghzDebugDecode(static_cast<uint8_t>(rep));
   } else if (strncmp(cmd, "FLASH ", 6) == 0) {
     // Debug: compare the app-side reads (esp_partition_read / esp_flash_read)
     // with what esptool sees, to diagnose the OTA image-verify failure.
