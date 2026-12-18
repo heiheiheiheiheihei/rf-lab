@@ -596,6 +596,12 @@ uint16_t startAdv(AdvKind kind, const divcore::CmdIn& cmd, const char** busyGrou
   // Do not leak the RF-Lab control name in the scan response while spoofing.
   adv->setName("");
   adv->setScanResponse(false);
+  {
+    // reset() clears the library flags but not the controller's scan-response
+    // buffer; the previous RF-Lab-DIV name kept leaking in scan responses.
+    NimBLEAdvertisementData empty;
+    adv->setScanResponseData(empty);
+  }
   adv->addServiceUUID(kAdvUuid);
   adv->setMinInterval(0x20);
   adv->setMaxInterval(0x20);
