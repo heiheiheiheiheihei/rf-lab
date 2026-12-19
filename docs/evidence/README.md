@@ -50,6 +50,7 @@
 | [`2026-12-19-div54-legacy-heap.md`](2026-12-19-div54-legacy-heap.md) | div.54:RAM 优化 B 组(LEGACY 大数组按需 heap);Build/Host/服务回归;旧画面部分回归 |
 | [`2026-12-19-div55-legacy-cleanup.md`](2026-12-19-div55-legacy-cleanup.md) | div.55:B组 7 个 LEGACY 画面 alloc/free 验证 + 旧菜单退出清理修复 |
 | [`2026-12-19-div56-ram.md`](2026-12-19-div56-ram.md) | div.56 复用命令缓冲并按需扩展 BLE 发送队列，链接 RAM 减少 8,024 B。构建和主机验证通过，未上机 |
+| [`2026-12-19-div56-device.md`](2026-12-19-div56-device.md) | div.56 真机验证：MTU 23/247 49 工具分页、队列扩展/回收、断连重连、队满回滚、三端交替 |
 
 本表不追求完整;新增证据按 `YYYY-MM-DD-<topic>.md` 命名,关键结论补一行即可。
 
