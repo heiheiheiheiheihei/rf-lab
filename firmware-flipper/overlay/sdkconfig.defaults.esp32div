@@ -1,0 +1,150 @@
+# =============================================================================
+# ESP32-DIV V2.0 configuration (ESP32-S3-WROOM-1U-N16: 16 MB flash, NO PSRAM).
+#
+# Modelled on sdkconfig.defaults.m5stack_cardputer_adv (same 512 KB SRAM class,
+# no PSRAM): WiFi/LWIP buffers are trimmed so the Flipper GUI + BLE + radio
+# stacks fit in internal RAM. The SD bus shared with CC1101/NRF24 mounts at
+# 1 MHz on this board (R1 evidence), handled by BOARD_SD_SPI_FREQ_KHZ.
+#
+# Console: CP2102 USB-UART bridge on UART0 (NOT native USB-Serial-JTAG).
+# =============================================================================
+
+# Flash: 16 MB (ESP32-DIV V2 measured with flash_id)
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_ESPTOOLPY_FLASHSIZE="16MB"
+
+# Partition table: dual-OTA 16 MB layout (ota_0/ota_1 = 0x5F0000 each, nvs at
+# 0x9000). The factory 8 MB table's 0x330000 app slot is smaller than the
+# ~3.65 MB Flipper32 image, so the first flash MUST rewrite the partition
+# table (esptool write_flash 0x0 bootloader, 0x8000 table, 0x10000 app).
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions_ota_16mb.csv"
+CONFIG_PARTITION_TABLE_FILENAME="partitions_ota_16mb.csv"
+
+# =============================================================================
+# PSRAM — DISABLED. ESP32-DIV V2 BOM has no PSRAM (R1: PSRAM 0, heap ~290 KB).
+# =============================================================================
+CONFIG_SPIRAM=n
+
+CONFIG_BOOTLOADER_VDDSDIO_BOOST_3_3V=y
+
+# =============================================================================
+# FreeRTOS
+# =============================================================================
+CONFIG_FREERTOS_UNICORE=y
+CONFIG_FREERTOS_HZ=1000
+CONFIG_FREERTOS_OPTIMIZED_SCHEDULER=y
+CONFIG_FREERTOS_CHECK_STACKOVERFLOW_CANARY=y
+CONFIG_FREERTOS_IDLE_TASK_STACKSIZE=2048
+
+# =============================================================================
+# CPU
+# =============================================================================
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ=240
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=3072
+CONFIG_ESP_SYSTEM_EVENT_TASK_STACK_SIZE=2048
+CONFIG_ESP_TIMER_TASK_STACK_SIZE=2048
+CONFIG_ESP_SYSTEM_ALLOW_RTC_FAST_MEM_AS_HEAP=y
+
+# =============================================================================
+# Heap
+# =============================================================================
+CONFIG_HEAP_POISONING_DISABLED=y
+CONFIG_HEAP_TRACING_OFF=y
+CONFIG_ESP_SYSTEM_ABORT_ON_ALLOC_FAILURE=n
+
+# =============================================================================
+# WiFi — no PSRAM, keep buffers small to conserve internal RAM.
+# Defaults are static RX 10 + dynamic RX 32 buffers; trimmed to the Cardputer
+# ADV no-PSRAM profile (3 + 8) to free tens of KB of internal heap.
+# Moving WiFi/FreeRTOS code out of IRAM also frees shared D/IRAM SRAM.
+# =============================================================================
+CONFIG_ESP_WIFI_TASK_PINNED_TO_CORE_1=y
+CONFIG_ESP_WIFI_IRAM_OPT=n
+CONFIG_ESP_WIFI_RX_IRAM_OPT=n
+CONFIG_ESP_WIFI_AMPDU_RX_ENABLED=n
+CONFIG_ESP_WIFI_AMPDU_TX_ENABLED=n
+CONFIG_ESP_WIFI_AMSDU_TX_ENABLED=n
+CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM=3
+CONFIG_ESP_WIFI_DYNAMIC_RX_BUFFER_NUM=8
+CONFIG_ESP_WIFI_DYNAMIC_TX_BUFFER_NUM=8
+CONFIG_ESP_WIFI_STATIC_TX_BUFFER_NUM=2
+CONFIG_ESP_WIFI_TX_BUFFER_NUM=4
+CONFIG_ESP_WIFI_RX_BUFFER_NUM=4
+CONFIG_ESP_WIFI_TASK_STACK_SIZE=2560
+CONFIG_FREERTOS_PLACE_FUNCTIONS_INTO_FLASH=y
+
+# =============================================================================
+# Bluetooth (Bluedroid) — trim controller/host tables for no-PSRAM
+# =============================================================================
+CONFIG_BT_CTRL_BLE_MAX_ACT=3
+CONFIG_BT_CTRL_BLE_MAX_ACT_EFF=3
+CONFIG_BT_ACL_CONNECTIONS=2
+CONFIG_BT_GATT_MAX_SR_ATTRIBUTES=20
+CONFIG_BT_BTU_TASK_STACK_SIZE=4096
+
+# =============================================================================
+# LWIP — trimmed for no-PSRAM.
+# =============================================================================
+CONFIG_LWIP_MAX_SOCKETS=8
+CONFIG_LWIP_TCPIP_CORE_LOCKING=y
+CONFIG_LWIP_TCPIP_RECVMBOX_SIZE=8
+CONFIG_LWIP_TCPIP_TASK_STACK_SIZE=2560
+CONFIG_LWIP_TCP_MSS=1436
+CONFIG_LWIP_TCP_RECVMBOX_SIZE=4
+CONFIG_LWIP_TCP_WND_DEFAULT=5760
+
+# =============================================================================
+# Bluetooth — Bluedroid inherited from base sdkconfig.defaults (do NOT switch
+# to NimBLE: ble_hid / ble_serial use the Bluedroid API).
+# =============================================================================
+
+# =============================================================================
+# Newlib / compiler
+# =============================================================================
+CONFIG_NEWLIB_NANO_FORMAT=y
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
+
+# =============================================================================
+# RMT (Infrared)
+# =============================================================================
+CONFIG_RMT_ISR_IRAM_SAFE=y
+CONFIG_RMT_SUPPRESS_DEPRECATE_WARN=y
+
+# =============================================================================
+# Console: UART0 via the on-board CP2102 (DIV enumerates as /dev/ttyUSB0)
+# =============================================================================
+CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+CONFIG_ESP_CONSOLE_UART_NUM=0
+CONFIG_ESP_CONSOLE_UART_BAUDRATE=115200
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y
+
+# =============================================================================
+# TinyUSB (base firmware's USB CDC/HID stack needs this at compile time; on
+# DIV the USB-C socket is wired to the CP2102, not to S3 GPIO19/20, so these
+# endpoints are not reachable until a hardware mod exposes native USB.)
+# =============================================================================
+CONFIG_TINYUSB_HID_COUNT=3
+CONFIG_TINYUSB_DESC_BOS_ENABLED=y
+CONFIG_TINYUSB_HID_BUFSIZE=64
+CONFIG_TINYUSB_CDC_ENABLED=y
+CONFIG_TINYUSB_CDC_COUNT=1
+
+# =============================================================================
+# Watchdog
+# =============================================================================
+CONFIG_ESP_TASK_WDT_EN=y
+CONFIG_ESP_TASK_WDT_INIT=y
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=10
+CONFIG_ESP_TASK_WDT_CHECK_IDLE_TASK_CPU0=y
+CONFIG_ESP_TASK_WDT_CHECK_IDLE_TASK_CPU1=n
+CONFIG_ESP_INT_WDT=y
+CONFIG_ESP_INT_WDT_TIMEOUT_MS=800
+CONFIG_ESP_INT_WDT_CHECK_CPU1=n
+
+# Panic coredump to flash
+CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH=y
+CONFIG_ESP_COREDUMP_DATA_FORMAT_ELF=y
+CONFIG_ESP_COREDUMP_CHECKSUM_CRC32=y

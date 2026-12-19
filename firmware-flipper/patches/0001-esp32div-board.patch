@@ -1,0 +1,253 @@
+diff --git a/build.sh b/build.sh
+index 047756d..2fe885d 100644
+--- a/build.sh
++++ b/build.sh
+@@ -18,6 +18,7 @@ declare -A TARGETS=(
+     ["waveshare_c6_1.9"]="esp32c6"
+     ["waveshare_c6_1.47"]="esp32c6"
+     ["t_embed"]="esp32s3"
++    ["esp32div"]="esp32s3"
+     ["fatalcore"]="esp32s3"
+     ["paradoxt"]="esp32s3"
+ )
+@@ -27,6 +28,7 @@ declare -A NAMES=(
+     ["waveshare_c6_1.9"]="waveshare_c6_1.9"
+     ["waveshare_c6_1.47"]="waveshare_c6_1.47"
+     ["t_embed"]="lilygo_t_embed_cc1101"
++    ["esp32div"]="esp32div"
+     ["fatalcore"]="fatalcore"
+     ["paradoxt"]="paradoxt"
+ )
+@@ -36,6 +38,7 @@ declare -A DIRS=(
+     ["waveshare_c6_1.9"]="build_waveshare_c6"
+     ["waveshare_c6_1.47"]="build_waveshare_c6_1.47"
+     ["t_embed"]="build_t_embed"
++    ["esp32div"]="build_esp32div"
+     ["fatalcore"]="build_fatalcore"
+     ["paradoxt"]="build_paradoxt"
+ )
+@@ -43,7 +46,7 @@ declare -A DIRS=(
+ usage() {
+     cat <<EOF
+ Usage: $(basename "$0") --board <name> [options]
+-Boards: esp32s3, waveshare_c6, waveshare_c6_1.9, waveshare_c6_1.47, t_embed, fatalcore, paradoxt
++Boards: esp32s3, waveshare_c6, waveshare_c6_1.9, waveshare_c6_1.47, t_embed, esp32div, fatalcore, paradoxt
+ Options: -p|--port, -m|--monitor, --build-only
+ EOF
+ }
+@@ -51,7 +54,7 @@ EOF
+ detect_port() {
+     local matches=()
+     shopt -s nullglob
+-    matches=(/dev/cu.usbmodem* /dev/cu.usbserial* /dev/ttyACM*)
++    matches=(/dev/cu.usbmodem* /dev/cu.usbserial* /dev/ttyACM* /dev/ttyUSB*)
+     shopt -u nullglob
+     if [[ "${#matches[@]}" -eq 1 ]]; then
+         printf '%s\n' "${matches[0]}"
+diff --git a/components/furi_hal/CMakeLists.txt b/components/furi_hal/CMakeLists.txt
+index 24025d8..f6e0eb2 100644
+--- a/components/furi_hal/CMakeLists.txt
++++ b/components/furi_hal/CMakeLists.txt
+@@ -68,6 +68,7 @@ set(FURI_HAL_SRCS
+     "furi_hal_random.c"
+     "furi_hal_sd.c"
+     "furi_hal_touch.c"
++    "esp_lcd_panel_ili9341.c"
+     "furi_hal_infrared.c"
+     "furi_hal_rfid.c"
+     "furi_hal_shared_pins.c"
+diff --git a/components/furi_hal/furi_hal_display.c b/components/furi_hal/furi_hal_display.c
+index ad943f7..12624f2 100644
+--- a/components/furi_hal/furi_hal_display.c
++++ b/components/furi_hal/furi_hal_display.c
+@@ -24,6 +24,10 @@
+ #include <esp_lcd_panel_ops.h>
+ #include <freertos/semphr.h>
+ 
++#if defined(BOARD_DISPLAY_ILI9341) && BOARD_DISPLAY_ILI9341
++#include "esp_lcd_panel_ili9341.h"
++#endif
++
+ static const char* TAG = "FuriHalDisplay";
+ 
+ /* How long a redraw is willing to wait for the shared SPI bus. If another
+@@ -85,7 +89,11 @@ static uint16_t bg_color;
+  * mean fewer CASET/RASET/RAMWR round trips per frame; 32 lines keeps the buffer
+  * at ~20KB of internal DMA RAM while cutting the transaction count from 20 to 5
+  * for the Flipper UI area. */
++#ifdef BOARD_DISPLAY_STRIPE_HEIGHT
++#define STRIPE_HEIGHT BOARD_DISPLAY_STRIPE_HEIGHT
++#else
+ #define STRIPE_HEIGHT 32
++#endif
+ 
+ static esp_lcd_panel_handle_t panel_handle = NULL;
+ static esp_lcd_panel_io_handle_t io_handle = NULL;
+@@ -223,7 +231,11 @@ void furi_hal_display_init(void) {
+     /* Initialize SPI bus */
+     spi_bus_config_t bus_cfg = {
+         .mosi_io_num = gpio_lcd_din.pin,
++#ifdef BOARD_PIN_LCD_SPI_MISO
++        .miso_io_num = BOARD_PIN_LCD_SPI_MISO,
++#else
+         .miso_io_num = gpio_sdcard_miso.pin,
++#endif
+         .sclk_io_num = gpio_lcd_clk.pin,
+         .quadwp_io_num = -1,
+         .quadhd_io_num = -1,
+@@ -293,7 +305,11 @@ void furi_hal_display_init(void) {
+     ESP_ERROR_CHECK(esp_lcd_panel_io_tx_param(io_handle, 0x01 /* SWRESET */, NULL, 0));
+     vTaskDelay(pdMS_TO_TICKS(150));
+ 
++#if defined(BOARD_DISPLAY_ILI9341) && BOARD_DISPLAY_ILI9341
++    ESP_ERROR_CHECK(esp_lcd_new_panel_ili9341(io_handle, &panel_config, &panel_handle));
++#else
+     ESP_ERROR_CHECK(esp_lcd_new_panel_st7789(io_handle, &panel_config, &panel_handle));
++#endif
+ 
+     /* 3) esp_lcd does another RESX pulse, then SLPOUT + COLMOD + MADCTL. */
+     ESP_ERROR_CHECK(esp_lcd_panel_reset(panel_handle));
+diff --git a/components/furi_hal/furi_hal_speaker.c b/components/furi_hal/furi_hal_speaker.c
+index 77c5bb5..da82b92 100644
+--- a/components/furi_hal/furi_hal_speaker.c
++++ b/components/furi_hal/furi_hal_speaker.c
+@@ -343,7 +343,7 @@ bool furi_hal_speaker_write_pcm(const int16_t* samples, size_t count) {
+     return true;
+ }
+ 
+-#elif defined(BOARD_HAS_PARADOXT_POWER_SEQUENCE) && defined(BOARD_HAS_BUZZER) && BOARD_HAS_BUZZER
++#elif defined(BOARD_HAS_BUZZER) && BOARD_HAS_BUZZER
+ 
+ /* Paradoxt has a passive buzzer on GPIO10. Keep this implementation isolated
+  * from the T-Embed I2S speaker and from boards without the Paradoxt power path. */
+diff --git a/components/furi_hal/furi_hal_spi.c b/components/furi_hal/furi_hal_spi.c
+index 67eb1e5..35055bf 100644
+--- a/components/furi_hal/furi_hal_spi.c
++++ b/components/furi_hal/furi_hal_spi.c
+@@ -34,7 +34,12 @@ FuriHalSpiBus furi_hal_spi_bus_external = {
+ };
+ 
+ FuriHalSpiBus furi_hal_spi_bus_subghz = {
+-#if BOARD_CC1101_SPI_SHARED
++#if defined(BOARD_SUBGHZ_SPI_HOST)
++    /* Board declares a dedicated hardware SPI host for the CC1101/NRF24 bus
++     * (ESP32-DIV V2: SPI3_HOST shared with SD, CS-muxed). */
++    .host_id = BOARD_SUBGHZ_SPI_HOST,
++    .bitbang = false,
++#elif BOARD_CC1101_SPI_SHARED
+     /* T-Embed: CC1101 shares SPI2_HOST with LCD+SD, CS-muxed */
+     .host_id = SPI2_HOST,
+     .bitbang = false,
+diff --git a/components/wifi/wlan_hal.c b/components/wifi/wlan_hal.c
+index 589e67c..12e0f13 100644
+--- a/components/wifi/wlan_hal.c
++++ b/components/wifi/wlan_hal.c
+@@ -869,6 +869,13 @@ static void survey_radio_stop(void) {
+     s_channel_locked = false;
+ }
+ 
++/* Boards that build without the optional WiFi/Marauder app (no-PSRAM
++ * ESP32-DIV V2) have no Evil Portal implementation; keep the survey path
++ * linkable. A strong definition in wlan_evil_portal.c overrides this stub. */
++__attribute__((weak)) bool wlan_hal_evil_portal_is_running(void) {
++    return false;
++}
++
+ bool wlan_hal_survey_begin(bool wifi) {
+     if(survey_active() || wlan_hal_beacon_spam_is_running() ||
+        wlan_hal_evil_portal_is_running()) {
+diff --git a/fam_config.py b/fam_config.py
+index 030cfb2..859f84d 100644
+--- a/fam_config.py
++++ b/fam_config.py
+@@ -97,8 +97,13 @@ _boards_with_u2f = {
+     "paradoxt",
+     "thormini",
+ }
+-_boards_without_nfc = {"waveshare_c6", "waveshare_c6_1.9", "waveshare_c6_1.47"}
++_boards_without_nfc = {"waveshare_c6", "waveshare_c6_1.9", "waveshare_c6_1.47", "esp32div"}
+ _boards_without_ir = {"waveshare_c6", "waveshare_c6_1.9", "waveshare_c6_1.47"}
++# ESP32-DIV V2 has 512 KB internal SRAM and no PSRAM. The WiFi/Marauder suite
++# and the DLNA/AirPlay/Cast streaming app carry ~150 KB of static DRAM buffers
++# that only fit on PSRAM boards; keep them out of the no-PSRAM build so the
++# Flipper core, GUI, BLE and Sub-GHz/IR/NRF24 stacks can run.
++_boards_without_psram = {"esp32div"}
+ 
+ # Wolf3D shares Doom's requirements (PSRAM, ST7789 320xN, I2S speaker).
+ # Doom läuft ebenfalls nur auf T-Embed (PSRAM + 16 MB Flash) — wird aber als
+@@ -108,6 +113,9 @@ _boards_without_wolf3d = {"waveshare_c6", "waveshare_c6_1.9", "waveshare_c6_1.47
+ if _board in _boards_without_nfc:
+     APPS = [a for a in APPS if a != "nfc"]
+ 
++if _board in _boards_without_psram:
++    APPS = [a for a in APPS if a not in ("wlan", "streaming")]
++
+ if _board in _boards_with_u2f:
+     APPS.append("u2f")
+ 
+diff --git a/main/CMakeLists.txt b/main/CMakeLists.txt
+index e8eb08c..e098ac2 100644
+--- a/main/CMakeLists.txt
++++ b/main/CMakeLists.txt
+@@ -36,12 +36,21 @@ if(NOT ESP32_FAM_GENERATE_RESULT EQUAL 0)
+     message(FATAL_ERROR "ESP32 FAM generation failed:\n${ESP32_FAM_GENERATE_STDOUT}\n${ESP32_FAM_GENERATE_STDERR}")
+ endif()
+ 
++set(MAIN_SRCS "app_main.c" "crash_log.c" "${ESP32_FAM_REGISTRY_C}")
++if(FLIPPER_BOARD STREQUAL "esp32div")
++    # Serial SD uploader (no native USB OTG on ESP32-DIV V2; see board overlay)
++    list(APPEND MAIN_SRCS "${ESP32_DIR}/components/furi_hal/esp32div_sd_upload.c")
++endif()
++
+ idf_component_register(
+-    SRCS "app_main.c" "crash_log.c" "${ESP32_FAM_REGISTRY_C}"
++    SRCS ${MAIN_SRCS}
+     INCLUDE_DIRS "."
+-    REQUIRES furi furi_hal input notification gui locale storage loader desktop btshim wifi app_update fw_ota libsmb2 espressif__mdns toolbox esp_timer
++    REQUIRES furi furi_hal input notification gui locale storage loader desktop btshim wifi app_update fw_ota libsmb2 espressif__mdns toolbox esp_timer esp_driver_uart esp_rom
+     LDFRAGMENTS "main.lf"
+ )
++if(FLIPPER_BOARD STREQUAL "esp32div")
++    target_compile_definitions(${COMPONENT_LIB} PRIVATE BOARD_HAS_ESP32DIV_SD_UPLOAD=1)
++endif()
+ 
+ if(NOT CMAKE_SCRIPT_MODE_FILE)
+     # crash_log.c records panics before the normal panic handler runs.
+diff --git a/main/app_main.c b/main/app_main.c
+index 7fedcc0..7ef5135 100644
+--- a/main/app_main.c
++++ b/main/app_main.c
+@@ -8,6 +8,10 @@
+ #include <esp_rom_uart.h>
+ #include <esp_system.h>
+ 
++#ifdef BOARD_HAS_ESP32DIV_SD_UPLOAD
++#include "../components/furi_hal/esp32div_sd_upload.h"
++#endif
++
+ static const char* TAG = "Main";
+ 
+ static void log_internal_registry(
+@@ -181,6 +185,10 @@ void app_main(void) {
+ 
+     ESP_LOGI(TAG, "All services started, entering background...");
+ 
++#ifdef BOARD_HAS_ESP32DIV_SD_UPLOAD
++    esp32div_sd_upload_start();
++#endif
++
+     // This blocks forever (thread scrubber)
+     furi_background();
+ }
+diff --git a/winbuild.py b/winbuild.py
+index ec5a9f1..6af7352 100644
+--- a/winbuild.py
++++ b/winbuild.py
+@@ -42,6 +42,7 @@ DEFAULT_DURATION = 8.0
+ # Mirrors build.sh board mapping.
+ BOARDS = {
+     "t_embed":           ("lilygo_t_embed_cc1101", "esp32s3", "build_t_embed"),
++    "esp32div":          ("esp32div",              "esp32s3", "build_esp32div"),
+     "esp32s3":           ("esp32s3_generic",       "esp32s3", "build_s3"),
+     "waveshare_c6":      ("waveshare_c6_1.9",      "esp32c6", "build_waveshare_c6"),
+     "waveshare_c6_1.9":  ("waveshare_c6_1.9",      "esp32c6", "build_waveshare_c6"),
