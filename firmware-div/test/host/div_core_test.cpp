@@ -6,6 +6,7 @@
 #include <string>
 
 #include "div_core.h"
+#include "div_tx_queue.h"
 
 using namespace divcore;
 
@@ -60,9 +61,70 @@ static void initState() {
   s.last.kind = "";
 }
 
+static void testTxQueue() {
+  divble::TxQueue q;
+  auto noMemory = [](size_t) -> void* { return nullptr; };
+  char chunk[244];
+  auto drain = [&](size_t limit) {
+    std::string bytes;
+    while (q.size()) {
+      const size_t count = q.pop(chunk, limit);
+      bytes.append(chunk, count);
+    }
+    CHECK(q.capacity() == 2048, "drain releases the extension");
+    return bytes;
+  };
+
+  // Move the head, wrap in the small ring, then expand into a full 8 KiB.
+  std::string a(2047, 'a'), b(199, 'b'), c(6143, 'c');
+  CHECK(q.pushLine(a.data(), a.size(), noMemory), "inline data needs no heap");
+  CHECK(q.pop(chunk, 200) == 200, "advance head");
+  CHECK(q.pushLine(b.data(), b.size(), noMemory), "inline wrap");
+  CHECK(!q.pushLine(c.data(), c.size(), noMemory), "allocation failure");
+  CHECK(q.size() == 2048 && q.capacity() == 2048, "failed append is atomic");
+  CHECK(q.pushLine(c.data(), c.size()) && q.size() == 8192, "grow after wrap");
+  CHECK(!q.pushLine("x", 1), "full ring rejects new line");
+  CHECK(q.pop(chunk, 200) == 200, "advance expanded head");
+  CHECK(q.pushLine(b.data(), b.size()), "expanded wrap");
+  CHECK(drain(244) == a.substr(400) + "\n" + b + "\n" + c + "\n" + b + "\n",
+        "both wrap boundaries preserve byte order");
+
+  CHECK(q.pushLine("ack", 3), "prior reply");
+  const size_t before = q.size();
+  CHECK(q.pushLine("header", 6), "page header");
+  CHECK(!q.pushLine(a.data(), a.size(), noMemory), "page cannot grow");
+  q.rollback(before);
+  CHECK(drain(20) == "ack\n", "failed page leaves no partial header");
+  CHECK(q.pushLine(c.data(), c.size()), "pending large reply at disconnect");
+  q.clear();
+  CHECK(q.size() == 0 && q.capacity() == 2048, "disconnect releases extension");
+  CHECK(q.pushLine("hello", 5) && drain(20) == "hello\n", "new session has no stale data");
+
+  // Every 12-item page with maximum-width seq/cseq at MTU 23 and 247.
+  for (size_t limit : {20u, 244u}) {
+    for (int start = 0; start < toolCount(); start += 12) {
+      std::string expected(100, 'h');  // budget for the tools header
+      CHECK(q.pushLine(expected.data(), expected.size()), "queue page header");
+      expected += '\n';
+      for (int i = start; i < start + 12 && i < toolCount(); ++i) {
+        char buf[2048];
+        Json j(buf, sizeof buf);
+        j.raw("{\"t\":\"tool\",\"v\":1,\"seq\":4294967295,\"cseq\":4294967295,\"item\":");
+        toolJsonAt(j, i, 0, 1);
+        j.ch('}');
+        CHECK(j.ok && q.pushLine(buf, j.len), "descriptor fits tools page");
+        expected.append(buf, j.len);
+        expected += '\n';
+      }
+      CHECK(drain(limit) == expected, "complete tools page across MTU chunks");
+    }
+  }
+}
+
 int main(int argc, char** argv) {
   const std::string dir = argc > 1 ? argv[1] : "/tmp/div_core_out";
   initState();
+  testTxQueue();
 
   // Registry basics ------------------------------------------------
   CHECK(toolCount() == 49, "49 tools");
@@ -175,6 +237,16 @@ int main(int argc, char** argv) {
   writeFile(dir, "events-recent.json", slurp(evBuf, ej2.len));
 
   // cmd parse/validate ---------------------------------------------
+  CmdIn& scratch = commandScratch();
+  scratch.arm = scratch.has_confirm = scratch.nparams = 1;
+  strcpy(scratch.confirm, "old");
+  strcpy(scratch.params[0].s, "old");
+  CHECK(parseCmd("{\"cseq\":42,\"tool\":\"sys.settings\",\"action\":\"get\"}",
+                 &commandScratch(), nullptr, 0) == OK, "parse into shared scratch");
+  CHECK(scratch.cseq == 42 && !scratch.arm && !scratch.has_confirm &&
+        !scratch.confirm[0] && !scratch.nparams && !scratch.params[0].s[0],
+        "prior TFT flags and parameters do not reach next command");
+
   const char* good =
       "{\"t\":\"cmd\",\"v\":1,\"cseq\":7,\"tool\":\"subghz.replay\","
       "\"action\":\"replay\",\"params\":{\"freq\":433.92,\"repeat\":3},"

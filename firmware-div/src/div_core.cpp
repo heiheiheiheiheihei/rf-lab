@@ -579,6 +579,11 @@ size_t eventsJson(Json& j, uint32_t since, uint8_t* too_old) {
 }
 
 // ── command parsing ─────────────────────────────────────────────────────────
+CmdIn& commandScratch() {
+  static CmdIn cmd;
+  return cmd;
+}
+
 namespace {
 
 struct Scan {

@@ -95,8 +95,7 @@ bool s_json = false;
 uint32_t s_jsonSince = 0;
 
 void serialJsonAck(const char* line, uint16_t code, const char* why) {
-  static divcore::CmdIn cmd;
-  memset(&cmd, 0, sizeof cmd);
+  divcore::CmdIn& cmd = divcore::commandScratch();
   char whyParse[48] = "";
   uint16_t pcode = divcore::parseCmd(line, &cmd, whyParse, sizeof whyParse);
   const char* reason = whyParse;

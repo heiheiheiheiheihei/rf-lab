@@ -6,6 +6,7 @@
 // loop, so services never run concurrently with the shell.
 #include <Arduino.h>
 #include <NimBLEDevice.h>
+#include <atomic>
 #include "nimble/porting/nimble/include/os/os_mbuf.h"
 #include <stdlib.h>
 #include <string.h>
@@ -15,6 +16,7 @@
 #include "div_core.h"
 #include "div_rt.h"
 #include "div_services.h"
+#include "div_tx_queue.h"
 
 extern bool feature_active;  // Touchscreen.cpp: legacy while() feature running
 
@@ -34,8 +36,9 @@ constexpr uint16_t kDefMtu = 23;
 NimBLEServer* s_srv = nullptr;
 NimBLECharacteristic* s_tx = nullptr;
 NimBLECharacteristic* s_rx = nullptr;
-volatile bool s_conn = false;
-volatile bool s_helloNeeded = false;
+std::atomic<bool> s_conn{false};
+std::atomic<bool> s_newConnection{false};
+bool s_helloNeeded = false;
 volatile uint16_t s_mtu = kDefMtu;
 volatile uint16_t s_handle = 0;
 bool s_ready = false;
@@ -54,7 +57,6 @@ volatile bool s_pendingReady = false;
 // Output staging: 2 KB covers one state envelope (~650 B), a tool descriptor
 // (contract <= 900 B) or an event line; one line is produced at a time.
 char s_out[2048];
-divcore::CmdIn s_cmd;
 
 // TX queue: completed lines are queued here and drained from tick(), never sent
 // from a service call. Back-to-back notify() calls exhaust the NimBLE msys pool
@@ -63,48 +65,33 @@ divcore::CmdIn s_cmd;
 // (2026-12-13: a 12-tool page arrived as 7 lines + 1 corrupted line, and the
 // page header was lost). Queueing decouples production from the controller's TX
 // budget and lets the msys free count act as the pacing signal.
-constexpr size_t kTxRing = 8192;  // one 12-tool page (~5.2 KB) plus hello headroom
+constexpr size_t kTxChunkMax = 244;
 constexpr int kTxBurst = 4;       // chunks per tick; the msys gate paces the rest
 constexpr int kMsysMinFree = 2;   // keep headroom for the host's own traffic
 
-char s_txRing[kTxRing];
-size_t s_txHead = 0;
-size_t s_txUsed = 0;
+divble::TxQueue s_queue;
 uint32_t s_txDrop = 0;
 uint16_t s_itvlMs = 12;
 
 void notifyRaw(const void* p, size_t n) {
-  if (!s_tx || !s_conn || n == 0) return;
+  if (!s_tx || !s_conn || s_newConnection || n == 0) return;
   if (s_tx->getSubscribedCount() == 0) return;  // nobody is listening
   s_tx->notify(static_cast<const uint8_t*>(p), n, true);
 }
 
 size_t txChunk() {
   size_t chunk = (s_mtu > 3) ? static_cast<size_t>(s_mtu) - 3 : 20;
-  if (chunk > 244) chunk = 244;
+  if (chunk > kTxChunkMax) chunk = kTxChunkMax;
   return chunk;
-}
-
-void txClear() {
-  s_txHead = 0;
-  s_txUsed = 0;
 }
 
 // Queue one complete line (the '\n' terminator is added here). A full queue
 // drops the new line and counts it, so a stuck client cannot stall the firmware.
-void sendLine(const char* s, size_t n) {
-  if (n == 0) return;
-  if (s_txUsed + n + 1 > kTxRing) {
-    ++s_txDrop;
-    return;
-  }
-  size_t tail = (s_txHead + s_txUsed) % kTxRing;
-  for (size_t i = 0; i < n; ++i) {
-    s_txRing[tail] = s[i];
-    tail = (tail + 1) % kTxRing;
-  }
-  s_txRing[tail] = '\n';
-  s_txUsed += n + 1;
+bool sendLine(const char* s, size_t n) {
+  if (!n) return false;
+  if (s_queue.pushLine(s, n)) return true;
+  ++s_txDrop;
+  return false;
 }
 
 // Push as much of the queue as the controller can take right now: stop when the
@@ -113,25 +100,18 @@ void drainTx() {
   if (!s_conn || !s_tx || s_tx->getSubscribedCount() == 0) return;
   const size_t chunk = txChunk();
   int burst = 0;
-  while (s_txUsed && burst < kTxBurst) {
+  char tmp[kTxChunkMax];
+  while (s_queue.size() && burst < kTxBurst) {
     if (os_msys_num_free() < kMsysMinFree) break;
-    size_t n = s_txUsed < chunk ? s_txUsed : chunk;
-    if (s_txHead + n <= kTxRing) {
-      notifyRaw(s_txRing + s_txHead, n);
-    } else {
-      uint8_t tmp[256];
-      for (size_t i = 0; i < n; ++i) tmp[i] = s_txRing[(s_txHead + i) % kTxRing];
-      notifyRaw(tmp, n);
-    }
-    s_txHead = (s_txHead + n) % kTxRing;
-    s_txUsed -= n;
+    const size_t n = s_queue.pop(tmp, chunk);
+    notifyRaw(tmp, n);
     ++burst;
   }
 }
 
-void sendJson(divcore::Json& j) {
+bool sendJson(divcore::Json& j) {
   j.size();
-  if (j.ok && j.len) sendLine(j.buf, j.len);
+  return j.ok && sendLine(j.buf, j.len);
 }
 
 size_t helloLine(char* out, size_t cap) {
@@ -172,7 +152,7 @@ void sendErr(uint16_t code, const char* line) {
   sendJson(j);
 }
 
-void sendTools(uint32_t cseq, uint32_t page, uint32_t pageSize) {
+bool queueTools(uint32_t cseq, uint32_t page, uint32_t pageSize) {
   if (pageSize < 1) pageSize = 8;
   if (pageSize > 12) pageSize = 12;
   const int total = divcore::toolCount();
@@ -186,7 +166,7 @@ void sendTools(uint32_t cseq, uint32_t page, uint32_t pageSize) {
     j.raw(",\"pages\":"); j.unum(pages);
     j.raw(",\"n\":"); j.unum(static_cast<unsigned long long>(total));
     j.ch('}');
-    sendJson(j);
+    if (!sendJson(j)) return false;
   }
   const uint32_t start = page * pageSize;
   for (uint32_t i = start; i < start + pageSize && i < static_cast<uint32_t>(total); ++i) {
@@ -196,10 +176,11 @@ void sendTools(uint32_t cseq, uint32_t page, uint32_t pageSize) {
     j.raw(",\"cseq\":"); j.unum(cseq);
     j.raw(",\"item\":");
     const size_t n = divcore::toolJsonAt(j, static_cast<int>(i), divrt::caps(), 1);
-    if (!j.ok || n == 0) continue;
+    if (!j.ok || n == 0) return false;
     j.ch('}');
-    sendJson(j);
+    if (!sendJson(j)) return false;
   }
+  return true;
 }
 
 // Extract `"<key>":"<value>"` into out. The get-query lines are flat, so a
@@ -317,7 +298,11 @@ void handleLine(char* line) {
       return;
     }
     if (strstr(line, "\"tools\"")) {
-      sendTools(cseq, page, pageSize);
+      const size_t before = s_queue.size();
+      if (!queueTools(cseq, page, pageSize)) {
+        s_queue.rollback(before);
+        sendErr(divcore::QUEUE_FULL, "tools: queue full");
+      }
     } else {
       sendErr(divcore::BAD_PARAM, "unknown what");
     }
@@ -326,10 +311,11 @@ void handleLine(char* line) {
 
   char why[64];
   why[0] = '\0';
-  uint16_t code = divcore::parseCmd(line, &s_cmd, why, sizeof why);
+  divcore::CmdIn& cmd = divcore::commandScratch();
+  uint16_t code = divcore::parseCmd(line, &cmd, why, sizeof why);
   const char* what = "";
   if (code == divcore::OK)
-    code = divcore::validateCmd(s_cmd, divrt::caps(), &what, why, sizeof why);
+    code = divcore::validateCmd(cmd, divrt::caps(), &what, why, sizeof why);
   const char* busyGroup = "";
   if (code == divcore::OK) {
     const char* owner = divrt::owner();
@@ -339,14 +325,14 @@ void handleLine(char* line) {
       snprintf(why, sizeof why, "legacy");
     }
   }
-  if (code == divcore::OK) code = divsvc::dispatch(s_cmd, why, sizeof why, &busyGroup);
+  if (code == divcore::OK) code = divsvc::dispatch(cmd, why, sizeof why, &busyGroup);
   if (code != divcore::OK) ++divcore::state().counters.cmd_reject;
 
-  const divcore::ToolDef* td = divcore::findTool(s_cmd.tool);
-  const divcore::ActionDef* ad = td ? divcore::findAction(*td, s_cmd.action) : nullptr;
+  const divcore::ToolDef* td = divcore::findTool(cmd.tool);
+  const divcore::ActionDef* ad = td ? divcore::findAction(*td, cmd.action) : nullptr;
   const int accepted = (!(ad && ad->stop) && code == divcore::OK) ? 1 : 0;
   divcore::Json j(s_out, sizeof s_out);
-  divcore::ackJson(j, s_cmd, code, accepted, busyGroup, 0, why);
+  divcore::ackJson(j, cmd, code, accepted, busyGroup, 0, why);
   sendJson(j);
 }
 
@@ -373,7 +359,6 @@ void sendEvents(uint32_t now) {
 
 class ServerCb : public NimBLEServerCallbacks {
   void onConnect(NimBLEServer* srv, ble_gap_conn_desc* desc) override {
-    s_conn = true;
     s_handle = desc->conn_handle;
     s_mtu = srv->getPeerMTU(desc->conn_handle);
     s_itvlMs = desc->conn_itvl ? static_cast<uint16_t>(desc->conn_itvl * 5 / 4) : 12;
@@ -381,10 +366,10 @@ class ServerCb : public NimBLEServerCallbacks {
     s_wrong = 0;
     s_inLen = 0;
     s_pendingReady = false;
-    s_helloNeeded = true;
     s_since = divcore::lastSeq();
     s_lastState = 0;
-    txClear();
+    s_newConnection = true;
+    s_conn = true;
     divrt::setTransportClient(1);
     Serial.printf("[ble] console connected mtu=%u itvl=%ums msys=%d/%d heap=%u\n",
                   (unsigned)s_mtu, (unsigned)s_itvlMs, os_msys_num_free(),
@@ -395,7 +380,6 @@ class ServerCb : public NimBLEServerCallbacks {
     s_auth = false;
     s_inLen = 0;
     s_pendingReady = false;
-    txClear();
     divrt::setTransportClient(-1);
     Serial.println("[ble] console disconnected");
     if (s_ready) NimBLEDevice::startAdvertising();
@@ -479,6 +463,14 @@ void begin() {
 void tick() {
   if (!s_ready) return;
   const uint32_t now = millis();
+  // Only the loop may touch/free the queue. A reconnect between ticks must
+  // discard the old session even when the loop never observed a disconnect.
+  if (!s_conn) {
+    if (s_queue.size()) s_queue.clear();
+  } else if (s_newConnection.exchange(false)) {
+    s_queue.clear();
+    s_helloNeeded = true;
+  }
   if (s_helloNeeded && s_conn && s_tx && s_tx->getSubscribedCount() > 0) {
     // Wait for the client's TX subscription: a notify before CCCD is enabled
     // is silently discarded (measured 2026-12-06 with the C3 probe).
@@ -519,7 +511,7 @@ void tick() {
 
 bool connected() { return s_conn; }
 uint16_t mtu() { return s_mtu; }
-uint32_t txQueued() { return static_cast<uint32_t>(s_txUsed); }
+uint32_t txQueued() { return static_cast<uint32_t>(s_queue.size()); }
 uint32_t txDropped() { return s_txDrop; }
 uint16_t connIntervalMs() { return s_itvlMs; }
 bool advertising() {

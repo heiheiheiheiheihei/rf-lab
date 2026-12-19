@@ -199,6 +199,10 @@ struct CmdIn {
   uint8_t has_v;
   uint32_t v;
 };
+// One scratch buffer for serial, BLE and TFT on the main loop. parseCmd()
+// clears it; direct builders must clear it too. Never retain it after dispatch
+// and ack, or access it from a transport callback.
+CmdIn& commandScratch();
 // Returns OK or BAD_JSON/BAD_VERSION; `why` gets a short ASCII reason.
 uint16_t parseCmd(const char* json, CmdIn* out, char* why, size_t whyLen);
 // Returns OK or UNKNOWN_TOOL/UNKNOWN_ACTION/BAD_PARAM/NOT_ARMED/DANGER_CONFIRM.

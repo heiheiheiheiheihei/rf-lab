@@ -772,7 +772,7 @@ void addParam(divcore::CmdIn& c, int i) {
 
 // ── dispatch ──────────────────────────────────────────────────────────────
 uint16_t fire(const divcore::ActionDef& a, bool armed) {
-  static divcore::CmdIn c;  // ~0.9 KB; keep it off the loop task stack
+  divcore::CmdIn& c = divcore::commandScratch();
   memset(&c, 0, sizeof c);
   c.cseq = ++s_cseq;
   snprintf(c.tool, sizeof c.tool, "%s", s_t->id);
