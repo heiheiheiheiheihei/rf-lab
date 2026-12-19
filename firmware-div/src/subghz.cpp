@@ -1622,6 +1622,10 @@ void ReplayAttackLoop() {
       replayReleaseFft();
     }
   }
+
+  void cleanupIdle() {
+    replayReleaseFft();
+  }
 }
 
 namespace SavedProfile {
@@ -4262,3 +4266,7 @@ void Loop() {
 }
 
 }  // namespace jammingdetector
+
+void divLegacySubghzCleanup() {
+  replayat::cleanupIdle();
+}

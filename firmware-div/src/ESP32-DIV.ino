@@ -4625,6 +4625,9 @@ void setup() {
   Serial.println("[boot] ready");
 }
 
+void divLegacyWifiCleanup();
+void divLegacySubghzCleanup();
+
 void loop() {
   applyThemeToPalette(settings().theme);
   divdebug::tick();
@@ -4634,5 +4637,9 @@ void loop() {
     return;
   }
   handleButtons();
+  if (!feature_active) {
+    divLegacyWifiCleanup();
+    divLegacySubghzCleanup();
+  }
   updateStatusBar();
 }

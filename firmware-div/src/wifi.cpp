@@ -937,6 +937,11 @@ void ptmLoop() {
   deauths = 0;
   rssiSum = 0;
   }
+
+void cleanupIdle() {
+  if (!vReal && !vImag) return;
+  ptmReleaseFft();
+}
 }
 
 namespace BeaconSpammer {
@@ -6748,6 +6753,10 @@ void forceDeauthForService(const uint8_t* bssid, uint8_t channel) {
   sendForceDeauth(bssid, channel);
 }
 
+void cleanupIdle() {
+  if (s_aps) teardown();
+}
+
 }  // namespace HiddenSsidReveal
 
 
@@ -7237,6 +7246,10 @@ void wpsScannerLoop() {
   if (feature_exit_requested) {
     teardown();
   }
+}
+
+void cleanupIdle() {
+  if (s_aps) teardown();
 }
 
 }  // namespace WpsScanner
@@ -8149,6 +8162,10 @@ void arpScannerLoop() {
   if (feature_exit_requested) {
     teardown();
   }
+}
+
+void cleanupIdle() {
+  if (s_aps || s_hosts) teardown();
 }
 
 }  // namespace ArpScanner
@@ -9380,6 +9397,21 @@ void karmaLoop() {
     updateHeader(false);
     s_lastStatsMs = now;
   }
+}
+
+void cleanupIdle() {
+  if (!s_list) return;
+  s_running = false;
+  esp_wifi_set_promiscuous(false);
+  esp_wifi_set_promiscuous_rx_cb(nullptr);
+  stopPortal();
+  WiFi.softAPdisconnect(true);
+  portENTER_CRITICAL(&s_mux);
+  s_count = 0;
+  ProbeSsid* old = s_list;
+  s_list = nullptr;
+  portEXIT_CRITICAL(&s_mux);
+  free(old);
 }
 
 }  // namespace KarmaAttack
@@ -10811,4 +10843,15 @@ void updateLoop() {
     delay(200);
   }
 }
+}
+
+// Called by the old shell loop when no legacy feature is active. The old
+// submenu can catch SELECT before the feature loop's own teardown; this frees
+// any lazy legacy buffer left behind. Safe when buffers are already released.
+void divLegacyWifiCleanup() {
+  HiddenSsidReveal::cleanupIdle();
+  WpsScanner::cleanupIdle();
+  ArpScanner::cleanupIdle();
+  KarmaAttack::cleanupIdle();
+  PacketMonitor::cleanupIdle();
 }
