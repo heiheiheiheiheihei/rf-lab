@@ -1,12 +1,14 @@
 # 09 · Flipper Zero 固件全量移植到 ESP32-DIV V2(方案与 M0 脚手架)
 
-状态:**调研 + M0 板级脚手架 + M1/M2 上机 bring-up(2026-12-19)** · 目标:**尽可能全量吸收 Flipper Zero
-的功能与交互** · 落点 `hw/esp32div` 分支(工作分支 `hw/esp32div-flipper`,不含
-`master` C3 主线)· 上游基座
+状态:**🟢 主路线(2026-12-19 起)· M0/M1/M2 已上机 · M3 进行中** · 目标:**尽可能全量吸收
+Flipper Zero 的功能与交互** · 落点 `hw/esp32div-flipper` 分支(工作树
+`~/DSH/Dev/rf-lab/rf-lab-div-flipper`;`master` C3 主线与 `hw/esp32div` DIV Arduino/Web
+分支已暂时归档,见 [`archive/README.md`](archive/README.md))· 上游基座
 `Bacondude117/Flipper32@e420310605410aa951ab03d65a410cc7aedb7277`(**GPL-3.0**,
 Sor3nt/Flipper-Zero-ESP32-Port 的活跃续作)
 
-> 本文是**调研 + 实施台账**,不是规格也不是计划;状态/计划仍以 `02-plan.md` 为准。
+> 本文是**主路线的方案 + 实施台账**;未完成项/优先级以 [`02-plan.md`](02-plan.md) §5.10 为准,
+> 执行交接见 [`03-execution.md`](03-execution.md)。
 > 既有边界见 [`07-ref-flipper.md`](07-ref-flipper.md)(静态 Sub-GHz 协议子集)与
 > [`05-ref-esp32div.md`](05-ref-esp32div.md)(DIV 硬件分支)。
 > M0 脚手架与 M1/M2 上机记录在 [`evidence/2026-12-19-flipper-port-m0.md`](evidence/2026-12-19-flipper-port-m0.md)、
@@ -197,7 +199,7 @@ Sor3nt/Flipper-Zero-ESP32-Port 的活跃续作)
 | 阶段 | 内容 | 退出条件(gate) |
 |---|---|---|
 | **M0 脚手架** | 本文 + `firmware-flipper/` 文件 | 文件可被 `apply.sh` 幂等应用到 pin checkout(2026-12-19 沙箱 apply + IDF 5.4.1 构建通过;见 M0/M1 证据) |
-| **M1 能开机** | 装 IDF 5.4.1;编译 `esp32div`;整片备份→重分区→烧录;串口启动日志;ILI9341 出图(**Device PARTIAL 2026-12-19**:已开机到全部服务/BLE/SD 挂载/串口上传,并经原生 USB RPC 截屏确认 Desktop;实物屏幕目视+PCF 手感待验) | build 通过;app < 槽;启动无 panic;屏幕显示 Flipper Desktop;按键移动菜单;SD 1 MHz 挂载成功 |
+| **M1 能开机** | 装 IDF 5.4.1;编译 `esp32div`;整片备份→重分区→烧录;串口启动日志;ILI9341 出图(**Device PARTIAL 2026-12-19**:已开机到全部服务/BLE/SD 挂载/串口上传,并经原生 USB RPC 截屏确认 Desktop;实物屏幕目视+PCF 手感待验) | build 通过;app < 槽;启动无 panic;屏幕显示 Flipper Desktop;按键移动菜单;SD 挂载成功(现 20 MHz) |
 | **M2 交互完整** | 显示方向/颜色/帧率;Back 映射可用性(长按 SELECT);WS2812;设置持久化(SD);Flipper 内置应用与 `sdcard.zip` 资产 | Flipper 桌面/设置/文件浏览器/SubGHz/IR 可达;PCF 五键+长按返回无卡键;连续 30 min 不崩 | **进行中(2026-12-19)**:原生 USB RPC + 截屏流已验证 Desktop/应用菜单/锁屏菜单/Sub-GHz Read/Infrared/NRF24 启动与返回;内存修复(动画 4 KiB 预算、BLE 默认关);屏幕方向/颜色与 PCF 方向已现场确认;空闲休眠全白改为黑帧休眠(新固件 `c9d6a1bd`,用户现场确认休眠黑屏/按键恢复);SD 时钟 20 MHz 实测稳定(固件 `3e47e475`);XPT2046/蜂鸣器/WS2812/30 min soak 未验 |
 | **M3 射频与网络** | CC1101 收发/`.sub`/频谱/分析仪;IR 学习/通用库;NRF24 #1;BLE;WiFi(无 PSRAM 裁剪);heap soak | 315/433.92 空口闭环(用现有 C3/DIV 台架);BLE 手机连接;heap 最低水位有记录;重应用限制写入证据 | **进行中(2026-12-19)**:Sub-GHz Princeton 315/433.92 与 C3 YS-RF34DL 双向互测通过;修复 RMT TX payload 内部 RAM;补测 GUI Saved 回放、Frequency Analyzer(315/433.92)、Read RAW 抓取/保存/回放(315)通过;RF Spectrum 在无 PSRAM 板上优雅报错不可用(fb/wf 只从 PSRAM 分配);其余协议/Playlist/Jammer/Bruteforce/IR/NRF24/BLE/WiFi 未测 |
 | **M4 外设补全** | XPT2046 实机校准/阈值;PN532 I²C 0x24(与 PCF 共 I²C0)/ST25R3916;I²S DAC;1-Wire iButton;RDM6300 UART(只读) | 各模块单独上机证据;未接模块时应用明确不可用,不画假 UI |

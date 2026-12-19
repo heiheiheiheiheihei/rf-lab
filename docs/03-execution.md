@@ -1,95 +1,81 @@
-# RF-Lab 执行交接(2026-11-27)
+# RF-Lab 执行交接(2026-12-19,主路线:Flipper Zero 移植)
 
-> **用途**:另起会话时先读这一页,再按链接读规格。
-> **状态、测试债务、版本计划只以 [`02-plan.md`](02-plan.md) 为准**;本页只留锁定决策、当前队列、启动提示和禁止事项。
-> 仓库 `/home/myf/DSH/Dev/rf-lab` · `master c7ae2a3`(已推送)· 对外固件/APK **0.7.2**
+> **用途**:另起会话时先读这一页,再按链接读方案与计划。
+> **状态、测试债务、优先级只以 [`02-plan.md`](02-plan.md) §5.10 为准**;本页只留路线状态、
+> 锁定决策、当前队列、启动提示和禁止事项。
+> 仓库 `/home/myf/DSH/Dev/rf-lab`(master 主工作树)
+> · 主路线 worktree `/home/myf/DSH/Dev/rf-lab/rf-lab-div-flipper`(`hw/esp32div-flipper`)
+> · 归档说明 [`archive/README.md`](archive/README.md)
 
 ## 0. 一句话
 
-**先关闭 0.7.2 的 RF-01/RF-02(空口发射),再跑 BLE/OTA/uConsole 端到端;0.7.3 与 0.8.0 的新能力等 gate。**
-0.8.0 M1a 只是把 `SEND/LONG/STOP` 套进 radio HAL,行为零变化,**不代表空口已恢复**。
+**主路线 = Flipper Zero 固件全量移植到 ESP32-DIV V2**:M0/M1/M2 已上机,M3 进行中;
+先收尾 M2(XPT2046 触摸、长按 Back、蜂鸣器/WS2812、30 min soak),再推进 M3
+(Sub-GHz 剩余功能、IR、NRF24 #1、BLE、WiFi、heap soak)与 M4 外设。
+**其他路线(C3 固定码主线、DIV Arduino/Web `hw/esp32div`)暂时归档**,不新增功能/不发版。
 
-## 1. 已锁定决策(不再讨论)
+## 1. 主路线已锁定决策
 
-| 决策 | 锁定值 | 后果 |
+| 决策 | 锁定值 | 后果 / 证据 |
 |---|---|---|
-| 0.7.3 物理确认 | **BOOT(GPIO9)按住 2s** | 1.0 外壳必须给 BOOT 留可达 |
-| 0.7.3 固件源 | **GitHub Pages `/firmware/`** | 浏览器拉 manifest/bin;设备只收 HTTP 上传;不可达时手动 fallback |
-| 0.7.3 发版 | **独立 0.7.3** | 0.7.2 不加新功能 |
-| 下载/校验 | 浏览器下载,**设备算 SHA-256** | 设备页是 HTTP,不是 secure context,不用 `crypto.subtle` |
-| 授权 | BOOT 物理确认 → token;token 绑客户端 IPv4 | HTTP/BLE 不能单独 arm;`POST /api/cmd OTA` 仍 serial-only |
-| 范围 | Web UI only | Android APP 仍 BLE-only;不做 BLE OTA/APK 更新;uConsole 不加更新入口 |
-| 签名 | 0.7.3 不做 | SHA-256 不是签名;没有 secure boot;detached signature 另案 |
+| 上游基座 | `Bacondude117/Flipper32@e420310605410aa951ab03d65a410cc7aedb7277`(GPL-3.0) | overlay + patch 不整包 vendored;见 [`09-ref-flipper-port.md`](09-ref-flipper-port.md) |
+| 目标板 | ESP32-DIV V2(`esp32div`,ESP32-S3-WROOM-1U-N16,无 PSRAM,16 MB Flash) | `BOARD_ANIMATION_FRAME_RAM_BUDGET 4096`、BLE 默认关;重应用受限 |
+| 显示/输入 | ILI9341 横屏、**天线在左** = MADCTL `0xE8`(320×240);PCF8574 五键按 90° 逻辑重映射;长按 SELECT=Back | 实物已确认(2026-12-19);XPT2046 轴映射待校准 |
+| 休眠/背光 | 休眠清黑 GRAM(不发 DISPOFF/SLPIN),暂停 commit/draw,唤醒重绘 | V2 背光 LEDK 有 R34 10R 旁路,无法完全关断;实物已确认 |
+| SD | IDF SDSPI,**20 MHz**(`BOARD_SD_SPI_FREQ_KHZ 20000`) | SC16G 实测稳定,RPC 大文件读 56→~115 KiB/s |
+| 控制/调试 | 原生 USB(USJ `303a:1001` → 发 `qflipper\n` → composite `0483:5740`)+ `div_rpc.py`;UART0 `/dev/ttyUSB0` 控制台/`SDUP` | 多板时 `--serial 80:45:6B:43:C1:E4`;主机测试 16 OK |
+| 固件构建 | ESP-IDF v5.4.1;沙箱 `/tmp/fzres/f32/f32` + `firmware-flipper/overlay` + `patches/0001-esp32div-board.patch` | 改 overlay/patch 后跑 `apply.sh` + 构建 + host tests + 新证据 |
+| 产物/备份 | `~/DSH/Dev/rf-lab/div-flipper-artifacts/`、`~/DSH/Dev/rf-lab/div-backups/` | 当前固件 `furi_esp32.bin` 2,611,904 B,sha256 `3e47e475…6d37`(SD 20 MHz);已含 RMT TX 修复 |
+| 归档路线 | `master`(C3 固定码主线 + Web/Android/Watch/uConsole/官网)、`hw/esp32div`(DIV Arduino/Web LEGACY) | 保留代码/证据/回滚;不再推进,见 [`archive/README.md`](archive/README.md) |
 
-完整行为契约:[`01-ui.md`](01-ui.md) §3.4.1;版本/里程碑:[`02-plan.md`](02-plan.md) §5.2。
+## 2. 当前队列(主路线,详见 `02-plan.md` §5.10)
 
-**0.8.0 前置决策(2026-11-24,细节见 [`adr/`](adr/README.md))**
-
-| 决策 | 锁定值 | 后果 |
+| 顺序 | 任务 | 通过标准 |
 |---|---|---|
-| 许可 | 本仓库保持非 GPL;**清洁室重写** | 不拷 MYNOVA/Flipper 代码;事实从 [`04-ref-mynova.md`](04-ref-mynova.md) 取 |
-| CC1101 范围 | 0.8.0 只做**原始 RX/TX** | 不做协议解码、不做 `.sub`、不做 `LONG/STOP` |
-| RAW 存储 | **RAM 会话(4,096 段/16KB)+ 浏览器 `.sub`** | 码库与分区表零改动;raw 不进 NVS |
-| `.sub` | 0.8.x **只读导入**;Key 可存(v3),RAW 只进会话 | 写回放 1.0 |
-| HA 实体 | 快捷位 + `send_last`/`stop` + 传感器 | 全码库实体默认关 |
+| 1 | M2 收尾:XPT2046 触摸校准/手势(轴映射/阈值)、长按 SELECT=Back 手感、PCF 五键回归 | 实物操作逐项证据;与屏幕方向一致 |
+| 2 | M2 收尾:蜂鸣器/WS2812 实测;桌面/设置/文件浏览器/SubGHz 连续 30 min soak + heap 最低水位 | 30 min 无 panic/OOM;记录 heap 水位 |
+| 3 | M3:Sub-GHz 剩余功能(其它协议族/Playlist/Jammer/Bruteforce、Read RAW 433.92、RF Spectrum 无 PSRAM 方案或菜单隐藏)与 C3 互测 | 每项 Device 证据;已知 315/433.92 Princeton/Read/RAW/Analyzer 已过 |
+| 4 | M3:IR 学习/通用库、NRF24 #1 空口、BLE 主机配对/串口、WiFi(无 PSRAM 裁剪) | 各自上机/对端证据;heap 水位记录 |
+| 5 | M4:XPT2046(如未在 M2 完成)、PN532/ST25R3916、I²S DAC、iButton、RDM6300 | 单独上机证据;未接模块不画假 UI |
+| 6 | GPL-3.0 / 第三方 Notice 清理与公开分发门禁;全量回归 | 公开分发前满足 GPL-3.0 与 RF24 × arduinoFFT 冲突处理 |
 
-## 2. 当前队列
-
-| 顺序 | 任务 | 执行 | 通过标准 |
-|---|---|---|---|
-| 1 | 冷启动 + 焊点/电压 + `SEND/LONG/STOP` ×10 + 接收器观察 | U | ≥9/10 回 `F0`;`LONG` 持续、`STOP` 停止;记录失败曲线 |
-| 2 | BLE `SEND`、错误 PIN、`NAME/GROUP/SYM/EDIT` 重启持久化 | U | 回显 `OK ... (0xF0)`;5 次错误断开;重启后码库保留 |
-| 3 | OTA 浏览器上传/崩溃回滚/AP;uConsole;AP 浏览器;STA 掉线 | U | 每项一条 evidence;失败也写 |
-| 4 | CI-03 文档一致性脚本(required checks 已于 11-27 配置) | A | 版本/体积/条数/链接过期时失败 |
-| 5 | 0.7.3 M1(arm/status/BOOT/SHA-256/IP 绑定) | A+U | 0.7.2 gate 关闭后 |
-| 6 | 0.8.0 M1b 接收解析迁入 backend;M2 背板 rev A | A+U | M1b 无;M2 需背板/ADR-002 |
-
-**ESP32-DIV 硬件分支(2026-12-05,v4)**:DIV 是 RF-Lab 的 `hw/esp32div` 硬件分支,
-**不占 0.7.2 gate**,C3 主线与原方案不变;全量 49 工具进新 UI,三端(Web/Android/Watch)同契约;
-方案 A++(TFT 重皮 + 工具描述符/通用面板 + BLE 控制 + 高频专用面板),**不做远程镜像**;
-共享 `web/`/客户端以 `master` 为准,先合 `master` 再 merge 分支。路线见
-[`05-ref-esp32div.md`](05-ref-esp32div.md),计划摘要见 `02-plan.md` §5.7。
-R1 gate 已 GO(有条件,2026-12-05);桥接/TFT 外壳代码待 R3 规格评审通过后写。
-
-**DIV 分支启动(已定)**:分支 `hw/esp32div`;版本 `v<ver>-div.<n>`(如 `v0.8.0-div.1`);
-`hello.target="div"`,OTA manifest 按 target 分开;共享 `web/`/客户端先合 `master`,再 merge 分支。
-开工顺序 R1→R2→R3→R4→R5→R6→R7→R8→R9→R10→R11;先做 R1 体检(含 R1-12 BLE 基线)。
-**当前在独立 worktree** `/home/myf/DSH/Dev/rf-lab/rf-lab-div` 做 `hw/esp32div`,master 主工作区的
-CC1101 未提交改动没有带过去;R1 交互项已完成、R1 gate 已 GO(有条件);桥接/TFT 外壳代码待 R3 规格评审。
-
-**不要**在本页维护状态:设备版本、测试计数、已关闭项都写在 [`02-plan.md`](02-plan.md) §2–§3。
+**不要**在本页维护状态:版本、测试计数、已关闭项都写在 [`02-plan.md`](02-plan.md) §5.10。
 
 ## 3. 新会话启动提示(可直接粘贴)
 
 ```text
-仓库:/home/myf/DSH/Dev/rf-lab
-先按顺序读:AGENTS.md → docs/02-plan.md → docs/03-execution.md → docs/01-ui.md §3.4.1。
-当前 master c7ae2a3(已推送),对外固件/APK 0.7.2。
-设备已 OTA 到 build=e0f155a,但空口 SEND 未复测;RF-01/RF-02 仍是 P0。
-现在只做 0.7.2 的验证收尾,不开始 0.7.3/0.8.0 的新能力。
-发 RF 前先确认用户在场;不要改 docs/evidence 的旧值。
-先给改动计划,再动手;完成后分别报告 Build/Host/Device/Unverified。
+仓库:/home/myf/DSH/Dev/rf-lab(主路线 worktree:rf-lab-div-flipper,分支 hw/esp32div-flipper)
+先按顺序读:AGENTS.md → docs/09-ref-flipper-port.md → docs/02-plan.md §5.10 → firmware-flipper/README.md。
+主路线 = Flipper Zero 固件全量移植到 ESP32-DIV V2;其他路线已归档(docs/archive/README.md),不主动推进。
+设备:ESP32-DIV V2,双 USB-C(/dev/ttyUSB0 控制台;原生 USB RPC 用 div_rpc.py --serial 80:45:6B:43:C1:E4)。
+当前固件 3e47e475…(2,611,904 B,SD 20 MHz);Sub-GHz Princeton 315/433.92 已与 C3 双向互测通过。
+下一步:M2 收尾(XPT2046 触摸/长按 Back/蜂鸣器/WS2812/30 min soak)→ M3(IR/NRF24/BLE/WiFi/剩余 Sub-GHz)。
+不要改 docs/evidence 旧值;Build/Host/Device/Unverified 分别报告;发射频前确认用户在场。
 ```
 
 ## 4. 禁止事项
 
-1. 在 RF-01/RF-02 复测前,不要把「发射」写成已验证;11-15 的 `F0` 只是历史证据。
-2. 在 0.7.2 gate 关闭前,不写 0.7.3/0.8.0 的新能力代码;M1a 是纯重构,不是例外先例。
-3. 不要让 HTTP/BLE 在没有 BOOT 确认时 arm;不要把 SHA-256 写成签名/secure boot。
-4. 不要把 1.1MB 固件提交进 git;`site/firmware/` 由 CI 注入。
-5. 不要改 `docs/evidence/` 旧值;新结果写新文件。
-6. 不要把「能探测到 CC1101」写成「能收发」;能力矩阵先写死。
-7. 推送前按 `AGENTS.md` 约束 13 检查版本/Release;纯文档推送不重复打 tag。
+1. 不要把“构建/主机测试通过”写成“已上机”;没有原始输出的“已确认”不算证据。
+2. 不要改 `docs/evidence/` 旧值;新结果写 `docs/evidence/YYYY-MM-DD-*.md`。
+3. 不要在无 PSRAM 前提下无视内存预算(动画帧 ≤4 KiB、BLE 默认关、重应用限制先看 heap)。
+4. 不要把 Flipper 固件二进制提交进 git;产物放 `~/DSH/Dev/rf-lab/div-flipper-artifacts/`。
+5. 公开分发前必须满足 GPL-3.0 / 第三方 Notice;`firmware-div` 保留 LEGACY/回滚,不要删除。
+6. 归档路线(C3 固定码 / DIV Arduino/Web / Android/Watch/uConsole/官网)未经用户明确要求不要推进或发版;
+   其既有约束保留在 `AGENTS.md` 与历史文档中。
+7. 烧录 DIV 按 `firmware-flipper/README.md`:备份→`flash_div.py` 全量/应用写入;NVS `0x9000` 不擦。
 
 ## 5. 文档地图
 
 | 文档 | 用途 |
 |---|---|
-| [`AGENTS.md`](../AGENTS.md) | 唯一入口、硬约束、路由、验证命令 |
-| [`02-plan.md`](02-plan.md) | 测试债务 + 版本计划(状态唯一所有者) |
-| [`01-ui.md`](01-ui.md) §3.4.1 | 一键更新行为契约 |
-| [`00-mvp.md`](00-mvp.md) | 射频/命令规格与 AC |
-| [`04-ref-mynova.md`](04-ref-mynova.md) | 外部参考台账(非规格/非计划) |
-| [`adr/`](adr/README.md) | 架构决策(为什么这样定) |
-| [`evidence/`](evidence/) | 实测事实(不改旧值) |
-| [`../README.md`](../README.md) | 对外状态摘要 |
+| [`AGENTS.md`](../AGENTS.md) | 唯一入口、路线状态、硬约束、路由、验证命令 |
+| [`09-ref-flipper-port.md`](09-ref-flipper-port.md) | **主路线**方案、硬件映射、M0–M5 门禁与风险 |
+| [`02-plan.md`](02-plan.md) §5.10 | **主路线**未完成项与优先级(计划单一源) |
+| [`../firmware-flipper/README.md`](../firmware-flipper/README.md) | 构建、apply/patch、烧录、RPC 工具、当前覆盖 |
+| [`archive/README.md`](archive/README.md) | 归档路线清单与恢复方式 |
+| [`00-mvp.md`](00-mvp.md) / [`01-ui.md`](01-ui.md) / [`04-ref-mynova.md`](04-ref-mynova.md) | 归档路线规格/参考(保留) |
+| [`05-ref-esp32div.md`](05-ref-esp32div.md) / [`06-div-ui-contract.md`](06-div-ui-contract.md) | 归档 DIV Arduino/Web 方案/契约(保留) |
+| [`07-ref-flipper.md`](07-ref-flipper.md) | Flipper Sub-GHz/.sub 参考(历史,归档/参考) |
+| [`adr/`](adr/README.md) | 架构决策(历史决策保留) |
+| [`evidence/`](evidence/) | 实测事实(只增不改);主路线证据见 `2026-12-19-flipper-*` |
+| [`../README.md`](../README.md) | 对外状态摘要(顶部标注主路线/归档) |

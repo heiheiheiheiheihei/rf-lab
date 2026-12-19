@@ -1,4 +1,9 @@
-# firmware-flipper — Flipper Zero 固件移植到 ESP32-DIV V2(起步阶段)
+# firmware-flipper — Flipper Zero 固件移植到 ESP32-DIV V2(🟢 主路线)
+
+> 路线状态:**主路线(active,2026-12-19 起)**。其他路线(C3 固定码主线、DIV Arduino/Web
+> `hw/esp32div`、Web/Android/Watch/uConsole/官网)暂时归档,见
+> [`../docs/archive/README.md`](../docs/archive/README.md)。
+> 计划/优先级在 [`../docs/02-plan.md`](../docs/02-plan.md) §5.10。
 
 状态:**M2 上机 bring-up 进行中(2026-12-19)**:M1 的整片备份、16 MB 双 OTA 重分区、烧录、
 启动、SD 1 MHz 挂载与串口 SD 上传已完成;M2 发现 DIV 第二个 USB-C 为 **ESP32-S3 原生 USB**

@@ -1,5 +1,12 @@
 # RF-LAB · 百元射频实验室
 
+> **路线状态(2026-12-19)**:当前唯一主路线是 **Flipper Zero 固件全量移植到 ESP32-DIV V2**。
+> 方案与台账:[docs/09-ref-flipper-port.md](docs/09-ref-flipper-port.md) ·
+> 代码/构建/烧录:[firmware-flipper/README.md](firmware-flipper/README.md) ·
+> 计划:[docs/02-plan.md](docs/02-plan.md) §5.10。
+> 原 C3 固定码主线(0.7.x/0.8.0、Web/Android/Watch/uConsole/官网)与 DIV Arduino/Web 分支
+> (`hw/esp32div`)暂时归档;下文保留为历史产物说明,归档清单见 [docs/archive/README.md](docs/archive/README.md)。
+
 **丰俭由人:¥100 的固定码侦察包 → ¥999 的全频段工作台。**
 一块 ESP32-C3,五个可换射频舱位;同一套命令契约延伸到 **Web / Android / uConsole /
 OPPO Watch 2**,与官网共用一套视觉基线([`docs/01-ui.md` §5.1](docs/01-ui.md))。

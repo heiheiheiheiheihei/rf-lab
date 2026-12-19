@@ -2,6 +2,25 @@
 
 本文件是仓库的唯一入口。规则与验收口径在 `docs/`,这里只做路由与硬约束。
 
+## 路线状态(2026-12-19 起)
+
+- **主路线(active)**:Flipper Zero 固件全量移植到 ESP32-DIV V2。落点
+  `hw/esp32div-flipper`(工作树 `~/DSH/Dev/rf-lab/rf-lab-div-flipper`),代码
+  `firmware-flipper/`,方案/台账 `docs/09-ref-flipper-port.md`,计划 `docs/02-plan.md` §5.10,
+  交接 `docs/03-execution.md`。
+- **暂时归档(paused)**:① C3 固定码主线(0.7.2/0.7.3/0.8.0/0.9.0/1.0、Web/Android/Watch/
+  uConsole/官网,`master`);② DIV Arduino/Web 三端分支(`hw/esp32div`,`firmware-div`,
+  LEGACY/回滚)。归档期间不新增功能、不排期、不发版、不改写成现役能力;清单与恢复方式见
+  `docs/archive/README.md`。下面路由/约束中涉及旧路线的条目保留作为归档/回滚参考。
+- 新任务默认落在主路线;涉及归档路线时先确认用户明确要求恢复。
+
+主路线硬约束(简版;细则见 `docs/09-ref-flipper-port.md` 与 `firmware-flipper/README.md`):
+上游 Flipper32 pin `e420310605410aa951ab03d65a410cc7aedb7277`(GPL-3.0,overlay+patch 不
+vendored 整包);改 overlay/patch/board 后跑 `apply.sh` 幂等、固件构建、`firmware-flipper/tests`
+与新 evidence;不修改 `docs/evidence/` 旧值;无 PSRAM(动画帧预算 4 KiB、BLE 默认关、SD 20 MHz);
+烧录/备份用 `firmware-flipper/flash_div.py`,设备控制用 `div_rpc.py`(原生 USB RPC);
+`firmware-div` 保留作 LEGACY/回滚;公开分发前满足 GPL-3.0 与第三方 Notice。
+
 ## 任务 → 文档
 
 | 任务 | 读 |
@@ -18,7 +37,8 @@
 | ESP32-DIV V2.0 硬件分支、RF-Lab UI 复用/移植可行性 | `docs/05-ref-esp32div.md` |
 | 改 DIV UI/能力契约/描述符/49 工具 | `docs/06-div-ui-contract.md` |
 | 吸收 Flipper Zero Sub-GHz 协议 / `.sub` / 协议解码回放 | `docs/07-ref-flipper.md`、`firmware-div/lib/flipper_subghz/README.md` |
-| Flipper 固件全量移植到 DIV(Flipper32 基座 / `esp32div` board target) | `docs/09-ref-flipper-port.md`、`firmware-flipper/README.md` |
+| **主路线 · Flipper 固件全量移植到 DIV**(Flipper32 基座 / `esp32div` board target) | `docs/09-ref-flipper-port.md`、`firmware-flipper/README.md`、`docs/02-plan.md` §5.10、`docs/03-execution.md` |
+| 归档路线清单 / 恢复方式 | `docs/archive/README.md` |
 | 射频抽象 / CC1101 接口 / 码库与 RAW 存储决策 | `docs/adr/ADR-001-radio-hal.md`、`docs/adr/ADR-003-codebook-raw.md` |
 | CI 守门 / 回归门槛 | `.github/workflows/ci.yml`、`docs/02-plan.md` §3.2 |
 | 怎么调试最省时间(串口 JSON / PROBE / soak) | `docs/08-bench-debug.md` |
@@ -85,6 +105,13 @@
 ## 验证命令
 
 ```bash
+# 主路线(Flipper Zero 移植;完整说明见 firmware-flipper/README.md)
+python3 -m unittest discover -s firmware-flipper/tests          # 16 host tests (flash + RPC)
+./firmware-flipper/apply.sh <pinned-flipper32-checkout>         # overlay + patch 幂等应用
+# 沙箱构建(ESP-IDF v5.4.1):见 firmware-flipper/README.md / build_div.sh
+python3 firmware-flipper/div_rpc.py --serial 80:45:6B:43:C1:E4 ping|info|screen|key|app|ls|cat
+
+# 以下为归档路线(C3 固定码 / DIV Arduino 等)命令,保留用于回滚/历史维护,不再主动推进:
 ./tools/host_test.sh                 # 协议 76 + 码库 368 + 事件环 9427 + OTA 41 + radio 114 + OLED/UI 1286 + TUI 12 + selftest 18
 SAN=1 ./tools/host_test.sh           # 同上 + ASan/UBSan
 node --check web/app.js

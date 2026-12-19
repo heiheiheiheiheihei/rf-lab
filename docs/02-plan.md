@@ -5,6 +5,13 @@
 [`01-ui.md`](01-ui.md) §8 定义;实测事实只写进 [`evidence/`](evidence/);本文件只回答
 「还差什么、谁做、怎么算过、先做哪个」。
 
+> **路线状态(2026-12-19 起)**:主路线 = **Flipper Zero 固件全量移植到 ESP32-DIV V2**
+> (`hw/esp32div-flipper`,`docs/09-ref-flipper-port.md`,`firmware-flipper/`,计划见 §5.10)。
+> **暂时归档**:C3 固定码主线(0.7.2→0.7.3/0.8.0/0.9.0/1.0,Web/Android/Watch/uConsole/官网,
+> §0–§5.6)与 DIV Arduino/Web 分支(`hw/esp32div`/`firmware-div`,§5.7–§5.9)。
+> 下文 §0–§5.9 的旧结论/队列/测试债务保留为归档路线的历史计划,不再推进;
+> 归档说明见 [`archive/README.md`](archive/README.md)。**当前只维护/执行 §5.10。**
+
 ## 0. 结论(先看)
 
 1. **现役链路的最大风险仍是「证据与当前设备状态脱节」。**
@@ -641,7 +648,7 @@ WiFi AP/STA、HTTP/SSE、内置 Web 控制台。决策与后果见
 **TFT 兜底**两层演进;固件只新增 `cmd` 语义,**不再为 UX 改固件**。客户端一次改动是编译级
 迭代(分钟),固件一次改动要 USB 重烧 + 上机复验 —— 这是「操作逻辑不好用」唯一可持续的解法。
 
-### 5.10 Flipper Zero 固件全量移植到 DIV(2026-12-19,新开轨道)
+### 5.10 Flipper Zero 固件全量移植到 DIV(2026-12-19,**主路线**)
 
 **目标**:尽可能全量吸收 Flipper Zero 的功能与交互。方案/硬件映射/门禁见
 [`09-ref-flipper-port.md`](09-ref-flipper-port.md);代码起步在 `firmware-flipper/`
@@ -658,6 +665,20 @@ WiFi AP/STA、HTTP/SSE、内置 Web 控制台。决策与后果见
 
 **边界**:M1 前必须整片备份并验证可回滚;`firmware-div` 保留作 LEGACY/回滚;
 `master` C3 不引入 GPL-3.0;公开分发前满足 GPL-3.0 并解决 RF24 × arduinoFFT 冲突。
+
+**主路线当前队列(2026-12-19;唯一执行队列)**
+
+| 优先级 | 任务 | 通过标准 | 状态 |
+|---|---|---|---|
+| 1 | M2 收尾:XPT2046 触摸实机校准(轴映射 `SWAP_XY=1, INVERT_Y=1` 为猜测/阈值/手势)、长按 SELECT=Back 手感、PCF 五键与屏幕方向回归 | 实物逐项证据,方向/手势一致 | 待做 |
+| 2 | M2 收尾:蜂鸣器/WS2812 实测;桌面/设置/文件浏览器/Sub-GHz 30 min soak + heap 最低水位 | 30 min 无 panic/OOM;记录最低 heap | 待做 |
+| 3 | M3 Sub-GHz 剩余:其它协议族/Playlist/Jammer/Bruteforce、Read RAW 433.92、RF Spectrum(无 PSRAM 需改内部 RAM 渲染或隐藏入口);与 C3 互测 | 每项 Device 证据+对端/频谱观察 | 进行中(315/433.92 Princeton 双向、Read、GUI Saved、Analyzer、Read RAW 315 已过) |
+| 4 | M3 IR 学习/通用库、NRF24 #1 空口、BLE 主机配对/串口、WiFi(无 PSRAM 裁剪)、heap soak | 各自上机/对端证据;heap 水位记录 | 待做 |
+| 5 | M4 外设:XPT2046(如未在 M2 完成)、PN532/ST25R3916、I²S DAC、iButton、RDM6300 | 单独上机;未接模块不画假 UI | 待做 |
+| 6 | GPL-3.0/第三方 Notice 清理、公开分发门禁、全量回归 | 满足 GPL 与 RF24 × arduinoFFT 冲突处理 | 待做 |
+
+当前设备固件:`furi_esp32.bin` 2,611,904 B,sha256 `3e47e475…6d37`(SD 20 MHz;已含
+RMT TX 修复/休眠黑帧)。主路线证据见 `docs/evidence/2026-12-19-flipper-*`。
 
 ## 7. 验收与证据模板
 
