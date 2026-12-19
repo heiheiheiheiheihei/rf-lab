@@ -85,11 +85,11 @@ python3 scripts/check_size.py
 ```bash
 python3 scripts/div_backup.py preflight --port /dev/ttyUSB0
 python3 scripts/div_backup.py backup --port /dev/ttyUSB0 \
-  --out /home/myf/DSH/Dev/div-backups/div-v2-$(date +%F).bin
+  --out /home/myf/DSH/Dev/rf-lab/div-backups/div-v2-$(date +%F).bin
 python3 scripts/div_backup.py verify --port /dev/ttyUSB0 \
-  /home/myf/DSH/Dev/div-backups/div-v2-2026-12-05.bin
+  /home/myf/DSH/Dev/rf-lab/div-backups/div-v2-2026-12-05.bin
 python3 scripts/div_backup.py restore --port /dev/ttyUSB0 \
-  /home/myf/DSH/Dev/div-backups/div-v2-2026-12-05.bin --dry-run
+  /home/myf/DSH/Dev/rf-lab/div-backups/div-v2-2026-12-05.bin --dry-run
 # 去掉 --dry-run 才真正写回
 ```
 
@@ -101,7 +101,7 @@ python3 scripts/div_backup.py restore --port /dev/ttyUSB0 \
 ```bash
 python3 scripts/div_flash.py flash-app --port /dev/ttyUSB0 \
   --bin .pio/build/div/firmware.bin \
-  --backup /home/myf/DSH/Dev/div-backups/div-v2-pre-r2-2026-12-05.bin \
+  --backup /home/myf/DSH/Dev/rf-lab/div-backups/div-v2-pre-r2-2026-12-05.bin \
   --dry-run
 ```
 
