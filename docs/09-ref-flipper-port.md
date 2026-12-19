@@ -15,7 +15,9 @@ Sor3nt/Flipper-Zero-ESP32-Port 的活跃续作)
 > 显示方向实物确认与休眠修正见 [`evidence/2026-12-19-flipper-physical-confirm.md`](evidence/2026-12-19-flipper-physical-confirm.md)、
 > [`evidence/2026-12-19-flipper-display-sleep.md`](evidence/2026-12-19-flipper-display-sleep.md)、
 > [`evidence/2026-12-19-flipper-display-sleep-confirm.md`](evidence/2026-12-19-flipper-display-sleep-confirm.md)、
-> [`evidence/2026-12-19-flipper-rf-c3-mutual.md`](evidence/2026-12-19-flipper-rf-c3-mutual.md)(Sub-GHz 与 C3 互测);
+> [`evidence/2026-12-19-flipper-rf-c3-mutual.md`](evidence/2026-12-19-flipper-rf-c3-mutual.md)、
+> [`evidence/2026-12-19-flipper-rf-c3-followup.md`](evidence/2026-12-19-flipper-rf-c3-followup.md)(Sub-GHz 与 C3 互测/补测)、
+> [`evidence/2026-12-19-flipper-sd-20mhz.md`](evidence/2026-12-19-flipper-sd-20mhz.md)(SD 20 MHz);
 > 代码/工具在 `firmware-flipper/`。
 
 ## 0. 结论
@@ -85,7 +87,7 @@ Sor3nt/Flipper-Zero-ESP32-Port 的活跃续作)
 | 显示 | ILI9341 240×320 SPI:SCK36/MOSI35/MISO37/CS17/DC16/RST=0/BL7;stock `TFT_ROTATION=2`(竖屏 MY\|BGR) | `BOARD_DISPLAY_ILI9341`;**横屏(天线在左)= TFT_eSPI rotation 3(MADCTL MV\|MX\|MY\|BGR = 0xE8,320×240)**、`esp_lcd_panel_ili9341.c` | ✅ 新增驱动;用户要求天线左/横屏;128×64 UI 等比缩放 312×156 居中;PCF 按键方向按 90° 重映射 |
 | 输入 | PCF8574 @0x20(I²C SDA8/SCL9):LEFT=bit3, RIGHT=bit4, DOWN=bit5, SELECT=bit6, UP=bit7, 低有效;五键 20/20 通过 | `targets/esp32div/target_input.c`:轮询 PCF;`BOARD_INPUT_DPAD 1` | ✅;⚠️ **无 BACK 键**,长按 SELECT 发 Short-Back(代价:无 Long-Ok) |
 | 触摸 | XPT2046 与 TFT 共 SPI,CS18,无 IRQ;校准通过 | `BOARD_TOUCH_XPT2046 1`;`target_input.c` 内 SPI2 设备+手动 CS+手势(滑动=方向/点击=OK/长按=Back) | ✅ 驱动已写并编译通过;⚠️ 原始轴方向/阈值待上机校准 |
-| SD | SPI3:SCK12/MISO13/MOSI11/CS10/CD38;4 MHz 挂载失败、**1 MHz 成功** | `BOARD_SD_BUS_NOT_SHARED`、`BOARD_SD_SPI_HOST SPI3_HOST`、`BOARD_SD_SPI_FREQ_KHZ 1000` | ⚠️ 能用但慢;启动/读 `sdcard.zip` 需实测 |
+| SD | SPI3:SCK12/MISO13/MOSI11/CS10/CD38;stock 4 MHz 挂载失败、1 MHz 成功 | `BOARD_SD_BUS_NOT_SHARED`、`BOARD_SD_SPI_HOST SPI3_HOST`、`BOARD_SD_SPI_FREQ_KHZ 20000` | ✅ Flipper 移植 IDF SDSPI 实测 20 MHz 挂载/读写稳定(SC16G,3 次硬复位一致;大文件 RPC 读 56→~115 KiB/s,2026-12-19) |
 | CC1101 | SPI 12/13/11,CS5,GDO0=6,GDO2=3;无频段切换脚 | `BOARD_PIN_CC1101_*`、`BOARD_SUBGHZ_SPI_HOST SPI3_HOST`(M0 补丁) | ✅共用 SPI3;Flipper 移植版 315/433.92 Princeton 双向已与 C3 互测通过(2026-12-19) |
 | NRF24 | 3 模块:#1 CE15/CSN4;#2 CE47/CSN48(TX 弱,GPS 冲突);#3 CE14/CSN21(**与 IR 14/21 冲突**) | 仅启用 #1 | ⚠️ 单模块;3 路并发能力不在 Flipper 移植内 |
 | IR | TX14/RX21,RMT 实测收发通过 | `BOARD_PIN_IR_TX 14`、`BOARD_PIN_IR_RX 21` | ✅(与 NRF#3 互斥) |
@@ -121,6 +123,7 @@ Sor3nt/Flipper-Zero-ESP32-Port 的活跃续作)
   M2 最终(2026-12-19,横屏天线左+按键旋转)**2,611,952 B(0x27DAF0,42.0%)**,sha256 `114f9cef…d778`;
   显示休眠修正(2026-12-19)**2,611,904 B(0x27DAC0,41.95%)**,sha256 `c9d6a1bd…0d7b1`;
   Sub-GHz 互测修复(2026-12-19)**2,611,904 B(0x27DAC0,41.95%)**,sha256 `0ba446d6…c1d673`;
+  SD 20 MHz(2026-12-19)**2,611,904 B(0x27DAC0,41.95%)**,sha256 `3e47e475…6d37`;
   静态 `.dram0.bss` 67,448 B / `.dram0.data` 27,332 B / `.iram0.text` 96,667 B,
   `heap_init` 217+21+32+7 KiB。启动空闲 heap:BLE 默认关 + 动画 4 KiB 预算下 **~126.9 KiB**
   (BLE 开时 71.2 KiB;含 `SdUpload` 6 KB 栈 + 8 KB UART ring)。
@@ -151,6 +154,13 @@ Sor3nt/Flipper-Zero-ESP32-Port 的活跃续作)
     `data->size` 触发 StoreProhibited;现在分配失败返回 `PB_CommandStatus_ERROR` 不下发帧。
   - **显示/按键最终方向(2026-12-19)**:用户要求**天线在左、横屏**。相对 stock 竖屏(`MY|BGR`,`0x88`)逆时针 90°,改为 TFT_eSPI rotation 3 = `MV|MX|MY|BGR`(`0xE8`),`BOARD_LCD_H_RES/V_RES=320×240`、`SWAP_XY=true`、`MIRROR_X=true`、`MIRROR_Y=true`、`COLOR_ORDER_BGR=true`;UI 等比 312×156 居中,stripe buf 5,120 B,启动 heap 126,984 B。PCF 物理位保持 stock(bit7/5/3/4/6),`BOARD_INPUT_DPAD_ROTATE 1` 把逻辑键旋转:bit7(朝天线)→Left、bit5→Right、bit3→Down、bit4→Up、SELECT→Ok;XPT2046 猜测同步旋转(`SWAP_XY=1, INVERT_Y=1`,未校准)。中间竖屏修正记录在 [`evidence/2026-12-19-flipper-display-fix.md`](evidence/2026-12-19-flipper-display-fix.md),最终版证据 [`evidence/2026-12-19-flipper-landscape-left.md`](evidence/2026-12-19-flipper-landscape-left.md);实物确认见 [`evidence/2026-12-19-flipper-physical-confirm.md`](evidence/2026-12-19-flipper-physical-confirm.md)。
   - **空闲熄屏全白修正(2026-12-19)**:用户反馈 30 s 无操作后屏幕全白、按键恢复。串口日志确认 `set_backlight(0)`/LEDC duty 0/`DISPOFF+SLPIN` 均执行;对照上游 V2 原理图,LEDK 经 **R34 10R** 直通 GND(与 GPIO7 驱动的 Q4 SI2302 并联),背光无法完全关断,面板 blanking 后在残余背光下呈白色。改为休眠时清黑 GRAM(私有 640 B DMA 行缓冲、逐行拿总线锁)、不进入 DISPOFF/SLPIN、休眠期间丢弃 commit/直接 RGB565 绘制并失效帧缓存,唤醒重绘。已烧录并通过启动/空闲转换日志;用户现场确认休眠黑屏、按键恢复原画面([确认证据](evidence/2026-12-19-flipper-display-sleep-confirm.md))。证据 [`evidence/2026-12-19-flipper-display-sleep.md`](evidence/2026-12-19-flipper-display-sleep.md)。
+  - **SD 时钟 1 MHz → 20 MHz(2026-12-19)**:`board_esp32div.h` 的
+    `BOARD_SD_SPI_FREQ_KHZ` 由 1000 改为 **20000**(旧值是 stock/Arduino 4 MHz 失败后的保守值;
+    Flipper 的 IDF SDSPI 实测 4 MHz/20 MHz 均可挂载)。卡 SC16G 日志
+    `requested=20000 actual=20000 (card max=20000)` / `Speed: 20.00 MHz`;RPC 读 321 KB 文件
+    1 MHz 56.1 KiB/s → 20 MHz **~115 KiB/s**(2.08×),16 KB 读/写约 2.3×;3/3 次硬复位挂载、
+    3 次大文件读 sha 一致、10/10 轮 16 KB 随机写读回一致、20 MHz 下 Sub-GHz 接收回归通过。
+    证据 [`evidence/2026-12-19-flipper-sd-20mhz.md`](evidence/2026-12-19-flipper-sd-20mhz.md)。
   - **主机测试**:`firmware-flipper/tests` 16 tests OK(10 flash + 6 RPC 编解码)。
 - **M3 起步(2026-12-19,Sub-GHz 与 C3 互测)**:
   - DIV Flipper `Sub-GHz → Read`(AM650)在 433.92 与 315.00 均解出 C3 YS-RF34DL 的
@@ -163,9 +173,22 @@ Sor3nt/Flipper-Zero-ESP32-Port 的活跃续作)
   - 首次发射失败定位并修复:`static const tx_marker` 位于 flash,`CONFIG_RMT_ISR_IRAM_SAFE`
     要求 RMT payload 在内部 RAM → `rmt_transmit` 返回 `ESP_ERR_INVALID_ARG`;改为 DRAM
     `static uint8_t` 后四个用例全通过。旧 DIV Arduino 固件 433.92 不通,移植版双频段双向通。
-  - 证据 [`evidence/2026-12-19-flipper-rf-c3-mutual.md`](evidence/2026-12-19-flipper-rf-c3-mutual.md)。
+  - 补测(2026-12-19,同固件 `0ba446d6`):GUI `Saved → Emulate → 按住 OK` 回放
+    `rf_c3_433.sub`/`rf_c3_315.sub`,C3 收到 `RX id=1 433M`/`RX id=21 315M`;
+    Frequency Analyzer 在 C3 `LONG 1`/`LONG 21` 持续发射时分别读到 433.948 MHz /
+    314.999–315.019 MHz(停止后历史 433.889 MHz);Read RAW 在 315 录下 C3 `SEND 21`
+    并保存 `RAW_oh_no_habar.sub`(12,414 B,2,661 samples,2,717 ms,内含 12 帧完整
+    0x555503),再从 Saved 回放 RAW 被 C3 解为 `RX id=21 315M 5555034B`。注意 C3
+    `LONG` 连续波形末 bit low 约 1.37 ms(非 0.35 ms),其 RAW 回放会解成 `555502`(id=27)。
+    RF Spectrum 实测在本板无 PSRAM 下无法启动:`subghz_spectrum.c` 仅从
+    `MALLOC_CAP_SPIRAM` 分配 153,600 B fb + wf → NULL,界面报
+    `Unable to start RF Spectrum` 后返回菜单(无崩溃;补测证据同下)。
+  - 证据 [`evidence/2026-12-19-flipper-rf-c3-mutual.md`](evidence/2026-12-19-flipper-rf-c3-mutual.md)、
+    [`evidence/2026-12-19-flipper-rf-c3-followup.md`](evidence/2026-12-19-flipper-rf-c3-followup.md)。
 - **未验**:长按 SELECT=Back 手感、XPT2046 方向/阈值、蜂鸣器/WS2812、
-  IR/NRF24 空口收发、Sub-GHz 其它协议族/频谱/Read RAW/ GUI Saved 回放、BLE 主机配对/串口、
+  IR/NRF24 空口收发、Sub-GHz 其它协议族/Playlist/Jammer/Bruteforce、
+  RF Spectrum 在无 PSRAM 板需改内部 RAM 渲染后才可用、
+  BLE 主机配对/串口、
   外部 `.fap`/mJS、30 min soak、USB MSC/HID、NFC/I²S/iButton/RDM6300(硬件缺口)、
   GPL/第三方 Notice 全量清理。
 
@@ -175,8 +198,8 @@ Sor3nt/Flipper-Zero-ESP32-Port 的活跃续作)
 |---|---|---|
 | **M0 脚手架** | 本文 + `firmware-flipper/` 文件 | 文件可被 `apply.sh` 幂等应用到 pin checkout(2026-12-19 沙箱 apply + IDF 5.4.1 构建通过;见 M0/M1 证据) |
 | **M1 能开机** | 装 IDF 5.4.1;编译 `esp32div`;整片备份→重分区→烧录;串口启动日志;ILI9341 出图(**Device PARTIAL 2026-12-19**:已开机到全部服务/BLE/SD 挂载/串口上传,并经原生 USB RPC 截屏确认 Desktop;实物屏幕目视+PCF 手感待验) | build 通过;app < 槽;启动无 panic;屏幕显示 Flipper Desktop;按键移动菜单;SD 1 MHz 挂载成功 |
-| **M2 交互完整** | 显示方向/颜色/帧率;Back 映射可用性(长按 SELECT);WS2812;设置持久化(SD);Flipper 内置应用与 `sdcard.zip` 资产 | Flipper 桌面/设置/文件浏览器/SubGHz/IR 可达;PCF 五键+长按返回无卡键;连续 30 min 不崩 | **进行中(2026-12-19)**:原生 USB RPC + 截屏流已验证 Desktop/应用菜单/锁屏菜单/Sub-GHz Read/Infrared/NRF24 启动与返回;内存修复(动画 4 KiB 预算、BLE 默认关);屏幕方向/颜色与 PCF 方向已现场确认;空闲休眠全白改为黑帧休眠(新固件 `c9d6a1bd`,用户现场确认休眠黑屏/按键恢复);XPT2046/蜂鸣器/WS2812/30 min soak 未验 |
-| **M3 射频与网络** | CC1101 收发/`.sub`/频谱/分析仪;IR 学习/通用库;NRF24 #1;BLE;WiFi(无 PSRAM 裁剪);heap soak | 315/433.92 空口闭环(用现有 C3/DIV 台架);BLE 手机连接;heap 最低水位有记录;重应用限制写入证据 | **进行中(2026-12-19)**:Sub-GHz Princeton 315/433.92 与 C3 YS-RF34DL 双向互测通过(两组码,各自 6–7 帧解码);修复 RMT TX payload 内部 RAM 问题;频谱/分析仪/Read RAW/其它协议/IR/NRF24/BLE/WiFi 未测 |
+| **M2 交互完整** | 显示方向/颜色/帧率;Back 映射可用性(长按 SELECT);WS2812;设置持久化(SD);Flipper 内置应用与 `sdcard.zip` 资产 | Flipper 桌面/设置/文件浏览器/SubGHz/IR 可达;PCF 五键+长按返回无卡键;连续 30 min 不崩 | **进行中(2026-12-19)**:原生 USB RPC + 截屏流已验证 Desktop/应用菜单/锁屏菜单/Sub-GHz Read/Infrared/NRF24 启动与返回;内存修复(动画 4 KiB 预算、BLE 默认关);屏幕方向/颜色与 PCF 方向已现场确认;空闲休眠全白改为黑帧休眠(新固件 `c9d6a1bd`,用户现场确认休眠黑屏/按键恢复);SD 时钟 20 MHz 实测稳定(固件 `3e47e475`);XPT2046/蜂鸣器/WS2812/30 min soak 未验 |
+| **M3 射频与网络** | CC1101 收发/`.sub`/频谱/分析仪;IR 学习/通用库;NRF24 #1;BLE;WiFi(无 PSRAM 裁剪);heap soak | 315/433.92 空口闭环(用现有 C3/DIV 台架);BLE 手机连接;heap 最低水位有记录;重应用限制写入证据 | **进行中(2026-12-19)**:Sub-GHz Princeton 315/433.92 与 C3 YS-RF34DL 双向互测通过;修复 RMT TX payload 内部 RAM;补测 GUI Saved 回放、Frequency Analyzer(315/433.92)、Read RAW 抓取/保存/回放(315)通过;RF Spectrum 在无 PSRAM 板上优雅报错不可用(fb/wf 只从 PSRAM 分配);其余协议/Playlist/Jammer/Bruteforce/IR/NRF24/BLE/WiFi 未测 |
 | **M4 外设补全** | XPT2046 实机校准/阈值;PN532 I²C 0x24(与 PCF 共 I²C0)/ST25R3916;I²S DAC;1-Wire iButton;RDM6300 UART(只读) | 各模块单独上机证据;未接模块时应用明确不可用,不画假 UI |
 | **M5(可选)硬件改造** | ~~原生 USB(GPIO19/20)改线~~(M2 发现已引出到第二 USB-C,无需改线);第二按键;IP5306 电量驱动 | BadUSB/U2F/USB MSC 上机;回滚原片流程保持可用 |
 
@@ -194,7 +217,8 @@ NVS 位置 0x9000 保持;失败可回原片。
 2. **重分区**:当前 8 MB 表不兼容;写错分区表会变砖(原片备份可救)。
 3. **显示/输入新驱动**:ILI9341 初始化与方向、颜色字节序需上机校准;长按 SELECT=Back
    牺牲 Long-Ok;PCF 只有 5 键。
-4. **SD 1 MHz**:启动/加载资源慢;与 CC1101/NRF24 共享 SPI3 的总线争用要 soak。
+4. **SD 20 MHz**:已从 1 MHz 提到 20 MHz 并实测挂载/读写稳定;其它卡兼容性与与 CC1101/NRF24
+   共享 SPI3 的长时间并发争用仍要 soak。
 5. **本机已知硬件怪癖**:433.92 MHz 波形保真问题(315 已闭环)、NRF #2 发射弱、
    NRF #3/IR 冲突、无电芯、GPIO0 与 TFT_RST 冲突;DIV V2 有第二个 USB-C 为原生 USB
    (无需改线),BLE 开着时的内存与重应用冲突见 M2 证据。

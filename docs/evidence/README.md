@@ -58,6 +58,8 @@
 | [`2026-12-19-flipper-display-sleep.md`](2026-12-19-flipper-display-sleep.md) | 休眠全白修正:日志确认 duty=0+DISPOFF/SLPIN,原理图 R34 10R 与 Q4 并联使背光无法完全关断 → 休眠清黑 GRAM、不 SLPIN、暂停 commit/draw(固件 `c9d6a1bd`);启动/空闲日志通过 |
 | [`2026-12-19-flipper-display-sleep-confirm.md`](2026-12-19-flipper-display-sleep-confirm.md) | 用户现场确认(固件 `c9d6a1bd`):30 s 空闲休眠为黑色/暗黑不再全白,按键唤醒恢复原画面;其余未验项不变 |
 | [`2026-12-19-flipper-rf-c3-mutual.md`](2026-12-19-flipper-rf-c3-mutual.md) | Flipper 移植 Sub-GHz 与 C3 YS-RF34DL 互测:315/433.92 两组 Princeton 码双向通(DIV Read 解出 555503/155530/0F0F0F;C3 收 RX id=1/21/2/22);修复 RMT TX payload 非内部 RAM(固件 `0ba446d6`);频谱/Read RAW/其它协议未测 |
+| [`2026-12-19-flipper-rf-c3-followup.md`](2026-12-19-flipper-rf-c3-followup.md) | Sub-GHz 补测:GUI Saved 回放(433/315→C3 id1/21)、Frequency Analyzer(433.948/314.999–315.019 MHz)、Read RAW 315 抓取保存(12,414 B/2,661 samples/12 帧 555503)并回放→C3 id=21;C3 LONG 末 bit low 拉长导致 RAW 回放变 555502(id=27);RF Spectrum 无 PSRAM 报错不可用(fb/wf 仅 SPIRAM 分配) |
+| [`2026-12-19-flipper-sd-20mhz.md`](2026-12-19-flipper-sd-20mhz.md) | SD 时钟 1 MHz→20 MHz(`BOARD_SD_SPI_FREQ_KHZ 20000`):SC16G 挂载 `actual=20000 kHz`;RPC 321 KB 读 56.1→~115 KiB/s(2.08×),16 KB 读/写 ~2.3×;3/3 硬复位挂载、10/10 写读一致、20 MHz 下 Sub-GHz 回归通过(固件 `3e47e475`) |
 
 本表不追求完整;新增证据按 `YYYY-MM-DD-<topic>.md` 命名,关键结论补一行即可。
 

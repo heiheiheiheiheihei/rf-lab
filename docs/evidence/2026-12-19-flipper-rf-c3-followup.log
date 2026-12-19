@@ -1,0 +1,55 @@
+# Follow-up Sub-GHz RE tests against C3 YS-RF34DL (fw 0.7.2, /dev/ttyACM1)
+# DIV firmware: 0ba446d6faf711d3ce31b82496903bdfbe4cefbdb6c02371598ea2b9e5c1d673
+
+## 1. GUI Saved file playback (Sub-GHz -> Saved -> Emulate -> hold OK)
+# rf_c3_433.sub (Princeton 24bit Key=0x00555503, 433.92 MHz)
+34.49 RX id=1 band=433M code=5555034A
+# rf_c3_315.sub (Princeton 24bit Key=0x00555503, 315.00 MHz)
+15.24 RX id=21 band=315M code=5555034A
+
+## 2. Frequency Analyzer (menu Frequency Analyzer, C3 LONG carrier)
+# C3 LONG 1 (433M 5555034B):
+ACK 0xFE LONG_ON
+OK long id=1 band=433M code=5555034B (0xFE, 183ms)
+# DIV screen while carrier on: 433.948 MHz, RSSI bar high
+# C3 STOP 1:
+ACK 0xFE LONG_ON
+ACK 0xFF STOPPED
+OK stop id=1 band=433M code=5555034B (0xFF, 50ms)
+# after stop history: 433.889 MHz
+
+# C3 LONG 21 (315M 5555034B):
+ACK 0xFE LONG_ON
+OK long id=21 band=315M code=5555034B (0xFE, 185ms)
+# DIV screen while carrier on: 314.999 / 315.019 MHz, RSSI bar high
+# C3 STOP 21:
+ACK 0xFE LONG_ON
+ACK 0xFF STOPPED
+OK stop id=21 band=315M code=5555034B (0xFF, 41ms)
+
+## 3. Read RAW capture + save (315 MHz, C3 SEND 21)
+# C3 SEND 21:
+ACK 0xF0 TX_OK
+OK send id=21 band=315M code=5555034B (0xF0, 811ms)
+# GUI save gave RAW_oh_no_habar.sub (after deleting stale temp):
+#   size=12414 B, samples=2661, total_duration=2717 ms
+#   header: Frequency 315000000, Preset FuriHalSubGhzPresetOok650Async, Protocol RAW
+#   decoded clean 24-bit frames matching 0x555503: 12
+# Replay: Sub-GHz -> Saved -> RAW_oh_no_habar -> hold OK 6.0 s
+15.03 RX id=21 band=315M code=5555034B
+17.73 RX id=21 band=315M code=5555034B
+20.44 RX id=21 band=315M code=5555034B
+
+## 4. Note: RAW capture of C3 LONG vs SEND
+# LONG 21 capture (10382 samples, 9768 ms): each frame's last data-bit low pulse
+# measured ~1.37 ms instead of ~0.35 ms; replay was decoded by C3 as
+# RX id=27 band=315M code=5555024B (one bit off). Capture of normal SEND 21 has
+# the expected ~0.35 ms last low pulse and replays as id=21 / 5555034B.
+
+## 5. RF Spectrum on no-PSRAM DIV (defect/limitation found)
+# Sub-GHz menu -> RF Spectrum -> OK: screen shows "Unable to start RF Spectrum."
+# DIV console:
+# E (10188) SubGhzSpectrum: Buffer alloc failed (fb=0 wf=0 stripe=0x3fcf26cc);
+#   PSRAM free/largest=0/0, DMA free/largest=18348/17408
+# Source: subghz_spectrum.c allocates fb (320*240*2 B) and wf with MALLOC_CAP_SPIRAM only;
+# DIV has no PSRAM, so start fails gracefully (no panic); UI returns to Sub-GHz menu.

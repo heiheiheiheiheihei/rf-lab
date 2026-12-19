@@ -115,8 +115,10 @@
 #define BOARD_PIN_SD_MOSI       11
 #define BOARD_PIN_SD_SCK        12
 #define BOARD_SD_SPI_HOST       SPI3_HOST
-/* R1 (2026-12-05) measured: stock/Arduino 4 MHz mount fails, 1 MHz succeeds. */
-#define BOARD_SD_SPI_FREQ_KHZ   1000
+/* Stock/Arduino 4 MHz was reported failing on R1 (2026-12-05); the Flipper
+ * port's IDF SDSPI driver mounts and runs reliably at 20 MHz on the same
+ * SC16G card (2026-12-19, see docs/evidence/2026-12-19-flipper-sd-20mhz.md). */
+#define BOARD_SD_SPI_FREQ_KHZ   20000
 
 /* ---- SubGHz / CC1101 (shared SPI3 with SD + NRF24 #1) ---- */
 #define BOARD_PIN_CC1101_SCK    12
