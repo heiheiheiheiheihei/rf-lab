@@ -47,6 +47,7 @@
 | [`2026-12-19-div51-tool-bridges.md`](2026-12-19-div51-tool-bridges.md) | div.51:36 Flipper 协议 + subghz/BLE/NRF/WiFi 桥接;构建/Host/被动上机/门控通过;主动发射与部分简化项未验 |
 | [`2026-12-19-div52-full-verification.md`](2026-12-19-div52-full-verification.md) | div.52:全套主动/被动工具对端验证 + BLE/WiFi/ARP/串口/内存缺陷修复;明确未验项 |
 | [`2026-12-19-div53-ram-optimization.md`](2026-12-19-div53-ram-optimization.md) | div.53:静态 RAM 优化 A 组(OTA 行缓冲按需 + BLE s_out 2 KB);Build/Host/OTA/串口/BLE/portal 验证 |
+| [`2026-12-19-div54-legacy-heap.md`](2026-12-19-div54-legacy-heap.md) | div.54:RAM 优化 B 组(LEGACY 大数组按需 heap);Build/Host/服务回归;旧画面部分回归 |
 
 本表不追求完整;新增证据按 `YYYY-MM-DD-<topic>.md` 命名,关键结论补一行即可。
 
