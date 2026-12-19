@@ -414,6 +414,22 @@ index 67eb1e5..35055bf 100644
      /* T-Embed: CC1101 shares SPI2_HOST with LCD+SD, CS-muxed */
      .host_id = SPI2_HOST,
      .bitbang = false,
+diff --git a/components/furi_hal/furi_hal_subghz.c b/components/furi_hal/furi_hal_subghz.c
+index 030335a..f9ac000 100644
+--- a/components/furi_hal/furi_hal_subghz.c
++++ b/components/furi_hal/furi_hal_subghz.c
+@@ -849,7 +849,10 @@ bool furi_hal_subghz_start_async_tx(FuriHalSubGhzAsyncTxCallback callback, void*
+         return false;
+     }
+ 
+-    static const uint8_t tx_marker = 0xA5;
++    /* CONFIG_RMT_ISR_IRAM_SAFE requires the payload pointer to stay in
++     * internal RAM for the whole transaction; a `const` static lives in
++     * flash and rmt_transmit() rejects it. Keep the marker in DRAM. */
++    static uint8_t tx_marker = 0xA5;
+     const rmt_transmit_config_t tx_config = {
+         .loop_count = 0,
+         .flags =
 diff --git a/components/rpc/rpc_gui.c b/components/rpc/rpc_gui.c
 index a5592b1..4599534 100644
 --- a/components/rpc/rpc_gui.c

@@ -1,0 +1,24 @@
+# DIV Sub-GHz decode log (C3 SEND id=1 @433.92, id=21 @315)
+22576 [I][SubGhzReceiver] DECODE SUCCESS: protocol='Princeton' type=1
+22582 [I][SubGhzHistory] serialize: status=0 preset='AM650' freq=433920000
+22663 [I][SubGhzReceiver] DECODE SUCCESS: protocol='Princeton' type=1
+22750 [I][SubGhzReceiver] DECODE SUCCESS: protocol='Princeton' type=1
+22838 [I][SubGhzReceiver] DECODE SUCCESS: protocol='Princeton' type=1
+22925 [I][SubGhzReceiver] DECODE SUCCESS: protocol='Princeton' type=1
+23012 [I][SubGhzReceiver] DECODE SUCCESS: protocol='Princeton' type=1
+47906 [I][SubGhzReceiver] DECODE SUCCESS: protocol='Princeton' type=1
+47912 [I][SubGhzHistory] serialize: status=0 preset='AM650' freq=315000000
+47994 [I][SubGhzReceiver] DECODE SUCCESS: protocol='Princeton' type=1
+48081 [I][SubGhzReceiver] DECODE SUCCESS: protocol='Princeton' type=1
+48168 [I][SubGhzReceiver] DECODE SUCCESS: protocol='Princeton' type=1
+48255 [I][SubGhzReceiver] DECODE SUCCESS: protocol='Princeton' type=1
+48342 [I][SubGhzReceiver] DECODE SUCCESS: protocol='Princeton' type=1
+48431 [I][SubGhzReceiver] DECODE SUCCESS: protocol='Princeton' type=1
+
+# C3 serial RX log (DIV TX id=1/id=21 codes)
+RX id=1 band=433M code=5555034A
+RX id=21 band=315M code=5555034A
+
+# C3 serial RX log (DIV TX id=2/id=22 codes)
+RX id=2 band=433M code=1555304A
+RX id=22 band=315M code=0F0F0F4B

@@ -8,8 +8,11 @@
 (默认 BLE 关,锁屏菜单按需开启);屏幕方向/颜色与 PCF 方向已实物确认,空闲熄屏全白
 改为黑帧休眠(硬件 LEDK 有 R34 10R 旁路,背光无法完全关断;证据
 [`../docs/evidence/2026-12-19-flipper-display-sleep.md`](../docs/evidence/2026-12-19-flipper-display-sleep.md);
-用户现场确认休眠黑屏与按键恢复 [`confirm`](../docs/evidence/2026-12-19-flipper-display-sleep-confirm.md))。
-XPT2046 触摸、长按 Back、蜂鸣器/WS2812、空口射频与 30 min soak 仍待验。
+用户现场确认休眠黑屏与按键恢复 [`confirm`](../docs/evidence/2026-12-19-flipper-display-sleep-confirm.md));
+Sub-GHz Princeton 固定码 315/433.92 已与 C3 YS-RF34DL 双向互测通过
+([`rf-c3`](../docs/evidence/2026-12-19-flipper-rf-c3-mutual.md),首次发射失败已修
+`furi_hal_subghz.c` RMT payload 内部 RAM 问题)。
+XPT2046 触摸、长按 Back、蜂鸣器/WS2812、IR/NRF24 空口与 30 min soak 仍待验。
 目标:按“全量吸收 Flipper Zero 功能与交互”方向,以社区移植
 [Bacondude117/Flipper32](https://github.com/Bacondude117/Flipper32)
 (Sor3nt/Flipper-Zero-ESP32-Port 的活跃续作,**GPL-3.0**)为基座,
@@ -36,7 +39,7 @@ XPT2046 触摸、长按 Back、蜂鸣器/WS2812、空口射频与 30 min soak �
 | `overlay/components/furi_hal/esp_lcd_panel_ili9341.{c,h}` | ILI9341 面板驱动(IDF `esp_lcd` 无内置 ILI9341) |
 | `overlay/targets/esp32div/target_input.c` | PCF8574 五键输入(长按 SELECT = Back)+ XPT2046 手势触摸(滑动=方向键、点击=OK、长按=Back;原始轴映射待上机校准) |
 | `overlay/components/furi_hal/esp32div_sd_upload.{c,h}` | DIV 专用串口 SD 文件接收任务(补偿无原生 USB OTG);开发/bring-up 工具,任务名 `SdUpload` |
-| `patches/0001-esp32div-board.patch` | 显示/SPI/蜂鸣器/构建脚本/`fam_config.py`(无 PSRAM 板排除 `wlan`+`streaming`)/wifi HAL 弱桩/`main/app_main.c` 启动上传任务;M2 加动画帧预算(`animation_storage.c`)、BLE 默认关(`btshim/bt_settings.c`)、bridge/stream 堆日志与截屏流 OOM 防护(`qflipper_bridge.c`、`rpc_gui.c`) |
+| `patches/0001-esp32div-board.patch` | 显示/SPI/蜂鸣器/构建脚本/`fam_config.py`(无 PSRAM 板排除 `wlan`+`streaming`)/wifi HAL 弱桩/`main/app_main.c` 启动上传任务;M2 加动画帧预算(`animation_storage.c`)、BLE 默认关(`btshim/bt_settings.c`)、bridge/stream 堆日志与截屏流 OOM 防护(`qflipper_bridge.c`、`rpc_gui.c`);后续加 `furi_hal_display.c` 休眠黑帧、`furi_hal_subghz.c`(RMT TX `tx_marker` flash const→DRAM) |
 
 ## 用法(需 ESP-IDF v5.4.1 + 硬件)
 
@@ -98,9 +101,10 @@ python3 firmware-flipper/div_rpc.py reboot
 
 ## 当前覆盖 / 未完成(2026-12-19 M2 上机后)
 
-- **Build PASS**:ESP-IDF v5.4.1;`furi_esp32.bin` **2,611,952 B(0x27DAF0,42.0% / 0x5F0000 槽)**,
-  sha256 `114f9cefea33ad61ff3a195a96fb37acdf9ac8c3de644533e474b00916d5d778`
-  (`~/DSH/Dev/div-flipper-artifacts/SHA256SUMS` 已更新)。静态 RAM 与 M1 相同
+- **Build PASS**:ESP-IDF v5.4.1;`furi_esp32.bin` **2,611,904 B(0x27DAC0,41.95% / 0x5F0000 槽)**,
+  sha256 `0ba446d6faf711d3ce31b82496903bdfbe4cefbdb6c02371598ea2b9e5c1d673`
+  (显示休眠修正版 `c9d6a1bd…` 同为 2,611,904 B;`~/DSH/Dev/div-flipper-artifacts/SHA256SUMS` 已更新)。
+  静态 RAM 与 M1 相同
   (`.dram0.bss` 67,448 B、`.dram0.data` 27,332 B、`.iram0.text` 96,667 B)。
 - **无 PSRAM 内存修复(M2)**:
   - **动画帧预算**:SD 动画 `dolphin/L*` 共 32 套,帧总大小 1,826–49,461 B;全部读入堆会
@@ -131,9 +135,10 @@ python3 firmware-flipper/div_rpc.py reboot
 - **主机测试**:`firmware-flipper/tests` **16 tests OK**(10 flash + 6 RPC 编解码);
   `div_rpc.py` `py_compile` OK;`flash_div.py flash-full --dry-run` 通过。
 - **横屏(天线在左)+ 按键旋转(M2 实物需求)**:最终布局为横持设备、天线在左、D-pad 在右,等价 TFT_eSPI rotation 3 = `MV|MX|MY|BGR`(MADCTL `0xE8`),`320×240`、`SWAP_XY/MIRROR_X/MIRROR_Y=true`、`COLOR_ORDER_BGR=true`;UI 等比 312×156 居中(`Display initialized (128x64, scaled 312x156, stripe=8 lines, buf=5120 bytes)`),启动 heap 126,984 B。PCF 物理位保持 stock(bit7=朝天线,bit5=背天线,bit3=原左,bit4=原右,bit6=SELECT),`BOARD_INPUT_DPAD_ROTATE 1` 在 `target_input.c` 里旋转逻辑键:bit7→Left、bit5→Right、bit3→Down、bit4→Up、SELECT→Ok(长按 Back 不变);XPT2046 触摸猜测同步旋转(`SWAP_XY=1, INVERT_Y=1`,待实机校)。中间竖屏版本记录在 [`../docs/evidence/2026-12-19-flipper-display-fix.md`](../docs/evidence/2026-12-19-flipper-display-fix.md),最终版见 [`../docs/evidence/2026-12-19-flipper-landscape-left.md`](../docs/evidence/2026-12-19-flipper-landscape-left.md)。
-- **已现场确认(用户,固件 `114f9cef`)**:横屏(天线左)屏幕方向/镜像/颜色正确、PCF 按键方向正常。
-- **未验**:长按 SELECT=Back 手感
-  手感、XPT2046 手势/阈值、蜂鸣器/WS2812、CC1101/IR/NRF24 空口收发(仅应用 UI 可达)、
+- **已现场确认(用户,固件 `114f9cef`/`c9d6a1bd`)**:横屏(天线左)屏幕方向/镜像/颜色正确、PCF 按键方向正常、30 s 空闲休眠黑屏与按键恢复。
+- **Sub-GHz 与 C3 互测(固件 `0ba446d6`)**:DIV `Sub-GHz → Read` 在 433.92/315.00 解出 C3 Princeton 固定码 `555503`/`155530`/`0F0F0F`(TE 348us, GT 28);DIV RPC TX `.sub` 被 C3 接收为 `RX id=1/21/2/22`,双向双频段通过;首次 DIV→C3 失败因 `tx_marker` 在 flash 被 `CONFIG_RMT_ISR_IRAM_SAFE` 拒绝,已改 DRAM 后通过(见 [`../docs/evidence/2026-12-19-flipper-rf-c3-mutual.md`](../docs/evidence/2026-12-19-flipper-rf-c3-mutual.md))。
+- **未验**:长按 SELECT=Back 手感、XPT2046 手势/阈值、蜂鸣器/WS2812、
+  IR/NRF24 空口收发、Sub-GHz 其它协议族/频谱/Read RAW/GUI Saved 回放、
   BLE 主机配对/串口、外部 `.fap`/mJS、30 min soak、USB HID/MSC/qFlipper 桌面端兼容、
   OOM 错误分支实测、NFC/I²S/iButton/RDM6300(硬件缺口)、GPL/第三方 Notice 全量清理。
   调试留下 `/ext/uptest.bin`(4,096 B 测试片段,可在文件浏览器删除)。
