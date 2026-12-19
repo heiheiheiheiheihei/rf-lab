@@ -51,9 +51,9 @@ size_t s_inLen = 0;
 char s_pending[kInMax + 1];
 volatile bool s_pendingReady = false;
 
-// Output staging: 4 KB covers one state envelope (~650 B) or a tool descriptor
-// (<= 1 KB); the event ring is read in the same buffer with a separate cursor.
-char s_out[4096];
+// Output staging: 2 KB covers one state envelope (~650 B), a tool descriptor
+// (contract <= 900 B) or an event line; one line is produced at a time.
+char s_out[2048];
 divcore::CmdIn s_cmd;
 
 // TX queue: completed lines are queued here and drained from tick(), never sent

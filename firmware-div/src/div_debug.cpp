@@ -20,8 +20,27 @@ extern TFT_eSPI tft;
 namespace divdebug {
 namespace {
 
-char s_line[8192];  // serial console line buffer; OTA chunks are base64 lines
+// Normal serial commands stay within the contract's 512-byte line bound.
+// OTA data lines carry base64 of a 4 KiB chunk (~5.5 KB), so the larger line
+// buffer is allocated only while an OTA session is active.
+constexpr size_t kSerialLineMax = 512;
+constexpr size_t kOtaLineMax = 8192;
+char s_line[kSerialLineMax + 1];
+char* s_otaLine = nullptr;
 size_t s_len = 0;
+bool s_lineOverflow = false;
+
+void syncLineBuffer() {
+  if (divota::active()) {
+    if (!s_otaLine) {
+      s_otaLine = static_cast<char*>(malloc(kOtaLineMax));
+      if (!s_otaLine) Serial.println("[console] ota line alloc failed");
+    }
+  } else if (s_otaLine) {
+    free(s_otaLine);
+    s_otaLine = nullptr;
+  }
+}
 
 void snap() {
   const int16_t W = 240;
@@ -292,18 +311,35 @@ void tick() {
   if (s_json) serialJsonEvents();
   if (!shellActive() && !s_json) {
     s_len = 0;
+    if (!divota::active() && s_otaLine) {
+      free(s_otaLine);
+      s_otaLine = nullptr;
+    }
     return;
   }
+  syncLineBuffer();
+  char* line = (divota::active() && s_otaLine) ? s_otaLine : s_line;
+  size_t cap = (divota::active() && s_otaLine) ? kOtaLineMax : sizeof s_line;
   while (Serial.available()) {
     const char c = static_cast<char>(Serial.read());
     if (c == '\n' || c == '\r') {
-      if (s_len) {
-        s_line[s_len] = '\0';
-        handle(s_line);
-        s_len = 0;
+      if (s_len && !s_lineOverflow) {
+        line[s_len] = '\0';
+        handle(line);
+      } else if (s_lineOverflow) {
+        Serial.println("[console] line too long");
       }
-    } else if (s_len + 1 < sizeof s_line) {
-      s_line[s_len++] = c;
+      s_len = 0;
+      s_lineOverflow = false;
+      syncLineBuffer();
+      line = (divota::active() && s_otaLine) ? s_otaLine : s_line;
+      cap = (divota::active() && s_otaLine) ? kOtaLineMax : sizeof s_line;
+    } else if (!s_lineOverflow) {
+      if (s_len + 1 < cap) {
+        line[s_len++] = c;
+      } else {
+        s_lineOverflow = true;
+      }
     }
   }
 }
