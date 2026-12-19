@@ -10,8 +10,11 @@
 ## 0. 一句话
 
 **主路线 = Flipper Zero 固件全量移植到 ESP32-DIV V2**:M0/M1/M2 已上机,M3 进行中;
-先收尾 M2(XPT2046 触摸、长按 Back、蜂鸣器/WS2812、30 min soak),再推进 M3
-(Sub-GHz 剩余功能、IR、NRF24 #1、BLE、WiFi、heap soak)与 M4 外设。
+2026-12-19 拍板:**暂时不外接模块**(缺失硬件应用从菜单移除);2026-12-20 已完成
+P0 自动项(范围裁剪/内存预检/loader 菜单释放/RF Spectrum 内部 RAM/NRF24 去选通/
+21 应用扫测/JS Runner 退出 UAF 修复/80 轮 JS 专项+终版 30 min soak+heap/能力矩阵初稿,终版固件 `4fb52f2c…f458`),待现场确认
+XPT2046/长按 Back/蜂鸣器/WS2812;P1 已过 Playlist/Jammer 启停/Bruteforce 菜单,
+Read RAW 433.92 捕获/保存/回放也已闭环(终版固件);其余 IR/NRF24 空口、BLE、WiFi 应用、USB 主机侧与 Sub-GHz 剩余协议待做。
 **其他路线(C3 固定码主线、DIV Arduino/Web `hw/esp32div`)暂时归档**,不新增功能/不发版。
 
 ## 1. 主路线已锁定决策
@@ -25,19 +28,18 @@
 | SD | IDF SDSPI,**20 MHz**(`BOARD_SD_SPI_FREQ_KHZ 20000`) | SC16G 实测稳定,RPC 大文件读 56→~115 KiB/s |
 | 控制/调试 | 原生 USB(USJ `303a:1001` → 发 `qflipper\n` → composite `0483:5740`)+ `div_rpc.py`;UART0 `/dev/ttyUSB0` 控制台/`SDUP` | 多板时 `--serial 80:45:6B:43:C1:E4`;主机测试 16 OK |
 | 固件构建 | ESP-IDF v5.4.1;沙箱 `/tmp/fzres/f32/f32` + `firmware-flipper/overlay` + `patches/0001-esp32div-board.patch` | 改 overlay/patch 后跑 `apply.sh` + 构建 + host tests + 新证据 |
-| 产物/备份 | `~/DSH/Dev/rf-lab/div-flipper-artifacts/`、`~/DSH/Dev/rf-lab/div-backups/` | 当前固件 `furi_esp32.bin` 2,611,904 B,sha256 `3e47e475…6d37`(SD 20 MHz);已含 RMT TX 修复 |
+| 产物/备份 | `~/DSH/Dev/rf-lab/div-flipper-artifacts/`、`~/DSH/Dev/rf-lab/div-backups/` | 当前固件 `furi_esp32.bin` 2,610,944 B / `0x27D700`,sha256 `4fb52f2ce6ef401a1ffe4b0fd8219b3e07afe73a0bcbdfadeec121f64fd2f458`(2026-12-20 P0 + JS 退出竞态修复;SHA256SUMS 已更新) |
+| 外设范围(2026-12-19) | **暂不外接模块**:无 NFC/125 kHz/iButton/I2S/第二按键/电池检测 | 无硬件应用从菜单移除;不保留假入口/假按钮 |
 | 归档路线 | `master`(C3 固定码主线 + Web/Android/Watch/uConsole/官网)、`hw/esp32div`(DIV Arduino/Web LEGACY) | 保留代码/证据/回滚;不再推进,见 [`archive/README.md`](archive/README.md) |
 
 ## 2. 当前队列(主路线,详见 `02-plan.md` §5.10)
 
 | 顺序 | 任务 | 通过标准 |
 |---|---|---|
-| 1 | M2 收尾:XPT2046 触摸校准/手势(轴映射/阈值)、长按 SELECT=Back 手感、PCF 五键回归 | 实物操作逐项证据;与屏幕方向一致 |
-| 2 | M2 收尾:蜂鸣器/WS2812 实测;桌面/设置/文件浏览器/SubGHz 连续 30 min soak + heap 最低水位 | 30 min 无 panic/OOM;记录 heap 水位 |
-| 3 | M3:Sub-GHz 剩余功能(其它协议族/Playlist/Jammer/Bruteforce、Read RAW 433.92、RF Spectrum 无 PSRAM 方案或菜单隐藏)与 C3 互测 | 每项 Device 证据;已知 315/433.92 Princeton/Read/RAW/Analyzer 已过 |
-| 4 | M3:IR 学习/通用库、NRF24 #1 空口、BLE 主机配对/串口、WiFi(无 PSRAM 裁剪) | 各自上机/对端证据;heap 水位记录 |
-| 5 | M4:XPT2046(如未在 M2 完成)、PN532/ST25R3916、I²S DAC、iButton、RDM6300 | 单独上机证据;未接模块不画假 UI |
-| 6 | GPL-3.0 / 第三方 Notice 清理与公开分发门禁;全量回归 | 公开分发前满足 GPL-3.0 与 RF24 × arduinoFFT 冲突处理 |
+| 1 | 下一批人工在场项:XPT2046 触摸校准/手势、长按 SELECT=Back 手感、PCF 五键/屏幕方向回归、蜂鸣器/WS2812、RF Spectrum 彩色画面目视 | 操作者现场确认证据 |
+| 2 | P0 自动项(已完成 2026-12-20):无电池/死 wlan 入口裁剪;loader 菜单释放~24KB;OOM 预检+弹窗;BLE 关栈释放;21 应用扫测;首轮 30 min soak 发现并修复 JS Runner 退出视图 UAF;80 轮 JS 专项+终版 30 min soak+heap;能力矩阵初稿 | 见 `docs/evidence/2026-12-20-flipper-p0-scope-memory.md`、`2026-12-20-flipper-p0-soak30.md`、`2026-12-20-flipper-capability-matrix.md`(待操作者确认矩阵) |
+| 3 | P1 剩余:Sub-GHz 其它协议/TPMS/多键/Jammer 实效(Read RAW 433.92 已过);IR 空口;NRF24 #1 空口对端;BLE 配对/串口;WiFi `wlan` 应用无 PSRAM 裁剪;USB BadUSB/U2F/MSC 主机侧 | 每项 Device/对端证据;无静默 OOM |
+| 4 | P3:更新/回滚、FAP/mJS、资产、72 h 老化、GPL-3.0/Notice/可复现构建 | 发布前满足 GPL 与公开分发门禁 |
 
 **不要**在本页维护状态:版本、测试计数、已关闭项都写在 [`02-plan.md`](02-plan.md) §5.10。
 
@@ -48,8 +50,9 @@
 先按顺序读:AGENTS.md → docs/09-ref-flipper-port.md → docs/02-plan.md §5.10 → firmware-flipper/README.md。
 主路线 = Flipper Zero 固件全量移植到 ESP32-DIV V2;其他路线已归档(docs/archive/README.md),不主动推进。
 设备:ESP32-DIV V2,双 USB-C(/dev/ttyUSB0 控制台;原生 USB RPC 用 div_rpc.py --serial 80:45:6B:43:C1:E4)。
-当前固件 3e47e475…(2,611,904 B,SD 20 MHz);Sub-GHz Princeton 315/433.92 已与 C3 双向互测通过。
-下一步:M2 收尾(XPT2046 触摸/长按 Back/蜂鸣器/WS2812/30 min soak)→ M3(IR/NRF24/BLE/WiFi/剩余 Sub-GHz)。
+当前固件 4fb52f2c…(2,610,944 B,2026-12-20 P0 完成:范围裁剪+内存预检+RF Spectrum 内部 RAM+NRF24 去选通+JS Runner 退出 UAF 修复+30 min soak)。
+下一步(需人工):XPT2046 触摸/长按 Back/蜂鸣器/WS2812/RF Spectrum 画面目视;随后 P1 剩余(IR/NRF24 空口/BLE/WiFi/USB/Sub-GHz 剩余协议)。
+范围:暂不外接模块;无硬件应用从菜单移除。
 不要改 docs/evidence 旧值;Build/Host/Device/Unverified 分别报告;发射频前确认用户在场。
 ```
 

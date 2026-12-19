@@ -20,7 +20,15 @@ Sub-GHz Princeton 固定码 315/433.92 已与 C3 YS-RF34DL 双向互测通过
 Read RAW 抓取/保存/回放通过([`rf-followup`](../docs/evidence/2026-12-19-flipper-rf-c3-followup.md));
 SD 时钟已从 1 MHz 提到 **20 MHz**(IDF SDSPI 实测稳定,见
 [`sd-20mhz`](../docs/evidence/2026-12-19-flipper-sd-20mhz.md))。
-XPT2046 触摸、长按 Back、蜂鸣器/WS2812、IR/NRF24 空口与 30 min soak 仍待验。
+2026-12-20 P0 自动项(修前 `1d03b912…f510` / 终版 `4fb52f2c…f458`):无电池假 UI/死 `wlan` 入口裁剪、
+loader 菜单启动前释放 ~24 KB、启动前 OOM 预检弹窗、BLE 关闭释放协议栈、21 个内置应用
+扫测、RF Spectrum 内部 RAM 条带渲染、NRF24 #1 三模块去选通、Playlist/Jammer/Bruteforce
+检查、JS Runner 退出竞态修复(先摘 view 再释放)、80 轮 JS 专项压力、30 min soak + heap floor、
+能力矩阵初稿
+([`p0-scope-memory`](../docs/evidence/2026-12-20-flipper-p0-scope-memory.md)、
+[`p0-soak30`](../docs/evidence/2026-12-20-flipper-p0-soak30.md)、
+[`capability-matrix`](../docs/evidence/2026-12-20-flipper-capability-matrix.md))。
+XPT2046 触摸、长按 Back、蜂鸣器/WS2812、IR/NRF24 空口、BLE 配对与 WiFi 应用仍待验。
 目标:按“全量吸收 Flipper Zero 功能与交互”方向,以社区移植
 [Bacondude117/Flipper32](https://github.com/Bacondude117/Flipper32)
 (Sor3nt/Flipper-Zero-ESP32-Port 的活跃续作,**GPL-3.0**)为基座,
@@ -42,12 +50,14 @@ XPT2046 触摸、长按 Back、蜂鸣器/WS2812、IR/NRF24 空口与 30 min soak
 | `flash_div.py` | 备份/校验/恢复/全量烧录工具:先 16 MiB 备份+sha256,再写 bootloader/分区表/app 并擦 otadata;`tests/test_flash_div.py` 为主机测试 |
 | `upload_sd.py` | 主机端串口 SD 上传工具(CP2102 UART0,触发 `SDUP`,460800 8N1,raw-DEFLATE 4 KiB 块,CRC16 帧 + ACK/NACK;可按 zip 前缀/排除项/断点跳过) |
 | `div_rpc.py` + `tests/test_div_rpc.py` | 主机端 Flipper RPC 客户端(原生 USB):自动经 USJ 触发/复位拉起 qFlipper bridge,手写 protobuf 编解码;`ping/info/lock/screen/key/app/ls/cat/reboot` 与库 API;截屏 128×64→PNG、按键注入、存储读写;多块 ESP32-S3 同时枚举时用 `--serial <MAC 子串>` 选板;6 个主机测试 |
+| `device_soak.py` | 上机 soak:UART0 日志 + RPC 循环启动/退出全部内置应用、主菜单/锁屏菜单、截屏流与 ping,汇总 heap 水位/错误/失败;2026-12-20 30 min soak 使用本脚本 |
+| `device_js_stress.py` | JS Runner 退出回归测试:快速循环打开/关闭文件浏览器(夹杂截屏流)并检查 UART0 无 panic/ViewPort lockup;对应本轮测出的 `js_app_free()` 视图释放顺序竞态修复 |
 | `overlay/sdkconfig.defaults.esp32div` | 16 MB Flash、双 OTA 16 MB 分区表、无 PSRAM、UART0 控制台、收紧 WiFi/LWIP |
 | `overlay/components/furi_hal/boards/board_esp32div.h` | DIV V2 引脚/能力表(ILI9341/PCF8574/CC1101/SD 20 MHz/IR/NRF24 #1/WS2812)+ 无 PSRAM 约束(`BOARD_ANIMATION_FRAME_RAM_BUDGET 4096`、`BOARD_BT_DEFAULT_DISABLED 1`) |
 | `overlay/components/furi_hal/esp_lcd_panel_ili9341.{c,h}` | ILI9341 面板驱动(IDF `esp_lcd` 无内置 ILI9341) |
 | `overlay/targets/esp32div/target_input.c` | PCF8574 五键输入(长按 SELECT = Back)+ XPT2046 手势触摸(滑动=方向键、点击=OK、长按=Back;原始轴映射待上机校准) |
 | `overlay/components/furi_hal/esp32div_sd_upload.{c,h}` | DIV 专用串口 SD 文件接收任务(补偿无原生 USB OTG);开发/bring-up 工具,任务名 `SdUpload` |
-| `patches/0001-esp32div-board.patch` | 显示/SPI/蜂鸣器/构建脚本/`fam_config.py`(无 PSRAM 板排除 `wlan`+`streaming`)/wifi HAL 弱桩/`main/app_main.c` 启动上传任务;M2 加动画帧预算(`animation_storage.c`)、BLE 默认关(`btshim/bt_settings.c`)、bridge/stream 堆日志与截屏流 OOM 防护(`qflipper_bridge.c`、`rpc_gui.c`);后续加 `furi_hal_display.c` 休眠黑帧、`furi_hal_subghz.c`(RMT TX `tx_marker` flash const→DRAM) |
+| `patches/0001-esp32div-board.patch` | 显示/SPI/蜂鸣器/构建脚本/`fam_config.py`(无 PSRAM 板排除 `wlan`+`streaming`)/wifi HAL 弱桩/`main/app_main.c` 启动上传任务;M2 加动画帧预算(`animation_storage.c`)、BLE 默认关(`btshim/bt_settings.c`)、bridge/stream 堆日志与截屏流 OOM 防护(`qflipper_bridge.c`、`rpc_gui.c`);后续加 `furi_hal_display.c` 休眠黑帧、`furi_hal_subghz.c`(RMT TX `tx_marker` flash const→DRAM);2026-12-20 加 loader 菜单启动前释放+启动前 OOM 预检/弹窗/堆日志(`components/loader`)、BLE 禁用停栈(`components/btshim/btshim.c`)、无电池视图隐藏(`power.c`/`loader_menu.c`/`interface_settings`/`power_settings`)、死 `wlan` 入口隐藏、RF Spectrum 内部 RAM 条带渲染(`subghz_spectrum.c`)、NRF24 额外两颗 CSN 去选通(`nrf24_hw.c`)、JS Runner 退出顺序修复(`js_app.c`:先 `view_dispatcher_remove_view` 再释放 view,消除 GUI 并发重绘 UAF) |
 
 ## 用法(需 ESP-IDF v5.4.1 + 硬件)
 
@@ -109,9 +119,12 @@ python3 firmware-flipper/div_rpc.py reboot
 
 ## 当前覆盖 / 未完成(2026-12-19 M2 上机后)
 
-- **Build PASS**:ESP-IDF v5.4.1;`furi_esp32.bin` **2,611,904 B(0x27DAC0,41.95% / 0x5F0000 槽)**,
-  sha256 `3e47e4753431e73f44c1d04fef4e0dbf1d708dffbaed369598c332aded436d37`
-  (显示休眠 `c9d6a1bd…`、Sub-GHz 互测 `0ba446d6…` 同为 2,611,904 B;`~/DSH/Dev/rf-lab/div-flipper-artifacts/SHA256SUMS` 已更新)。
+- **Build PASS(2026-12-20 最终)**:ESP-IDF v5.4.1;`furi_esp32.bin` **2,610,944 B(0x27D700,41.94% / 0x5F0000 槽)**,
+  sha256 `4fb52f2ce6ef401a1ffe4b0fd8219b3e07afe73a0bcbdfadeec121f64fd2f458`
+  (修前 P0 固件 `1d03b912e97b7805a10bb43c783c7ccb221609e3db25601f0a04db321e8bf510`,
+  差异为 `js_app.c` 视图释放顺序修复;见 [`p0-soak30`](../docs/evidence/2026-12-20-flipper-p0-soak30.md))
+  (此前 2026-12-19:`3e47e475…` SD 20 MHz、`0ba446d6…` RMT TX 修复、`c9d6a1bd…` 休眠黑帧,均 2,611,904 B;
+  `~/DSH/Dev/rf-lab/div-flipper-artifacts/SHA256SUMS` 已更新)。
   静态 RAM 与 M1 相同
   (`.dram0.bss` 67,448 B、`.dram0.data` 27,332 B、`.iram0.text` 96,667 B)。
 - **无 PSRAM 内存修复(M2)**:
@@ -155,12 +168,24 @@ python3 firmware-flipper/div_rpc.py reboot
   `actual=20000 kHz`;RPC 读 321 KB 文件 56.1→~115 KiB/s(2.08×),16 KB 读/写约 2.3×;
   3/3 硬复位挂载、3 次大文件读 sha 一致、10/10 轮 16 KB 随机写读一致、20 MHz 下
   Sub-GHz 接收回归通过(见 [`../docs/evidence/2026-12-19-flipper-sd-20mhz.md`](../docs/evidence/2026-12-19-flipper-sd-20mhz.md))。
-- **未验**:长按 SELECT=Back 手感、XPT2046 手势/阈值、蜂鸣器/WS2812、
-  IR/NRF24 空口收发、Sub-GHz 其它协议族/Playlist/Jammer/Bruteforce、
-  其它品牌/容量 SD 卡与 SD+CC1101 长时间并发 soak、
-  RF Spectrum 内部 RAM 渲染改造、
-  BLE 主机配对/串口、外部 `.fap`/mJS、30 min soak、USB HID/MSC/qFlipper 桌面端兼容、
-  OOM 错误分支实测、NFC/I²S/iButton/RDM6300(硬件缺口)、GPL/第三方 Notice 全量清理。
+- **2026-12-20 P0 自动项(终版固件 `4fb52f2c…`)**:范围裁剪(无电池假 UI 隐藏、死 wlan
+  Update Firmware/Web-Filesystem 隐藏);loader 菜单先释放 ~24 KB 再启动并返回桌面;
+  启动前 OOM 预检+`Out of Memory` 弹窗(不阻塞 loader/RPC);BLE 关闭 `bt_handle_stop_stack`
+  释放 ~55 KB;21 个内置应用扫测无错误;RF Spectrum 内部 RAM 条带渲染(启动/首扫/BACK 回
+  Sub-GHz 菜单);NRF24 #1 去选通 #2/#3 后 probe+Spectrum 柱通过、IR 回归通过;
+  Playlist 两项(433+315)被 C3 收到 id=1/21;Jammer 启停;Bruteforce 菜单;首轮 30 min soak
+  在 1298 s 暴露 JS Runner 退出视图 UAF 竞态并修复(`js_app_free` 先 `remove_view` 再释放
+  console/loading view),80 轮专项压力 + 终版 30 min soak + heap floor 通过;Read RAW 433.92 捕获/保存/
+  回放通过(5,052 samples,C3 回放 id=1 433M 5555034B);能力矩阵初稿完成。详见
+  [`../docs/evidence/2026-12-20-flipper-p0-scope-memory.md`](../docs/evidence/2026-12-20-flipper-p0-scope-memory.md)、
+  [`../docs/evidence/2026-12-20-flipper-p0-soak30.md`](../docs/evidence/2026-12-20-flipper-p0-soak30.md)、
+  [`../docs/evidence/2026-12-20-flipper-readraw-433.md`](../docs/evidence/2026-12-20-flipper-readraw-433.md)、
+  [`../docs/evidence/2026-12-20-flipper-capability-matrix.md`](../docs/evidence/2026-12-20-flipper-capability-matrix.md)。
+- **未验(下一批/人工)**:长按 SELECT=Back 手感、XPT2046 手势/阈值、蜂鸣器/WS2812、
+  RF Spectrum 实物彩色画面目视、IR/NRF24 空口收发、BLE 主机配对/串口、
+  Sub-GHz 其它协议族/TPMS/多键/Jammer 实效/Bruteforce 发射、
+  WiFi `wlan` 应用无 PSRAM 裁剪、外部 `.fap`/mJS、USB HID/MSC 主机侧、U2F、
+  NFC/I²S/iButton/RDM6300(硬件缺口)、GPL/第三方 Notice 全量清理。
   调试留下 `/ext/uptest.bin`(4,096 B 测试片段,可在文件浏览器删除)。
 - 详细证据:[`../docs/evidence/2026-12-19-flipper-port-m2-usb-rpc.md`](../docs/evidence/2026-12-19-flipper-port-m2-usb-rpc.md)
   (M1:[`2026-12-19-flipper-port-m1-bringup.md`](../docs/evidence/2026-12-19-flipper-port-m1-bringup.md))。

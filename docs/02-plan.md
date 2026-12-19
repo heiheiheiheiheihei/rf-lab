@@ -654,31 +654,40 @@ WiFi AP/STA、HTTP/SSE、内置 Web 控制台。决策与后果见
 [`09-ref-flipper-port.md`](09-ref-flipper-port.md);代码起步在 `firmware-flipper/`
 (overlay + patch + 脚本,上游 Flipper32 按 pin 拉取,不整包 vendored)。
 
+**2026-12-19 范围拍板(操作者)**
+
+1. **暂不外接模块**:NFC/125 kHz RFID/iButton/I2S 音频/第二按键/电池检测不在当前范围;
+   当前板子没有的硬件能力,对应应用**从菜单移除**(不保留假入口/禁用按钮)。
+2. **优先级**:板载稳定性与内存 > 已有功能闭环 > 其它;缺失硬件不阻塞板载目标。
+3. **“完美”口径**:板上具备的能力按 Flipper 语义全量验证;无 PSRAM 下内存不足必须
+   在启动应用前给出明确错误/降级,不能静默 OOM 或崩溃。
+
 | 里程碑 | 交付 | 退出条件 | 状态 |
 |---|---|---|---|
 | **M0 脚手架** | 板级 header、ILI9341 `esp_lcd` 驱动、PCF8574 输入、SPI3 共享总线补丁、sdkconfig(无 PSRAM/16 MB 双 OTA/UART0)、构建脚本 entry、`flash_div.py` 备份/全量烧录闸门 | 沙箱 `apply.sh` 幂等;主机测试;目标对象可编译 | **完成(2026-12-19,未提交)**:`hw/esp32div-flipper`;ESP-IDF 5.4.1 全量构建通过;10 host tests OK;随后进入 M1 上机。证据 [`evidence/2026-12-19-flipper-port-m0.md`](evidence/2026-12-19-flipper-port-m0.md) |
 | **M1 能开机** | 装 ESP-IDF 5.4.1;编译 `esp32div`;备份→重分区→烧录;ILI9341 出图;PCF 五键;SD 1 MHz | build 绿;app < 槽;启动无 panic;Desktop 可见;按键可用;SD 挂载 | **Device PARTIAL(2026-12-19;M2 已用原生 USB RPC 截屏确认 Desktop,实物屏仍待目视)**:原片 16 MiB 备份+verify OK;`flash-full` 重分区/烧录/verify OK;启动到 `All services started`(~3.0 s)无 panic;显示初始化/PCF/SD 1 MHz 挂载/BLE 广播日志通过;无 PSRAM 裁剪后空闲 heap 54–63 KB;整棵 `sdcard.zip` 3,825 文件已上传(20.8 min,CRC 校验通过);重启后 Desktop 加载 SD 动画 `L1_Painting_128x64`(空卡时回退 `L0_NoDb_128x51`),空闲 heap 71,140 B。**待验**:屏幕目视方向/颜色/帧率、PCF 五键与长按 Back、XPT2046 手势。证据 [`evidence/2026-12-19-flipper-port-m1-bringup.md`](evidence/2026-12-19-flipper-port-m1-bringup.md) |
-| **M2 交互完整** | Back 映射取舍、方向/颜色/帧率、WS2812、SD 资产、Flipper 应用可达 | 桌面/设置/文件管理/SubGHz/IR 可达;30 min 稳定 | **进行中/Device PARTIAL(2026-12-19)**:第二 USB-C=原生 USB(USJ `303a:1001`→`qflipper\n`→composite `0483:5740`)RPC 打通;`div_rpc.py` 截屏流/按键注入/存储读写/`app_start`(Sub-GHz Read、Infrared、NRF24)通过;内存修复(动画 4 KiB 预算、BLE ~55.7 KiB 默认关、截屏流 OOM 防护);最终显示为横屏(天线在左)=TFT_eSPI rotation3(MADCTL MV\|MX\|MY\|BGR,320×240,312×156 居中);按键逻辑按 90° 重映射(`BOARD_INPUT_DPAD_ROTATE`);屏幕方向/颜色与 PCF 方向已由用户现场确认(固件 `114f9cef`);空闲 30 s 全白修正:V2 原理图 LEDK 经 R34 10R 旁路 GND,背光无法完全关断 → 改为休眠清黑 GRAM+暂停绘制(固件 `c9d6a1bd`,用户现场确认休眠黑屏/按键恢复);SD 时钟 1 MHz→20 MHz(IDF SDSPI 实测挂载/读写稳定,RPC 大文件读 56→~115 KiB/s,固件 `3e47e475`);XPT2046/长按 Back/蜂鸣器/WS2812/30 min soak 待确认。证据 [`evidence/2026-12-19-flipper-port-m2-usb-rpc.md`](evidence/2026-12-19-flipper-port-m2-usb-rpc.md)、[`evidence/2026-12-19-flipper-display-sleep.md`](evidence/2026-12-19-flipper-display-sleep.md)、[`evidence/2026-12-19-flipper-sd-20mhz.md`](evidence/2026-12-19-flipper-sd-20mhz.md) |
-| **M3 射频与网络** | CC1101/IR/NRF24 #1/BLE/WiFi + heap soak | 315/433.92 空口闭环;BLE 连接;heap 最低水位记录 | **进行中(2026-12-19)**:Sub-GHz Princeton 固定码 315/433.92 与 C3 YS-RF34DL 双向互测通过(两组码各 6–7 帧解码,RPC TX→C3 RX id=1/21/2/22);修复 RMT TX payload 非内部 RAM(`tx_marker` flash const→DRAM);补测 GUI Saved 回放(双频段)、Frequency Analyzer(双频段)、Read RAW 抓取/保存/回放(315)通过;RF Spectrum 无 PSRAM 下报错不可用(仅从 SPIRAM 分配 fb/wf);其它协议/Playlist/Jammer/Bruteforce/IR/NRF24/BLE/WiFi/heap soak 未测。证据 [`evidence/2026-12-19-flipper-rf-c3-mutual.md`](evidence/2026-12-19-flipper-rf-c3-mutual.md)、[`evidence/2026-12-19-flipper-rf-c3-followup.md`](evidence/2026-12-19-flipper-rf-c3-followup.md) |
-| **M4 外设补全** | XPT2046、PN532/ST25R3916、I²S DAC、iButton、RDM6300 | 各模块单独上机证据;未接模块明确不可用 | 未开始 |
-| **M5(可选)硬件改造** | ~~原生 USB 改线~~(M2 已发现第二 USB-C 为原生 USB,无需改线)、第二按键、IP5306 | BadUSB/U2F/USB MSC 上机;回滚原片流程保持可用 | 再评估 |
+| **M2 交互完整** | Back 映射取舍、方向/颜色/帧率、WS2812、SD 资产、Flipper 应用可达 | 桌面/设置/文件管理/SubGHz/IR 可达;30 min 稳定 | **进行中/Device PARTIAL(2026-12-19)**:第二 USB-C=原生 USB(USJ `303a:1001`→`qflipper\n`→composite `0483:5740`)RPC 打通;`div_rpc.py` 截屏流/按键注入/存储读写/`app_start`(Sub-GHz Read、Infrared、NRF24)通过;内存修复(动画 4 KiB 预算、BLE ~55.7 KiB 默认关、截屏流 OOM 防护);最终显示为横屏(天线在左)=TFT_eSPI rotation3(MADCTL MV\|MX\|MY\|BGR,320×240,312×156 居中);按键逻辑按 90° 重映射(`BOARD_INPUT_DPAD_ROTATE`);屏幕方向/颜色与 PCF 方向已由用户现场确认(固件 `114f9cef`);空闲 30 s 全白修正:V2 原理图 LEDK 经 R34 10R 旁路 GND,背光无法完全关断 → 改为休眠清黑 GRAM+暂停绘制(固件 `c9d6a1bd`,用户现场确认休眠黑屏/按键恢复);SD 时钟 1 MHz→20 MHz(IDF SDSPI 实测挂载/读写稳定,RPC 大文件读 56→~115 KiB/s,固件 `3e47e475`);XPT2046/长按 Back/蜂鸣器/WS2812 待现场确认;2026-12-20 自动项:无电池假 UI/死 wlan 入口裁剪、loader 菜单启动前释放 ~24 KB、启动前 OOM 预检弹窗、21 个内置应用扫测、BLE 关闭释放协议栈;首轮 30 min soak 在 1298 s 暴露 JS Runner 退出视图 UAF(js_app_free 先释放后摘除 ViewDispatcher view),修复为先 remove_view 再释放后 80 轮 JS 专项 + 终版 30 min soak + heap floor 通过(`furi_esp32.bin` 终版 sha256 `4fb52f2c…f458`,修前 `1d03b912…f510`)。证据 [`evidence/2026-12-20-flipper-p0-scope-memory.md`](evidence/2026-12-20-flipper-p0-scope-memory.md)、[`evidence/2026-12-20-flipper-p0-soak30.md`](evidence/2026-12-20-flipper-p0-soak30.md)、[`evidence/2026-12-19-flipper-port-m2-usb-rpc.md`](evidence/2026-12-19-flipper-port-m2-usb-rpc.md)、[`evidence/2026-12-19-flipper-display-sleep.md`](evidence/2026-12-19-flipper-display-sleep.md)、[`evidence/2026-12-19-flipper-sd-20mhz.md`](evidence/2026-12-19-flipper-sd-20mhz.md) |
+| **M3 射频与网络** | CC1101/IR/NRF24 #1/BLE/WiFi + heap soak | 315/433.92 空口闭环;BLE 连接;heap 最低水位记录 | **进行中(2026-12-19)**:Sub-GHz Princeton 固定码 315/433.92 与 C3 YS-RF34DL 双向互测通过(两组码各 6–7 帧解码,RPC TX→C3 RX id=1/21/2/22);修复 RMT TX payload 非内部 RAM(`tx_marker` flash const→DRAM);补测 GUI Saved 回放(双频段)、Frequency Analyzer(双频段)、Read RAW 抓取/保存/回放(315)通过;RF Spectrum 无 PSRAM 下报错不可用(仅从 SPIRAM 分配 fb/wf);其它协议/TPMS/多键/IR 空口/BLE 配对/WiFi 应用未测。2026-12-20:RF Spectrum 改内部 RAM 条带渲染通过(启动/首扫/BACK 回菜单);Playlist(433+315)被 C3 收到 id=1/21;Jammer 启停;Bruteforce 菜单;NRF24 #1 三模块 CSN 去选通后 probe/频谱柱通过、IR 回归通过;Read RAW 433.92 捕获/保存/回放通过(C3 回放 id=1 433M 5555034B);JS Runner 退出 UAF 修复后 80 轮专项 + 30 min soak 通过。证据 [`evidence/2026-12-19-flipper-rf-c3-mutual.md`](evidence/2026-12-19-flipper-rf-c3-mutual.md)、[`evidence/2026-12-19-flipper-rf-c3-followup.md`](evidence/2026-12-19-flipper-rf-c3-followup.md)、[`evidence/2026-12-20-flipper-p0-scope-memory.md`](evidence/2026-12-20-flipper-p0-scope-memory.md)、[`evidence/2026-12-20-flipper-readraw-433.md`](evidence/2026-12-20-flipper-readraw-433.md) |
+| **M4 外设补全** | XPT2046(已由 M2 驱动,待校准)、PN532/ST25R3916、I²S DAC、iButton、RDM6300 | 各模块单独上机证据;未接模块明确不可用 | **暂缓(2026-12-19 拍板:暂时不外接模块;缺失硬件应用从菜单移除)** |
+| **M5(可选)硬件改造** | ~~原生 USB 改线~~(M2 已发现第二 USB-C 为原生 USB,无需改线)、第二按键、IP5306 | BadUSB/U2F/USB MSC 上机;回滚原片流程保持可用 | **不在当前范围(2026-12-19 拍板:不改板)** |
 
 **边界**:M1 前必须整片备份并验证可回滚;`firmware-div` 保留作 LEGACY/回滚;
 `master` C3 不引入 GPL-3.0;公开分发前满足 GPL-3.0 并解决 RF24 × arduinoFFT 冲突。
 
-**主路线当前队列(2026-12-19;唯一执行队列)**
+**主路线当前队列(2026-12-19 拍板;唯一执行队列)**
 
-| 优先级 | 任务 | 通过标准 | 状态 |
+| 阶段 | 任务 | 通过标准 | 状态 |
 |---|---|---|---|
-| 1 | M2 收尾:XPT2046 触摸实机校准(轴映射 `SWAP_XY=1, INVERT_Y=1` 为猜测/阈值/手势)、长按 SELECT=Back 手感、PCF 五键与屏幕方向回归 | 实物逐项证据,方向/手势一致 | 待做 |
-| 2 | M2 收尾:蜂鸣器/WS2812 实测;桌面/设置/文件浏览器/Sub-GHz 30 min soak + heap 最低水位 | 30 min 无 panic/OOM;记录最低 heap | 待做 |
-| 3 | M3 Sub-GHz 剩余:其它协议族/Playlist/Jammer/Bruteforce、Read RAW 433.92、RF Spectrum(无 PSRAM 需改内部 RAM 渲染或隐藏入口);与 C3 互测 | 每项 Device 证据+对端/频谱观察 | 进行中(315/433.92 Princeton 双向、Read、GUI Saved、Analyzer、Read RAW 315 已过) |
-| 4 | M3 IR 学习/通用库、NRF24 #1 空口、BLE 主机配对/串口、WiFi(无 PSRAM 裁剪)、heap soak | 各自上机/对端证据;heap 水位记录 | 待做 |
-| 5 | M4 外设:XPT2046(如未在 M2 完成)、PN532/ST25R3916、I²S DAC、iButton、RDM6300 | 单独上机;未接模块不画假 UI | 待做 |
-| 6 | GPL-3.0/第三方 Notice 清理、公开分发门禁、全量回归 | 满足 GPL 与 RF24 × arduinoFFT 冲突处理 | 待做 |
+| **P0 / M2 收尾** | ① XPT2046 实机校准(轴/阈值/手势);② 长按 SELECT=Back、PCF 五键与屏幕方向回归;③ 蜂鸣器/WS2812;④ 桌面/设置/文件浏览器/Sub-GHz 30 min soak + heap 最低水位;⑤ 全量能力矩阵(main 19 + system 6 逐项 works/partial/no-HW/unverified) | 每项 Device 原始证据;矩阵经操作者确认;30 min 无 panic/OOM;记录 heap floor | **自动项完成(2026-12-20)**:④首轮 30 min soak 在 1298 s 发现 JS Runner 退出 UAF 并修复,80 轮 JS 专项 + 终版 30 min soak+heap floor 通过;⑤能力矩阵初稿完成(待操作者确认);另完成无电池/死 wlan 入口裁剪、OOM 预检弹窗、loader 菜单释放 ~24 KB、BLE 关栈释放、21 应用扫测;证据 [`evidence/2026-12-20-flipper-p0-scope-memory.md`](evidence/2026-12-20-flipper-p0-scope-memory.md)、[`evidence/2026-12-20-flipper-p0-soak30.md`](evidence/2026-12-20-flipper-p0-soak30.md)、[`evidence/2026-12-20-flipper-capability-matrix.md`](evidence/2026-12-20-flipper-capability-matrix.md)。人工项:①②③待下一批现场确认 |
+| **P1 / M3 板载闭环** | Sub-GHz 剩余协议/Playlist/Jammer/Bruteforce/TPMS/多键遥控/Read RAW 433.92(已完成);RF Spectrum 改内部 RAM 或明确容量;IR 学习/发送/通用库;NRF24 #1 空口;BLE 配对/串口;WiFi(无 PSRAM 裁剪与 SD 流式);USB BadUSB/U2F/MSC;GPIO/游戏/streaming 内存验证 | 能力矩阵所有“板上具备”行有 Device 证据;分类 30 min soak;无静默 OOM,内存不足有明确提示;对端(C3/手机/PC/NRF)证据 | **进行中(2026-12-20)**:已过 RF Spectrum 内部 RAM、Playlist(433/315→C3 id1/21)、Jammer 启停、Bruteforce 菜单、NRF24 #1 probe+频谱(三模块去选通)、Read RAW 433.92 捕获/保存/回放(C3 回放 id=1 433M 5555034B);仍待:其它协议/TPMS/多键、IR 空口、NRF24 空口对端、BLE 配对、WiFi wlan 应用无 PSRAM 裁剪、USB BadUSB/U2F/MSC 主机侧 |
+| **P2 / M4 外设** | 外接 NFC/125 kHz/iButton/I2S/按键/电池 | — | **2026-12-19 拍板暂不做;不写入当前范围** |
+| **P3 / M5 生态与发布** | FAP 按 Xtensa 重编与 mJS 绑定;固件更新/SD 更新/双槽回滚;资产(.sub/.ir/.nfc/.rfid/.ibtn);UX 缩放/字体/5 键导航;72 h 老化;GPL-3.0/第三方 Notice/可复现构建 | 外部 FAP 示例可跑;更新/回滚实测;72 h 无 panic;发布包有源码/Notice/SHA-256 | 待做 |
 
-当前设备固件:`furi_esp32.bin` 2,611,904 B,sha256 `3e47e475…6d37`(SD 20 MHz;已含
-RMT TX 修复/休眠黑帧)。主路线证据见 `docs/evidence/2026-12-19-flipper-*`。
+当前设备固件:`furi_esp32.bin` **2,610,944 B / `0x27D700`(41.94%)**,sha256
+`4fb52f2ce6ef401a1ffe4b0fd8219b3e07afe73a0bcbdfadeec121f64fd2f458`(2026-12-20 终版:
+在修前 `1d03b912…f510` 上补齐 JS Runner 退出视图释放顺序修复;含 SD 20 MHz + RMT TX 修复 +
+休眠黑帧 + 范围裁剪/内存预检/RF Spectrum 内部 RAM/NRF24 去选通)。
+主路线证据见 `docs/evidence/2026-12-19-flipper-*` 与 `docs/evidence/2026-12-20-flipper-*`。
 
 ## 7. 验收与证据模板
 

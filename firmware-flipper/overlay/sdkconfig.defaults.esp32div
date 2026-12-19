@@ -3,8 +3,8 @@
 #
 # Modelled on sdkconfig.defaults.m5stack_cardputer_adv (same 512 KB SRAM class,
 # no PSRAM): WiFi/LWIP buffers are trimmed so the Flipper GUI + BLE + radio
-# stacks fit in internal RAM. The SD bus shared with CC1101/NRF24 mounts at
-# 1 MHz on this board (R1 evidence), handled by BOARD_SD_SPI_FREQ_KHZ.
+# stacks fit in internal RAM. The SD bus shared with CC1101/NRF24 uses
+# BOARD_SD_SPI_FREQ_KHZ (20 MHz, verified with IDF SDSPI on V2).
 #
 # Console: CP2102 USB-UART bridge on UART0 (NOT native USB-Serial-JTAG).
 # =============================================================================
@@ -123,8 +123,8 @@ CONFIG_LOG_DEFAULT_LEVEL_INFO=y
 
 # =============================================================================
 # TinyUSB (base firmware's USB CDC/HID stack needs this at compile time; on
-# DIV the USB-C socket is wired to the CP2102, not to S3 GPIO19/20, so these
-# endpoints are not reachable until a hardware mod exposes native USB.)
+# DIV the second USB-C is wired to ESP32-S3 native USB GPIO19/20 and is used for
+# the qFlipper bridge/RPC, BadUSB and USB-Storage.)
 # =============================================================================
 CONFIG_TINYUSB_HID_COUNT=3
 CONFIG_TINYUSB_DESC_BOS_ENABLED=y

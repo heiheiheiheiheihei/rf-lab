@@ -1,0 +1,154 @@
+{
+  "duration_requested_s": 1800,
+  "start": "2026-12-20 01:05:14",
+  "iterations": 144,
+  "app_launches": 286,
+  "app_cycles": {
+    "subghz": 16,
+    "infrared": 16,
+    "nrf24": 16,
+    "ble_spam": 16,
+    "bad_usb": 16,
+    "clock": 16,
+    "archive": 16,
+    "about": 16,
+    "bt_settings": 16,
+    "spoofing_settings": 16,
+    "passport": 16,
+    "power_settings": 16,
+    "storage_settings": 16,
+    "desktop_settings": 16,
+    "notification_settings": 16,
+    "interface_settings": 16,
+    "js_app": 15,
+    "ota_updater": 15
+  },
+  "rpc_failures": [],
+  "short_captures": 0,
+  "menu_checks": 35,
+  "min_stop_free": 90604,
+  "min_start_free": 95544,
+  "first_start_free": 95868,
+  "last_stop_free": 95756,
+  "errors": [
+    "Guru Meditation Error: Core  / panic'ed (Cache disabled but cached memory region accessed).",
+    "Backtrace: 0x4038bc52:0x3fcc50e0 0x0004001d:0x3fcc51c0 |<-CORRUPTED"
+  ],
+  "timeline_tail": [
+    {
+      "iter": 10,
+      "elapsed_s": 86.2,
+      "min_start_free": 95604,
+      "min_stop_free": 91152,
+      "last_stop_free": 95804,
+      "failures": 0
+    },
+    {
+      "iter": 20,
+      "elapsed_s": 179.3,
+      "min_start_free": 95604,
+      "min_stop_free": 91152,
+      "last_stop_free": 95804,
+      "failures": 0
+    },
+    {
+      "iter": 30,
+      "elapsed_s": 267.7,
+      "min_start_free": 95604,
+      "min_stop_free": 91152,
+      "last_stop_free": 95804,
+      "failures": 0
+    },
+    {
+      "iter": 40,
+      "elapsed_s": 360.2,
+      "min_start_free": 95604,
+      "min_stop_free": 91152,
+      "last_stop_free": 95804,
+      "failures": 0
+    },
+    {
+      "iter": 50,
+      "elapsed_s": 449.8,
+      "min_start_free": 95604,
+      "min_stop_free": 91152,
+      "last_stop_free": 95804,
+      "failures": 0
+    },
+    {
+      "iter": 60,
+      "elapsed_s": 543.5,
+      "min_start_free": 95604,
+      "min_stop_free": 91152,
+      "last_stop_free": 95804,
+      "failures": 0
+    },
+    {
+      "iter": 70,
+      "elapsed_s": 630.5,
+      "min_start_free": 95584,
+      "min_stop_free": 90604,
+      "last_stop_free": 90604,
+      "failures": 0
+    },
+    {
+      "iter": 80,
+      "elapsed_s": 724.4,
+      "min_start_free": 95584,
+      "min_stop_free": 90604,
+      "last_stop_free": 95780,
+      "failures": 0
+    },
+    {
+      "iter": 90,
+      "elapsed_s": 810.8,
+      "min_start_free": 95584,
+      "min_stop_free": 90604,
+      "last_stop_free": 95768,
+      "failures": 0
+    },
+    {
+      "iter": 100,
+      "elapsed_s": 904.1,
+      "min_start_free": 95580,
+      "min_stop_free": 90604,
+      "last_stop_free": 95780,
+      "failures": 0
+    },
+    {
+      "iter": 110,
+      "elapsed_s": 990.9,
+      "min_start_free": 95580,
+      "min_stop_free": 90604,
+      "last_stop_free": 95780,
+      "failures": 0
+    },
+    {
+      "iter": 120,
+      "elapsed_s": 1087.6,
+      "min_start_free": 95580,
+      "min_stop_free": 90604,
+      "last_stop_free": 95780,
+      "failures": 0
+    },
+    {
+      "iter": 130,
+      "elapsed_s": 1175.6,
+      "min_start_free": 95556,
+      "min_stop_free": 90604,
+      "last_stop_free": 95756,
+      "failures": 0
+    },
+    {
+      "iter": 140,
+      "elapsed_s": 1269.0,
+      "min_start_free": 95544,
+      "min_stop_free": 90604,
+      "last_stop_free": 95744,
+      "failures": 0
+    }
+  ],
+  "elapsed_s": 1298.1,
+  "end": "2026-12-20 01:26:52",
+  "error_count": 2
+}

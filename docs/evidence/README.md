@@ -60,6 +60,10 @@
 | [`2026-12-19-flipper-rf-c3-mutual.md`](2026-12-19-flipper-rf-c3-mutual.md) | Flipper 移植 Sub-GHz 与 C3 YS-RF34DL 互测:315/433.92 两组 Princeton 码双向通(DIV Read 解出 555503/155530/0F0F0F;C3 收 RX id=1/21/2/22);修复 RMT TX payload 非内部 RAM(固件 `0ba446d6`);频谱/Read RAW/其它协议未测 |
 | [`2026-12-19-flipper-rf-c3-followup.md`](2026-12-19-flipper-rf-c3-followup.md) | Sub-GHz 补测:GUI Saved 回放(433/315→C3 id1/21)、Frequency Analyzer(433.948/314.999–315.019 MHz)、Read RAW 315 抓取保存(12,414 B/2,661 samples/12 帧 555503)并回放→C3 id=21;C3 LONG 末 bit low 拉长导致 RAW 回放变 555502(id=27);RF Spectrum 无 PSRAM 报错不可用(fb/wf 仅 SPIRAM 分配) |
 | [`2026-12-19-flipper-sd-20mhz.md`](2026-12-19-flipper-sd-20mhz.md) | SD 时钟 1 MHz→20 MHz(`BOARD_SD_SPI_FREQ_KHZ 20000`):SC16G 挂载 `actual=20000 kHz`;RPC 321 KB 读 56.1→~115 KiB/s(2.08×),16 KB 读/写 ~2.3×;3/3 硬复位挂载、10/10 写读一致、20 MHz 下 Sub-GHz 回归通过(固件 `3e47e475`) |
+| [`2026-12-20-flipper-p0-scope-memory.md`](2026-12-20-flipper-p0-scope-memory.md) | 2026-12-20 P0:无电池假 UI/死 wlan 入口裁剪;loader 菜单先释放 ~24 KB 再启动;启动前 OOM 预检+弹窗;BLE 禁停栈释 ~55 KB;21 应用扫测;RF Spectrum 内部 RAM 条带渲染(启动/首扫/返回菜单);NRF24 三模块 CSN 去选通后 #1 probe/频谱通过;Playlist(433+315→C3 id1/21)/Jammer/Bruteforce;修前固件 `1d03b912…f510` / 终版 `4fb52f2c…f458`(2,610,944 B) |
+| [`2026-12-20-flipper-capability-matrix.md`](2026-12-20-flipper-capability-matrix.md) | 能力矩阵 P0 初稿:main 19 + system 6 + settings/示例,逐项 works/partial/no-HW/unverified 与 Device 证据;待操作者确认 |
+| [`2026-12-20-flipper-readraw-433.md`](2026-12-20-flipper-readraw-433.md) | Read RAW 433.92 MHz 捕获/保存/回放:5,052 samples/7,968.5 ms,`RAW_oh_no_habar.sub` 24,611 B,C3 回放解出 `RX id=1 band=433M code=5555034B`(终版固件) |
+| [`2026-12-20-flipper-p0-soak30.md`](2026-12-20-flipper-p0-soak30.md) | 首轮 30 min soak 在 1298 s 暴露 JS Runner 退出视图 UAF(`js_app_free` 先释放后摘 view)→改为先 remove_view 再释放;80 轮 JS 专项 + 终版 30 min soak(1800.4 s/201 轮/402 次启动)0 panic/OOM/ViewPort lockup,heap 启动最低 95,652 B / 停止最低 90,688 B;含 coredump 解码/Sub-GHz 复测 |
 
 本表不追求完整;新增证据按 `YYYY-MM-DD-<topic>.md` 命名,关键结论补一行即可。
 

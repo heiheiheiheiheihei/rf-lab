@@ -1,3 +1,303 @@
+diff --git a/applications/main/nrf24/nrf24_hw.c b/applications/main/nrf24/nrf24_hw.c
+index a7d171f..3761e4e 100644
+--- a/applications/main/nrf24/nrf24_hw.c
++++ b/applications/main/nrf24/nrf24_hw.c
+@@ -60,7 +60,34 @@
+ 
+ static const GpioPin nrf24_ce = {.port = NULL, .pin = BOARD_PIN_NRF24_CE};
+ 
++#if defined(BOARD_NRF24_EXTRA_DESELECT) && BOARD_NRF24_EXTRA_DESELECT
++static void nrf24_hw_deselect_extra(uint16_t csn_pin, uint16_t ce_pin) {
++    const GpioPin csn = {.port = NULL, .pin = csn_pin};
++    const GpioPin ce = {.port = NULL, .pin = ce_pin};
++    furi_hal_gpio_write(&csn, true);
++    furi_hal_gpio_init_simple(&csn, GpioModeOutputPushPull);
++    furi_hal_gpio_write(&csn, true);
++    furi_hal_gpio_init_simple(&ce, GpioModeOutputPushPull);
++    furi_hal_gpio_write(&ce, false);
++}
++
++static void nrf24_hw_park_extra_ir_pins(void) {
++    /* Pins 14/21 belong to IR TX/RX when the NRF24 app is not running. */
++    const GpioPin ir_tx = {.port = NULL, .pin = BOARD_PIN_NRF24_CE3};
++    const GpioPin ir_rx = {.port = NULL, .pin = BOARD_PIN_NRF24_CSN3};
++    furi_hal_gpio_write(&ir_tx, false);
++    furi_hal_gpio_init_simple(&ir_tx, GpioModeAnalog);
++    furi_hal_gpio_init_simple(&ir_rx, GpioModeAnalog);
++}
++#endif
++
+ void nrf24_hw_init(void) {
++#if defined(BOARD_NRF24_EXTRA_DESELECT) && BOARD_NRF24_EXTRA_DESELECT
++    /* The other two modules on the stock 3x shield share SPI3 MISO/MOSI/SCK.
++     * Keep both deselected (CSN high, CE low) or module #1 cannot be probed. */
++    nrf24_hw_deselect_extra(BOARD_PIN_NRF24_CSN2, BOARD_PIN_NRF24_CE2);
++    nrf24_hw_deselect_extra(BOARD_PIN_NRF24_CSN3, BOARD_PIN_NRF24_CE3);
++#endif
+     /* Match the nRF24_jammer FAP's CE pin setup exactly (PullUp + VeryHigh speed);
+      * harmless for a push-pull output but keeps us byte-identical to the FAP. */
+     furi_hal_gpio_init(&nrf24_ce, GpioModeOutputPushPull, GpioPullUp, GpioSpeedVeryHigh);
+@@ -93,6 +120,9 @@ void nrf24_hw_deinit(void) {
+ 
+     /* CE back to high impedance (on T-Embed, GPIO43: the UART save/restore owns it from here). */
+     furi_hal_gpio_init_simple(&nrf24_ce, GpioModeAnalog);
++#if defined(BOARD_NRF24_EXTRA_DESELECT) && BOARD_NRF24_EXTRA_DESELECT
++    nrf24_hw_park_extra_ir_pins();
++#endif
+ }
+ 
+ void nrf24_hw_acquire(void) {
+diff --git a/applications/main/subghz/views/subghz_spectrum.c b/applications/main/subghz/views/subghz_spectrum.c
+index 642f33d..fcb9072 100644
+--- a/applications/main/subghz/views/subghz_spectrum.c
++++ b/applications/main/subghz/views/subghz_spectrum.c
+@@ -13,17 +13,20 @@
+ #define TAG "SubGhzSpectrum"
+ 
+ /* ---- Color display takeover (HackRF-style) --------------------------------
+- * The Furi GUI renders a 128x64 mono canvas scaled to the ST7789. To draw in
++ * The Furi GUI renders a 128x64 mono canvas scaled to the panel. To draw in
+  * color we bypass it: gui_direct_draw_acquire() pauses GUI commits, then we
+- * blit an RGB565 frame straight to the panel (same pattern as the Doom port).
+- * The frame is composed in a PSRAM buffer and pushed in DMA-capable DRAM
+- * stripes (DMA cannot read PSRAM). RGB565 words are byte-swapped for the
+- * ST7789 SPI byte order. */
+-
+-#define WF_ROWS_MAX 96
+-// Keep the contiguous DMA allocation small because it must come from internal
+-// memory. The display is updated per sweep, so smaller SPI stripes are acceptable.
+-#define STRIPE_H 8
++ * blit RGB565 stripes straight to the panel. There is NO full-screen
++ * framebuffer: on no-PSRAM boards the Sub-GHz app has only ~30 KB internal
++ * heap left, while a 320x240 RGB565 frame alone needs 153,600 B. Every stripe
++ * is composed directly into the DMA buffer instead, keeping total buffers
++ * under ~10 KB. RGB565 words are byte-swapped for the panel SPI byte order. */
++
++/* Waterfall history is stored compactly (32 rows * 128 bins = 4 KiB) and
++ * stretched over the waterfall region while composing a stripe. */
++#define WF_ROWS_MAX 32
++/* DMA stripe height: 320 * 4 * 2 = 2,560 B internal DMA RAM. Keeps the
++ * no-PSRAM budget comfortable even with the USB RPC bridge open. */
++#define STRIPE_H 4
+ 
+ #define BINS SUBGHZ_SPECTRUM_BINS
+ 
+@@ -75,12 +78,14 @@ struct SubGhzSpectrum {
+     uint16_t w;
+     uint16_t h;
+     uint32_t start_center;
+-    uint16_t* fb; // PSRAM, w*h RGB565 (byte-swapped)
+-    uint16_t* stripe; // DRAM DMA, w*STRIPE_H
+-    uint8_t* wf; // PSRAM, WF_ROWS_MAX*BINS normalized power (0..255)
++    uint16_t* stripe; // DRAM DMA, w*STRIPE_H (composed one stripe at a time)
++    uint8_t* wf; // internal RAM, WF_ROWS_MAX*BINS normalized power (0..255)
++    int stripe_y0; // active compose window (render thread only)
++    int stripe_rows;
+ 
+     bool running; // guarded by mutex
+     bool dirty; // guarded by mutex
++    bool sweep_logged; // guarded by mutex
+     bool worker_started;
+     bool render_thread_started;
+ 
+@@ -168,10 +173,10 @@ static float subghz_norm(float rssi) {
+     return n;
+ }
+ 
+-/* ---- framebuffer primitives (operate on instance->fb, w*h) -------------- */
++/* ---- stripe canvas primitives (clip to the current DMA stripe) ----------- */
+ static inline void fb_px(SubGhzSpectrum* s, int x, int y, uint16_t c) {
+-    if(x < 0 || y < 0 || x >= s->w || y >= s->h) return;
+-    s->fb[y * s->w + x] = c;
++    if(x < 0 || x >= s->w || y < s->stripe_y0 || y >= s->stripe_y0 + s->stripe_rows) return;
++    s->stripe[(size_t)(y - s->stripe_y0) * s->w + x] = c;
+ }
+ 
+ static void fb_vline(SubGhzSpectrum* s, int x, int y0, int y1, uint16_t c) {
+@@ -257,8 +262,8 @@ static void fmt_mhz(uint32_t hz, char* buf, size_t n, int dec) {
+     }
+ }
+ 
+-/* ---- frame composition (holds the data mutex) --------------------------- */
+-static void subghz_spectrum_compose(SubGhzSpectrum* s) {
++/* ---- stripe composition (caller holds the data mutex) ------------------- */
++static void subghz_spectrum_compose_stripe(SubGhzSpectrum* s, int y0, int rows) {
+     const int w = s->w;
+     const int h = s->h;
+     const int spec_h = (h * 56) / 100; // spectrum region height (~95)
+@@ -267,7 +272,9 @@ static void subghz_spectrum_compose(SubGhzSpectrum* s) {
+     const int plot_h = plot_bottom - plot_top;
+     const int wf_h = h - spec_h;
+ 
+-    memset(s->fb, 0, (size_t)w * h * sizeof(uint16_t)); // black
++    s->stripe_y0 = y0;
++    s->stripe_rows = rows;
++    memset(s->stripe, 0, (size_t)w * rows * sizeof(uint16_t)); // black stripe
+ 
+     // --- grid ---
+     for(int i = 0; i <= 8; i++) {
+@@ -305,10 +312,13 @@ static void subghz_spectrum_compose(SubGhzSpectrum* s) {
+     int cx = s->cursor * (w - 1) / (BINS - 1);
+     fb_vline(s, cx, plot_top, plot_bottom, COL_CURSOR);
+ 
+-    // --- waterfall ---
+-    for(int r = 0; r < wf_h && r < WF_ROWS_MAX; r++) {
+-        uint8_t* row = &s->wf[r * BINS];
++    // --- waterfall (stretch the compact history over the region) ---
++    for(int r = 0; r < wf_h; r++) {
+         int y = spec_h + r;
++        if(y < y0 || y >= y0 + rows) continue;
++        int hist = (r * WF_ROWS_MAX) / wf_h;
++        if(hist >= WF_ROWS_MAX) hist = WF_ROWS_MAX - 1;
++        const uint8_t* row = &s->wf[hist * BINS];
+         for(int x = 0; x < w; x++) {
+             int bin = x * BINS / w;
+             if(bin >= BINS) bin = BINS - 1;
+@@ -343,13 +353,19 @@ static void subghz_spectrum_compose(SubGhzSpectrum* s) {
+     fb_text(s, w - text_width(buf, 1) - 1, spec_h - 8, buf, COL_TEXT_DIM, 1);
+ }
+ 
+-/* ---- push composed frame to the panel in DMA stripes -------------------- */
++/* ---- compose + push the frame one DMA stripe at a time ------------------- */
+ static void subghz_spectrum_blit(SubGhzSpectrum* s) {
+     const int w = s->w;
+     const int h = s->h;
+     for(int y0 = 0; y0 < h; y0 += STRIPE_H) {
+         int rows = (y0 + STRIPE_H > h) ? (h - y0) : STRIPE_H;
+-        memcpy(s->stripe, &s->fb[(size_t)y0 * w], (size_t)rows * w * sizeof(uint16_t));
++        furi_mutex_acquire(s->mutex, FuriWaitForever);
++        const bool running = s->running;
++        if(running && s->stripe && s->wf) {
++            subghz_spectrum_compose_stripe(s, y0, rows);
++        }
++        furi_mutex_release(s->mutex);
++        if(!running) break;
+         if(!furi_hal_display_draw_rgb565(0, y0, w, rows, s->stripe)) {
+             FURI_LOG_W(TAG, "Display stripe transfer failed at y=%d", y0);
+             break;
+@@ -368,9 +384,8 @@ static int32_t subghz_spectrum_render_thread(void* context) {
+         bool redraw = false;
+         furi_mutex_acquire(s->mutex, FuriWaitForever);
+         running = s->running;
+-        if(running && s->dirty && s->fb && s->stripe && s->wf) {
++        if(running && s->dirty && s->stripe && s->wf) {
+             s->dirty = false;
+-            subghz_spectrum_compose(s);
+             redraw = true;
+         }
+         furi_mutex_release(s->mutex);
+@@ -413,17 +428,10 @@ static void subghz_spectrum_input_callback(const void* value, void* context) {
+     furi_mutex_release(s->mutex);
+     if(!running) return;
+ 
+-    // Back (side key short, or encoder long) -> exit
+-    if(event->key == InputKeyBack && event->type == InputTypePress) {
+-        furi_mutex_acquire(s->mutex, FuriWaitForever);
+-        const bool notify = s->running;
+-        s->running = false;
+-        furi_mutex_release(s->mutex);
+-        if(notify && s->callback) {
+-            s->callback(SubGhzCustomEventViewSpectrumBack, s->context);
+-        }
+-        return;
+-    }
++    /* Back is handled by the view dispatcher (scene_manager back -> on_exit
++     * -> subghz_spectrum_stop). Handling it here as well would return to the
++     * menu AND let the same key press pop the menu scene, exiting Sub-GHz. */
++    if(event->key == InputKeyBack) return;
+ 
+     // OK short -> cycle the active control
+     if(event->key == InputKeyOk && event->type == InputTypeShort) {
+@@ -534,6 +542,15 @@ static void subghz_spectrum_sweep_callback(
+         }
+         s->has_data = true;
+         s->dirty = true;
++        if(!s->sweep_logged) {
++            s->sweep_logged = true;
++            FURI_LOG_I(
++                TAG,
++                "First sweep: center=%lu span=%lu rssi[0]=%d",
++                (unsigned long)center,
++                (unsigned long)span,
++                (int)rssi[0]);
++        }
+     }
+     furi_mutex_release(s->mutex);
+ }
+@@ -549,10 +566,6 @@ void subghz_spectrum_set_callback(
+ }
+ 
+ static void subghz_spectrum_release_buffers(SubGhzSpectrum* instance) {
+-    if(instance->fb) {
+-        free(instance->fb);
+-        instance->fb = NULL;
+-    }
+     if(instance->wf) {
+         free(instance->wf);
+         instance->wf = NULL;
+@@ -582,21 +595,22 @@ bool subghz_spectrum_start(SubGhzSpectrum* instance) {
+         return false;
+     }
+ 
+-    instance->fb =
+-        heap_caps_malloc((size_t)instance->w * instance->h * sizeof(uint16_t), MALLOC_CAP_SPIRAM);
+-    instance->wf = heap_caps_malloc((size_t)WF_ROWS_MAX * BINS, MALLOC_CAP_SPIRAM);
+-    instance->stripe =
+-        heap_caps_malloc((size_t)instance->w * STRIPE_H * sizeof(uint16_t), MALLOC_CAP_DMA);
++    /* Internal RAM only: no full-screen framebuffer (see header comment). */
++    const size_t wf_bytes = (size_t)WF_ROWS_MAX * BINS;
++    const size_t stripe_bytes = (size_t)instance->w * STRIPE_H * sizeof(uint16_t);
++    instance->wf = heap_caps_malloc(wf_bytes, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
++    instance->stripe = heap_caps_malloc(stripe_bytes, MALLOC_CAP_DMA);
+ 
+-    if(!instance->fb || !instance->wf || !instance->stripe) {
++    if(!instance->wf || !instance->stripe) {
+         FURI_LOG_E(
+             TAG,
+-            "Buffer alloc failed (fb=%p wf=%p stripe=%p); PSRAM free/largest=%u/%u, DMA free/largest=%u/%u",
+-            instance->fb,
++            "Buffer alloc failed (wf=%p %u B, stripe=%p %u B); internal free/largest=%u/%u, DMA free/largest=%u/%u",
+             instance->wf,
++            (unsigned)wf_bytes,
+             instance->stripe,
+-            (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM),
+-            (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM),
++            (unsigned)stripe_bytes,
++            (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
++            (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL),
+             (unsigned)heap_caps_get_free_size(MALLOC_CAP_DMA),
+             (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_DMA));
+         subghz_spectrum_release_buffers(instance);
+@@ -612,7 +626,17 @@ bool subghz_spectrum_start(SubGhzSpectrum* instance) {
+     subghz_spectrum_reset_data(instance);
+     furi_mutex_acquire(instance->mutex, FuriWaitForever);
+     instance->dirty = true;
++    instance->sweep_logged = false;
+     furi_mutex_release(instance->mutex);
++    FURI_LOG_I(
++        TAG,
++        "RF Spectrum starting: %ux%u, wf=%u B, stripe=%u B, internal free=%u largest=%u",
++        (unsigned)instance->w,
++        (unsigned)instance->h,
++        (unsigned)wf_bytes,
++        (unsigned)stripe_bytes,
++        (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
++        (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL));
+ 
+     // Worker
+     instance->worker = subghz_spectrum_worker_alloc();
+@@ -657,6 +681,11 @@ bool subghz_spectrum_start(SubGhzSpectrum* instance) {
+ 
+     subghz_spectrum_worker_start(instance->worker);
+     instance->worker_started = true;
++    FURI_LOG_I(
++        TAG,
++        "RF Spectrum running: free=%u largest=%u",
++        (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
++        (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL));
+     return true;
+ }
+ 
 diff --git a/applications/services/desktop/animations/animation_storage.c b/applications/services/desktop/animations/animation_storage.c
 index ecd5fff..389ba04 100644
 --- a/applications/services/desktop/animations/animation_storage.c
@@ -124,6 +424,266 @@ index 713d46f..33196ea 100644
  }
  #endif
  
+diff --git a/applications/services/desktop/views/desktop_view_lock_menu.c b/applications/services/desktop/views/desktop_view_lock_menu.c
+index b6a5eb3..711cf19 100644
+--- a/applications/services/desktop/views/desktop_view_lock_menu.c
++++ b/applications/services/desktop/views/desktop_view_lock_menu.c
+@@ -1,6 +1,7 @@
+ #include <furi.h>
+ #include <gui/elements.h>
+ #include <assets_icons.h>
++#include <boards/board.h>
+ 
+ #include "../desktop_i.h"
+ #include "desktop_view_lock_menu.h"
+@@ -52,9 +53,11 @@ static void lock_menu_build_items(bool usb_available, bool qflipper_on, bool bt_
+         s_items[s_item_count++] = (LockMenuItem){"USB-Storage", DesktopLockMenuEventUsbStorage};
+     }
+ 
+-    /* Web-Filesystem: SoftAP + HTTP file server for the SD; board-independent
+-     * (WiFi is on every target). */
++    /* Web-Filesystem lives in the wlan app; hide it when that app is excluded
++     * from the build (no-PSRAM boards) so the lock menu has no dead entry. */
++#if !defined(BOARD_HAS_WLAN_APP) || BOARD_HAS_WLAN_APP
+     s_items[s_item_count++] = (LockMenuItem){"Web-Filesystem", DesktopLockMenuEventWebFs};
++#endif
+ 
+     /* Mesh: der T-Embed ist immer Master — kein Mode-Toggle, "Mesh Clients"
+      * (Discovery/Pair) ist immer verfügbar. */
+diff --git a/applications/services/power/power_service/power.c b/applications/services/power/power_service/power.c
+index 075e159..57b6c86 100644
+--- a/applications/services/power/power_service/power.c
++++ b/applications/services/power/power_service/power.c
+@@ -379,10 +379,14 @@ void power_trigger_ui_update(Power* power) {
+     desktop_settings_load(settings);
+     power->displayBatteryPercentage = settings->displayBatteryPercentage;
+     free(settings);
++#if !defined(BOARD_HAS_BATTERY) || BOARD_HAS_BATTERY
+     view_port_enabled_set(
+         power->battery_view_port,
+         power->displayBatteryPercentage != DISPLAY_BATTERY_OFF);
+     view_port_update(power->battery_view_port);
++#else
++    (void)power;
++#endif
+ }
+ 
+ static void power_handle_shutdown(Power* power) {
+@@ -718,9 +722,13 @@ static void power_tick_callback(void* context) {
+     // charge supress arm/disarm
+     power_charge_supress(power);
+     // Update battery view port
++#if !defined(BOARD_HAS_BATTERY) || BOARD_HAS_BATTERY
+     if(need_refresh) {
+         view_port_update(power->battery_view_port);
+     }
++#else
++    (void)need_refresh;
++#endif
+     // Check OTG status, disable in case of a fault
+     if(furi_hal_power_check_otg_fault()) {
+         FURI_LOG_E(TAG, "OTG fault detected, disabling OTG");
+@@ -801,11 +809,16 @@ static Power* power_alloc(void) {
+ 
+     view_holder_attach_to_gui(power->view_holder, gui);
+     // Battery view port
++#if !defined(BOARD_HAS_BATTERY) || BOARD_HAS_BATTERY
+     power->battery_view_port = power_battery_view_port_alloc(power);
+     view_port_enabled_set(
+         power->battery_view_port,
+         power->displayBatteryPercentage != DISPLAY_BATTERY_OFF);
+     gui_add_view_port(gui, power->battery_view_port, GuiLayerStatusBarRight);
++#else
++    power->battery_view_port = NULL;
++    power->displayBatteryPercentage = DISPLAY_BATTERY_OFF;
++#endif
+     // Event loop
+     power->event_loop = furi_event_loop_alloc();
+     power->message_queue = furi_message_queue_alloc(4, sizeof(PowerMessage));
+diff --git a/applications/settings/interface_settings/interface_settings_app.c b/applications/settings/interface_settings/interface_settings_app.c
+index 72b27f9..1b305ae 100644
+--- a/applications/settings/interface_settings/interface_settings_app.c
++++ b/applications/settings/interface_settings/interface_settings_app.c
+@@ -7,10 +7,14 @@
+ #include <desktop/desktop.h>
+ #include <desktop/desktop_settings.h>
+ #include <power/power_service/power.h>
++#include <boards/board.h>
++
++#if !defined(BOARD_HAS_BATTERY)
++#define BOARD_HAS_BATTERY 1
++#endif
+ 
+ #define INTERFACE_SETTINGS_VIEW_LIST (0)
+ 
+-#define BATTERY_VIEW_COUNT 5
+ #define CLOCK_ENABLE_COUNT 2
+ #define STATUS_BAR_BACKGROUND_COUNT 2
+ 
+@@ -19,6 +23,8 @@ typedef struct {
+     VariableItemList* variable_item_list;
+ } InterfaceSettingsApp;
+ 
++#if BOARD_HAS_BATTERY
++#define BATTERY_VIEW_COUNT 5
+ static const char* const battery_view_count_text[BATTERY_VIEW_COUNT] =
+     {"OFF", "Bar", "%", "Inv. %", "Bar %"};
+ 
+@@ -28,12 +34,14 @@ static const uint32_t battery_view_value[BATTERY_VIEW_COUNT] = {
+     DISPLAY_BATTERY_PERCENT,
+     DISPLAY_BATTERY_INVERTED_PERCENT,
+     DISPLAY_BATTERY_BAR_PERCENT};
++#endif
+ 
+ static const char* const clock_enable_text[CLOCK_ENABLE_COUNT] = {"OFF", "ON"};
+ static const uint32_t clock_enable_value[CLOCK_ENABLE_COUNT] = {0, 1};
+ 
+ static const char* const status_bar_background_text[STATUS_BAR_BACKGROUND_COUNT] = {"OFF", "ON"};
+ 
++#if BOARD_HAS_BATTERY
+ static void battery_view_changed(VariableItem* item) {
+     uint8_t index = variable_item_get_current_value_index(item);
+     variable_item_set_current_value_text(item, battery_view_count_text[index]);
+@@ -48,6 +56,7 @@ static void battery_view_changed(VariableItem* item) {
+     power_trigger_ui_update(power);
+     furi_record_close(RECORD_POWER);
+ }
++#endif
+ 
+ static void clock_enable_changed(VariableItem* item) {
+     uint8_t index = variable_item_get_current_value_index(item);
+@@ -141,6 +150,7 @@ static InterfaceSettingsApp* interface_settings_alloc(void) {
+     DesktopSettings* settings = malloc(sizeof(DesktopSettings));
+     desktop_settings_load(settings);
+ 
++#if BOARD_HAS_BATTERY
+     // Battery Icon: OFF / Bar / % / Inv. % / Bar %
+     item = variable_item_list_add(
+         app->variable_item_list, "Battery Icon", BATTERY_VIEW_COUNT, battery_view_changed, app);
+@@ -148,6 +158,9 @@ static InterfaceSettingsApp* interface_settings_alloc(void) {
+         settings->displayBatteryPercentage, battery_view_value, BATTERY_VIEW_COUNT);
+     variable_item_set_current_value_index(item, value_index);
+     variable_item_set_current_value_text(item, battery_view_count_text[value_index]);
++#else
++    (void)item;
++#endif
+ 
+     // Show Clock: OFF / ON
+     item = variable_item_list_add(
+diff --git a/applications/settings/power_settings_app/scenes/power_settings_scene_start.c b/applications/settings/power_settings_app/scenes/power_settings_scene_start.c
+index 93e0d30..3386d4e 100644
+--- a/applications/settings/power_settings_app/scenes/power_settings_scene_start.c
++++ b/applications/settings/power_settings_app/scenes/power_settings_scene_start.c
+@@ -1,6 +1,11 @@
+ #include "../power_settings_app.h"
+ #include <lib/toolbox/value_index.h>
+ #include <furi_hal_light.h>
++#include <boards/board.h>
++
++#if !defined(BOARD_HAS_BATTERY)
++#define BOARD_HAS_BATTERY 1
++#endif
+ 
+ enum PowerSettingsSubmenuIndex {
+     PowerSettingsSubmenuIndexBatteryInfo,
+@@ -16,11 +21,13 @@ const char* const auto_poweroff_delay_text[AUTO_POWEROFF_DELAY_COUNT] =
+ const uint32_t auto_poweroff_delay_value[AUTO_POWEROFF_DELAY_COUNT] =
+     {0, 300000, 600000, 900000, 1800000, 2700000, 3600000, 5400000};
+ 
++#if BOARD_HAS_BATTERY
+ #define CHARGE_SUPRESS_PERCENT_COUNT 6
+ const char* const charge_supress_percent_text[CHARGE_SUPRESS_PERCENT_COUNT] =
+     {"OFF", "90%", "85%", "80%", "75%", "70%"};
+ 
+ const uint32_t charge_supress_percent_value[CHARGE_SUPRESS_PERCENT_COUNT] = {0, 90, 85, 80, 75, 70};
++#endif
+ 
+ #define OFF_MODE_COUNT 2
+ const char* const off_mode_text[OFF_MODE_COUNT] = {"Deep Sleep", "Power Off"};
+@@ -30,6 +37,7 @@ const uint32_t off_mode_value[OFF_MODE_COUNT] = {PowerOffModeDeepSleep, PowerOff
+ #define ON_OFF_COUNT 2
+ static const char* const power_settings_on_off_text[ON_OFF_COUNT] = {"OFF", "ON"};
+ 
++#if BOARD_HAS_BATTERY
+ // change variable_item_list visible text and charge_supress_percent_settings when user change item in variable_item_list
+ static void power_settings_scene_start_charge_supress_percent_changed(VariableItem* item) {
+     PowerSettingsApp* app = variable_item_get_context(item);
+@@ -38,6 +46,7 @@ static void power_settings_scene_start_charge_supress_percent_changed(VariableIt
+     variable_item_set_current_value_text(item, charge_supress_percent_text[index]);
+     app->settings.charge_supress_percent = charge_supress_percent_value[index];
+ }
++#endif
+ 
+ // change variable_item_list visible text and app_poweroff_delay_time_settings when user change item in variable_item_list
+ static void power_settings_scene_start_auto_poweroff_delay_changed(VariableItem* item) {
+@@ -86,7 +95,9 @@ void power_settings_scene_start_on_enter(void* context) {
+     PowerSettingsApp* app = context;
+     VariableItemList* variable_item_list = app->variable_item_list;
+ 
++#if BOARD_HAS_BATTERY
+     variable_item_list_add(variable_item_list, "Battery Info", 1, NULL, NULL);
++#endif
+     variable_item_list_add(variable_item_list, "Reboot", 1, NULL, NULL);
+     variable_item_list_add(variable_item_list, "Power OFF", 1, NULL, NULL);
+ 
+@@ -107,6 +118,7 @@ void power_settings_scene_start_on_enter(void* context) {
+     variable_item_set_current_value_index(item, value_index);
+     variable_item_set_current_value_text(item, auto_poweroff_delay_text[value_index]);
+ 
++#if BOARD_HAS_BATTERY
+     item = variable_item_list_add(
+         variable_item_list,
+         "Limit Charge",
+@@ -120,6 +132,7 @@ void power_settings_scene_start_on_enter(void* context) {
+         CHARGE_SUPRESS_PERCENT_COUNT);
+     variable_item_set_current_value_index(item, value_index);
+     variable_item_set_current_value_text(item, charge_supress_percent_text[value_index]);
++#endif
+ 
+     item = variable_item_list_add(
+         variable_item_list,
+@@ -170,11 +183,19 @@ bool power_settings_scene_start_on_event(void* context, SceneManagerEvent event)
+     bool consumed = false;
+ 
+     if(event.type == SceneManagerEventTypeCustom) {
+-        if(event.event == PowerSettingsSubmenuIndexBatteryInfo) {
++        uint32_t event_id = event.event;
++#if !BOARD_HAS_BATTERY
++        /* Battery Info is omitted on no-battery boards; Reboot and Power OFF
++         * shift up by one position. */
++        event_id++;
++#endif
++        if(event_id == PowerSettingsSubmenuIndexBatteryInfo) {
++#if BOARD_HAS_BATTERY
+             scene_manager_next_scene(app->scene_manager, PowerSettingsAppSceneBatteryInfo);
+-        } else if(event.event == PowerSettingsSubmenuIndexReboot) {
++#endif
++        } else if(event_id == PowerSettingsSubmenuIndexReboot) {
+             scene_manager_next_scene(app->scene_manager, PowerSettingsAppSceneReboot);
+-        } else if(event.event == PowerSettingsSubmenuIndexOff) {
++        } else if(event_id == PowerSettingsSubmenuIndexOff) {
+             scene_manager_next_scene(app->scene_manager, PowerSettingsAppScenePowerOff);
+         }
+         scene_manager_set_scene_state(app->scene_manager, PowerSettingsAppSceneStart, event.event);
+diff --git a/applications/system/js_app/js_app.c b/applications/system/js_app/js_app.c
+index 3084b9b..2d6b607 100644
+--- a/applications/system/js_app/js_app.c
++++ b/applications/system/js_app/js_app.c
+@@ -85,10 +85,12 @@ static JsApp* js_app_alloc(void) {
+ }
+ 
+ static void js_app_free(JsApp* app) {
+-    console_view_free(app->console_view);
++    // Unregister views before freeing them: the GUI thread may still be
++    // redrawing this dispatcher's view port concurrently with app shutdown.
+     view_dispatcher_remove_view(app->view_dispatcher, JsAppViewConsole);
+-    loading_free(app->loading);
++    console_view_free(app->console_view);
+     view_dispatcher_remove_view(app->view_dispatcher, JsAppViewLoading);
++    loading_free(app->loading);
+ 
+     view_dispatcher_free(app->view_dispatcher);
+     furi_record_close("gui");
 diff --git a/build.sh b/build.sh
 index 047756d..2fe885d 100644
 --- a/build.sh
@@ -194,6 +754,34 @@ index 1476d52..76043a2 100644
          bt_settings_save(bt_settings);
      }
  }
+diff --git a/components/btshim/btshim.c b/components/btshim/btshim.c
+index 1bff925..ce8959e 100644
+--- a/components/btshim/btshim.c
++++ b/components/btshim/btshim.c
+@@ -43,6 +43,8 @@
+ 
+ #define TAG "BtSrv"
+ 
++static void bt_handle_stop_stack(Bt* bt);
++
+ #define ICON_SPACER          2
+ #define BT_DEFAULT_MTU       BLE_PROFILE_SERIAL_PACKET_SIZE_MAX
+ 
+@@ -571,7 +573,13 @@ static void bt_handle_get_settings(Bt* bt, BtMessage* message) {
+ 
+ static void bt_handle_set_settings(Bt* bt, BtMessage* message) {
+     bt->bt_settings = *message->data.csettings;
+-    bt_apply_settings(bt);
++    if(bt->bt_settings.enabled) {
++        bt_apply_settings(bt);
++    } else {
++        /* Disabling must actually release the controller/host RAM (~55 KB on
++         * no-PSRAM boards), not just stop advertising. */
++        bt_handle_stop_stack(bt);
++    }
+     bt_settings_save(&bt->bt_settings);
+ }
+ 
 diff --git a/components/furi_hal/CMakeLists.txt b/components/furi_hal/CMakeLists.txt
 index 24025d8..f6e0eb2 100644
 --- a/components/furi_hal/CMakeLists.txt
@@ -430,6 +1018,364 @@ index 030335a..f9ac000 100644
      const rmt_transmit_config_t tx_config = {
          .loop_count = 0,
          .flags =
+diff --git a/components/loader/CMakeLists.txt b/components/loader/CMakeLists.txt
+index 03d8954..40050bb 100644
+--- a/components/loader/CMakeLists.txt
++++ b/components/loader/CMakeLists.txt
+@@ -6,5 +6,5 @@ idf_component_register(
+         "menu_custom.c"
+         "apps/about_app.c"
+     INCLUDE_DIRS "."
+-    REQUIRES furi gui toolbox assets storage archive dialogs flipper_application
++    REQUIRES furi furi_hal gui toolbox assets storage archive dialogs flipper_application
+ )
+diff --git a/components/loader/loader.c b/components/loader/loader.c
+index 5ba1551..69a88a5 100644
+--- a/components/loader/loader.c
++++ b/components/loader/loader.c
+@@ -5,6 +5,8 @@
+ #include <flipper_application/api_hashtable/api_hashtable.h>
+ #include <storage/storage.h>
+ #include <toolbox/path.h>
++#include <dialogs/dialogs.h>
++#include <furi_hal_bt.h>
+ 
+ extern const ElfApiInterface* const firmware_api_interface;
+ 
+@@ -12,6 +14,61 @@ extern const ElfApiInterface* const firmware_api_interface;
+ 
+ #define LOADER_MAGIC_THREAD_VALUE 0xDEADBEEF
+ 
++/* No-PSRAM safety: refuse apps that cannot fit with a clear error dialog
++ * instead of letting them crash in an unchecked allocation. The generic
++ * reserve covers GUI/loader buffers plus the app's own thread stack; the
++ * measured heavy apps get an explicit floor (internal heap at launch). */
++#define LOADER_MIN_FREE_HEAP  (8U * 1024U)
++#define LOADER_MIN_SUBGHZ     (68U * 1024U)
++#define LOADER_MIN_INFRARED   (48U * 1024U)
++#define LOADER_MIN_BLE_SPAM   (42U * 1024U)
++#define LOADER_MIN_ARCHIVE    (26U * 1024U)
++#define LOADER_MIN_BAD_USB    (24U * 1024U)
++#define LOADER_MIN_JS_APP     (20U * 1024U)
++#define LOADER_MIN_DESKTOP    (16U * 1024U)
++
++/* Minimum free internal heap (at launch, measured from loader_do_start_by_name)
++ * before an app may start. Heavy apps use the measured peak usage from the
++ * 2026-12-20 sweep on ESP32-DIV V2 + a safety margin; the rest use the small
++ * generic reserve plus their thread stack. Do not inflate these floors without
++ * re-measuring the GUI launch path: with the loader menu open, BLE off and USB
++ * RPC active the free heap is ~71 KB. */
++static size_t loader_internal_app_min_free_heap(const FlipperInternalApplication* app) {
++    const size_t base = (size_t)LOADER_MIN_FREE_HEAP + app->stack_size;
++    if(strcmp(app->appid, "subghz") == 0) return LOADER_MIN_SUBGHZ;
++    if(strcmp(app->appid, "infrared") == 0) return LOADER_MIN_INFRARED;
++    if(strcmp(app->appid, "ble_spam") == 0) {
++        /* The BLE stack needs ~36-55 KB only when it is not already running. */
++        return furi_hal_bt_is_active() ? base : LOADER_MIN_BLE_SPAM;
++    }
++    if(strcmp(app->appid, "archive") == 0) return LOADER_MIN_ARCHIVE;
++    if(strcmp(app->appid, "bad_usb") == 0) return LOADER_MIN_BAD_USB;
++    if(strcmp(app->appid, "js_app") == 0) return LOADER_MIN_JS_APP;
++    if(strcmp(app->appid, "desktop_settings") == 0) return LOADER_MIN_DESKTOP;
++    return base;
++}
++
++static void loader_show_start_error(const char* name, const char* message) {
++    const bool oom = (message && strstr(message, "Out of Memory") != NULL);
++    FURI_LOG_E(TAG, "Start error (%s): %s", name ? name : "(null)", message ? message : "");
++    DialogsApp* dialogs = furi_record_open(RECORD_DIALOGS);
++    if(!dialogs) return;
++    DialogMessage* dialog = dialog_message_alloc();
++    dialog_message_set_header(
++        dialog, oom ? "Out of Memory" : "Error", 64, 3, AlignCenter, AlignTop);
++    dialog_message_set_text(
++        dialog,
++        oom ? "Not enough free RAM\nto start this app." : (message ? message : "App error"),
++        64,
++        oom ? 26 : 34,
++        AlignCenter,
++        oom ? AlignTop : AlignCenter);
++    dialog_message_set_buttons(dialog, "Back", NULL, NULL);
++    dialog_message_show(dialogs, dialog);
++    dialog_message_free(dialog);
++    furi_record_close(RECORD_DIALOGS);
++}
++
+ // API
+ 
+ static LoaderMessageLoaderStatusResult loader_start_internal(
+@@ -56,7 +113,7 @@ LoaderStatus
+     LoaderMessageLoaderStatusResult result =
+         loader_start_internal(loader, name, args, error_message);
+     if(result.value != LoaderStatusOk) {
+-        FURI_LOG_E(TAG, "Start error: %s", furi_string_get_cstr(error_message));
++        loader_show_start_error(name, furi_string_get_cstr(error_message));
+     }
+     furi_string_free(error_message);
+     return result.value;
+@@ -233,7 +290,13 @@ static void loader_start_internal_app(
+     Loader* loader,
+     const FlipperInternalApplication* app,
+     const char* args) {
+-    FURI_LOG_I(TAG, "Starting %s", app->name);
++    FURI_LOG_I(
++        TAG,
++        "Starting %s (stack=%u, free=%u, largest=%u)",
++        app->name,
++        (unsigned)app->stack_size,
++        (unsigned)memmgr_get_free_heap(),
++        (unsigned)memmgr_heap_get_max_free_block());
+ 
+     furi_assert(loader->app.args == NULL);
+     if(args && strlen(args) > 0) {
+@@ -441,6 +504,26 @@ static LoaderMessageLoaderStatusResult loader_do_start_by_name(
+         if(app) {
+             esp_rom_printf("[LDR] found name='%s' appid='%s' stack=%u\r\n",
+                 app->name, app->appid, (unsigned)app->stack_size);
++            const size_t free_heap = memmgr_get_free_heap();
++            const size_t required = loader_internal_app_min_free_heap(app);
++            if(free_heap < required) {
++                status.value = LoaderStatusErrorInternal;
++                if(error_message) {
++                    furi_string_printf(
++                        error_message,
++                        "Out of Memory: %u free < %u required for %s",
++                        (unsigned)free_heap,
++                        (unsigned)required,
++                        app->name);
++                }
++                FURI_LOG_E(
++                    TAG,
++                    "Out of Memory: free=%u required=%u app=%s",
++                    (unsigned)free_heap,
++                    (unsigned)required,
++                    app->appid);
++                break;
++            }
+             loader_start_internal_app(loader, app, args);
+             break;
+         }
+@@ -508,7 +591,10 @@ static void loader_do_app_closed(Loader* loader) {
+     loader->app.thread = NULL;
+ 
+     FURI_LOG_I(
+-        TAG, "Application stopped. Free heap: %zu", memmgr_get_free_heap());
++        TAG,
++        "Application stopped. Free heap: %u, min=%u",
++        (unsigned)memmgr_get_free_heap(),
++        (unsigned)memmgr_get_minimum_free_heap());
+ 
+     LoaderEvent event;
+     event.type = LoaderEventTypeApplicationStopped;
+@@ -574,10 +660,8 @@ int32_t loader_srv(void* p) {
+                     message.start.args,
+                     error_message);
+                 if(status.value != LoaderStatusOk) {
+-                    FURI_LOG_E(
+-                        TAG,
+-                        "Detached start error: %s",
+-                        furi_string_get_cstr(error_message));
++                    loader_show_start_error(
++                        message.start.name, furi_string_get_cstr(error_message));
+                 }
+                 if(message.start.name) free((void*)message.start.name);
+                 if(message.start.args) free((void*)message.start.args);
+diff --git a/components/loader/loader_menu.c b/components/loader/loader_menu.c
+index 8671e44..f05d91d 100644
+--- a/components/loader/loader_menu.c
++++ b/components/loader/loader_menu.c
+@@ -14,6 +14,7 @@
+ #include <momentum_settings.h>
+ #include <stddef.h>
+ #include <string.h>
++#include <boards/board.h>
+ 
+ #include "loader.h"
+ #include "loader_menu.h"
+@@ -186,12 +187,18 @@ typedef struct {
+     LoaderMenuEntry entries[LOADER_MENU_MAX_ENTRIES];
+     size_t entries_count;
+     LoaderMenuFapSlot faps[LOADER_MENU_MAX_FAPS];
++    char* pending_launch; // app selected; launched after the menu is freed
+ } LoaderMenuApp;
+ 
+-static void loader_menu_start(const char* name) {
+-    Loader* loader = furi_record_open(RECORD_LOADER);
+-    loader_start_with_gui_error(loader, name, NULL);
+-    furi_record_close(RECORD_LOADER);
++/* Close the menu first and launch the selected app after loader_menu_app_free().
++ * Keeping the menu (views, FAP scan state, ...) alive underneath the app costs
++ * ~24 KB on no-PSRAM boards and made Sub-GHz fail inside an SD DMA allocation
++ * when the USB RPC bridge was also active. */
++static void loader_menu_start(LoaderMenuApp* app, const char* name) {
++    furi_assert(app);
++    if(!name || app->pending_launch) return;
++    app->pending_launch = strdup(name);
++    view_dispatcher_stop(app->view_dispatcher);
+ }
+ 
+ static void loader_menu_switch_to_view(LoaderMenuApp* app, LoaderMenuView view) {
+@@ -213,19 +220,19 @@ static void loader_menu_primary_callback(void* context, uint32_t index) {
+ 
+     switch(entry->kind) {
+     case LoaderMenuEntryKindApplications:
+-        loader_menu_start(LOADER_APPLICATIONS_NAME);
++        loader_menu_start(app, LOADER_APPLICATIONS_NAME);
+         break;
+     case LoaderMenuEntryKindInternal:
+-        loader_menu_start(FLIPPER_APPS[entry->index].name);
++        loader_menu_start(app, FLIPPER_APPS[entry->index].name);
+         break;
+     case LoaderMenuEntryKindExternal:
+-        loader_menu_start(FLIPPER_EXTERNAL_APPS[entry->index].path);
++        loader_menu_start(app, FLIPPER_EXTERNAL_APPS[entry->index].path);
+         break;
+     case LoaderMenuEntryKindInternalAdded:
+-        loader_menu_start(FLIPPER_SYSTEM_APPS[entry->index].name);
++        loader_menu_start(app, FLIPPER_SYSTEM_APPS[entry->index].name);
+         break;
+     case LoaderMenuEntryKindFap:
+-        loader_menu_start(furi_string_get_cstr(app->faps[entry->index].path));
++        loader_menu_start(app, furi_string_get_cstr(app->faps[entry->index].path));
+         break;
+     case LoaderMenuEntryKindSettings:
+         loader_menu_switch_to_view(app, LoaderMenuViewSettings);
+@@ -415,14 +422,15 @@ static void loader_menu_build_interface(LoaderMenuApp* app);
+ 
+ static void
+     loader_menu_settings_menu_callback(void* context, InputType input_type, uint32_t index) {
+-    UNUSED(context);
++    LoaderMenuApp* app = context;
+     if(input_type == InputTypeShort) {
+-        loader_menu_start((const char*)index);
++        loader_menu_start(app, (const char*)index);
+     } else if(input_type == InputTypeLong) {
+         archive_favorites_handle_setting_pin_unpin((const char*)index, NULL);
+     }
+ }
+ 
++#if !defined(BOARD_HAS_WLAN_APP) || BOARD_HAS_WLAN_APP
+ static void loader_menu_update_fw_callback(void* context, uint32_t index) {
+     UNUSED(context);
+     UNUSED(index);
+@@ -433,6 +441,7 @@ static void loader_menu_update_fw_callback(void* context, uint32_t index) {
+     loader_start_detached_with_gui_error(loader, "wlan", "update");
+     furi_record_close(RECORD_LOADER);
+ }
++#endif
+ 
+ static void loader_menu_settings_interface_callback(void* context, uint32_t index) {
+     UNUSED(index);
+@@ -450,6 +459,7 @@ static void loader_menu_build_submenu(LoaderMenuApp* app) {
+             loader_menu_settings_menu_callback,
+             app);
+         /* "Update Firmware" direkt nach "About" einfügen (vor "Bluetooth"). */
++#if !defined(BOARD_HAS_WLAN_APP) || BOARD_HAS_WLAN_APP
+         if(strcmp(FLIPPER_EXTSETTINGS_APPS[i].path, "about") == 0) {
+             submenu_add_item(
+                 app->settings_menu,
+@@ -458,6 +468,7 @@ static void loader_menu_build_submenu(LoaderMenuApp* app) {
+                 loader_menu_update_fw_callback,
+                 app);
+         }
++#endif
+     }
+     for(size_t i = 0; i < FLIPPER_SETTINGS_APPS_COUNT; i++) {
+         /* "Interface" is handled by our own Interface submenu below - skip the
+@@ -664,6 +675,7 @@ static void loader_menu_build_interface_lock(LoaderMenuApp* app) {
+ #define LOADER_CLOCK_ENABLE_COUNT 2
+ #define LOADER_STATUS_BAR_BG_COUNT 2
+ 
++#if !defined(BOARD_HAS_BATTERY) || BOARD_HAS_BATTERY
+ static const char* loader_menu_battery_view_text[LOADER_BATTERY_VIEW_COUNT] = {
+     "OFF",
+     "Bar",
+@@ -683,6 +695,7 @@ static const uint32_t loader_menu_battery_view_value[LOADER_BATTERY_VIEW_COUNT]
+     LOADER_DISPLAY_BATTERY_RETRO_5,
+     LOADER_DISPLAY_BATTERY_BAR_PERCENT,
+ };
++#endif
+ 
+ typedef struct {
+     const char* label;
+@@ -712,6 +725,7 @@ static const char* loader_menu_clock_enable_text[LOADER_CLOCK_ENABLE_COUNT] = {
+ 
+ static const uint32_t loader_menu_clock_enable_value[LOADER_CLOCK_ENABLE_COUNT] = {0, 1};
+ 
++#if !defined(BOARD_HAS_BATTERY) || BOARD_HAS_BATTERY
+ static void loader_menu_battery_view_changed(VariableItem* item) {
+     uint32_t index = variable_item_get_current_value_index(item);
+     variable_item_set_current_value_text(item, loader_menu_battery_view_text[index]);
+@@ -728,6 +742,7 @@ static void loader_menu_battery_view_changed(VariableItem* item) {
+         furi_record_close(LOADER_RECORD_POWER);
+     }
+ }
++#endif
+ 
+ static void loader_menu_clock_enabled_changed(VariableItem* item) {
+     uint32_t index = variable_item_get_current_value_index(item);
+@@ -794,7 +809,10 @@ static void loader_menu_build_interface_status(LoaderMenuApp* app) {
+     LoaderMenuDesktopSettings* settings = malloc(sizeof(LoaderMenuDesktopSettings));
+     desktop_settings_load(settings);
+ 
+-    VariableItem* item = variable_item_list_add(
++    VariableItem* item;
++
++#if !defined(BOARD_HAS_BATTERY) || BOARD_HAS_BATTERY
++    item = variable_item_list_add(
+         app->interface_status_list,
+         "Battery Icon",
+         LOADER_BATTERY_VIEW_COUNT,
+@@ -809,6 +827,7 @@ static void loader_menu_build_interface_status(LoaderMenuApp* app) {
+     }
+     variable_item_set_current_value_index(item, (uint8_t)v);
+     variable_item_set_current_value_text(item, loader_menu_battery_view_text[v]);
++#endif
+ 
+     item = variable_item_list_add(
+         app->interface_status_list,
+@@ -1269,6 +1288,7 @@ static uint32_t loader_menu_exit(void* context) {
+ 
+ static LoaderMenuApp* loader_menu_app_alloc(LoaderMenu* loader_menu) {
+     LoaderMenuApp* app = malloc(sizeof(LoaderMenuApp));
++    app->pending_launch = NULL;
+     app->asset_pack_count = 0;
+     app->asset_pack_index = 0;
+     loader_menu_graphics_dirty = false;
+@@ -1433,6 +1453,8 @@ static int32_t loader_menu_thread(void* p) {
+     loader_menu_trace("attached");
+     view_dispatcher_run(app->view_dispatcher);
+     loader_menu_trace("dispatcher_return");
++    char* pending_launch = app->pending_launch;
++    app->pending_launch = NULL;
+ 
+     if(furi_record_exists(LOADER_RECORD_DESKTOP)) {
+         LoaderMenuDesktop* desktop = furi_record_open(LOADER_RECORD_DESKTOP);
+@@ -1440,11 +1462,22 @@ static int32_t loader_menu_thread(void* p) {
+         furi_record_close(LOADER_RECORD_DESKTOP);
+     }
+ 
++    /* Free the menu views before launching the app so its ~24 KB are
++     * available to the app. Run the launch on this thread (not the loader
++     * thread): the error dialog blocks its caller, and blocking loader_srv
++     * would stall loader_is_locked()/RPC while the dialog is on screen. */
++    loader_menu_app_free(app);
++
++    if(pending_launch) {
++        Loader* loader = furi_record_open(RECORD_LOADER);
++        loader_start_with_gui_error(loader, pending_launch, NULL);
++        furi_record_close(RECORD_LOADER);
++        free(pending_launch);
++    }
++
+     if(loader_menu->closed_cb) {
+         loader_menu->closed_cb(loader_menu->context);
+     }
+-
+-    loader_menu_app_free(app);
+     loader_menu_trace("thread_end");
+ 
+     return 0;
 diff --git a/components/rpc/rpc_gui.c b/components/rpc/rpc_gui.c
 index a5592b1..4599534 100644
 --- a/components/rpc/rpc_gui.c

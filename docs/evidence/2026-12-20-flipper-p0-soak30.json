@@ -1,0 +1,200 @@
+{
+  "duration_requested_s": 1800,
+  "start": "2026-12-20 01:42:32",
+  "iterations": 201,
+  "app_launches": 402,
+  "app_cycles": {
+    "subghz": 23,
+    "infrared": 23,
+    "nrf24": 23,
+    "ble_spam": 23,
+    "bad_usb": 23,
+    "clock": 23,
+    "archive": 22,
+    "about": 22,
+    "bt_settings": 22,
+    "spoofing_settings": 22,
+    "passport": 22,
+    "power_settings": 22,
+    "storage_settings": 22,
+    "desktop_settings": 22,
+    "notification_settings": 22,
+    "interface_settings": 22,
+    "js_app": 22,
+    "ota_updater": 22
+  },
+  "rpc_failures": [],
+  "short_captures": 0,
+  "menu_checks": 50,
+  "min_stop_free": 90688,
+  "min_start_free": 95652,
+  "first_start_free": 95928,
+  "last_stop_free": 95864,
+  "errors": [],
+  "timeline_tail": [
+    {
+      "iter": 10,
+      "elapsed_s": 88.6,
+      "min_start_free": 95664,
+      "min_stop_free": 91332,
+      "last_stop_free": 95864,
+      "failures": 0
+    },
+    {
+      "iter": 20,
+      "elapsed_s": 181.9,
+      "min_start_free": 95664,
+      "min_stop_free": 91332,
+      "last_stop_free": 95864,
+      "failures": 0
+    },
+    {
+      "iter": 30,
+      "elapsed_s": 268.4,
+      "min_start_free": 95664,
+      "min_stop_free": 91332,
+      "last_stop_free": 95864,
+      "failures": 0
+    },
+    {
+      "iter": 40,
+      "elapsed_s": 358.6,
+      "min_start_free": 95664,
+      "min_stop_free": 91328,
+      "last_stop_free": 95864,
+      "failures": 0
+    },
+    {
+      "iter": 50,
+      "elapsed_s": 446.0,
+      "min_start_free": 95664,
+      "min_stop_free": 91256,
+      "last_stop_free": 95864,
+      "failures": 0
+    },
+    {
+      "iter": 60,
+      "elapsed_s": 537.7,
+      "min_start_free": 95664,
+      "min_stop_free": 91256,
+      "last_stop_free": 95864,
+      "failures": 0
+    },
+    {
+      "iter": 70,
+      "elapsed_s": 623.6,
+      "min_start_free": 95664,
+      "min_stop_free": 91256,
+      "last_stop_free": 91328,
+      "failures": 0
+    },
+    {
+      "iter": 80,
+      "elapsed_s": 716.6,
+      "min_start_free": 95664,
+      "min_stop_free": 91256,
+      "last_stop_free": 95852,
+      "failures": 0
+    },
+    {
+      "iter": 90,
+      "elapsed_s": 803.3,
+      "min_start_free": 95664,
+      "min_stop_free": 91256,
+      "last_stop_free": 95864,
+      "failures": 0
+    },
+    {
+      "iter": 100,
+      "elapsed_s": 894.7,
+      "min_start_free": 95664,
+      "min_stop_free": 91256,
+      "last_stop_free": 95864,
+      "failures": 0
+    },
+    {
+      "iter": 110,
+      "elapsed_s": 981.4,
+      "min_start_free": 95656,
+      "min_stop_free": 91256,
+      "last_stop_free": 95864,
+      "failures": 0
+    },
+    {
+      "iter": 120,
+      "elapsed_s": 1076.0,
+      "min_start_free": 95656,
+      "min_stop_free": 91256,
+      "last_stop_free": 95864,
+      "failures": 0
+    },
+    {
+      "iter": 130,
+      "elapsed_s": 1162.6,
+      "min_start_free": 95656,
+      "min_stop_free": 91256,
+      "last_stop_free": 95864,
+      "failures": 0
+    },
+    {
+      "iter": 140,
+      "elapsed_s": 1256.0,
+      "min_start_free": 95656,
+      "min_stop_free": 91256,
+      "last_stop_free": 95864,
+      "failures": 0
+    },
+    {
+      "iter": 150,
+      "elapsed_s": 1341.8,
+      "min_start_free": 95656,
+      "min_stop_free": 91208,
+      "last_stop_free": 95744,
+      "failures": 0
+    },
+    {
+      "iter": 160,
+      "elapsed_s": 1432.3,
+      "min_start_free": 95656,
+      "min_stop_free": 91208,
+      "last_stop_free": 91348,
+      "failures": 0
+    },
+    {
+      "iter": 170,
+      "elapsed_s": 1520.0,
+      "min_start_free": 95652,
+      "min_stop_free": 91208,
+      "last_stop_free": 95864,
+      "failures": 0
+    },
+    {
+      "iter": 180,
+      "elapsed_s": 1613.8,
+      "min_start_free": 95652,
+      "min_stop_free": 90688,
+      "last_stop_free": 95744,
+      "failures": 0
+    },
+    {
+      "iter": 190,
+      "elapsed_s": 1699.4,
+      "min_start_free": 95652,
+      "min_stop_free": 90688,
+      "last_stop_free": 95864,
+      "failures": 0
+    },
+    {
+      "iter": 200,
+      "elapsed_s": 1791.4,
+      "min_start_free": 95652,
+      "min_stop_free": 90688,
+      "last_stop_free": 95864,
+      "failures": 0
+    }
+  ],
+  "final_ping": "ping",
+  "elapsed_s": 1800.4,
+  "end": "2026-12-20 02:12:32",
+  "error_count": 0
+}

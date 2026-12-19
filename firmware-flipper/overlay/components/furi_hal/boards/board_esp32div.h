@@ -12,13 +12,15 @@
  *           UP=bit7 DOWN=bit5 LEFT=bit3 RIGHT=bit4 SELECT=bit6 (active low).
  *           No dedicated BACK key: long-press SELECT emits Back in target_input.c.
  * Storage:  microSD on SPI3 (SCK=12 MISO=13 MOSI=11 CS=10, CD=38),
- *           shared with CC1101 and NRF24 #1; 1 MHz mount required on V2.
+ *           shared with CC1101 and NRF24 #1; IDF SDSPI mounts/runs at 20 MHz
+ *           on V2 (see docs/evidence/2026-12-19-flipper-sd-20mhz.md).
  * Sub-GHz:  CC1101 on SPI3 (GDO0=6, GDO2=3), no band-switch pins.
  * 2.4 GHz:  NRF24L01 #1 only (CE=15 CSN=4). #2 (47/48, weak TX, GPS conflict)
  *           and #3 (14/21, IR conflict) are not driven by this target.
  * IR:       TX=14, RX=21 via RMT.
  * LED:      WS2812 x1 on GPIO1.
- * Power:    IP5306 + CP2102 USB-UART (one USB-C). No fuel gauge/ADC wired
+ * Power:    IP5306 + CP2102 USB-UART on one USB-C (no battery fitted on R1).
+ *           No fuel gauge/ADC wired
  *           (BATTERY_ADC=-1 in stock V2 source; R1 unit has no cell).
  * USB:      Second USB-C is the ESP32-S3 native USB (GPIO19/20): enumerates
  *           as USB-Serial-JTAG 303a:1001 at boot; sending "qflipper\n" over
@@ -134,13 +136,22 @@
 #define BOARD_CC1101_SPI_SHARED 0
 #define BOARD_SUBGHZ_SPI_HOST   SPI3_HOST
 
-/* ---- NRF24L01 #1 only (CE=15 / CSN=4) ---- */
+/* ---- NRF24L01 #1 (CE=15 / CSN=4); #2/#3 share SPI3 and must be deselected ---- */
 #define BOARD_HAS_NRF24         1
 #define BOARD_PIN_NRF24_SCK     12
 #define BOARD_PIN_NRF24_MISO    13
 #define BOARD_PIN_NRF24_MOSI    11
 #define BOARD_PIN_NRF24_CSN     4
 #define BOARD_PIN_NRF24_CE      15
+/* Stock 3x NRF24 shield also has #2 (CE47/CSN48) and #3 (CE14/CSN21). If their
+ * CSN inputs float low they answer SPI3 and corrupt MISO (#1 probe fails with
+ * RF_CH readback mismatch). Drive them deselected while the NRF24 app runs.
+ * #3's pins are shared with IR TX14/RX21, so they are restored after exit. */
+#define BOARD_NRF24_EXTRA_DESELECT 1
+#define BOARD_PIN_NRF24_CSN2    48
+#define BOARD_PIN_NRF24_CE2     47
+#define BOARD_PIN_NRF24_CSN3    21
+#define BOARD_PIN_NRF24_CE3     14
 
 /* ---- Infrared (RMT) ---- */
 #define BOARD_PIN_IR_TX         14
@@ -244,6 +255,14 @@
 #define BOARD_HAS_NFC           0
 
 /* ---- Feature flags ---- */
+/* No cell / fuel gauge / charger IC is driven on the stock DIV V2 shield:
+ * fakes such as "Battery 100%", Battery Info, Limit Charge and the Battery
+ * Icon setting must not be exposed in the UI. */
+#define BOARD_HAS_BATTERY       0
+/* Hardware WiFi exists, but the no-PSRAM build excludes the wlan app
+ * (Marauder/WebFS); the desktop lock menu must not offer Web-Filesystem
+ * when "wlan" is not compiled in. */
+#define BOARD_HAS_WLAN_APP      0
 #define BOARD_HAS_BLE           1
 #define BOARD_HAS_SUBGHZ        1
 #define BOARD_HAS_IMU           0

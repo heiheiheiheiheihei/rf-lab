@@ -1,0 +1,255 @@
+===============================================================
+==================== ESP32 CORE DUMP START ====================
+
+Crashed task handle: 0x3fcc31d0, name: '', GDB name: 'process 1070346704'
+Crashed task is not in the interrupt context
+
+================== CURRENT THREAD REGISTERS ===================
+exccause       0x47 (CacheError)
+excvaddr       0x3fcb306c
+epc1           0x4200f178
+epc2           0x4205229b
+epc3           0x0
+epc4           0x4038bc55
+epc5           0x0
+epc6           0x0
+eps2           0x60220
+eps3           0x0
+eps4           0x40023
+eps5           0x0
+eps6           0x0
+
+
+==================== CURRENT THREAD STACK =====================
+pc             0x4038bc55          0x4038bc55 <_xt_context_save+97>
+lbeg           0x400570e8          1074098408
+lend           0x400570f3          1074098419
+lcount         0x0                 0
+sar            0x10                16
+ps             0x40024             262180
+threadptr      <unavailable>
+br             <unavailable>
+scompare1      <unavailable>
+acclo          <unavailable>
+acchi          <unavailable>
+m0             <unavailable>
+m1             <unavailable>
+m2             <unavailable>
+m3             <unavailable>
+fcr            <unavailable>
+fsr            <unavailable>
+pwrctl         <unavailable>
+pwrstat        <unavailable>
+eristat        <unavailable>
+cs_itctrl      <unavailable>
+cs_claimset    <unavailable>
+cs_claimclr    <unavailable>
+cs_lockaccess  <unavailable>
+cs_lockstatus  <unavailable>
+cs_authstatus  <unavailable>
+fault_info     <unavailable>
+trax_id        <unavailable>
+trax_control   <unavailable>
+trax_status    <unavailable>
+trax_data      <unavailable>
+trax_address   <unavailable>
+trax_pctrigger <unavailable>
+trax_pcmatch   <unavailable>
+trax_delay     <unavailable>
+trax_memstart  <unavailable>
+trax_memend    <unavailable>
+pmg            <unavailable>
+pmpc           <unavailable>
+pm0            <unavailable>
+pm1            <unavailable>
+pmctrl0        <unavailable>
+pmctrl1        <unavailable>
+pmstat0        <unavailable>
+pmstat1        <unavailable>
+ocdid          <unavailable>
+ocd_dcrclr     <unavailable>
+ocd_dcrset     <unavailable>
+ocd_dsr        <unavailable>
+a0             0x40020             262176
+a1             0x3fcc50e0          1070354656
+a2             0x60230             393776
+a3             0x40023             262179
+a4             0x60020             393248
+a5             0x3c1e7732          1008629554
+a6             0x0                 0
+a7             0x3fce2294          1070473876
+a8             0x8205ca55          -2113549739
+a9             0x3fcc5180          1070354816
+a10            0x3fcc54b4          1070355636
+a11            0x0                 0
+a12            0x60220             393760
+a13            0x0                 0
+a14            0x0                 0
+a15            0x1                 1
+
+======================== THREADS INFO =========================
+#0  _xt_context_save () at /home/myf/esp/esp-idf-v5.4.1/components/xtensa/xtensa_context.S:200
+#1  0x40040020 in TRC_AMPDU_PER_DOWN_THRESHOLD ()
+#2  0x4205cd8c in view_port_draw (view_port=0x3fce2268 <g_shared_buffers+42084>, canvas=0x3fcc54b4) at /tmp/fzres/f32/f32/components/gui/view_port.c:244
+#3  0x4205a2ae in gui_redraw_fs (gui=0x3fcc53e8) at /tmp/fzres/f32/f32/components/gui/gui.c:67
+#4  gui_redraw (gui=0x3fcc53e8) at /tmp/fzres/f32/f32/components/gui/gui.c:270
+#5  gui_srv (p=0x0) at /tmp/fzres/f32/f32/components/gui/gui.c:626
+#6  0x420a1a4c in furi_thread_body (context=<optimized out>) at /tmp/fzres/f32/f32/components/furi/core/thread.c:121
+#7  0x403851cd in vPortTaskWrapper (pxCode=0x420a19f8 <furi_thread_body>, pvParameters=0x3fcc31d0) at /home/myf/esp/esp-idf-v5.4.1/components/freertos/FreeRTOS-Kernel/portable/xtensa/port.c:139
+Retrying reading threads information...
+
+
+       TCB             NAME PRIO C/B  STACK USED/FREE
+---------- ---------------- -------- ----------------
+0x3fcc31d0                 1070347220/16         8652/800
+0x3fcb5df4                 1070290416/0           72/672
+0x3fcbf024                 1070330408/16         4552/720
+0x3fcb6f6c                 1070292840/1           64/592
+0x3fccdfc0                 1070391748/16         4556/752
+0x3fcd6f34                 1070431732/16         9864/944
+0x3fccc5a0                 1070385012/16         4508/752
+0x3fccf450                 1070397012/16         4556/816
+0x3fcc9a50                 1070373972/16         4556/752
+0x3fcb4374                 1070283632/22           72/672
+0x3fcc1cb0                 1070341816/16         4556/768
+0x3fcc8600                 1070368772/16         4556/752
+0x3fcbdb54                 1070325080/16         4552/752
+0x3fcc7100                 1070363396/16         4556/768
+0x3fccaf6c                 1070379376/16         4544/800
+0x3fcc0648                 1070336076/16         4548/800
+0x3fcd6318                 1070462728/16       43956/1056
+0x3fcd5774                 1070446076/16        32328/816
+0x3fcd5988                 1070454272/5        35892/704
+0x3fcb547c                 1070286968/1           64/960
+0x3fcc5d90                 1070358420/16         4556/752
+0x3fcd65e0                 1070469648/16        48108/848
+
+==================== THREAD 1 (TCB: 0x3fcc31d0, name: '') =====================
+
+
+==================== THREAD 2 (TCB: 0x3fcb5df4, name: '') =====================
+
+
+==================== THREAD 3 (TCB: 0x3fcbf024, name: '') =====================
+
+
+==================== THREAD 4 (TCB: 0x3fcb6f6c, name: '') =====================
+
+
+==================== THREAD 5 (TCB: 0x3fccdfc0, name: '') =====================
+
+
+==================== THREAD 6 (TCB: 0x3fcd6f34, name: '') =====================
+
+
+==================== THREAD 7 (TCB: 0x3fccc5a0, name: '') =====================
+
+
+==================== THREAD 8 (TCB: 0x3fccf450, name: '') =====================
+
+
+==================== THREAD 9 (TCB: 0x3fcc9a50, name: '') =====================
+
+
+==================== THREAD 10 (TCB: 0x3fcb4374, name: '') =====================
+
+
+==================== THREAD 11 (TCB: 0x3fcc1cb0, name: '') =====================
+
+
+==================== THREAD 12 (TCB: 0x3fcc8600, name: '') =====================
+
+
+==================== THREAD 13 (TCB: 0x3fcbdb54, name: '') =====================
+
+
+==================== THREAD 14 (TCB: 0x3fcc7100, name: '') =====================
+
+
+==================== THREAD 15 (TCB: 0x3fccaf6c, name: '') =====================
+
+
+==================== THREAD 16 (TCB: 0x3fcc0648, name: '') =====================
+
+
+==================== THREAD 17 (TCB: 0x3fcd6318, name: '') =====================
+
+
+==================== THREAD 18 (TCB: 0x3fcd5774, name: '') =====================
+
+
+==================== THREAD 19 (TCB: 0x3fcd5988, name: '') =====================
+
+
+==================== THREAD 20 (TCB: 0x3fcb547c, name: '') =====================
+
+
+==================== THREAD 21 (TCB: 0x3fcc5d90, name: '') =====================
+
+
+==================== THREAD 22 (TCB: 0x3fcd65e0, name: '') =====================
+
+
+
+======================= ALL MEMORY REGIONS ========================
+Name   Address   Size   Attrs
+.rtc.text 0x600fe000 0x100 R XA
+.rtc.force_fast 0x600fe100 0x20 RW A
+.rtc.force_slow 0x5000008c 0x0 RW  
+.iram0.vectors 0x40374000 0x403 R XA
+.iram0.text 0x40374404 0x1799b R XA
+.dram0.data 0x3fc9be00 0x6ad4 RW A
+.flash.text 0x42000020 0x1d05c6 R XA
+.flash.appdesc 0x3c1e0020 0x100 R  A
+.flash.rodata 0x3c1e0120 0x8e634 RW A
+.iram0.data 0x4038be00 0x0 RW  
+.iram0.bss 0x4038be00 0x0 RW  
+.dram0.heap_start 0x3fcb3058 0x0 RW  
+.coredump.tasks.data 0x3fcc31d0 0x170 RW 
+.coredump.tasks.data 0x3fcc5020 0x3b0 RW 
+.coredump.tasks.data 0x3fcb5df4 0x170 RW 
+.coredump.tasks.data 0x3fcb5b40 0x2a0 RW 
+.coredump.tasks.data 0x3fcbf024 0x170 RW 
+.coredump.tasks.data 0x3fcbff50 0x2d0 RW 
+.coredump.tasks.data 0x3fcb6f6c 0x170 RW 
+.coredump.tasks.data 0x3fcb6d10 0x250 RW 
+.coredump.tasks.data 0x3fccdfc0 0x170 RW 
+.coredump.tasks.data 0x3fcceed0 0x2f0 RW 
+.coredump.tasks.data 0x3fcd6f34 0x170 RW 
+.coredump.tasks.data 0x3fcd9240 0x3b0 RW 
+.coredump.tasks.data 0x3fccc5a0 0x170 RW 
+.coredump.tasks.data 0x3fccd480 0x2f0 RW 
+.coredump.tasks.data 0x3fccf450 0x170 RW 
+.coredump.tasks.data 0x3fcd0320 0x330 RW 
+.coredump.tasks.data 0x3fcc9a50 0x170 RW 
+.coredump.tasks.data 0x3fcca960 0x2f0 RW 
+.coredump.tasks.data 0x3fcb4374 0x170 RW 
+.coredump.tasks.data 0x3fcb40c0 0x2a0 RW 
+.coredump.tasks.data 0x3fcc1cb0 0x170 RW 
+.coredump.tasks.data 0x3fcc2bb0 0x300 RW 
+.coredump.tasks.data 0x3fcc8600 0x170 RW 
+.coredump.tasks.data 0x3fcc9510 0x2f0 RW 
+.coredump.tasks.data 0x3fcbdb54 0x170 RW 
+.coredump.tasks.data 0x3fcbea60 0x2f0 RW 
+.coredump.tasks.data 0x3fcc7100 0x170 RW 
+.coredump.tasks.data 0x3fcc8000 0x300 RW 
+.coredump.tasks.data 0x3fccaf6c 0x170 RW 
+.coredump.tasks.data 0x3fccbe40 0x320 RW 
+.coredump.tasks.data 0x3fcc0648 0x170 RW 
+.coredump.tasks.data 0x3fcc1520 0x320 RW 
+.coredump.tasks.data 0x3fcd6318 0x170 RW 
+.coredump.tasks.data 0x3fce0ae0 0x420 RW 
+.coredump.tasks.data 0x3fcd5774 0x170 RW 
+.coredump.tasks.data 0x3fcdd2c0 0x330 RW 
+.coredump.tasks.data 0x3fcd5988 0x170 RW 
+.coredump.tasks.data 0x3fcde330 0x2c0 RW 
+.coredump.tasks.data 0x3fcb547c 0x170 RW 
+.coredump.tasks.data 0x3fcb50b0 0x3c0 RW 
+.coredump.tasks.data 0x3fcc5d90 0x170 RW 
+.coredump.tasks.data 0x3fcc6ca0 0x2f0 RW 
+.coredump.tasks.data 0x3fcd65e0 0x170 RW 
+.coredump.tasks.data 0x3fce1eb0 0x350 RW 
+
+===================== ESP32 CORE DUMP END =====================
+===============================================================
+Done!
