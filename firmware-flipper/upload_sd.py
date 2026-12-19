@@ -206,9 +206,16 @@ def send_file(link: Link, zip_path: str, data: bytes, force: bool, skip: bool) -
 
 def main() -> int:
     here = Path(__file__).resolve().parent
+    # Artifacts live under ~/DSH/Dev/rf-lab/div-flipper-artifacts; also
+    # accept the pre-reorg ~/DSH/Dev location.
+    zip_candidates = [
+        here.parents[1] / "div-flipper-artifacts" / "sdcard.zip",
+        here.parents[2] / "div-flipper-artifacts" / "sdcard.zip",
+    ]
+    default_zip = next((p for p in zip_candidates if p.exists()), zip_candidates[0])
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--port", default="/dev/ttyUSB0")
-    ap.add_argument("--zip", default=str(here.parents[1] / "div-flipper-artifacts" / "sdcard.zip"))
+    ap.add_argument("--zip", default=str(default_zip))
     ap.add_argument("--only", action="append", default=[], help="zip member prefix to send (repeatable)")
     ap.add_argument("--exclude", action="append", default=[], help="zip member prefix to skip (repeatable)")
     ap.add_argument("--force", action="store_true", help="do not skip files already present with same size")

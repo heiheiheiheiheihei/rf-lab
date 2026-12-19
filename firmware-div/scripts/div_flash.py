@@ -51,7 +51,12 @@ def autodiscover_backup() -> Path:
     cost a full round trip (backup missing / sidecar missing) before any byte
     was written.
     """
-    dirs = [Path.home() / "DSH/Dev/div-backups", Path("/tmp"), Path.cwd()]
+    dirs = [
+        Path.home() / "DSH/Dev/rf-lab/div-backups",
+        Path.home() / "DSH/Dev/div-backups",
+        Path("/tmp"),
+        Path.cwd(),
+    ]
     best: tuple[float, Path] | None = None
     for d in dirs:
         if not d.is_dir():
@@ -66,7 +71,7 @@ def autodiscover_backup() -> Path:
                 best = (mtime, cand)
     if best is None:
         raise SystemExit(
-            "no 16 MiB backup with a .sha256 sidecar found in ~/DSH/Dev/div-backups, "
+            "no 16 MiB backup with a .sha256 sidecar found in ~/DSH/Dev/rf-lab/div-backups, "
             "/tmp or .; make one (div_backup.py) or pass --backup")
     return best[1]
 

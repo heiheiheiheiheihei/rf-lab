@@ -24,7 +24,7 @@ esptool.py -p /dev/ttyUSB0 -b 921600 erase_region 0xE000 0x2000
 
 # 恢复原片(备份在仓库外)
 esptool.py -p /dev/ttyUSB0 -b 921600 write_flash 0x0 \
-  /home/myf/DSH/Dev/div-backups/div-v2-original-2026-12-05.bin
+  /home/myf/DSH/Dev/rf-lab/div-backups/div-v2-original-2026-12-05.bin
 ```
 
 ## 串口命令

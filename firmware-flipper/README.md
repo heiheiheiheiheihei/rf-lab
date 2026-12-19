@@ -57,12 +57,12 @@ XPT2046 触摸、长按 Back、蜂鸣器/WS2812、IR/NRF24 空口与 30 min soak
 
 ```bash
 python3 <repo>/firmware-flipper/flash_div.py backup --port /dev/ttyUSB0 \
-  --out ~/DSH/Dev/div-backups/div-v2-factory.bin
+  --out ~/DSH/Dev/rf-lab/div-backups/div-v2-factory.bin
 python3 <repo>/firmware-flipper/flash_div.py flash-full --port /dev/ttyUSB0 \
   --bootloader build_esp32div/bootloader/bootloader.bin \
   --partition-table build_esp32div/partition_table/partition-table.bin \
   --app build_esp32div/furi_esp32.bin \
-  --backup ~/DSH/Dev/div-backups/div-v2-factory.bin --dry-run
+  --backup ~/DSH/Dev/rf-lab/div-backups/div-v2-factory.bin --dry-run
 # 去掉 --dry-run 才写
 ```
 
@@ -106,7 +106,7 @@ python3 firmware-flipper/div_rpc.py reboot
 
 - **Build PASS**:ESP-IDF v5.4.1;`furi_esp32.bin` **2,611,904 B(0x27DAC0,41.95% / 0x5F0000 槽)**,
   sha256 `3e47e4753431e73f44c1d04fef4e0dbf1d708dffbaed369598c332aded436d37`
-  (显示休眠 `c9d6a1bd…`、Sub-GHz 互测 `0ba446d6…` 同为 2,611,904 B;`~/DSH/Dev/div-flipper-artifacts/SHA256SUMS` 已更新)。
+  (显示休眠 `c9d6a1bd…`、Sub-GHz 互测 `0ba446d6…` 同为 2,611,904 B;`~/DSH/Dev/rf-lab/div-flipper-artifacts/SHA256SUMS` 已更新)。
   静态 RAM 与 M1 相同
   (`.dram0.bss` 67,448 B、`.dram0.data` 27,332 B、`.iram0.text` 96,667 B)。
 - **无 PSRAM 内存修复(M2)**:
@@ -122,7 +122,7 @@ python3 firmware-flipper/div_rpc.py reboot
   - heap 遥测:bridge 启动/会话开闭、截屏流起停均打印 `heap[...]: free=/largest=`。
 - **已上机(实测)**:
   - 原片/中间态备份:`div-v2-factory-2026-12-19.bin`(16 MiB,`verify_flash` OK)、
-    `div-v2-flipper-m1-2026-12-19.bin`、`div-v2-div56-2026-12-19.bin`(在 `~/DSH/Dev/div-backups/`)。
+    `div-v2-flipper-m1-2026-12-19.bin`、`div-v2-div56-2026-12-19.bin`(在 `~/DSH/Dev/rf-lab/div-backups/`)。
   - M1:16 MB 双 OTA 重分区/烧录/verify OK;启动到 `All services started`(~3.0 s)无 panic;
     ILI9341/PCF8574/SD 1 MHz 初始化;整棵 `sdcard.zip` 3,825 文件上传完成(1,249.1 s,CRC 校验);
     `/int` 映射 SD `.int`,`/ext` 资产可读。
@@ -168,7 +168,7 @@ overlay/patch 与 Flipper32 上游一起构成 GPL-3.0 衍生作品;`hw/esp32div
 
 ## M1 上机操作单(需要硬件在场)
 
-产物与 SD 资产已放仓库外 `~/DSH/Dev/div-flipper-artifacts/`:
+产物与 SD 资产已放仓库外 `~/DSH/Dev/rf-lab/div-flipper-artifacts/`:
 `furi_esp32.bin`(2,611,952 B,sha256 `114f9cef…d778`)、`bootloader.bin`、
 `partition-table.bin`、`ota_data_initial.bin`、`sdcard.zip`(v2.3.5)与 `SHA256SUMS`。
 
@@ -176,16 +176,16 @@ overlay/patch 与 Flipper32 上游一起构成 GPL-3.0 衍生作品;`hw/esp32div
 2. **整片备份原厂 16 MiB(必须先做)**:
    ```bash
    python3 firmware-flipper/flash_div.py backup --port /dev/ttyUSB0 \
-     --out ~/DSH/Dev/div-backups/div-v2-factory-$(date +%F).bin
+     --out ~/DSH/Dev/rf-lab/div-backups/div-v2-factory-$(date +%F).bin
    # 产出 .bin + .sha256;脚本会再跑 verify_flash
    ```
 3. **dry-run 全量烧录**(确认闸门与命令):
    ```bash
    python3 firmware-flipper/flash_div.py flash-full --port /dev/ttyUSB0 \
-     --bootloader ~/DSH/Dev/div-flipper-artifacts/bootloader.bin \
-     --partition-table ~/DSH/Dev/div-flipper-artifacts/partition-table.bin \
-     --app ~/DSH/Dev/div-flipper-artifacts/furi_esp32.bin \
-     --backup ~/DSH/Dev/div-backups/div-v2-factory-YYYY-MM-DD.bin --dry-run
+     --bootloader ~/DSH/Dev/rf-lab/div-flipper-artifacts/bootloader.bin \
+     --partition-table ~/DSH/Dev/rf-lab/div-flipper-artifacts/partition-table.bin \
+     --app ~/DSH/Dev/rf-lab/div-flipper-artifacts/furi_esp32.bin \
+     --backup ~/DSH/Dev/rf-lab/div-backups/div-v2-factory-YYYY-MM-DD.bin --dry-run
    ```
 4. 去掉 `--dry-run` 真正烧录:写 bootloader `0x0` + 16 MB 双 OTA 分区表 `0x8000` +
    app `0x10000` + ota_data `0xBF0000`,随后 `verify_flash 0x10000`。不擦 NVS(0x9000)。
@@ -205,6 +205,6 @@ overlay/patch 与 Flipper32 上游一起构成 GPL-3.0 衍生作品;`hw/esp32div
 7. **回滚原厂固件**:
    ```bash
    python3 firmware-flipper/flash_div.py restore --port /dev/ttyUSB0 \
-     ~/DSH/Dev/div-backups/div-v2-factory-YYYY-MM-DD.bin
+     ~/DSH/Dev/rf-lab/div-backups/div-v2-factory-YYYY-MM-DD.bin
    ```
 8. 上机结果写新文件 `docs/evidence/YYYY-MM-DD-*.md`(失败也写),不要改旧证据。
