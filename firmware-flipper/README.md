@@ -5,8 +5,11 @@
 (`303a:1001` USJ → 发 `qflipper\n` 切 TinyUSB composite `0483:5740`),已用
 `div_rpc.py` 跑通 protobuf RPC、128×64 截屏流、按键注入、存储读写与内置应用
 (Sub-GHz/Infrared/NRF24)启动/退出;并修复无 PSRAM 动画帧 OOM 与 BLE 56 KiB 占用
-(默认 BLE 关,锁屏菜单按需开启)。实物屏幕目视、PCF/触摸、蜂鸣器/WS2812、空口射频与
-30 min soak 仍待验。
+(默认 BLE 关,锁屏菜单按需开启);屏幕方向/颜色与 PCF 方向已实物确认,空闲熄屏全白
+改为黑帧休眠(硬件 LEDK 有 R34 10R 旁路,背光无法完全关断;证据
+[`../docs/evidence/2026-12-19-flipper-display-sleep.md`](../docs/evidence/2026-12-19-flipper-display-sleep.md);
+用户现场确认休眠黑屏与按键恢复 [`confirm`](../docs/evidence/2026-12-19-flipper-display-sleep-confirm.md))。
+XPT2046 触摸、长按 Back、蜂鸣器/WS2812、空口射频与 30 min soak 仍待验。
 目标:按“全量吸收 Flipper Zero 功能与交互”方向,以社区移植
 [Bacondude117/Flipper32](https://github.com/Bacondude117/Flipper32)
 (Sor3nt/Flipper-Zero-ESP32-Port 的活跃续作,**GPL-3.0**)为基座,
@@ -27,7 +30,7 @@
 | `build_div.sh` | 检查 IDF v5.4.1 → fetch/apply → `idf.py -B <build_dir> -DFLIPPER_BOARD=esp32div ... build` → 校验产物与 app 槽上限并打印 sha256 |
 | `flash_div.py` | 备份/校验/恢复/全量烧录工具:先 16 MiB 备份+sha256,再写 bootloader/分区表/app 并擦 otadata;`tests/test_flash_div.py` 为主机测试 |
 | `upload_sd.py` | 主机端串口 SD 上传工具(CP2102 UART0,触发 `SDUP`,460800 8N1,raw-DEFLATE 4 KiB 块,CRC16 帧 + ACK/NACK;可按 zip 前缀/排除项/断点跳过) |
-| `div_rpc.py` + `tests/test_div_rpc.py` | 主机端 Flipper RPC 客户端(原生 USB):自动经 USJ 触发/复位拉起 qFlipper bridge,手写 protobuf 编解码;`ping/info/lock/screen/key/app/ls/cat/reboot` 与库 API;截屏 128×64→PNG、按键注入、存储读写;6 个主机测试 |
+| `div_rpc.py` + `tests/test_div_rpc.py` | 主机端 Flipper RPC 客户端(原生 USB):自动经 USJ 触发/复位拉起 qFlipper bridge,手写 protobuf 编解码;`ping/info/lock/screen/key/app/ls/cat/reboot` 与库 API;截屏 128×64→PNG、按键注入、存储读写;多块 ESP32-S3 同时枚举时用 `--serial <MAC 子串>` 选板;6 个主机测试 |
 | `overlay/sdkconfig.defaults.esp32div` | 16 MB Flash、双 OTA 16 MB 分区表、无 PSRAM、UART0 控制台、收紧 WiFi/LWIP |
 | `overlay/components/furi_hal/boards/board_esp32div.h` | DIV V2 引脚/能力表(ILI9341/PCF8574/CC1101/SD/IR/NRF24 #1/WS2812)+ 无 PSRAM 约束(`BOARD_ANIMATION_FRAME_RAM_BUDGET 4096`、`BOARD_BT_DEFAULT_DISABLED 1`) |
 | `overlay/components/furi_hal/esp_lcd_panel_ili9341.{c,h}` | ILI9341 面板驱动(IDF `esp_lcd` 无内置 ILI9341) |
@@ -88,6 +91,10 @@ python3 firmware-flipper/div_rpc.py reboot
   (`bt_start_stack`),或让 BLE 应用 `bt_profile_start` 按需拉起。BLE 开着时不能同时跑
   Sub-GHz 等重应用 + USB RPC。
 - 不要同时开两个句柄访问同一串口;`--port auto` 会优先选原生 USB 设备。
+- 本机同时接多个 `303a:1001` 板时用 `--serial 80:45:6B:43:C1:E4`(或 `DIV_RPC_SERIAL`)
+  只复位/触发目标板的 USJ;composite qFlipper CDC 仍自动识别。
+- 空闲休眠(30 s)时面板不进入 DISPOFF/SLPIN,而是清黑 GRAM(背光残余电流由硬件
+  R34 决定);休眠期间 GUI commit / direct RGB565 绘制被丢弃,按键唤醒后重绘。
 
 ## 当前覆盖 / 未完成(2026-12-19 M2 上机后)
 

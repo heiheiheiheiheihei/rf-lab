@@ -195,9 +195,10 @@ class RpcError(Exception):
 
 
 class Rpc:
-    def __init__(self, port, baud=115200, verbose=False):
+    def __init__(self, port, baud=115200, verbose=False, serial_no=None):
         self.port = port
         self.baud = baud
+        self.serial_no = serial_no or os.environ.get("DIV_RPC_SERIAL")
         self.ser = None
         self.rx = bytearray()
         self.next_id = 1
@@ -206,24 +207,49 @@ class Rpc:
         self.pending = []        # parsed mains received during waits
 
     # ---- transport ----
-    @staticmethod
-    def native_port():
+    def _matching_by_id(self):
         import glob
+        out = []
         for p in sorted(glob.glob("/dev/serial/by-id/*")):
             b = os.path.basename(p)
+            is_usj = "Espressif_USB_JTAG" in b
+            is_flipper = "Flipper_Devices" in b or "Flipper_Devices_Inc" in b
+            if not (is_usj or is_flipper):
+                continue
+            # The serial filter selects which USJ device to reset/trigger. The
+            # composite qFlipper CDC is unique, so keep it regardless of how
+            # its by-id string spells the serial.
+            if self.serial_no and is_usj and self.serial_no.lower() not in b.lower():
+                continue
+            out.append((p, b))
+        return out
+
+    def native_port(self):
+        for p, b in self._matching_by_id():
             if "Espressif_USB_JTAG" in b or "Flipper_Devices" in b:
                 return os.path.realpath(p)
         return None
 
-    @staticmethod
-    def usb_kind(port=None):
-        import glob
-        for p in glob.glob("/dev/serial/by-id/*"):
-            b = os.path.basename(p)
-            if "Espressif_USB_JTAG" in b:
-                return "usj"
-            if "Flipper_Devices" in b or "Flipper_Devices_Inc" in b:
-                return "flipper"
+    def usb_kind(self, port=None):
+        matching = self._matching_by_id()
+        if not matching:
+            return "none"
+        p, b = matching[0]
+        if self.serial_no and port:
+            # A re-enumerated device may still be the composite CDC node.
+            try:
+                real = os.path.realpath(port)
+            except OSError:
+                real = port
+            for mp, mb in matching:
+                if "Espressif_USB_JTAG" in mb and os.path.realpath(mp) == real:
+                    return "usj"
+                if "Flipper_Devices" in mb:
+                    return "flipper"
+        if "Espressif_USB_JTAG" in b:
+            return "usj"
+        if "Flipper_Devices" in b or "Flipper_Devices_Inc" in b:
+            return "flipper"
         return "none"
 
     def _resolve(self):
@@ -245,8 +271,7 @@ class Rpc:
         s.close()
         time.sleep(wait)
 
-    @staticmethod
-    def write_qflipper(port, timeout=5.0):
+    def write_qflipper(self, port, timeout=5.0):
         """Send 'qflipper\n' once over USJ while the desktop timer is awake."""
         try:
             s = serial.Serial(port, 115200, timeout=0.05, write_timeout=0.3)
@@ -266,7 +291,7 @@ class Rpc:
                 pass
             deadline = time.time() + timeout
             while time.time() < deadline:
-                if Rpc.usb_kind(port) == "flipper":
+                if self.usb_kind() == "flipper":
                     time.sleep(0.4)
                     try:
                         s.close()
@@ -280,7 +305,7 @@ class Rpc:
             s.close()
         except Exception:
             pass
-        if Rpc.usb_kind(port) == "flipper":
+        if self.usb_kind() == "flipper":
             time.sleep(0.4)
             return ack
         return None
@@ -665,6 +690,7 @@ def frame_to_ascii(data, orientation=0):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", default="auto", help="serial port or auto (native USB-Serial-JTAG/Flipper CDC)")
+    ap.add_argument("--serial", default=None, help="USB JTAG serial/MAC substring when several devices are attached")
     ap.add_argument("--baud", type=int, default=115200)
     ap.add_argument("-v", "--verbose", action="store_true")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -678,7 +704,7 @@ def main():
     p = sub.add_parser("cat"); p.add_argument("path")
     p = sub.add_parser("reboot")
     args = ap.parse_args()
-    r = Rpc(args.port, args.baud, args.verbose)
+    r = Rpc(args.port, args.baud, args.verbose, serial_no=args.serial)
     r.connect()
     try:
         if args.cmd == "ping":

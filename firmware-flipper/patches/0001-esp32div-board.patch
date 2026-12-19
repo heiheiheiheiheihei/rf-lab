@@ -207,7 +207,7 @@ index 24025d8..f6e0eb2 100644
      "furi_hal_rfid.c"
      "furi_hal_shared_pins.c"
 diff --git a/components/furi_hal/furi_hal_display.c b/components/furi_hal/furi_hal_display.c
-index ad943f7..12624f2 100644
+index ad943f7..8efe521 100644
 --- a/components/furi_hal/furi_hal_display.c
 +++ b/components/furi_hal/furi_hal_display.c
 @@ -24,6 +24,10 @@
@@ -233,7 +233,20 @@ index ad943f7..12624f2 100644
  
  static esp_lcd_panel_handle_t panel_handle = NULL;
  static esp_lcd_panel_io_handle_t io_handle = NULL;
-@@ -223,7 +231,11 @@ void furi_hal_display_init(void) {
+@@ -135,7 +143,12 @@ bool furi_hal_display_draw_rgb565(
+     uint16_t x, uint16_t y, uint16_t width, uint16_t height, const uint16_t* pixels) {
+     if(!panel_handle || !io_handle || !pixels || !width || !height ||
+        (uint32_t)x + width > LCD_H_RES || (uint32_t)y + height > LCD_V_RES) return false;
++    if(panel_is_asleep) return false;
+     if(!furi_hal_spi_bus_lock_timeout(DISPLAY_BUS_LOCK_TIMEOUT_MS)) return false;
++    if(panel_is_asleep) {
++        furi_hal_spi_bus_unlock();
++        return false;
++    }
+     esp_err_t result = esp_lcd_panel_draw_bitmap(panel_handle, x, y, x + width, y + height, pixels);
+     /* Keep the bus lock until the DMA queue is empty; see furi_hal_display_sync(). */
+     bool drained = furi_hal_display_sync();
+@@ -223,7 +236,11 @@ void furi_hal_display_init(void) {
      /* Initialize SPI bus */
      spi_bus_config_t bus_cfg = {
          .mosi_io_num = gpio_lcd_din.pin,
@@ -245,7 +258,7 @@ index ad943f7..12624f2 100644
          .sclk_io_num = gpio_lcd_clk.pin,
          .quadwp_io_num = -1,
          .quadhd_io_num = -1,
-@@ -293,7 +305,11 @@ void furi_hal_display_init(void) {
+@@ -293,7 +310,11 @@ void furi_hal_display_init(void) {
      ESP_ERROR_CHECK(esp_lcd_panel_io_tx_param(io_handle, 0x01 /* SWRESET */, NULL, 0));
      vTaskDelay(pdMS_TO_TICKS(150));
  
@@ -257,6 +270,119 @@ index ad943f7..12624f2 100644
  
      /* 3) esp_lcd does another RESX pulse, then SLPOUT + COLMOD + MADCTL. */
      ESP_ERROR_CHECK(esp_lcd_panel_reset(panel_handle));
+@@ -361,6 +382,10 @@ static bool display_paint_rect_unlocked(
+         for(size_t i = 0; i < px_count; i++) rgb565_buf[i] = color;
+ 
+         if(!furi_hal_spi_bus_lock_timeout(DISPLAY_BUS_LOCK_TIMEOUT_MS)) return false;
++        if(panel_is_asleep) {
++            furi_hal_spi_bus_unlock();
++            return false;
++        }
+         furi_hal_display_prepare_flush();
+         esp_lcd_panel_draw_bitmap(
+             panel_handle, x, y + y_off, x + w, y + y_off + chunk_h, rgb565_buf);
+@@ -379,6 +404,9 @@ static bool display_paint_rect_unlocked(
+ void furi_hal_display_commit(const uint8_t* data, uint32_t size) {
+     UNUSED(size);
+     if(!panel_handle || !rgb565_buf || !data) return;
++    /* The panel stays black while the logical display is asleep; drop frames
++     * instead of waking the image (see furi_hal_display_sleep). */
++    if(panel_is_asleep) return;
+ 
+     /*
+      * Stripe-based rendering: render STRIPE_HEIGHT lines into the small DMA
+@@ -466,6 +494,11 @@ void furi_hal_display_commit(const uint8_t* data, uint32_t size) {
+             frame_sent = false;
+             break;
+         }
++        if(panel_is_asleep) {
++            furi_hal_spi_bus_unlock();
++            frame_sent = false;
++            break;
++        }
+         furi_hal_display_prepare_flush();
+         esp_lcd_panel_draw_bitmap(
+             panel_handle,
+@@ -508,8 +541,7 @@ void furi_hal_display_commit(const uint8_t* data, uint32_t size) {
+ }
+ 
+ void furi_hal_display_set_backlight(uint8_t brightness) {
+-    /* brightness 0 means "screen off" here, so pair it with panel sleep; GRAM
+-     * is retained, so waking shows the last frame with no re-init. */
++    /* brightness 0 means "screen off" here. */
+     if(brightness == 0) {
+         furi_hal_light_set(LightBacklight, 0);
+         furi_hal_display_sleep();
+@@ -519,25 +551,59 @@ void furi_hal_display_set_backlight(uint8_t brightness) {
+     }
+ }
+ 
++/*
++ * ESP32-DIV V2 hardware note: the LCD backlight cathodes (LEDK1..4) are tied to
++ * GND through R34 (10R) in parallel with the GPIO7-driven low-side MOSFET
++ * (SI2302). GPIO7 duty 0 turns the MOSFET off but leaves a residual current
++ * path through R34, so the backlight never goes completely dark. Sending
++ * DISPOFF/SLPIN on that panel blanks the pixels to white, which then looks
++ * like an all-white "lit" screen after the idle timeout.
++ *
++ * Keep the panel controller on and clear GRAM to solid black instead; the LCD
++ * blocks the residual backlight and the screen goes dark. Commits and direct
++ * RGB565 writes are dropped while panel_is_asleep is set, and the frame/margin
++ * caches are invalidated so the next GUI commit repaints after wake.
++ */
+ void furi_hal_display_sleep(void) {
+     if(!panel_handle || panel_is_asleep) return;
+-    furi_hal_spi_bus_lock();
+-    /* DISPOFF blanks output; SLPIN also stops the oscillator/DC-DC. GRAM kept. */
+-    esp_lcd_panel_disp_on_off(panel_handle, false);
+-    esp_lcd_panel_disp_sleep(panel_handle, true);
+-    furi_hal_spi_bus_unlock();
+     panel_is_asleep = true;
++
++    /* Clear the whole frame to black. Use a private one-line buffer (not
++     * rgb565_buf, which a concurrently finishing commit may still be filling)
++     * and take the bus lock per line so SD/CC1101 are never starved for a
++     * whole frame. */
++    uint16_t* line = heap_caps_malloc(LCD_H_RES * sizeof(uint16_t), MALLOC_CAP_DMA);
++    if(line) {
++        memset(line, 0, LCD_H_RES * sizeof(uint16_t));
++        for(size_t y = 0; y < LCD_V_RES; y++) {
++            for(int attempt = 0; attempt < 10; attempt++) {
++                if(!furi_hal_spi_bus_lock_timeout(DISPLAY_BUS_LOCK_TIMEOUT_MS)) {
++                    furi_delay_ms(2);
++                    continue;
++                }
++                furi_hal_display_prepare_flush();
++                esp_lcd_panel_draw_bitmap(panel_handle, 0, y, LCD_H_RES, y + 1, line);
++                furi_hal_display_wait_flush();
++                furi_hal_display_sync();
++                furi_hal_spi_bus_unlock();
++                break;
++            }
++        }
++        free(line);
++    } else {
++        display_fill_color(0x0000);
++    }
++
++    margin_painted = false;
++    fb_shadow_valid = false;
+     furi_hal_power_publish_idle_state(true);
+ }
+ 
+ void furi_hal_display_wakeup(void) {
+     if(!panel_handle || !panel_is_asleep) return;
+-    furi_hal_spi_bus_lock();
+-    /* SLPOUT (driver waits ~100 ms to settle) then DISPON. */
+-    esp_lcd_panel_disp_sleep(panel_handle, false);
+-    esp_lcd_panel_disp_on_off(panel_handle, true);
+-    furi_hal_spi_bus_unlock();
+     panel_is_asleep = false;
++    margin_painted = false;
++    fb_shadow_valid = false;
+     furi_hal_power_publish_idle_state(false);
+ }
+ 
 diff --git a/components/furi_hal/furi_hal_speaker.c b/components/furi_hal/furi_hal_speaker.c
 index 77c5bb5..da82b92 100644
 --- a/components/furi_hal/furi_hal_speaker.c

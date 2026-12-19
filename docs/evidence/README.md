@@ -55,6 +55,8 @@
 | [`2026-12-19-flipper-display-fix.md`](2026-12-19-flipper-display-fix.md) | ILI9341 显示修正:横屏 swap_xy+MX+RGB → stock 竖屏 TFT_ROTATION=2(MADCTL MY\|BGR,240×320,UI 232×116 居中);修左右镜像/D-pad 方向/橙蓝反色;RPC 冒烟通过,实物目视待确认 |
 | [`2026-12-19-flipper-landscape-left.md`](2026-12-19-flipper-landscape-left.md) | 用户要求横屏(天线在左):LCD 改 TFT_eSPI rotation3 = MADCTL MV\|MX\|MY\|BGR(0xE8,320×240,BGR),UI 312×156;PCF 物理位不变,`BOARD_INPUT_DPAD_ROTATE` 把 bit7/5/3/4 映射为 Left/Right/Down/Up,XPT2046 猜测旋转;RPC 冒烟通过,实物待确认 |
 | [`2026-12-19-flipper-physical-confirm.md`](2026-12-19-flipper-physical-confirm.md) | 用户现场确认(固件 `114f9cef`):横屏(天线左)/屏幕方向/颜色/PCF 按键方向均正常;长按 Back/触摸/蜂鸣器/空口仍待单独确认 |
+| [`2026-12-19-flipper-display-sleep.md`](2026-12-19-flipper-display-sleep.md) | 休眠全白修正:日志确认 duty=0+DISPOFF/SLPIN,原理图 R34 10R 与 Q4 并联使背光无法完全关断 → 休眠清黑 GRAM、不 SLPIN、暂停 commit/draw(固件 `c9d6a1bd`);启动/空闲日志通过 |
+| [`2026-12-19-flipper-display-sleep-confirm.md`](2026-12-19-flipper-display-sleep-confirm.md) | 用户现场确认(固件 `c9d6a1bd`):30 s 空闲休眠为黑色/暗黑不再全白,按键唤醒恢复原画面;其余未验项不变 |
 
 本表不追求完整;新增证据按 `YYYY-MM-DD-<topic>.md` 命名,关键结论补一行即可。
 
