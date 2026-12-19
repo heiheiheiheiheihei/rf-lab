@@ -7,6 +7,8 @@
  *   Key bits (active low; 0 = pressed):
  *     UP = bit7, DOWN = bit5, LEFT = bit3, RIGHT = bit4, SELECT = bit6.
  *   There is NO sixth physical BACK key.
+ *   For boards with BOARD_INPUT_DPAD_ROTATE=1 (DIV landscape, antennas left),
+ *   the physical keys are mapped to rotated logical directions.
  *
  * Event model follows the Flipper input sequence (same as targets/paradoxt):
  *   Press on the debounced down edge, Long after INPUT_LONG_PRESS_MS,
@@ -69,6 +71,22 @@ typedef struct {
     bool wait_release; /* key was already held at boot: ignore until released */
 } PcfKeyState;
 
+#if defined(BOARD_INPUT_DPAD_ROTATE) && BOARD_INPUT_DPAD_ROTATE
+/* Landscape UI with antennas on the LEFT (device rotated 90 deg CCW from the
+ * stock portrait frame). Physical PCF bits keep their stock names:
+ *   bit7 (toward antennas) points screen-LEFT  -> InputKeyLeft
+ *   bit5 (away)            points screen-RIGHT -> InputKeyRight
+ *   bit3 (stock left)      points screen-DOWN  -> InputKeyDown
+ *   bit4 (stock right)     points screen-UP    -> InputKeyUp
+ */
+static PcfKeyState keys[PcfKeyCount] = {
+    [PcfKeyUp] = {.key = InputKeyLeft, .bit = BOARD_PCF_KEY_UP},
+    [PcfKeyDown] = {.key = InputKeyRight, .bit = BOARD_PCF_KEY_DOWN},
+    [PcfKeyLeft] = {.key = InputKeyDown, .bit = BOARD_PCF_KEY_LEFT},
+    [PcfKeyRight] = {.key = InputKeyUp, .bit = BOARD_PCF_KEY_RIGHT},
+    [PcfKeySelect] = {.key = InputKeyOk, .bit = BOARD_PCF_KEY_SELECT},
+};
+#else
 static PcfKeyState keys[PcfKeyCount] = {
     [PcfKeyUp] = {.key = InputKeyUp, .bit = BOARD_PCF_KEY_UP},
     [PcfKeyDown] = {.key = InputKeyDown, .bit = BOARD_PCF_KEY_DOWN},
@@ -76,6 +94,7 @@ static PcfKeyState keys[PcfKeyCount] = {
     [PcfKeyRight] = {.key = InputKeyRight, .bit = BOARD_PCF_KEY_RIGHT},
     [PcfKeySelect] = {.key = InputKeyOk, .bit = BOARD_PCF_KEY_SELECT},
 };
+#endif
 
 static bool pcf_ready = false;
 static uint32_t pcf_error_log_tick = 0;

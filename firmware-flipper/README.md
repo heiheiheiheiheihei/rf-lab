@@ -1,7 +1,12 @@
 # firmware-flipper — Flipper Zero 固件移植到 ESP32-DIV V2(起步阶段)
 
-状态:**M1 上机 bring-up 进行中(2026-12-19)**:已完成整片备份、16 MB 双 OTA 重分区、
-烧录与启动;BLE 广播 / SD 1 MHz 挂载 / 串口 SD 上传已实测;UI 目视、按键/触摸与射频外设仍待验。
+状态:**M2 上机 bring-up 进行中(2026-12-19)**:M1 的整片备份、16 MB 双 OTA 重分区、烧录、
+启动、SD 1 MHz 挂载与串口 SD 上传已完成;M2 发现 DIV 第二个 USB-C 为 **ESP32-S3 原生 USB**
+(`303a:1001` USJ → 发 `qflipper\n` 切 TinyUSB composite `0483:5740`),已用
+`div_rpc.py` 跑通 protobuf RPC、128×64 截屏流、按键注入、存储读写与内置应用
+(Sub-GHz/Infrared/NRF24)启动/退出;并修复无 PSRAM 动画帧 OOM 与 BLE 56 KiB 占用
+(默认 BLE 关,锁屏菜单按需开启)。实物屏幕目视、PCF/触摸、蜂鸣器/WS2812、空口射频与
+30 min soak 仍待验。
 目标:按“全量吸收 Flipper Zero 功能与交互”方向,以社区移植
 [Bacondude117/Flipper32](https://github.com/Bacondude117/Flipper32)
 (Sor3nt/Flipper-Zero-ESP32-Port 的活跃续作,**GPL-3.0**)为基座,
@@ -22,12 +27,13 @@
 | `build_div.sh` | 检查 IDF v5.4.1 → fetch/apply → `idf.py -B <build_dir> -DFLIPPER_BOARD=esp32div ... build` → 校验产物与 app 槽上限并打印 sha256 |
 | `flash_div.py` | 备份/校验/恢复/全量烧录工具:先 16 MiB 备份+sha256,再写 bootloader/分区表/app 并擦 otadata;`tests/test_flash_div.py` 为主机测试 |
 | `upload_sd.py` | 主机端串口 SD 上传工具(CP2102 UART0,触发 `SDUP`,460800 8N1,raw-DEFLATE 4 KiB 块,CRC16 帧 + ACK/NACK;可按 zip 前缀/排除项/断点跳过) |
+| `div_rpc.py` + `tests/test_div_rpc.py` | 主机端 Flipper RPC 客户端(原生 USB):自动经 USJ 触发/复位拉起 qFlipper bridge,手写 protobuf 编解码;`ping/info/lock/screen/key/app/ls/cat/reboot` 与库 API;截屏 128×64→PNG、按键注入、存储读写;6 个主机测试 |
 | `overlay/sdkconfig.defaults.esp32div` | 16 MB Flash、双 OTA 16 MB 分区表、无 PSRAM、UART0 控制台、收紧 WiFi/LWIP |
-| `overlay/components/furi_hal/boards/board_esp32div.h` | DIV V2 引脚/能力表(ILI9341/PCF8574/CC1101/SD/IR/NRF24 #1/WS2812) |
+| `overlay/components/furi_hal/boards/board_esp32div.h` | DIV V2 引脚/能力表(ILI9341/PCF8574/CC1101/SD/IR/NRF24 #1/WS2812)+ 无 PSRAM 约束(`BOARD_ANIMATION_FRAME_RAM_BUDGET 4096`、`BOARD_BT_DEFAULT_DISABLED 1`) |
 | `overlay/components/furi_hal/esp_lcd_panel_ili9341.{c,h}` | ILI9341 面板驱动(IDF `esp_lcd` 无内置 ILI9341) |
 | `overlay/targets/esp32div/target_input.c` | PCF8574 五键输入(长按 SELECT = Back)+ XPT2046 手势触摸(滑动=方向键、点击=OK、长按=Back;原始轴映射待上机校准) |
 | `overlay/components/furi_hal/esp32div_sd_upload.{c,h}` | DIV 专用串口 SD 文件接收任务(补偿无原生 USB OTG);开发/bring-up 工具,任务名 `SdUpload` |
-| `patches/0001-esp32div-board.patch` | 显示/SPI/蜂鸣器/构建脚本/`fam_config.py`(无 PSRAM 板排除 `wlan`+`streaming`)/wifi HAL 弱桩/`main/app_main.c` 启动上传任务的改动 |
+| `patches/0001-esp32div-board.patch` | 显示/SPI/蜂鸣器/构建脚本/`fam_config.py`(无 PSRAM 板排除 `wlan`+`streaming`)/wifi HAL 弱桩/`main/app_main.c` 启动上传任务;M2 加动画帧预算(`animation_storage.c`)、BLE 默认关(`btshim/bt_settings.c`)、bridge/stream 堆日志与截屏流 OOM 防护(`qflipper_bridge.c`、`rpc_gui.c`) |
 
 ## 用法(需 ESP-IDF v5.4.1 + 硬件)
 
@@ -57,39 +63,75 @@ bootloader @0x0、partition-table @0x8000、app @0x10000(先擦 otadata 或写 `
 现有 DIV 8 MB 表 app 槽 0x330000 装不下 Flipper32 镜像,必须换
 `partitions_ota_16mb.csv`。NVS 仍在 0x9000。
 
-## 当前覆盖 / 未完成(2026-12-19 上机后)
+## 原生 USB RPC 控制(`div_rpc.py`)
 
-- **Build PASS**:ESP-IDF v5.4.1 完整构建/链接;`furi_esp32.bin` **2,611,376 B**
-  (sha256 `f767dcbd…012b`,41% / 0x5F0000 槽)。静态 RAM:`.dram0.bss` 67,448 B、
-  `.dram0.data` 27,332 B、`.iram0.text` 96,667 B;`heap_init` 可用 **217+21+32+7 KiB**。
-- **无 PSRAM 内存修复**:`fam_config.py` 对 `esp32div` 排除 PSRAM 专用 `wlan`(WiFi/Marauder)
-  与 `streaming`(DLNA/AirPlay/Cast)应用(约 130 KB 静态 DRAM);`components/wifi/wlan_hal.c`
-  加 `wlan_hal_evil_portal_is_running()` 弱桩。启动后**空闲 heap ≈54–63 KiB、
-  maxblock ≥31,744 B**(含上传任务 8 KB UART 环形缓冲;会话缓冲按需分配/释放)。
-- **已上机(串口日志实测)**:
-  - 原片整片备份 `/home/myf/DSH/Dev/div-backups/div-v2-factory-2026-12-19.bin`
-    (16 MiB + `.sha256` + `verify_flash` OK);写入 bootloader `0x0` / 16 MB 双 OTA 表 `0x8000`
-    / app `0x10000` / otadata `0xBF0000`,NVS `0x9000` 未擦;之后 app 可单独重烧 `0x10000`。
-  - 启动到 `All services started, entering background...`(约 3.0 s);期间**无 panic**。
-  - ILI9341 初始化成功:`Display initialized (128x64, scaled 312x156, stripe=8 lines, buf=5120 bytes)`。
-  - PCF8574 按键初始化成功:`PCF8574 @0x20 initialized`(I²C0 复用电源服务已装总线)。
-  - SD 1 MHz 挂载成功:`SD clock requested=1000 kHz actual=1000 kHz`,`card mounted`(SC16G)。
-  - BLE 启动成功:`BLE profile started`、`BLE App started OK`、`advertising started`、
-    `BtSrv ready (enabled=1)`;此前低 RAM 时的 `BLE_INIT: Malloc failed` 与 `/int` 设置保存
-    `invalid parameter`(malloc 失败导致)消失。
-  - 串口 SD 上传通道实测:**整棵 `sdcard.zip` 3,825 文件 / 29,899,629 B raw 上传完成**
-    (`sent=3825 skipped=0`,1,249.1 s ≈ 20.8 min,逐文件 CRC32/size 校验通过);1 MiB 文件约
-    22 s(~47 KB/s,受 1 MHz SD 写限制)。921600 连续突发在 1692 B 帧上实测丢 3–6 B,
-    改为 460800 并加 NACK 重发;同目录连续文件缓存父目录后小文件 ~0.13 s/个。
-  - 上传资产后重启:Desktop 选中 SD 动画 `L1_Painting_128x64`(空卡时为回退
-    `L0_NoDb_128x51`),证明 `/ext/dolphin` 资产已可读;空闲 heap 71,140 B / maxblock 31,744 B。
-- **主机测试**:`firmware-flipper/tests` 10 tests OK;`flash_div.py flash-full --dry-run` 通过。
-- **未验**:屏幕目视(显示内容/方向/颜色/帧率)、PCF 五键与长按 SELECT=Back 手感、
-  XPT2046 手势方向/阈值、蜂鸣器/WS2812 实测、SD 资产驱动 UI(dolphin/IR/SubGhz 设置)、
-  CC1101 315/433.92 收发、IR、NRF24 #1、BLE 主机配对/串口、Flipper 应用/外部 `.fap` 运行、
-  30 min soak、NFC/I²S/iButton/RDM6300(硬件缺口)、GPL/第三方 Notice 全量清理。
+DIV V2 的两个 USB-C:CP2102 接 `/dev/ttyUSB0`(UART0 控制台 / `SDUP` 上传);另一个是
+ESP32-S3 原生 USB(GPIO19/20),启动为 USB-Serial-JTAG `303a:1001`,端口可能是
+`/dev/ttyACM0` 或 `/dev/ttyACM1`(工具按 `/dev/serial/by-id/` 自动解析)。
+
+```bash
+# 原生口从 USJ 303a:1001 → (自动复位 + 发 "qflipper\n") → composite 0483:5740
+python3 firmware-flipper/div_rpc.py ping
+python3 firmware-flipper/div_rpc.py info
+python3 firmware-flipper/div_rpc.py screen --out /tmp/div_screen.png   # 128x64 PNG
+python3 firmware-flipper/div_rpc.py key OK                             # PRESS/SHORT/RELEASE
+python3 firmware-flipper/div_rpc.py key BACK
+python3 firmware-flipper/div_rpc.py app subghz                         # 内置应用名
+python3 firmware-flipper/div_rpc.py ls /ext
+python3 firmware-flipper/div_rpc.py cat /ext/README.md
+python3 firmware-flipper/div_rpc.py reboot
+```
+
+- 关闭串口 3 s 后设备自动退出 qflipper 模式并恢复 USJ(可用 `esptool` 刷写/再触发)。
+- 设备显示空闲(约 30 s 无输入)会停止 USJ 轮询;工具会自动经 USJ 复位后重试。
+- 默认 BLE 关以省 ~55.7 KiB heap;需要时在桌面按 UP → 锁屏菜单 “Enable Bluetooth”
+  (`bt_start_stack`),或让 BLE 应用 `bt_profile_start` 按需拉起。BLE 开着时不能同时跑
+  Sub-GHz 等重应用 + USB RPC。
+- 不要同时开两个句柄访问同一串口;`--port auto` 会优先选原生 USB 设备。
+
+## 当前覆盖 / 未完成(2026-12-19 M2 上机后)
+
+- **Build PASS**:ESP-IDF v5.4.1;`furi_esp32.bin` **2,611,952 B(0x27DAF0,42.0% / 0x5F0000 槽)**,
+  sha256 `114f9cefea33ad61ff3a195a96fb37acdf9ac8c3de644533e474b00916d5d778`
+  (`~/DSH/Dev/div-flipper-artifacts/SHA256SUMS` 已更新)。静态 RAM 与 M1 相同
+  (`.dram0.bss` 67,448 B、`.dram0.data` 27,332 B、`.iram0.text` 96,667 B)。
+- **无 PSRAM 内存修复(M2)**:
+  - **动画帧预算**:SD 动画 `dolphin/L*` 共 32 套,帧总大小 1,826–49,461 B;全部读入堆会
+    把启动堆从 71 KiB 打到 32–66 KiB,导致 LoaderMenu/SubGHz OOM assert。已加
+    `BOARD_ANIMATION_FRAME_RAM_BUDGET = 4096`,超预算动画回退内置 `L1_Tv_128x47`;
+    同时把帧指针数组 `malloc` 改 `calloc`,避免失败路径释放未初始化指针。
+  - **BLE 默认关**:BLE 栈(Bluedroid + serial profile)实测 ~55.7 KiB;`BOARD_BT_DEFAULT_DISABLED 1`
+    让首次无 `.bt.settings` 时默认 `enabled=false`,boot 跳过 BLE 初始化。锁屏菜单
+    “Enable Bluetooth” 调用 `bt_start_stack` 按需启动并写回 enabled=1(实测 heap
+    99,088→43,284);写回 disabled+重启回到 `BT disabled in settings`。
+  - **RPC 截屏流 OOM 防护**:分配失败返回 `PB_CommandStatus_ERROR`,不再解引用 NULL。
+  - heap 遥测:bridge 启动/会话开闭、截屏流起停均打印 `heap[...]: free=/largest=`。
+- **已上机(实测)**:
+  - 原片/中间态备份:`div-v2-factory-2026-12-19.bin`(16 MiB,`verify_flash` OK)、
+    `div-v2-flipper-m1-2026-12-19.bin`、`div-v2-div56-2026-12-19.bin`(在 `~/DSH/Dev/div-backups/`)。
+  - M1:16 MB 双 OTA 重分区/烧录/verify OK;启动到 `All services started`(~3.0 s)无 panic;
+    ILI9341/PCF8574/SD 1 MHz 初始化;整棵 `sdcard.zip` 3,825 文件上传完成(1,249.1 s,CRC 校验);
+    `/int` 映射 SD `.int`,`/ext` 资产可读。
+  - **M2 原生 USB RPC**:`qflipper\n` → `0483:5740` composite;`div_rpc.py` 实测
+    ping/device_info(2.3.5/esp32div/radio_alive)、storage list/info/read/write
+    (`/ext` 14.8 GiB、README 4,365 B、`.bt.settings` 9 B)、reboot;
+    128×64 截屏流(1,024 B/帧,`avg=58 ms max=111 ms / 60–120 frames`)、按键注入;
+    桌面 → 应用菜单 → BACK、锁屏菜单(Enable Bluetooth/Enable WiFi/Disable qFlipper)、
+    Sub-GHz Read 扫描页(433.92 MHz / AM650)、Infrared/NRF24 菜单启动与退出全部通过;
+    日志 0 panic/assert。截图与完整日志见 `../docs/evidence/2026-12-19-flipper-port-m2-usb-rpc.md`。
+  - 关端口 3 s 自动 `Composite uninstalled, USB-Serial-JTAG restored`;下次连接自动经 USJ
+    复位+触发(显示空闲后 USJ 轮询停止的兜底)。
+- **主机测试**:`firmware-flipper/tests` **16 tests OK**(10 flash + 6 RPC 编解码);
+  `div_rpc.py` `py_compile` OK;`flash_div.py flash-full --dry-run` 通过。
+- **横屏(天线在左)+ 按键旋转(M2 实物需求)**:最终布局为横持设备、天线在左、D-pad 在右,等价 TFT_eSPI rotation 3 = `MV|MX|MY|BGR`(MADCTL `0xE8`),`320×240`、`SWAP_XY/MIRROR_X/MIRROR_Y=true`、`COLOR_ORDER_BGR=true`;UI 等比 312×156 居中(`Display initialized (128x64, scaled 312x156, stripe=8 lines, buf=5120 bytes)`),启动 heap 126,984 B。PCF 物理位保持 stock(bit7=朝天线,bit5=背天线,bit3=原左,bit4=原右,bit6=SELECT),`BOARD_INPUT_DPAD_ROTATE 1` 在 `target_input.c` 里旋转逻辑键:bit7→Left、bit5→Right、bit3→Down、bit4→Up、SELECT→Ok(长按 Back 不变);XPT2046 触摸猜测同步旋转(`SWAP_XY=1, INVERT_Y=1`,待实机校)。中间竖屏版本记录在 [`../docs/evidence/2026-12-19-flipper-display-fix.md`](../docs/evidence/2026-12-19-flipper-display-fix.md),最终版见 [`../docs/evidence/2026-12-19-flipper-landscape-left.md`](../docs/evidence/2026-12-19-flipper-landscape-left.md)。
+- **已现场确认(用户,固件 `114f9cef`)**:横屏(天线左)屏幕方向/镜像/颜色正确、PCF 按键方向正常。
+- **未验**:长按 SELECT=Back 手感
+  手感、XPT2046 手势/阈值、蜂鸣器/WS2812、CC1101/IR/NRF24 空口收发(仅应用 UI 可达)、
+  BLE 主机配对/串口、外部 `.fap`/mJS、30 min soak、USB HID/MSC/qFlipper 桌面端兼容、
+  OOM 错误分支实测、NFC/I²S/iButton/RDM6300(硬件缺口)、GPL/第三方 Notice 全量清理。
   调试留下 `/ext/uptest.bin`(4,096 B 测试片段,可在文件浏览器删除)。
-- 详细证据:[`../docs/evidence/2026-12-19-flipper-port-m1-bringup.md`](../docs/evidence/2026-12-19-flipper-port-m1-bringup.md)。
+- 详细证据:[`../docs/evidence/2026-12-19-flipper-port-m2-usb-rpc.md`](../docs/evidence/2026-12-19-flipper-port-m2-usb-rpc.md)
+  (M1:[`2026-12-19-flipper-port-m1-bringup.md`](../docs/evidence/2026-12-19-flipper-port-m1-bringup.md))。
 
 ## 许可
 
@@ -100,7 +142,7 @@ overlay/patch 与 Flipper32 上游一起构成 GPL-3.0 衍生作品;`hw/esp32div
 ## M1 上机操作单(需要硬件在场)
 
 产物与 SD 资产已放仓库外 `~/DSH/Dev/div-flipper-artifacts/`:
-`furi_esp32.bin`(2,611,376 B,sha256 `f767dcbd…012b`)、`bootloader.bin`、
+`furi_esp32.bin`(2,611,952 B,sha256 `114f9cef…d778`)、`bootloader.bin`、
 `partition-table.bin`、`ota_data_initial.bin`、`sdcard.zip`(v2.3.5)与 `SHA256SUMS`。
 
 1. **确认串口**:`ls -l /dev/ttyUSB*`(DIV 是 CP2102,通常 `/dev/ttyUSB0`);同一时间只开一个句柄。

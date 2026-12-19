@@ -3,7 +3,10 @@
  * Board definition: ESP32-DIV V2.0 (cifertech ESP32-DIV V2 / SILENTFOX v1.9.x hardware)
  *
  * MCU:      ESP32-S3-WROOM-1U-N16 (16 MB flash, NO PSRAM)
- * Display:  ILI9341 240x320 RGB565 via SPI2 (landscape 320x240 after swap_xy)
+ * Display:  ILI9341 240x320 RGB565 via SPI2, landscape with antennas on the
+ *           LEFT (device rotated 90 deg CCW from stock portrait): equivalent
+ *           to stock/ TFT_eSPI rotation 3 = MADCTL MV | MX | MY | BGR (0xE8).
+ *           UI 128x64 aspect-fits to 312x156 centered on the 320x240 frame.
  * Touch:    XPT2046 (shared TFT SPI, CS=18) -- NOT YET DRIVEN, see board flags
  * Input:    PCF8574 I2C expander (SDA=8, SCL=9, addr 0x20), 5 keys:
  *           UP=bit7 DOWN=bit5 LEFT=bit3 RIGHT=bit4 SELECT=bit6 (active low).
@@ -15,9 +18,12 @@
  *           and #3 (14/21, IR conflict) are not driven by this target.
  * IR:       TX=14, RX=21 via RMT.
  * LED:      WS2812 x1 on GPIO1.
- * Power:    IP5306 + CP2102 USB-UART. No fuel gauge/ADC wired (BATTERY_ADC=-1
- *           in stock V2 source; R1 unit has no cell). No native USB-OTG pins
- *           exposed to the USB-C socket.
+ * Power:    IP5306 + CP2102 USB-UART (one USB-C). No fuel gauge/ADC wired
+ *           (BATTERY_ADC=-1 in stock V2 source; R1 unit has no cell).
+ * USB:      Second USB-C is the ESP32-S3 native USB (GPIO19/20): enumerates
+ *           as USB-Serial-JTAG 303a:1001 at boot; sending "qflipper\n" over
+ *           it starts the qFlipper bridge (TinyUSB composite 0483:5740
+ *           HID+CDC+MSC) and full protobuf RPC.
  * NFC/LF:   absent on the stock shield (PN532/ST25R3916/RDM6300 can be added
  *           externally later; BOARD_HAS_NFC/RFID stay 0 until wired).
  */
@@ -43,7 +49,7 @@
 #define BOARD_PIN_BUTTON_BOOT   0
 #define BOARD_PIN_BATTERY_ADC   UINT16_MAX /* no battery divider on V2 */
 
-/* ---- LCD: ILI9341 240x320 via SPI2 (landscape 320x240) ---- */
+/* ---- LCD: ILI9341 240x320 via SPI2 (landscape, antennas on LEFT) ---- */
 #define BOARD_DISPLAY_ILI9341   1
 /* Small DMA stripe: saves ~15 KB internal heap vs the 32-line default on a
  * no-PSRAM board (320 * 8 * 2 = 5,120 B instead of 20,480 B). */
@@ -57,23 +63,45 @@
 #define BOARD_PIN_LCD_RST       0  /* stock config TFT_RST=0 */
 #define BOARD_PIN_LCD_BL        7
 
-/* ---- LCD Display Configuration ---- */
-#define BOARD_LCD_H_RES         320 /* native width after swap_xy */
-#define BOARD_LCD_V_RES         240 /* native height after swap_xy */
+/* ---- LCD Display Configuration ----
+ * User orientation (2026-12-19): hold the device horizontally with the
+ * antennas on the LEFT (D-pad on the right) — that is 90 deg CCW from the
+ * stock portrait pose. Relative to stock TFT_ROTATION=2 (MADCTL MY | BGR),
+ * this is TFT_eSPI rotation 3: MV | MX | MY | BGR = 0xE8, H/V = 320x240.
+ * BGR is mandatory on this panel (RGB swaps R/B: orange shows up blue). */
+#define BOARD_LCD_H_RES         320 /* landscape width  (antennas left) */
+#define BOARD_LCD_V_RES         240 /* landscape height */
 #define BOARD_LCD_SPI_HOST      SPI2_HOST
 #define BOARD_LCD_SPI_FREQ_HZ   (20 * 1000 * 1000)
 #define BOARD_LCD_CMD_BITS      8
 #define BOARD_LCD_PARAM_BITS    8
 #define BOARD_LCD_SWAP_XY       true
-#define BOARD_LCD_MIRROR_X      true  /* TODO(device): verify orientation */
-#define BOARD_LCD_MIRROR_Y      false
+#define BOARD_LCD_MIRROR_X      true
+#define BOARD_LCD_MIRROR_Y      true
 #define BOARD_LCD_INVERT_COLOR  false
 #define BOARD_LCD_GAP_X         0
 #define BOARD_LCD_GAP_Y         0
 #define BOARD_LCD_BL_ACTIVE_LOW false
-#define BOARD_LCD_COLOR_ORDER_BGR false
+#define BOARD_LCD_COLOR_ORDER_BGR true
 
 /* Flipper framebuffer -> RGB565 (byte-swapped for SPI byte order) */
+/* No PSRAM: SD dolphin animations load every frame into heap. Large L1/L2/L3
+ * animations cost 10-50 KiB; cap the frame RAM so a random pick cannot starve
+ * BLE/GUI/RPC. Oversize animations fail the load and the animation manager
+ * falls back to the built-in flash-resident animation. */
+#define BOARD_ANIMATION_FRAME_RAM_BUDGET (4096U)
+
+/* No PSRAM: the Bluedroid controller + serial profile hold ~56 KiB of heap.
+ * Default Bluetooth OFF at first boot so GUI apps + USB RPC have room; the
+ * lock-menu "Enable Bluetooth" toggle starts the stack on demand (saved to
+ * /int/.bt.settings, so a later boot with enabled=true starts it as before). */
+#define BOARD_BT_DEFAULT_DISABLED 1
+
+
+
+
+
+
 #define BOARD_LCD_FG_COLOR      0xA0FD
 #define BOARD_LCD_BG_COLOR      0x0000
 
@@ -120,8 +148,15 @@
 #define BOARD_HAS_IR_RX         1
 
 /* ---- PCF8574 key expander on I2C0 (SDA=8, SCL=9, addr 0x20) ----
- * Bit positions match upstream DIV V2 shared.h: UP=7 DOWN=5 LEFT=3 RIGHT=4
- * SELECT=6; a pressed key reads as 0. */
+ * Physical bit positions match upstream DIV V2 shared.h in the STOCK portrait
+ * frame: bit7 = arm toward antennas, bit5 = away from antennas, bit3 = stock
+ * left, bit4 = stock right, bit6 = SELECT; pressed reads 0.
+ * Because the UI/panel is now landscape with antennas on the LEFT (device
+ * rotated 90 deg CCW), target_input.c rotates the logical directions:
+ *   physical bit7 (toward antennas) -> InputKeyLeft
+ *   physical bit5 (away)            -> InputKeyRight
+ *   physical bit3 (stock left)      -> InputKeyDown
+ *   physical bit4 (stock right)     -> InputKeyUp */
 #define BOARD_PIN_PCF_SDA       8
 #define BOARD_PIN_PCF_SCL       9
 #define BOARD_PCF_I2C_ADDR      0x20
@@ -131,6 +166,7 @@
 #define BOARD_PCF_KEY_LEFT      3
 #define BOARD_PCF_KEY_RIGHT     4
 #define BOARD_PCF_KEY_SELECT    6
+#define BOARD_INPUT_DPAD_ROTATE 1 /* 1 = landscape, antennas on the left */
 
 /* External / Qwiic I2C bus is the same PCF8574 bus (GPIO8/9). The power HAL
  * installs I2C_NUM_0 on these pins at boot; target_input.c reuses it. */
@@ -163,10 +199,12 @@
 #define BOARD_TOUCH_I2C_FREQ_HZ 0
 #define BOARD_TOUCH_I2C_TIMEOUT 0
 #define BOARD_HAS_TOUCH         0
-/* Raw XPT2046 axis -> Flipper screen direction mapping (TODO device verify). */
-#define BOARD_TOUCH_SWAP_XY     0
+/* Raw XPT2046 axis -> landscape UI direction mapping (still TODO device
+ * verify; rotated to match antennas-left landscape assuming raw axes were
+ * aligned with stock portrait: UI x = raw y, UI y = -raw x). */
+#define BOARD_TOUCH_SWAP_XY     1
 #define BOARD_TOUCH_INVERT_X    0
-#define BOARD_TOUCH_INVERT_Y    0
+#define BOARD_TOUCH_INVERT_Y    1
 
 /* ---- Power enable -- NOT PRESENT ---- */
 #define BOARD_PIN_PWR_EN        UINT16_MAX

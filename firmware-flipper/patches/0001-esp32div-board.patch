@@ -1,3 +1,129 @@
+diff --git a/applications/services/desktop/animations/animation_storage.c b/applications/services/desktop/animations/animation_storage.c
+index ecd5fff..389ba04 100644
+--- a/applications/services/desktop/animations/animation_storage.c
++++ b/applications/services/desktop/animations/animation_storage.c
+@@ -13,6 +13,7 @@
+ #include "animation_storage.h"
+ #include <assets_dolphin_internal.h>
+ #include <assets_dolphin_blocking.h>
++#include BOARD_INCLUDE
+ 
+ #define ANIMATION_META_FILE     "meta.txt"
+ #define BASE_ANIMATION_DIR      EXT_PATH("dolphin")
+@@ -335,7 +336,7 @@ static bool animation_storage_load_frames(
+     FURI_CONST_ASSIGN(icon->frame_rate, 0);
+     FURI_CONST_ASSIGN(icon->height, height);
+     FURI_CONST_ASSIGN(icon->width, width);
+-    icon->frames = malloc(sizeof(const uint8_t*) * icon->frame_count);
++    icon->frames = calloc(icon->frame_count, sizeof(const uint8_t*));
+ 
+     bool frames_ok = false;
+     File* file = storage_file_alloc(storage);
+@@ -343,6 +344,9 @@ static bool animation_storage_load_frames(
+     FuriString* filename;
+     filename = furi_string_alloc();
+     size_t max_filesize = ROUND_UP_TO(width, 8) * height + 1;
++#ifdef BOARD_ANIMATION_FRAME_RAM_BUDGET
++    size_t total_frame_bytes = 0;
++#endif
+ 
+     for(int i = 0; i < icon->frame_count; ++i) {
+         frames_ok = false;
+@@ -360,6 +364,18 @@ static bool animation_storage_load_frames(
+                 height);
+             break;
+         }
++#ifdef BOARD_ANIMATION_FRAME_RAM_BUDGET
++        if(total_frame_bytes + file_info.size > BOARD_ANIMATION_FRAME_RAM_BUDGET) {
++            FURI_LOG_W(
++                TAG,
++                "Animation '%s' needs %u B frames > budget %u B, using fallback",
++                name,
++                (unsigned)(total_frame_bytes + file_info.size),
++                (unsigned)BOARD_ANIMATION_FRAME_RAM_BUDGET);
++            break;
++        }
++        total_frame_bytes += file_info.size;
++#endif
+         if(!storage_file_open(
+                file, furi_string_get_cstr(filename), FSAM_READ, FSOM_OPEN_EXISTING)) {
+             FURI_LOG_E(TAG, "Can't open file \'%s\'", furi_string_get_cstr(filename));
+diff --git a/applications/services/desktop/helpers/qflipper_bridge.c b/applications/services/desktop/helpers/qflipper_bridge.c
+index 713d46f..33196ea 100644
+--- a/applications/services/desktop/helpers/qflipper_bridge.c
++++ b/applications/services/desktop/helpers/qflipper_bridge.c
+@@ -33,6 +33,7 @@
+ #include <furi_hal.h>
+ #include <furi_hal_usb.h>
+ #include <furi_hal_usb_cdc.h>
++#include <esp_heap_caps.h>
+ #include <rpc/rpc.h>
+ 
+ #include <stdint.h>
+@@ -55,7 +56,13 @@
+ /* Larger drain chunks shorten the race window between the avail-check and
+  * the FIFO read in usb_rpc_drain_rx — fewer iterations, fewer chances for
+  * the host to slip a byte into the FIFO that we'd then drop. */
+-#define USB_RPC_RX_CHUNK_SIZE 2048
++#define USB_RPC_RX_CHUNK_SIZE 1024
++
++static void qflipper_log_heap(const char* where) {
++    FURI_LOG_I(TAG, "heap[%s]: free=%u largest=%u", where,
++        (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
++        (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL));
++}
+ 
+ /* Internal events */
+ typedef enum {
+@@ -170,6 +177,7 @@ static void usb_rpc_session_open(UsbRpcSrv* srv) {
+     rpc_session_set_send_bytes_callback(srv->session, usb_rpc_send_bytes);
+     srv->session_open = true;
+     FURI_LOG_I(TAG, "RPC session opened");
++    qflipper_log_heap("session-open");
+ }
+ 
+ static void usb_rpc_session_close(UsbRpcSrv* srv) {
+@@ -179,6 +187,7 @@ static void usb_rpc_session_close(UsbRpcSrv* srv) {
+     srv->session = NULL;
+     srv->session_open = false;
+     FURI_LOG_I(TAG, "RPC session closed");
++    qflipper_log_heap("session-closed");
+ }
+ 
+ static size_t usb_rpc_feed(RpcSession* session, const uint8_t* data, size_t length, UsbRpcSrv* srv) {
+@@ -462,6 +471,7 @@ static bool qflipper_bridge_start_locked(void) {
+     srv->exiting = false;
+     srv->cli_len = 0;
+ 
++    qflipper_log_heap("start-before");
+     srv->rpc = furi_record_open(RECORD_RPC);
+     furi_check(srv->rpc);
+ 
+@@ -485,6 +495,8 @@ static bool qflipper_bridge_start_locked(void) {
+         return false;
+     }
+ 
++    qflipper_log_heap("after-composite");
++
+     /* set_callbacks fires state/ctrl_line immediately with the current line
+      * state, so if DTR is already high this seeds a Connected event into the
+      * queue (drained once the thread starts). */
+@@ -494,6 +506,7 @@ static bool qflipper_bridge_start_locked(void) {
+     s_bridge = srv;
+     furi_hal_usb_set_u2f_preemption_callback(qflipper_bridge_u2f_preemption, NULL);
+     furi_thread_start(srv->thread);
++    qflipper_log_heap("bridge-started");
+ 
+     return true;
+ }
+@@ -522,6 +535,7 @@ static void qflipper_bridge_stop_locked(void) {
+ 
+     furi_message_queue_free(srv->event_q);
+     free(srv);
++    qflipper_log_heap("bridge-stopped");
+ }
+ #endif
+ 
 diff --git a/build.sh b/build.sh
 index 047756d..2fe885d 100644
 --- a/build.sh
@@ -44,6 +170,30 @@ index 047756d..2fe885d 100644
      shopt -u nullglob
      if [[ "${#matches[@]}" -eq 1 ]]; then
          printf '%s\n' "${matches[0]}"
+diff --git a/components/btshim/bt_settings.c b/components/btshim/bt_settings.c
+index 1476d52..76043a2 100644
+--- a/components/btshim/bt_settings.c
++++ b/components/btshim/bt_settings.c
+@@ -4,6 +4,7 @@
+ #include <furi.h>
+ #include <storage/storage.h>
+ #include <toolbox/saved_struct.h>
++#include BOARD_INCLUDE
+ 
+ #define TAG "BtSettings"
+ 
+@@ -23,7 +24,11 @@ void bt_settings_load(BtSettings* bt_settings) {
+ 
+     if(!load_success) {
+         FURI_LOG_W(TAG, "Failed to load settings, using defaults");
++#ifdef BOARD_BT_DEFAULT_DISABLED
++        bt_settings->enabled = false;
++#else
+         bt_settings->enabled = true;
++#endif
+         bt_settings_save(bt_settings);
+     }
+ }
 diff --git a/components/furi_hal/CMakeLists.txt b/components/furi_hal/CMakeLists.txt
 index 24025d8..f6e0eb2 100644
 --- a/components/furi_hal/CMakeLists.txt
@@ -138,6 +288,90 @@ index 67eb1e5..35055bf 100644
      /* T-Embed: CC1101 shares SPI2_HOST with LCD+SD, CS-muxed */
      .host_id = SPI2_HOST,
      .bitbang = false,
+diff --git a/components/rpc/rpc_gui.c b/components/rpc/rpc_gui.c
+index a5592b1..4599534 100644
+--- a/components/rpc/rpc_gui.c
++++ b/components/rpc/rpc_gui.c
+@@ -10,6 +10,7 @@
+ #include <assets_icons.h>
+ 
+ #include <flipper.pb.h>
++#include <esp_heap_caps.h>
+ #include <gui.pb.h>
+ 
+ // Contract assertion
+@@ -48,6 +49,11 @@ _Static_assert(
+     "InputTypeRepeat != PB_Gui_InputType_REPEAT");
+ 
+ #define TAG "RpcGui"
++static void rpc_gui_log_heap(const char* where) {
++    FURI_LOG_I(TAG, "heap[%s]: free=%u largest=%u", where,
++        (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
++        (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL));
++}
+ 
+ typedef enum {
+     RpcGuiWorkerFlagTransmit = (1 << 0),
+@@ -151,24 +157,42 @@ static void rpc_system_gui_start_screen_stream_process(const PB_Main* request, v
+         rpc_send_and_release_empty(
+             session, request->command_id, PB_CommandStatus_ERROR_VIRTUAL_DISPLAY_ALREADY_STARTED);
+     } else {
+-        rpc_send_and_release_empty(session, request->command_id, PB_CommandStatus_OK);
+-
+-        rpc_gui->is_streaming = true;
++        rpc_gui_log_heap("stream-start-pre");
+         size_t framebuffer_size = gui_get_framebuffer_size(rpc_gui->gui);
+-        // Reusable Frame
+-        rpc_gui->transmit_frame = malloc(sizeof(PB_Main));
+-        rpc_gui->transmit_frame->which_content = PB_Main_gui_screen_frame_tag;
+-        rpc_gui->transmit_frame->command_status = PB_CommandStatus_OK;
+-        rpc_gui->transmit_frame->content.gui_screen_frame.data =
++        // Reusable Frame. Check both allocations: on the no-PSRAM DIV board a
++        // heavy app can leave very little heap, and a NULL deref here panics.
++        PB_Main* frame = malloc(sizeof(PB_Main));
++        pb_bytes_array_t* framebuffer =
+             malloc(PB_BYTES_ARRAY_T_ALLOCSIZE(framebuffer_size));
+-        rpc_gui->transmit_frame->content.gui_screen_frame.data->size = framebuffer_size;
++        if(!frame || !framebuffer) {
++            free(frame);
++            free(framebuffer);
++            rpc_send_and_release_empty(session, request->command_id, PB_CommandStatus_ERROR);
++            return;
++        }
++        frame->which_content = PB_Main_gui_screen_frame_tag;
++        frame->command_status = PB_CommandStatus_OK;
++        frame->content.gui_screen_frame.data = framebuffer;
++        frame->content.gui_screen_frame.data->size = framebuffer_size;
++        rpc_gui->transmit_frame = frame;
++        rpc_gui->is_streaming = true;
+         // Transmission thread for async TX
+         rpc_gui->transmit_thread = furi_thread_alloc_ex(
+             "GuiRpcWorker", 4096, rpc_system_gui_screen_stream_frame_transmit_thread, rpc_gui);
++        if(!rpc_gui->transmit_thread) {
++            rpc_gui->is_streaming = false;
++            pb_release(&PB_Main_msg, rpc_gui->transmit_frame);
++            free(rpc_gui->transmit_frame);
++            rpc_gui->transmit_frame = NULL;
++            rpc_send_and_release_empty(session, request->command_id, PB_CommandStatus_ERROR);
++            return;
++        }
+         furi_thread_start(rpc_gui->transmit_thread);
+         // GUI framebuffer callback
+         gui_add_framebuffer_callback(
+             rpc_gui->gui, rpc_system_gui_screen_stream_frame_callback, context);
++        rpc_send_and_release_empty(session, request->command_id, PB_CommandStatus_OK);
++        rpc_gui_log_heap("stream-started");
+     }
+ }
+ 
+@@ -195,6 +219,7 @@ static void rpc_system_gui_stop_screen_stream_process(const PB_Main* request, vo
+         pb_release(&PB_Main_msg, rpc_gui->transmit_frame);
+         free(rpc_gui->transmit_frame);
+         rpc_gui->transmit_frame = NULL;
++        rpc_gui_log_heap("stream-stopped");
+     }
+ 
+     rpc_send_and_release_empty(session, request->command_id, PB_CommandStatus_OK);
 diff --git a/components/wifi/wlan_hal.c b/components/wifi/wlan_hal.c
 index 589e67c..12e0f13 100644
 --- a/components/wifi/wlan_hal.c

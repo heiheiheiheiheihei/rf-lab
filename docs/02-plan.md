@@ -650,11 +650,11 @@ WiFi AP/STA、HTTP/SSE、内置 Web 控制台。决策与后果见
 | 里程碑 | 交付 | 退出条件 | 状态 |
 |---|---|---|---|
 | **M0 脚手架** | 板级 header、ILI9341 `esp_lcd` 驱动、PCF8574 输入、SPI3 共享总线补丁、sdkconfig(无 PSRAM/16 MB 双 OTA/UART0)、构建脚本 entry、`flash_div.py` 备份/全量烧录闸门 | 沙箱 `apply.sh` 幂等;主机测试;目标对象可编译 | **完成(2026-12-19,未提交)**:`hw/esp32div-flipper`;ESP-IDF 5.4.1 全量构建通过;10 host tests OK;随后进入 M1 上机。证据 [`evidence/2026-12-19-flipper-port-m0.md`](evidence/2026-12-19-flipper-port-m0.md) |
-| **M1 能开机** | 装 ESP-IDF 5.4.1;编译 `esp32div`;备份→重分区→烧录;ILI9341 出图;PCF 五键;SD 1 MHz | build 绿;app < 槽;启动无 panic;Desktop 可见;按键可用;SD 挂载 | **进行中/Device PARTIAL(2026-12-19)**:原片 16 MiB 备份+verify OK;`flash-full` 重分区/烧录/verify OK;启动到 `All services started`(~3.0 s)无 panic;显示初始化/PCF/SD 1 MHz 挂载/BLE 广播日志通过;无 PSRAM 裁剪后空闲 heap 54–63 KB;整棵 `sdcard.zip` 3,825 文件已上传(20.8 min,CRC 校验通过);重启后 Desktop 加载 SD 动画 `L1_Painting_128x64`(空卡时回退 `L0_NoDb_128x51`),空闲 heap 71,140 B。**待验**:屏幕目视方向/颜色/帧率、PCF 五键与长按 Back、XPT2046 手势。证据 [`evidence/2026-12-19-flipper-port-m1-bringup.md`](evidence/2026-12-19-flipper-port-m1-bringup.md) |
-| **M2 交互完整** | Back 映射取舍、方向/颜色/帧率、WS2812、SD 资产、Flipper 应用可达 | 桌面/设置/文件管理/SubGHz/IR 可达;30 min 稳定 | 未开始 |
+| **M1 能开机** | 装 ESP-IDF 5.4.1;编译 `esp32div`;备份→重分区→烧录;ILI9341 出图;PCF 五键;SD 1 MHz | build 绿;app < 槽;启动无 panic;Desktop 可见;按键可用;SD 挂载 | **Device PARTIAL(2026-12-19;M2 已用原生 USB RPC 截屏确认 Desktop,实物屏仍待目视)**:原片 16 MiB 备份+verify OK;`flash-full` 重分区/烧录/verify OK;启动到 `All services started`(~3.0 s)无 panic;显示初始化/PCF/SD 1 MHz 挂载/BLE 广播日志通过;无 PSRAM 裁剪后空闲 heap 54–63 KB;整棵 `sdcard.zip` 3,825 文件已上传(20.8 min,CRC 校验通过);重启后 Desktop 加载 SD 动画 `L1_Painting_128x64`(空卡时回退 `L0_NoDb_128x51`),空闲 heap 71,140 B。**待验**:屏幕目视方向/颜色/帧率、PCF 五键与长按 Back、XPT2046 手势。证据 [`evidence/2026-12-19-flipper-port-m1-bringup.md`](evidence/2026-12-19-flipper-port-m1-bringup.md) |
+| **M2 交互完整** | Back 映射取舍、方向/颜色/帧率、WS2812、SD 资产、Flipper 应用可达 | 桌面/设置/文件管理/SubGHz/IR 可达;30 min 稳定 | **进行中/Device PARTIAL(2026-12-19)**:第二 USB-C=原生 USB(USJ `303a:1001`→`qflipper\n`→composite `0483:5740`)RPC 打通;`div_rpc.py` 截屏流/按键注入/存储读写/`app_start`(Sub-GHz Read、Infrared、NRF24)通过;内存修复(动画 4 KiB 预算、BLE ~55.7 KiB 默认关、截屏流 OOM 防护);最终显示为横屏(天线在左)=TFT_eSPI rotation3(MADCTL MV\|MX\|MY\|BGR,320×240,312×156 居中);按键逻辑按 90° 重映射(`BOARD_INPUT_DPAD_ROTATE`);屏幕方向/颜色与 PCF 方向已由用户现场确认(固件 `114f9cef`);XPT2046/长按 Back/蜂鸣器/WS2812/30 min soak 待确认。证据 [`evidence/2026-12-19-flipper-port-m2-usb-rpc.md`](evidence/2026-12-19-flipper-port-m2-usb-rpc.md) |
 | **M3 射频与网络** | CC1101/IR/NRF24 #1/BLE/WiFi + heap soak | 315/433.92 空口闭环;BLE 连接;heap 最低水位记录 | 未开始 |
 | **M4 外设补全** | XPT2046、PN532/ST25R3916、I²S DAC、iButton、RDM6300 | 各模块单独上机证据;未接模块明确不可用 | 未开始 |
-| **M5(可选)硬件改造** | 原生 USB 改线、第二按键、IP5306 | 改线后 BadUSB/U2F/USB MSC/qFlipper | 未开始 |
+| **M5(可选)硬件改造** | ~~原生 USB 改线~~(M2 已发现第二 USB-C 为原生 USB,无需改线)、第二按键、IP5306 | BadUSB/U2F/USB MSC 上机;回滚原片流程保持可用 | 再评估 |
 
 **边界**:M1 前必须整片备份并验证可回滚;`firmware-div` 保留作 LEGACY/回滚;
 `master` C3 不引入 GPL-3.0;公开分发前满足 GPL-3.0 并解决 RF24 × arduinoFFT 冲突。

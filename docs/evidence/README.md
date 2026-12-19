@@ -51,6 +51,10 @@
 | [`2026-12-19-div55-legacy-cleanup.md`](2026-12-19-div55-legacy-cleanup.md) | div.55:B组 7 个 LEGACY 画面 alloc/free 验证 + 旧菜单退出清理修复 |
 | [`2026-12-19-flipper-port-m0.md`](2026-12-19-flipper-port-m0.md) | Flipper 固件移植 M0:IDF 5.4.1 构建/分区表解析/10 主机测试;当时未上机(旧值保留) |
 | [`2026-12-19-flipper-port-m1-bringup.md`](2026-12-19-flipper-port-m1-bringup.md) | Flipper 固件移植 M1:原片备份/重分区/烧录、启动到全部服务、无 PSRAM 内存裁剪、BLE 广播、SD 1 MHz 挂载、串口 SD 上传;UI/射频待验 |
+| [`2026-12-19-flipper-port-m2-usb-rpc.md`](2026-12-19-flipper-port-m2-usb-rpc.md) | Flipper 移植 M2:双 USB-C(CP2102 + 原生 USJ `303a:1001`→`qflipper\n`→composite `0483:5740`);`div_rpc.py` RPC/截屏流/按键注入/存储读写/Sub-GHz Read/Infrared/NRF24 可达;动画 4 KiB 预算、BLE ~55.7 KiB 默认关、截屏流 OOM 防护;实物屏/按键/空口未验 |
+| [`2026-12-19-flipper-display-fix.md`](2026-12-19-flipper-display-fix.md) | ILI9341 显示修正:横屏 swap_xy+MX+RGB → stock 竖屏 TFT_ROTATION=2(MADCTL MY\|BGR,240×320,UI 232×116 居中);修左右镜像/D-pad 方向/橙蓝反色;RPC 冒烟通过,实物目视待确认 |
+| [`2026-12-19-flipper-landscape-left.md`](2026-12-19-flipper-landscape-left.md) | 用户要求横屏(天线在左):LCD 改 TFT_eSPI rotation3 = MADCTL MV\|MX\|MY\|BGR(0xE8,320×240,BGR),UI 312×156;PCF 物理位不变,`BOARD_INPUT_DPAD_ROTATE` 把 bit7/5/3/4 映射为 Left/Right/Down/Up,XPT2046 猜测旋转;RPC 冒烟通过,实物待确认 |
+| [`2026-12-19-flipper-physical-confirm.md`](2026-12-19-flipper-physical-confirm.md) | 用户现场确认(固件 `114f9cef`):横屏(天线左)/屏幕方向/颜色/PCF 按键方向均正常;长按 Back/触摸/蜂鸣器/空口仍待单独确认 |
 
 本表不追求完整;新增证据按 `YYYY-MM-DD-<topic>.md` 命名,关键结论补一行即可。
 
