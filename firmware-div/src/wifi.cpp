@@ -350,8 +350,29 @@ double attenuation = 10;
 unsigned int sampling_period_us;
 unsigned long microseconds;
 
-double vReal[samples];
-double vImag[samples];
+static double* vReal = nullptr;
+static double* vImag = nullptr;
+
+static bool ptmEnsureFft() {
+  if (vReal && vImag) return true;
+  vReal = static_cast<double*>(malloc(sizeof(double) * samples));
+  vImag = static_cast<double*>(malloc(sizeof(double) * samples));
+  if (!vReal || !vImag) {
+    free(vReal);
+    free(vImag);
+    vReal = nullptr;
+    vImag = nullptr;
+    return false;
+  }
+  return true;
+}
+
+static void ptmReleaseFft() {
+  free(vReal);
+  free(vImag);
+  vReal = nullptr;
+  vImag = nullptr;
+}
 
 byte palette_red[ESP32DIV_FFT_PALETTE_SIZE], palette_green[ESP32DIV_FFT_PALETTE_SIZE],
      palette_blue[ESP32DIV_FFT_PALETTE_SIZE];
@@ -739,6 +760,11 @@ static void ptmDrawWaitCard() {
 }
 
 void ptmSetup() {
+  if (!ptmEnsureFft()) {
+    Serial.println("[ptm] fft alloc failed");
+    feature_exit_requested = true;
+    return;
+  }
   pauseBackgroundRadioTasks();
   setTouchButtonInputEnabled(true);
   setTouchNavLabels("Ch-", nullptr, "Exit", nullptr, "Ch+");
@@ -821,6 +847,7 @@ void ptmLoop() {
                     (unsigned long)pcapPacketsWritten, (unsigned long)pcapDropped);
     }
     pcapStop();
+    ptmReleaseFft();
     feature_exit_requested = true;
     return;
   }
@@ -833,6 +860,7 @@ void ptmLoop() {
                     (unsigned long)pcapPacketsWritten, (unsigned long)pcapDropped);
     }
     pcapStop();
+    ptmReleaseFft();
     return;
   }
   updateStatusBar();
@@ -5593,7 +5621,19 @@ struct HiddenAp {
   bool has_name;
 };
 
-static HiddenAp s_aps[MAX_HIDDEN_APS];
+static HiddenAp* s_aps = nullptr;
+
+static bool ensureAps() {
+  if (s_aps) return true;
+  s_aps = static_cast<HiddenAp*>(malloc(sizeof(HiddenAp) * MAX_HIDDEN_APS));
+  return s_aps != nullptr;
+}
+
+static void releaseAps() {
+  free(s_aps);
+  s_aps = nullptr;
+}
+
 static int s_count = 0;
 static int s_currentIndex = 0;
 static int s_currentPage = 0;
@@ -6597,6 +6637,8 @@ static void teardown() {
   stopListening();
   WiFi.scanDelete();
   WiFi.disconnect(true, true);
+  s_count = 0;
+  releaseAps();
   s_selectedIndex = -1;
   s_listenAll = false;
   s_scanning = false;
@@ -6604,6 +6646,11 @@ static void teardown() {
 }
 
 void hiddenSsidSetup() {
+  if (!ensureAps()) {
+    Serial.println("[hidden] ssid alloc failed");
+    feature_exit_requested = true;
+    return;
+  }
   pauseBackgroundRadioTasks();
   setTouchButtonInputEnabled(true);
   updateNavLabels(false);
@@ -6726,7 +6773,19 @@ struct WpsAp {
   wifi_auth_mode_t authmode;
 };
 
-static WpsAp s_aps[MAX_WPS_APS];
+static WpsAp* s_aps = nullptr;
+
+static bool ensureAps() {
+  if (s_aps) return true;
+  s_aps = static_cast<WpsAp*>(malloc(sizeof(WpsAp) * MAX_WPS_APS));
+  return s_aps != nullptr;
+}
+
+static void releaseAps() {
+  free(s_aps);
+  s_aps = nullptr;
+}
+
 static int s_count = 0;
 static int s_currentIndex = 0;
 static int s_currentPage = 0;
@@ -7125,9 +7184,16 @@ static void teardown() {
   WiFi.scanDelete();
   WiFi.disconnect(true, true);
   s_scanning = false;
+  s_count = 0;
+  releaseAps();
 }
 
 void wpsScannerSetup() {
+  if (!ensureAps()) {
+    Serial.println("[wps] alloc failed");
+    feature_exit_requested = true;
+    return;
+  }
   pauseBackgroundRadioTasks();
   setTouchButtonInputEnabled(true);
   featureClearContent(TFT_BLACK);
@@ -7213,9 +7279,30 @@ struct HostEntry {
   uint8_t mac[6];
 };
 
-static ApEntry s_aps[MAX_APS];
+static ApEntry* s_aps = nullptr;
+static HostEntry* s_hosts = nullptr;
+
+static bool ensureTables() {
+  if (!s_aps) s_aps = static_cast<ApEntry*>(malloc(sizeof(ApEntry) * MAX_APS));
+  if (!s_hosts) s_hosts = static_cast<HostEntry*>(malloc(sizeof(HostEntry) * MAX_HOSTS));
+  if (!s_aps || !s_hosts) {
+    free(s_aps);
+    free(s_hosts);
+    s_aps = nullptr;
+    s_hosts = nullptr;
+    return false;
+  }
+  return true;
+}
+
+static void releaseTables() {
+  free(s_aps);
+  free(s_hosts);
+  s_aps = nullptr;
+  s_hosts = nullptr;
+}
+
 static int s_apCount = 0;
-static HostEntry s_hosts[MAX_HOSTS];
 static int s_hostCount = 0;
 
 static Phase s_phase = Phase::ApList;
@@ -8005,9 +8092,17 @@ static void teardown() {
   disconnectSta();
   WiFi.scanDelete();
   s_scanning = false;
+  s_apCount = 0;
+  s_hostCount = 0;
+  releaseTables();
 }
 
 void arpScannerSetup() {
+  if (!ensureTables()) {
+    Serial.println("[arp] alloc failed");
+    feature_exit_requested = true;
+    return;
+  }
   pauseBackgroundRadioTasks();
   setTouchButtonInputEnabled(true);
   featureClearContent(TFT_BLACK);
@@ -8098,7 +8193,7 @@ struct ProbeSsid {
   uint32_t lastSeenMs;
 };
 
-static ProbeSsid s_list[MAX_PROBE_SSIDS];
+static ProbeSsid* s_list = nullptr;
 static int s_count = 0;
 
 static bool s_running = false;
@@ -8458,6 +8553,10 @@ static void recordProbeSsid(const char* ssid, int8_t rssi, uint8_t channel) {
 
   bool isNew = false;
   portENTER_CRITICAL(&s_mux);
+  if (!s_list) {
+    portEXIT_CRITICAL(&s_mux);
+    return;
+  }
   int found = findSsidIndex(ssid);
   if (found >= 0) {
     if (s_list[found].hits < 0xFFFF) {
@@ -9183,9 +9282,21 @@ static void teardown() {
   delay(20);
   WiFi.mode(WIFI_STA);
   WiFi.disconnect(true, true);
+  portENTER_CRITICAL(&s_mux);
+  s_count = 0;
+  ProbeSsid* old = s_list;
+  s_list = nullptr;
+  portEXIT_CRITICAL(&s_mux);
+  free(old);
 }
 
 void karmaSetup() {
+  if (!s_list) s_list = static_cast<ProbeSsid*>(malloc(sizeof(ProbeSsid) * MAX_PROBE_SSIDS));
+  if (!s_list) {
+    Serial.println("[karma] alloc failed");
+    feature_exit_requested = true;
+    return;
+  }
   pauseBackgroundRadioTasks();
   setTouchButtonInputEnabled(true);
   featureClearContent(TFT_BLACK);

@@ -1,3 +1,4 @@
+#include <new>
 #include "SettingsStore.h"
 #include "Touchscreen.h"
 #include "config.h"
@@ -9596,9 +9597,15 @@ public:
 };
 
 BluetoothSniffer* BluetoothSniffer::snifferInstance = nullptr;
-BluetoothSniffer sniffer;
+BluetoothSniffer* sniffer = nullptr;
 
 void blesnifferSetup() {
+  if (!sniffer) sniffer = new (std::nothrow) BluetoothSniffer();
+  if (!sniffer) {
+    Serial.println("[blesniffer] alloc failed");
+    feature_exit_requested = true;
+    return;
+  }
   pauseBackgroundRadioTasks();
   setTouchButtonInputEnabled(true);
   bleSetExitOnlyNavLabels();
@@ -9614,8 +9621,8 @@ void blesnifferSetup() {
       tft.fillRect(0, 37, 240, bodyH, TFT_BLACK);
     }
   }
-  sniffer.setup();
-  sniffer.setSnifferInstance();
+  sniffer->setup();
+  sniffer->setSnifferInstance();
   redrawTouchButtonBar();
 }
 
@@ -9626,11 +9633,16 @@ void blesnifferLoop() {
     return;
   }
 
-  sniffer.loop();
+  if (!sniffer) return;
+  sniffer->loop();
 }
 
 void exit() {
 
-  sniffer.stop();
+  if (sniffer) {
+    sniffer->stop();
+    delete sniffer;
+    sniffer = nullptr;
+  }
 }
 }

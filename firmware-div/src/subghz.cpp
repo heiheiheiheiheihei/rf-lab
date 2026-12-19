@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <vector>
+#include <stdlib.h>
 #include "KeyboardUI.h"
 #include "Touchscreen.h"
 #include "config.h"
@@ -500,8 +501,29 @@ double attenuation_num = 10;
 unsigned int sampling_period;
 unsigned long micro_s;
 
-double vRealSUB[samplesSUB];
-double vImagSUB[samplesSUB];
+static double* vRealSUB = nullptr;
+static double* vImagSUB = nullptr;
+
+static bool replayEnsureFft() {
+  if (vRealSUB && vImagSUB) return true;
+  vRealSUB = static_cast<double*>(malloc(sizeof(double) * samplesSUB));
+  vImagSUB = static_cast<double*>(malloc(sizeof(double) * samplesSUB));
+  if (!vRealSUB || !vImagSUB) {
+    free(vRealSUB);
+    free(vImagSUB);
+    vRealSUB = nullptr;
+    vImagSUB = nullptr;
+    return false;
+  }
+  return true;
+}
+
+static void replayReleaseFft() {
+  free(vRealSUB);
+  free(vImagSUB);
+  vRealSUB = nullptr;
+  vImagSUB = nullptr;
+}
 
 byte red[ESP32DIV_FFT_PALETTE_SIZE], green[ESP32DIV_FFT_PALETTE_SIZE],
      blue[ESP32DIV_FFT_PALETTE_SIZE];
@@ -1314,6 +1336,11 @@ void runUI() {
 }
 
 void ReplayAttackSetup() {
+  if (!replayEnsureFft()) {
+    Serial.println("[replay] fft alloc failed");
+    feature_exit_requested = true;
+    return;
+  }
   pauseBackgroundRadioTasks();
   setTouchButtonInputEnabled(true);
   subghzSetReplayNavLabels();
@@ -1414,6 +1441,7 @@ void ReplayAttackLoop() {
 
     if (feature_active && (feature_exit_requested || featureExitButtonPressed())) {
         replayDisarmReceive();
+        replayReleaseFft();
         feature_exit_requested = true;
         return;
     }
@@ -1589,6 +1617,10 @@ void ReplayAttackLoop() {
         }
     }
 
+    if (feature_exit_requested) {
+      replayDisarmReceive();
+      replayReleaseFft();
+    }
   }
 }
 
