@@ -1,0 +1,92 @@
+ping b'ping'
+wrote SD script 64
+start bad_usb run 0
+RPC closed immediately; waiting 40s
+--- DIV key ---
+1672 [I][BtSrv] BT disabled in settings, skipping BLE stack init
+3441 [I][qFlipperBridge] heap[start-before]: free=117880 largest=51200
+3631 [I][FuriHalUsbComp] TinyUSB Composite installed: vid=0483 pid=5740 (HID + CDC)
+3642 [I][qFlipperBridge] heap[after-composite]: free=104552 largest=38912
+3948 [I][qFlipperBridge] heap[bridge-started]: free=104432 largest=38912
+5301 [I][qFlipperBridge] heap[session-open]: free=91352 largest=31744
+5534 [I][BadUSB] auto-run requested by launch arg
+5540 [I][BadUSB HID] hid_ble_init name=DIV-HID3 mac=5c:1b:62:7d:78:50 bonding=1 pairing=0
+5747 [I][BtSrv] Starting BLE stack...
+5747 [I][BtSrv] BLE stack started
+I (6653) ble_hid: alloc name=DIV-HID3 mac=50:78:7d:62:1b:5c bonding=1 pairing=0
+I (6655) ble_hid: gap event: SET_STATIC_RAND_ADDR
+I (6656) ble_hid: adv_try blocked: hidd_started=0 requested=0 adv_pending=0 rand_pending=0 advertising=0
+I (6663) ble_hid: adv_config name_len=8 adv_name_len=8 uuid=0x1812 name_type=0x09 raw_len=17
+I (6672) ble_hid: gap event: ADV_DATA_RAW_SET_COMPLETE status=0
+I (6676) ble_hid: adv_try blocked: hidd_started=0 requested=0 adv_pending=0 rand_pending=0 advertising=0
+I (6693) ble_hid: hidd event: START
+I (6694) ble_hid: adv_try blocked: hidd_started=1 requested=0 adv_pending=0 rand_pending=0 advertising=0
+5875 [I][BadUSB HID] hid_ble_init profile started
+I (6721) ble_hid: start_advertising requested
+I (6727) ble_hid: adv_start request own_addr_type=1 name=DIV-HID3
+I (6730) ble_hid: gap event: ADV_START_COMPLETE status=0
+5919 [I][qFlipperBridge] heap[session-closed]: free=12308 largest=7168
+8930 [I][qFlipperBridge] heap[bridge-stopped]: free=35696 largest=10240
+8936 [I][FuriHalUsbComp] Composite uninstalled, USB-Serial-JTAG restored
+I (11169) ble_hid: hidd event: CONNECT
+I (12692) ble_hid: gap event: NC_REQ
+I (14602) ble_hid: BLE authentication complete
+--- C3 key ---
+I (14640) ESP_HIDH_DEMO: OPEN_TARGET d0:78:7d:62:1b:5c name=DIV-HID3
+I (15120) BT_GATT: GATTC_Discover conn_id=3 disc_type=1
+I (15130) ESP_HID_GAP: BLE GAP SEC_REQ
+I (15140) ESP_HIDH_DEMO: GATTC CONNECT bda=d0:78:7d:62:1b:5c conn_id=0
+I (15150) ESP_HIDH_DEMO: GATTC OPEN status=0 conn_id=0
+I (15150) ESP_HIDH_DEMO: esp_ble_set_encryption rc=0
+I (15620) BT_GATT: GATTC_Discover conn_id=3 disc_type=3
+I (15720) BT_GATT: GATTC_Discover conn_id=3 disc_type=4
+I (16180) BT_GATT: GATTC_Discover conn_id=3 disc_type=6
+I (16410) BT_GATT: GATTC_Discover conn_id=3 disc_type=3
+I (16810) BT_GATT: GATTC_Discover conn_id=3 disc_type=4
+I (16820) ESP_HID_GAP: BLE GAP NC_REQ passkey:238649
+ State: [SMP_STATE_DHK_CHECK (13)], Event: [ENC_REQ_EVT (24)]
+I (17700) BT_GATT: GATTC_Discover conn_id=3 disc_type=6
+D (18320) BT_SMP: send SMP_COMPLT_EVT reason=0x0 sec_level=0x4
+D (18360) BT_BTM: evt=SMP_COMPLT_EVT before update sec_level=0x4 sec_flags=0x3680
+I (18460) BT_GATT: GATTC_Discover conn_id=3 disc_type=3
+I (18520) BT_GATT: GATTC_Discover conn_id=3 disc_type=4
+I (18700) BT_GATT: GATTC_Discover conn_id=3 disc_type=6
+I (18760) BT_GATT: GATTC_Discover conn_id=3 disc_type=3
+I (18810) BT_GATT: GATTC_Discover conn_id=3 disc_type=4
+I (18950) BT_GATT: GATTC_Discover conn_id=3 disc_type=3
+I (19090) BT_GATT: GATTC_Discover conn_id=3 disc_type=4
+I (19370) BT_GATT: GATTC_Discover conn_id=3 disc_type=6
+I (19430) BT_GATT: GATTC_Discover conn_id=3 disc_type=6
+I (19480) BT_GATT: GATTC_Discover conn_id=3 disc_type=6
+I (19530) BT_GATT: GATTC_Discover conn_id=3 disc_type=6
+I (19580) BT_GATT: GATTC_Discover conn_id=3 disc_type=6
+I (19630) BT_GATT: GATTC_Discover conn_id=3 disc_type=6
+I (19680) BT_GATT: GATTC_Discover conn_id=3 disc_type=6
+I (19810) ESP_HIDH_DEMO: GATTC SEARCH_CMPL status=0
+I (19880) BT_GATT: GATTC_Read conn_id=3 type=2
+I (19990) BT_GATT: GATTC_Read conn_id=3 type=2
+I (20100) BT_GATT: GATTC_Read conn_id=3 type=2
+I (20200) BT_GATT: GATTC_Read conn_id=3 type=2
+I (20360) BT_GATT: GATTC_Read conn_id=3 type=2
+I (20750) BT_GATT: GATTC_Read conn_id=3 type=2
+I (20850) BT_GATT: GATTC_Read conn_id=3 type=2
+I (20950) BT_GATT: GATTC_Read conn_id=3 type=2
+I (21050) BT_GATT: GATTC_Read conn_id=3 type=2
+I (21370) ESP_HIDH_DEMO: OPEN_CALL dev=0x3fcac444
+I (21380) ESP_HIDH_DEMO: d0:78:7d:62:1b:5c OPEN: DIV-HID3
+I (25300) ESP_HIDH_DEMO: HIDIN n=1 usage=KEYBOARD id=1 len=8 hex=0000150000000000
+I (25320) ESP_HIDH_DEMO: HIDIN n=2 usage=KEYBOARD id=1 len=8 hex=0000000000000000
+I (25340) ESP_HIDH_DEMO: HIDIN n=3 usage=KEYBOARD id=1 len=8 hex=0000090000000000
+I (25350) ESP_HIDH_DEMO: HIDIN n=4 usage=KEYBOARD id=1 len=8 hex=0000000000000000
+I (25370) ESP_HIDH_DEMO: HIDIN n=5 usage=KEYBOARD id=1 len=8 hex=00000f0000000000
+I (25390) ESP_HIDH_DEMO: HIDIN n=6 usage=KEYBOARD id=1 len=8 hex=0000000000000000
+I (25400) ESP_HIDH_DEMO: HIDIN n=7 usage=KEYBOARD id=1 len=8 hex=0000040000000000
+I (25420) ESP_HIDH_DEMO: HIDIN n=8 usage=KEYBOARD id=1 len=8 hex=0000000000000000
+I (25440) ESP_HIDH_DEMO: HIDIN n=9 usage=KEYBOARD id=1 len=8 hex=0000050000000000
+I (25460) ESP_HIDH_DEMO: HIDIN n=10 usage=KEYBOARD id=1 len=8 hex=0000000000000000
+I (25470) ESP_HIDH_DEMO: HIDIN n=11 usage=KEYBOARD id=1 len=8 hex=0000280000000000
+I (25490) ESP_HIDH_DEMO: HIDIN n=12 usage=KEYBOARD id=1 len=8 hex=0000000000000000
+I (25510) ESP_HIDH_DEMO: HIDIN n=13 usage=KEYBOARD id=1 len=8 hex=0000000000000000
+I (25520) ESP_HIDH_DEMO: HIDIN n=14 usage=CCONTROL id=3 len=2 hex=0000
+I (25540) ESP_HIDH_DEMO: HIDIN n=15 usage=MOUSE id=2 len=4 hex=00000000
+I (47090) ESP_HIDH_DEMO: SESSION_END inputs=15 open=1 closed=0

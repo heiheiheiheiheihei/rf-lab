@@ -1,0 +1,129 @@
+CMD_RX ap DIV-TEST-AP rflab1234 1
+AP_START ok=1 cfg=1 ssid=DIV-TEST-AP ch=1 bssid=50:78:7D:62:1B:59 ip=192.168.4.1
+AP_MON promisc_err=0
+MON_SUM t=1783483 ch=1 hop=0 beacons=0 unique=0 deauth=0 disassoc=0 auth=0 assoc=0
+MON_BEACON ssid=TP-LINK_ bssid=3c:6a:48:5c:24:bf ch=1 rssi=-84 count=1
+MON_BEACON ssid=<hidden> bssid=46:6a:48:5c:24:bf ch=1 rssi=-84 count=1
+MON_SUM t=1784487 ch=1 hop=0 beacons=19 unique=2 deauth=0 disassoc=0 auth=0 assoc=0
+MON_SUM t=1785492 ch=1 hop=0 beacons=37 unique=2 deauth=0 disassoc=0 auth=0 assoc=0
+MON_SUM t=1786497 ch=1 hop=0 beacons=57 unique=2 deauth=0 disassoc=0 auth=0 assoc=0
+MON_BEACON ssid=Mark bssid=e2:9d:1e:28:50:19 ch=1 rssi=-42 count=1
+MON_BEACON ssid=yzHOQQDWV9zde1qxL9apm9JzfhwiPl1Q bssid=46:6a:48:5c:24:bf ch=1 rssi=-84 count=1
+MON_SUM t=1787502 ch=1 hop=0 beacons=82 unique=4 deauth=0 disassoc=0 auth=0 assoc=0
+MON_SUM t=1788507 ch=1 hop=0 beacons=101 unique=4 deauth=0 disassoc=0 auth=0 assoc=0
+MON_SUM t=1789512 ch=1 hop=0 beacons=120 unique=4 deauth=0 disassoc=0 auth=0 assoc=0
+MON_SUM t=1790517 ch=1 hop=0 beacons=138 unique=4 deauth=0 disassoc=0 auth=0 assoc=0
+MON_SUM t=1791522 ch=1 hop=0 beacons=157 unique=4 deauth=0 disassoc=0 auth=0 assoc=0
+MON_SUM t=1792527 ch=1 hop=0 beacons=178 unique=4 deauth=0 disassoc=0 auth=0 assoc=0
+MON_SUM t=1793532 ch=1 hop=0 beacons=201 unique=4 deauth=0 disassoc=0 auth=0 assoc=0
+MON_SUM t=1794537 ch=1 hop=0 beacons=220 unique=4 deauth=0 disassoc=0 auth=0 assoc=0
+MON_SUM t=1795542 ch=1 hop=0 beacons=240 unique=4 deauth=0 disassoc=0 auth=0 assoc=0
+MON_SUM t=1796547 ch=1 hop=0 beacons=257 unique=4 deauth=0 disassoc=0 auth=0 assoc=0
+MON_SUM t=1797552 ch=1 hop=0 beacons=278 unique=4 deauth=0 disassoc=0 auth=0 assoc=0
+MON_SUM t=1798557 ch=1 hop=0 beacons=298 unique=4 deauth=0 disassoc=0 auth=0 assoc=0
+MON_SUM t=1799562 ch=1 hop=0 beacons=316 unique=4 deauth=0 disassoc=0 auth=0 assoc=0
+MON_SUM t=1800567 ch=1 hop=0 beacons=338 unique=4 deauth=0 disassoc=0 auth=0 assoc=0
+MON_SUM t=1801572 ch=1 hop=0 beacons=355 unique=4 deauth=0 disassoc=0 auth=0 assoc=0
+MON_SUM t=1802577 ch=1 hop=0 beacons=376 unique=4 deauth=0 disassoc=0 auth=0 assoc=0
+MON_SUM t=1803582 ch=1 hop=0 beacons=396 unique=4 deauth=0 disassoc=0 auth=0 assoc=0
+MON_SUM t=1804587 ch=1 hop=0 beacons=414 unique=4 deauth=0 disassoc=0 auth=0 assoc=0
+MON_SUM t=1805592 ch=1 hop=0 beacons=433 unique=4 deauth=0 disassoc=0 auth=0 assoc=0
+MON_SUM t=1806597 ch=1 hop=0 beacons=453 unique=4 deauth=0 disassoc=0 auth=0 assoc=0
+MON_SUM t=1807602 ch=1 hop=0 beacons=478 unique=4 deauth=0 disassoc=0 auth=0 assoc=0
+MON_SUM t=1808607 ch=1 hop=0 beacons=496 unique=4 deauth=0 disassoc=0 auth=0 assoc=0
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x01 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x01 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x04 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x04 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x06 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x06 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-53 len=26 reason=0x07 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x07 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-53 len=26 reason=0x08 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x08 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x0a ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-53 len=26 reason=0x0a ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x0d ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x0d ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x0f ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x0f ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x12 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-53 len=26 reason=0x12 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x28 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-53 len=26 reason=0x28 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x01 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x01 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x04 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x04 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x06 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x06 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-53 len=26 reason=0x07 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x07 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-53 len=26 reason=0x08 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x08 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-53 len=26 reason=0x0a ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x0a ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x0d ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x0d ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x0f ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x0f ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x12 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x12 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x28 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-53 len=26 reason=0x28 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x01 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x01 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x04 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x04 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-53 len=26 reason=0x06 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-53 len=26 reason=0x06 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-53 len=26 reason=0x07 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-53 len=26 reason=0x07 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x08 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x08 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x0a ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x0a ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x0d ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-53 len=26 reason=0x0d ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x0f ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-53 len=26 reason=0x0f ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x12 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x12 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x28 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x28 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x01 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x01 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x04 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-53 len=26 reason=0x04 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x06 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-53 len=26 reason=0x06 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x07 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x07 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x08 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x08 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x0a ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x0a ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x0d ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-53 len=26 reason=0x0d ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x0f ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-53 len=26 reason=0x0f ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x12 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-53 len=26 reason=0x12 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x28 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x28 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_SUM t=1809611 ch=1 hop=0 beacons=516 unique=4 deauth=166 disassoc=163 auth=0 assoc=0
+MON_SUM t=1810616 ch=1 hop=0 beacons=535 unique=4 deauth=365 disassoc=363 auth=0 assoc=0
+MON_SUM t=1811621 ch=1 hop=0 beacons=555 unique=4 deauth=560 disassoc=558 auth=0 assoc=0
+MON_SUM t=1812626 ch=1 hop=0 beacons=573 unique=4 deauth=758 disassoc=755 auth=0 assoc=0
+MON_SUM t=1813631 ch=1 hop=0 beacons=593 unique=4 deauth=958 disassoc=955 auth=0 assoc=0
+MON_SUM t=1814636 ch=1 hop=0 beacons=618 unique=4 deauth=963 disassoc=961 auth=0 assoc=0
+MON_SUM t=1815641 ch=1 hop=0 beacons=638 unique=4 deauth=963 disassoc=961 auth=0 assoc=0
+MON_SUM t=1816646 ch=1 hop=0 beacons=657 unique=4 deauth=963 disassoc=961 auth=0 assoc=0
+MON_SUM t=1817651 ch=1 hop=0 beacons=675 unique=4 deauth=963 disassoc=961 auth=0 assoc=0
+MON_SUM t=1818656 ch=1 hop=0 beacons=693 unique=4 deauth=963 disassoc=961 auth=0 assoc=0
+MON_SUM t=1819661 ch=1 hop=0 beacons=712 unique=4 deauth=963 disassoc=961 auth=0 assoc=0
+MON_SUM t=1820666 ch=1 hop=0 beacons=738 unique=4 deauth=963 disassoc=961 auth=0 assoc=0
+MON_SUM t=1821671 ch=1 hop=0 beacons=758 unique=4 deauth=963 disassoc=961 auth=0 assoc=0
+MON_SUM t=1822676 ch=1 hop=0 beacons=778 unique=4 deauth=963 disassoc=961 auth=0 assoc=0
+CMD_RX off
+OFF

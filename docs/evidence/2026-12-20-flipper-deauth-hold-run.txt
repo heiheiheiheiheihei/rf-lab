@@ -1,0 +1,68 @@
+ping b'ping'
+start wlan 0
+cap deauth_hold_0_scan 1024
+cap deauth_hold_1_selected 1024
+cap deauth_hold_2_scene 1024
+hold OK PRESS 6s
+cap deauth_hold_3_running 1024
+cap deauth_hold_4_stopped 1024
+ping b'ping' locked True
+final locked False ping b'ping'
+--- DIV key ---
+I (9140) WlanHal: Worker started
+I (9142) WlanHal: pre-init heap: int_free=40744 int_largest=31744 dma_largest=31744
+I (9274) WlanHal: WiFi started (STA)
+I (9275) WlanHal: WiFi started (light sleep inhibited)
+I (22214) WlanDeauth: worker started (channel_mode=0 unicast=0)
+I (27178) WlanDeauth: worker stopped, frames=1942
+I (35489) WlanHal: WiFi stopped
+34735 [I][Loader] Application stopped. Free heap: 72804, min=10180
+--- C3 key ---
+MON_SUM first ('1783483', '1', '0', '0', '0', '0', '0') last ('1822676', '1', '0', '778', '4', '963', '961')
+delta deauth 963 disassoc 961
+CMD_RX ap DIV-TEST-AP rflab1234 1
+AP_START ok=1 cfg=1 ssid=DIV-TEST-AP ch=1 bssid=50:78:7D:62:1B:59 ip=192.168.4.1
+AP_MON promisc_err=0
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x01 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x01 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x04 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x04 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x06 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x06 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-53 len=26 reason=0x07 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x07 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-53 len=26 reason=0x08 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x08 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x0a ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-53 len=26 reason=0x0a ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x0d ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x0d ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x0f ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x0f ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x12 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-53 len=26 reason=0x12 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x28 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-53 len=26 reason=0x28 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x01 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x01 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x04 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x04 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x06 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x06 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-53 len=26 reason=0x07 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x07 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-53 len=26 reason=0x08 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x08 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-53 len=26 reason=0x0a ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x0a ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x0d ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x0d ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x0f ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x0f ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x12 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x12 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x28 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-53 len=26 reason=0x28 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DEAUTH ch=1 rssi=-52 len=26 reason=0x01 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+MON_EVT DISASSOC ch=1 rssi=-52 len=26 reason=0x01 ra=ff:ff:ff:ff:ff:ff ta=50:78:7d:62:1b:59 bssid=50:78:7d:62:1b:59
+total MON_EVT lines 80

@@ -1,8 +1,68 @@
 diff --git a/applications/main/bad_usb/bad_usb_app.c b/applications/main/bad_usb/bad_usb_app.c
-index 42aa231..d9c9480 100644
+index 42aa231..6467ad5 100644
 --- a/applications/main/bad_usb/bad_usb_app.c
 +++ b/applications/main/bad_usb/bad_usb_app.c
-@@ -117,11 +117,17 @@ BadUsbApp* bad_usb_app_alloc(char* arg) {
+@@ -101,6 +101,59 @@ static void bad_usb_save_settings(BadUsbApp* app) {
+     furi_record_close(RECORD_STORAGE);
+ }
+ 
++/* Views are allocated on demand: on the no-PSRAM ESP32-DIV the BLE HID stack
++ * needs ~56 KiB, and storing all BadUSB UI views up front starves Bluedroid. */
++void bad_usb_ensure_view(BadUsbApp* app, BadUsbAppView view) {
++    if(!app) return;
++    switch(view) {
++    case BadUsbAppViewWidget:
++        if(!app->widget) {
++            app->widget = widget_alloc();
++            view_dispatcher_add_view(
++                app->view_dispatcher, BadUsbAppViewWidget, widget_get_view(app->widget));
++        }
++        break;
++    case BadUsbAppViewPopup:
++        if(!app->popup) {
++            app->popup = popup_alloc();
++            view_dispatcher_add_view(
++                app->view_dispatcher, BadUsbAppViewPopup, popup_get_view(app->popup));
++        }
++        break;
++    case BadUsbAppViewWork:
++        if(!app->bad_usb_view) {
++            app->bad_usb_view = bad_usb_view_alloc();
++            bad_usb_view_set_usb_supported(app->bad_usb_view, bad_usb_hid_supports_usb());
++            view_dispatcher_add_view(
++                app->view_dispatcher, BadUsbAppViewWork, bad_usb_view_get_view(app->bad_usb_view));
++        }
++        break;
++    case BadUsbAppViewConfig:
++        if(!app->var_item_list) {
++            app->var_item_list = variable_item_list_alloc();
++            view_dispatcher_add_view(
++                app->view_dispatcher,
++                BadUsbAppViewConfig,
++                variable_item_list_get_view(app->var_item_list));
++        }
++        break;
++    case BadUsbAppViewByteInput:
++        if(!app->byte_input) {
++            app->byte_input = byte_input_alloc();
++            view_dispatcher_add_view(
++                app->view_dispatcher, BadUsbAppViewByteInput, byte_input_get_view(app->byte_input));
++        }
++        break;
++    case BadUsbAppViewTextInput:
++        if(!app->text_input) {
++            app->text_input = text_input_alloc();
++            view_dispatcher_add_view(
++                app->view_dispatcher, BadUsbAppViewTextInput, text_input_get_view(app->text_input));
++        }
++        break;
++    }
++}
++
+ void bad_usb_set_interface(BadUsbApp* app, BadUsbHidInterface interface) {
+     if((interface == BadUsbHidInterfaceUsb) &&
+        (!bad_usb_hid_supports_usb() || furi_hal_usb_is_locked())) {
+@@ -117,11 +170,17 @@ BadUsbApp* bad_usb_app_alloc(char* arg) {
      BadUsbApp* app = malloc(sizeof(BadUsbApp));
  
      app->bad_usb_script = NULL;
@@ -21,8 +81,104 @@ index 42aa231..d9c9480 100644
      }
  
      bad_usb_load_settings(app);
+@@ -140,33 +199,13 @@ BadUsbApp* bad_usb_app_alloc(char* arg) {
+     view_dispatcher_set_navigation_event_callback(
+         app->view_dispatcher, bad_usb_app_back_event_callback);
+ 
+-    // Custom Widget
+-    app->widget = widget_alloc();
+-    view_dispatcher_add_view(
+-        app->view_dispatcher, BadUsbAppViewWidget, widget_get_view(app->widget));
+-
+-    // Popup
+-    app->popup = popup_alloc();
+-    view_dispatcher_add_view(app->view_dispatcher, BadUsbAppViewPopup, popup_get_view(app->popup));
+-
+-    app->var_item_list = variable_item_list_alloc();
+-    view_dispatcher_add_view(
+-        app->view_dispatcher,
+-        BadUsbAppViewConfig,
+-        variable_item_list_get_view(app->var_item_list));
+-
+-    app->bad_usb_view = bad_usb_view_alloc();
+-    bad_usb_view_set_usb_supported(app->bad_usb_view, bad_usb_hid_supports_usb());
+-    view_dispatcher_add_view(
+-        app->view_dispatcher, BadUsbAppViewWork, bad_usb_view_get_view(app->bad_usb_view));
+-
+-    app->text_input = text_input_alloc();
+-    view_dispatcher_add_view(
+-        app->view_dispatcher, BadUsbAppViewTextInput, text_input_get_view(app->text_input));
+-
+-    app->byte_input = byte_input_alloc();
+-    view_dispatcher_add_view(
+-        app->view_dispatcher, BadUsbAppViewByteInput, byte_input_get_view(app->byte_input));
++    // Feature views are created on demand by bad_usb_ensure_view().
++    app->widget = NULL;
++    app->popup = NULL;
++    app->var_item_list = NULL;
++    app->text_input = NULL;
++    app->byte_input = NULL;
++    app->bad_usb_view = NULL;
+ 
+     view_dispatcher_attach_to_gui(app->view_dispatcher, app->gui, ViewDispatcherTypeFullscreen);
+ 
+@@ -196,29 +235,31 @@ void bad_usb_app_free(BadUsbApp* app) {
+         app->bad_usb_script = NULL;
+     }
+ 
+-    // Views
+-    view_dispatcher_remove_view(app->view_dispatcher, BadUsbAppViewWork);
+-    bad_usb_view_free(app->bad_usb_view);
+-
+-    // Custom Widget
+-    view_dispatcher_remove_view(app->view_dispatcher, BadUsbAppViewWidget);
+-    widget_free(app->widget);
+-
+-    // Popup
+-    view_dispatcher_remove_view(app->view_dispatcher, BadUsbAppViewPopup);
+-    popup_free(app->popup);
+-
+-    // Config menu
+-    view_dispatcher_remove_view(app->view_dispatcher, BadUsbAppViewConfig);
+-    variable_item_list_free(app->var_item_list);
+-
+-    // Text Input
+-    view_dispatcher_remove_view(app->view_dispatcher, BadUsbAppViewTextInput);
+-    text_input_free(app->text_input);
+-
+-    // Byte Input
+-    view_dispatcher_remove_view(app->view_dispatcher, BadUsbAppViewByteInput);
+-    byte_input_free(app->byte_input);
++    // Views (lazily allocated)
++    if(app->bad_usb_view) {
++        view_dispatcher_remove_view(app->view_dispatcher, BadUsbAppViewWork);
++        bad_usb_view_free(app->bad_usb_view);
++    }
++    if(app->widget) {
++        view_dispatcher_remove_view(app->view_dispatcher, BadUsbAppViewWidget);
++        widget_free(app->widget);
++    }
++    if(app->popup) {
++        view_dispatcher_remove_view(app->view_dispatcher, BadUsbAppViewPopup);
++        popup_free(app->popup);
++    }
++    if(app->var_item_list) {
++        view_dispatcher_remove_view(app->view_dispatcher, BadUsbAppViewConfig);
++        variable_item_list_free(app->var_item_list);
++    }
++    if(app->text_input) {
++        view_dispatcher_remove_view(app->view_dispatcher, BadUsbAppViewTextInput);
++        text_input_free(app->text_input);
++    }
++    if(app->byte_input) {
++        view_dispatcher_remove_view(app->view_dispatcher, BadUsbAppViewByteInput);
++        byte_input_free(app->byte_input);
++    }
+ 
+     // View dispatcher
+     view_dispatcher_free(app->view_dispatcher);
 diff --git a/applications/main/bad_usb/bad_usb_app_i.h b/applications/main/bad_usb/bad_usb_app_i.h
-index dcf6979..3f57d20 100644
+index dcf6979..bf9a56e 100644
 --- a/applications/main/bad_usb/bad_usb_app_i.h
 +++ b/applications/main/bad_usb/bad_usb_app_i.h
 @@ -55,6 +55,9 @@ struct BadUsbApp {
@@ -35,11 +191,141 @@ index dcf6979..3f57d20 100644
  };
  
  typedef enum {
+@@ -67,3 +70,4 @@ typedef enum {
+ } BadUsbAppView;
+ 
+ void bad_usb_set_interface(BadUsbApp* app, BadUsbHidInterface interface);
++void bad_usb_ensure_view(BadUsbApp* app, BadUsbAppView view);
+diff --git a/applications/main/bad_usb/helpers/ble_hid_ext_profile.c b/applications/main/bad_usb/helpers/ble_hid_ext_profile.c
+index cf6c4ab..126f814 100644
+--- a/applications/main/bad_usb/helpers/ble_hid_ext_profile.c
++++ b/applications/main/bad_usb/helpers/ble_hid_ext_profile.c
+@@ -3,10 +3,13 @@
+ #include <furi.h>
+ #include <string.h>
+ 
+-static FuriHalBleProfileBase* ble_profile_hid_ext_start(FuriHalBleProfileParams profile_params) {
+-    UNUSED(profile_params);
++static void
++    ble_profile_hid_ext_get_config(GapConfig* config, FuriHalBleProfileParams profile_params);
+ 
+-    return ble_profile_hid->start(NULL);
++static FuriHalBleProfileBase* ble_profile_hid_ext_start(FuriHalBleProfileParams profile_params) {
++    GapConfig config = {0};
++    ble_profile_hid_ext_get_config(&config, profile_params);
++    return ble_profile_hid_start_with_config(ble_profile_hid, &config);
+ }
+ 
+ static void ble_profile_hid_ext_stop(FuriHalBleProfileBase* profile) {
+diff --git a/applications/main/bad_usb/scenes/bad_usb_scene_config.c b/applications/main/bad_usb/scenes/bad_usb_scene_config.c
+index cfcd6b7..5c10121 100644
+--- a/applications/main/bad_usb/scenes/bad_usb_scene_config.c
++++ b/applications/main/bad_usb/scenes/bad_usb_scene_config.c
+@@ -133,6 +133,7 @@ static void draw_menu(BadUsbApp* bad_usb) {
+ 
+ void bad_usb_scene_config_on_enter(void* context) {
+     BadUsbApp* bad_usb = context;
++    bad_usb_ensure_view(bad_usb, BadUsbAppViewConfig);
+     VariableItemList* var_item_list = bad_usb->var_item_list;
+ 
+     variable_item_list_set_enter_callback(
+diff --git a/applications/main/bad_usb/scenes/bad_usb_scene_config_ble_mac.c b/applications/main/bad_usb/scenes/bad_usb_scene_config_ble_mac.c
+index 7ad4e3e..915681f 100644
+--- a/applications/main/bad_usb/scenes/bad_usb_scene_config_ble_mac.c
++++ b/applications/main/bad_usb/scenes/bad_usb_scene_config_ble_mac.c
+@@ -21,6 +21,7 @@ void bad_usb_scene_config_ble_mac_byte_input_callback(void* context) {
+ 
+ void bad_usb_scene_config_ble_mac_on_enter(void* context) {
+     BadUsbApp* bad_usb = context;
++    bad_usb_ensure_view(bad_usb, BadUsbAppViewByteInput);
+     ByteInput* byte_input = bad_usb->byte_input;
+ 
+     memcpy(bad_usb->ble_mac_buf, bad_usb->script_hid_cfg.ble.mac, sizeof(bad_usb->ble_mac_buf));
+diff --git a/applications/main/bad_usb/scenes/bad_usb_scene_config_ble_name.c b/applications/main/bad_usb/scenes/bad_usb_scene_config_ble_name.c
+index af7913e..870776a 100644
+--- a/applications/main/bad_usb/scenes/bad_usb_scene_config_ble_name.c
++++ b/applications/main/bad_usb/scenes/bad_usb_scene_config_ble_name.c
+@@ -12,6 +12,7 @@ static void bad_usb_scene_config_ble_name_text_input_callback(void* context) {
+ 
+ void bad_usb_scene_config_ble_name_on_enter(void* context) {
+     BadUsbApp* bad_usb = context;
++    bad_usb_ensure_view(bad_usb, BadUsbAppViewTextInput);
+     TextInput* text_input = bad_usb->text_input;
+ 
+     strlcpy(
+diff --git a/applications/main/bad_usb/scenes/bad_usb_scene_config_usb_name.c b/applications/main/bad_usb/scenes/bad_usb_scene_config_usb_name.c
+index d0e1366..8f2070e 100644
+--- a/applications/main/bad_usb/scenes/bad_usb_scene_config_usb_name.c
++++ b/applications/main/bad_usb/scenes/bad_usb_scene_config_usb_name.c
+@@ -12,6 +12,7 @@ static void bad_usb_scene_config_usb_name_text_input_callback(void* context) {
+ 
+ void bad_usb_scene_config_usb_name_on_enter(void* context) {
+     BadUsbApp* bad_usb = context;
++    bad_usb_ensure_view(bad_usb, BadUsbAppViewTextInput);
+     TextInput* text_input = bad_usb->text_input;
+ 
+     if(scene_manager_get_scene_state(bad_usb->scene_manager, BadUsbSceneConfigUsbName)) {
+diff --git a/applications/main/bad_usb/scenes/bad_usb_scene_config_usb_vidpid.c b/applications/main/bad_usb/scenes/bad_usb_scene_config_usb_vidpid.c
+index ce0c51a..df7720d 100644
+--- a/applications/main/bad_usb/scenes/bad_usb_scene_config_usb_vidpid.c
++++ b/applications/main/bad_usb/scenes/bad_usb_scene_config_usb_vidpid.c
+@@ -12,6 +12,7 @@ void bad_usb_scene_config_usb_vidpid_byte_input_callback(void* context) {
+ 
+ void bad_usb_scene_config_usb_vidpid_on_enter(void* context) {
+     BadUsbApp* bad_usb = context;
++    bad_usb_ensure_view(bad_usb, BadUsbAppViewByteInput);
+     ByteInput* byte_input = bad_usb->byte_input;
+ 
+     bad_usb->usb_vidpid_buf[0] = __builtin_bswap16(bad_usb->script_hid_cfg.usb.vid);
+diff --git a/applications/main/bad_usb/scenes/bad_usb_scene_confirm_unpair.c b/applications/main/bad_usb/scenes/bad_usb_scene_confirm_unpair.c
+index cd60038..71135ae 100644
+--- a/applications/main/bad_usb/scenes/bad_usb_scene_confirm_unpair.c
++++ b/applications/main/bad_usb/scenes/bad_usb_scene_confirm_unpair.c
+@@ -11,6 +11,7 @@ void bad_usb_scene_confirm_unpair_widget_callback(
+ 
+ void bad_usb_scene_confirm_unpair_on_enter(void* context) {
+     BadUsbApp* bad_usb = context;
++    bad_usb_ensure_view(bad_usb, BadUsbAppViewWidget);
+     Widget* widget = bad_usb->widget;
+ 
+     widget_add_button_element(
+diff --git a/applications/main/bad_usb/scenes/bad_usb_scene_done.c b/applications/main/bad_usb/scenes/bad_usb_scene_done.c
+index 9a878d8..06e25bf 100644
+--- a/applications/main/bad_usb/scenes/bad_usb_scene_done.c
++++ b/applications/main/bad_usb/scenes/bad_usb_scene_done.c
+@@ -7,6 +7,7 @@ static void bad_usb_scene_done_popup_callback(void* context) {
+ 
+ void bad_usb_scene_done_on_enter(void* context) {
+     BadUsbApp* bad_usb = context;
++    bad_usb_ensure_view(bad_usb, BadUsbAppViewPopup);
+     Popup* popup = bad_usb->popup;
+ 
+     popup_set_icon(popup, 48, 4, &I_DolphinDone_80x58);
+diff --git a/applications/main/bad_usb/scenes/bad_usb_scene_error.c b/applications/main/bad_usb/scenes/bad_usb_scene_error.c
+index ea7f797..07808ee 100644
+--- a/applications/main/bad_usb/scenes/bad_usb_scene_error.c
++++ b/applications/main/bad_usb/scenes/bad_usb_scene_error.c
+@@ -16,6 +16,7 @@ static void
+ 
+ void bad_usb_scene_error_on_enter(void* context) {
+     BadUsbApp* app = context;
++    bad_usb_ensure_view(app, BadUsbAppViewWidget);
+ 
+     if(app->error == BadUsbAppErrorNoFiles) {
+         widget_add_icon_element(app->widget, 0, 0, &I_SDQuestion_35x43);
 diff --git a/applications/main/bad_usb/scenes/bad_usb_scene_work.c b/applications/main/bad_usb/scenes/bad_usb_scene_work.c
-index 50025ff..3ba6e79 100644
+index 50025ff..8468d3e 100644
 --- a/applications/main/bad_usb/scenes/bad_usb_scene_work.c
 +++ b/applications/main/bad_usb/scenes/bad_usb_scene_work.c
-@@ -89,6 +89,12 @@ void bad_usb_scene_work_on_enter(void* context) {
+@@ -55,6 +55,7 @@ bool bad_usb_scene_work_on_event(void* context, SceneManagerEvent event) {
+ 
+ void bad_usb_scene_work_on_enter(void* context) {
+     BadUsbApp* app = context;
++    bad_usb_ensure_view(app, BadUsbAppViewWork);
+ 
+     bad_usb_view_set_interface(app->bad_usb_view, app->interface);
+ 
+@@ -89,6 +90,12 @@ void bad_usb_scene_work_on_enter(void* context) {
  
      bad_usb_view_set_button_callback(app->bad_usb_view, bad_usb_scene_work_button_callback, app);
      view_dispatcher_switch_to_view(app->view_dispatcher, BadUsbAppViewWork);
@@ -2120,10 +2406,39 @@ index c6e04e8..31ee9b9 100644
  #define WLAN_CRED_STR_MAX 64
  #define WLAN_CRED_PROTO_MAX 8
 diff --git a/applications/main/wlan_app/wlan_evil_portal.c b/applications/main/wlan_app/wlan_evil_portal.c
-index 0483a1e..dac5ff8 100644
+index 0483a1e..26f368c 100644
 --- a/applications/main/wlan_app/wlan_evil_portal.c
 +++ b/applications/main/wlan_app/wlan_evil_portal.c
-@@ -43,10 +43,12 @@ typedef struct {
+@@ -2,6 +2,10 @@
+ #include "wlan_evil_portal_html.h"
+ 
+ #include <string.h>
++#include <strings.h>
++#include <errno.h>
++#include <unistd.h>
++#include <sys/time.h>
+ #include <stdlib.h>
+ #include <esp_wifi.h>
+ #include <esp_netif.h>
+@@ -18,10 +22,17 @@
+ #include <esp_attr.h>
+ #include <furi.h>
+ #include <btshim.h>
++#include <boards/board.h>
+ 
+ #define TAG "EvilPortal"
+ #define DNS_PORT 53
++#if defined(BOARD_WLAN_NO_PSRAM) && BOARD_WLAN_NO_PSRAM
++// No-PSRAM: the DNS task stack comes from internal heap; keep it lean
++// (locals are ~0.7 KiB after dropping the duplicate 512 B cache buffer).
++#define DNS_TASK_STACK 3072
++#else
+ #define DNS_TASK_STACK 6144
++#endif
+ 
+ static volatile bool s_running = false;
+ static volatile bool s_paused = false;
+@@ -43,10 +54,12 @@ typedef struct {
  } DnsCacheEntry;
  // Live in PSRAM (~20KB) so we don't eat internal-RAM heap that the DNS task,
  // httpd sockets, and lwIP buffers compete for.
@@ -2137,7 +2452,7 @@ index 0483a1e..dac5ff8 100644
      uint64_t now = esp_timer_get_time() / 1000;
      for(int i = 0; i < DNS_CACHE_SIZE; i++) {
          DnsCacheEntry* e = &s_dns_cache[i];
-@@ -62,6 +64,7 @@ static int dns_cache_lookup(const char* domain, uint16_t qtype, uint8_t* out, in
+@@ -62,6 +75,7 @@ static int dns_cache_lookup(const char* domain, uint16_t qtype, uint8_t* out, in
  }
  
  static void dns_cache_insert(const char* domain, uint16_t qtype, const uint8_t* resp, int resp_len) {
@@ -2145,7 +2460,7 @@ index 0483a1e..dac5ff8 100644
      if(resp_len < 12 || resp_len > (int)sizeof(((DnsCacheEntry*)0)->resp)) return;
      if(!domain || !domain[0]) return;
      DnsCacheEntry* e = &s_dns_cache[s_dns_cache_next];
-@@ -75,7 +78,7 @@ static void dns_cache_insert(const char* domain, uint16_t qtype, const uint8_t*
+@@ -75,7 +89,7 @@ static void dns_cache_insert(const char* domain, uint16_t qtype, const uint8_t*
  }
  
  static void dns_cache_clear(void) {
@@ -2154,14 +2469,931 @@ index 0483a1e..dac5ff8 100644
      s_dns_cache_next = 0;
  }
  
-@@ -1119,8 +1122,12 @@ static void evil_portal_start_worker(void* arg) {
+@@ -89,21 +103,28 @@ static volatile bool s_verify_failed = false;
+ static volatile uint8_t s_verify_disconnect_reason = 0;
+ static bool s_bt_was_on = false;
+ static bool s_event_handlers_registered = false;
++static volatile bool s_ap_started = false;
+ 
+ static void evil_ap_event_handler(void* arg, esp_event_base_t event_base, int32_t event_id, void* event_data) {
+     (void)arg;
+     if(event_base == WIFI_EVENT) {
+         if(event_id == WIFI_EVENT_AP_STACONNECTED) {
+             wifi_event_ap_staconnected_t* e = event_data;
+-            ESP_LOGI(TAG, "AP_STACONNECTED %02x:%02x:%02x:%02x:%02x:%02x aid=%u",
+-                     e->mac[0], e->mac[1], e->mac[2], e->mac[3], e->mac[4], e->mac[5], e->aid);
++            ESP_LOGI(TAG, "AP_STACONNECTED %02x:%02x:%02x:%02x:%02x:%02x aid=%u heap=%u largest=%u dma_free=%u dma_largest=%u",
++                     e->mac[0], e->mac[1], e->mac[2], e->mac[3], e->mac[4], e->mac[5], e->aid,
++                     (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
++                     (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
++                     (unsigned)heap_caps_get_free_size(MALLOC_CAP_DMA),
++                     (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_DMA));
+         } else if(event_id == WIFI_EVENT_AP_STADISCONNECTED) {
+             wifi_event_ap_stadisconnected_t* e = event_data;
+             ESP_LOGI(TAG, "AP_STADISCONNECTED %02x:%02x:%02x:%02x:%02x:%02x reason=%u",
+                      e->mac[0], e->mac[1], e->mac[2], e->mac[3], e->mac[4], e->mac[5], e->reason);
+         } else if(event_id == WIFI_EVENT_AP_START) {
++            s_ap_started = true;
+             ESP_LOGI(TAG, "AP_START");
+         } else if(event_id == WIFI_EVENT_AP_STOP) {
++            s_ap_started = false;
+             ESP_LOGI(TAG, "AP_STOP");
+         } else if(event_id == WIFI_EVENT_STA_CONNECTED) {
+             if(s_verify_active) {
+@@ -127,7 +148,11 @@ static void evil_ap_event_handler(void* arg, esp_event_base_t event_base, int32_
+     }
+ }
+ static TaskHandle_t s_dns_task = NULL;
+-static httpd_handle_t s_http = NULL;
++static int s_http_listen = -1;
++static volatile bool s_http_run = false;
++static TaskHandle_t s_http_task = NULL;
++static char* s_http_req_buf = NULL;
++static char* s_http_body_buf = NULL;
+ static esp_netif_t* s_ap_netif = NULL;
+ // True ONLY when this module created the WIFI_AP_DEF netif itself (it did not
+ // exist yet). If wlan_hal (the main WiFi app) or another feature already owns
+@@ -204,198 +229,209 @@ static bool extract_field(const char* body, const char* key, char* out, size_t o
+     return false;
+ }
+ 
+-static void log_req_headers(httpd_req_t* req, const char* tag) {
+-    char val[160];
+-    if(httpd_req_get_hdr_value_str(req, "Host", val, sizeof(val)) == ESP_OK) {
+-        ESP_LOGI(TAG, "  %s Host: %s", tag, val);
+-    }
+-    if(httpd_req_get_hdr_value_str(req, "User-Agent", val, sizeof(val)) == ESP_OK) {
+-        ESP_LOGI(TAG, "  %s UA:   %s", tag, val);
+-    }
+-    if(httpd_req_get_hdr_value_str(req, "Accept", val, sizeof(val)) == ESP_OK) {
+-        ESP_LOGI(TAG, "  %s Acc:  %s", tag, val);
+-    }
+-}
++static const char EVIL_PORTAL_HTML_ROUTER_SUCCESS[] =
++    "<!DOCTYPE html><html><head><meta charset=\"utf-8\">"
++    "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
++    "<title>Update Complete</title>"
++    "<style>"
++    "body{font-family:Helvetica,Arial,sans-serif;background:#f4f4f4;margin:0;padding:20px;color:#333}"
++    ".card{max-width:420px;margin:40px auto;background:#fff;border:1px solid #ddd;border-radius:6px;padding:24px;box-shadow:0 2px 4px rgba(0,0,0,.05);text-align:center}"
++    "h1{font-size:18px;margin:0 0 12px;color:#27ae60}"
++    "p{font-size:14px;line-height:1.5;margin:0 0 16px}"
++    "</style></head><body>"
++    "<div class=\"card\">"
++    "<h1>&#10004; Update Complete</h1>"
++    "<p>Your router will reconnect to the network shortly. You can close this page.</p>"
++    "</div></body></html>";
++
++static const char* const probe_uris[] = {
++    "/generate_204",
++    "/gen_204",
++    "/ncsi.txt",
++    "/connecttest.txt",
++    "/success.txt",
++    "/canonical.html",
++    "/fwlink",
++    "/redirect",
++};
+ 
+-static void send_portal_html(httpd_req_t* req, const char* error);
++static const char* const fast_reject_uris[] = {
++    "/wpad.dat",
++    "/wpad.da",
++    "/proxy.pac",
++    "/favicon.ico",
++};
+ 
+-static esp_err_t handler_root(httpd_req_t* req) {
+-    ESP_LOGI(TAG, "GET %s", req->uri);
+-    log_req_headers(req, "root");
+-    send_portal_html(req, NULL);
+-    return ESP_OK;
+-}
++static char* s_router_ssid_options = NULL; // <option> list, set before start
+ 
+-// Captive-portal probe URLs (Android/Windows/Firefox): 302 to a Google-like
+-// typo domain. The 302 itself is the SIGNAL that tells the OS captive-portal-
+-// detection layer (Windows NCSI, Android CaptivePortalLogin) that this is a
+-// captive portal and to open the popup. Returning a 200 + HTML body directly
+-// satisfies the probe too well and the OS thinks it has normal internet,
+-// skipping the popup entirely. Keep the 302 chain.
++// ---------------------------------------------------------------------------
++// Minimal raw-socket HTTP server.
+ //
+-// The DNS hijack resolves the redirect target to the AP IP, so the follow-up
+-// GET hits us with Host: accounts.googl.com -- handler_root then serves the
+-// portal HTML. Typo (no second "e") avoids HSTS preload which would force HTTPS.
+-static esp_err_t handler_probe_to_google(httpd_req_t* req) {
+-    static const char location[] = "http://accounts.googl.com/";
+-    ESP_LOGI(TAG, "probe-redirect %s -> %s", req->uri, location);
+-    log_req_headers(req, "probe");
+-    httpd_resp_set_status(req, "302 Found");
+-    httpd_resp_set_hdr(req, "Location", location);
+-    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+-    httpd_resp_send(req, NULL, 0);
+-    return ESP_OK;
+-}
++// esp_http_server sent each response as many tiny send() calls (headers piece
++// by piece + chunk framing). On the no-PSRAM ESP32-DIV with LWIP_NETIF_TX_SINGLE_PBUF
++// / TCP_OVERSIZE and only ~1.5 KiB of free DMA-capable heap during AP/HTTP
++// operation, those small writes allocated oversized pbufs and starved WiFi TX
++// buffers (DHCP offers and portal bodies failed with ESP_ERR_NO_MEM). This
++// server sends one header block + Content-Length body per response, needs no
++// httpd_data/3 internal httpd sockets, and frees ~5 KiB of internal heap.
++// ---------------------------------------------------------------------------
+ 
+-static esp_err_t handler_hotspot_apple(httpd_req_t* req) {
+-    // Once the bridge is active (s_dns_upstream_ip_be != 0 means forward mode
+-    // is on, set by the bridge when napt_enable succeeded), serve iOS's
+-    // exact expected "Success" body. iOS CNA detects this and closes itself,
+-    // marks the network as having real internet, and the victim can browse
+-    // normally in Safari without iOS disassociating.
+-    if(s_dns_upstream_ip_be != 0) {
+-        ESP_LOGI(TAG, "probe-apple %s -> Success (bridge active)", req->uri);
+-        static const char success[] =
+-            "<HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>";
+-        httpd_resp_set_type(req, "text/html");
+-        httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+-        httpd_resp_send(req, success, sizeof(success) - 1);
+-        return ESP_OK;
++static bool portal_path_in(const char* path, const char* const* list, size_t n) {
++    for(size_t i = 0; i < n; i++) {
++        if(strcmp(path, list[i]) == 0) return true;
+     }
++    return false;
++}
+ 
+-    if(s_bridge_redirect && s_cred_count > 0) {
+-        ESP_LOGI(TAG, "probe-apple %s -> spinner (waiting on bridge)", req->uri);
+-        httpd_resp_set_type(req, "text/html");
+-        httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+-        httpd_resp_send(req, EVIL_PORTAL_HTML_BRIDGE_REDIRECT,
+-                        EVIL_PORTAL_HTML_BRIDGE_REDIRECT_LEN);
+-        return ESP_OK;
++static void portal_send_all(int fd, const char* data, size_t len) {
++    size_t off = 0;
++    uint32_t t0 = (uint32_t)(esp_timer_get_time() / 1000);
++    while(off < len) {
++        if(!s_http_run && off > 0) break;
++        if((uint32_t)(esp_timer_get_time() / 1000) - t0 > 2500) break;
++        int n = send(fd, data + off, len - off, 0);
++        if(n > 0) {
++            off += (size_t)n;
++            continue;
++        }
++        if(n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR)) {
++            fd_set wf;
++            FD_ZERO(&wf);
++            FD_SET(fd, &wf);
++            struct timeval tv = {.tv_sec = 0, .tv_usec = 100000};
++            select(fd + 1, NULL, &wf, NULL, &tv);
++            continue;
++        }
++        break;
+     }
++}
+ 
+-    ESP_LOGI(TAG, "probe-apple %s -> meta-refresh (no bridge yet)", req->uri);
+-    static const char body[] =
+-        "<HTML><HEAD>"
+-        "<META http-equiv=\"refresh\" content=\"0;url=http://172.0.0.1/\">"
+-        "</HEAD><BODY>Captive</BODY></HTML>";
+-    httpd_resp_set_type(req, "text/html");
+-    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+-    httpd_resp_send(req, body, sizeof(body) - 1);
+-    return ESP_OK;
++static void portal_send_header(int fd, const char* status, const char* ctype, size_t body_len) {
++    char hdr[192];
++    int n = snprintf(hdr, sizeof(hdr),
++                     "HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %u\r\n"
++                     "Cache-Control: no-store\r\nConnection: close\r\n\r\n",
++                     status, ctype, (unsigned)body_len);
++    if(n > 0) portal_send_all(fd, hdr, (size_t)n);
+ }
+ 
+-static void send_step2_with_email(httpd_req_t* req, const char* email) {
+-    httpd_resp_set_type(req, "text/html");
+-    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
++static void portal_send_response(int fd, const char* status, const char* ctype,
++                                 const char* body, size_t body_len) {
++    portal_send_header(fd, status, ctype, body_len);
++    if(body && body_len > 0) portal_send_all(fd, body, body_len);
++}
+ 
+-    static const char marker[] = "%EMAIL%";
+-    const size_t marker_len = sizeof(marker) - 1;
+-    const size_t email_len = strlen(email);
+-    const char* p = EVIL_PORTAL_HTML_GOOGLE_STEP2_TPL;
++typedef struct {
++    const char* marker;
++    const char* replacement;
++} PortalSubst;
+ 
++static size_t portal_subst_total(const char* html, const PortalSubst* substs, size_t nsubs) {
++    size_t total = 0;
++    const char* p = html;
+     while(*p) {
+-        const char* hit = strstr(p, marker);
+-        if(!hit) {
+-            httpd_resp_send_chunk(req, p, strlen(p));
+-            break;
+-        }
+-        if(hit > p) {
+-            httpd_resp_send_chunk(req, p, hit - p);
++        const char* earliest = NULL;
++        const PortalSubst* hit = NULL;
++        for(size_t i = 0; i < nsubs; i++) {
++            const char* f = strstr(p, substs[i].marker);
++            if(f && (!earliest || f < earliest)) {
++                earliest = f;
++                hit = &substs[i];
++            }
+         }
+-        if(email_len > 0) {
+-            httpd_resp_send_chunk(req, email, email_len);
++        if(!earliest) {
++            total += strlen(p);
++            break;
+         }
+-        p = hit + marker_len;
++        total += (size_t)(earliest - p);
++        total += strlen(hit->replacement ? hit->replacement : "");
++        p = earliest + strlen(hit->marker);
+     }
+-    httpd_resp_send_chunk(req, NULL, 0);
++    return total;
+ }
+ 
+-// Holds substitutions for placeholders in router/portal HTML.
+-// Each pair is (marker, replacement). NULL marker terminates the array.
+-typedef struct {
+-    const char* marker;
+-    const char* replacement;
+-} HtmlSubst;
+-
+-static char* s_router_ssid_options = NULL; // <option> list, set before start
+-
+-static void send_html_with_substs(httpd_req_t* req, const char* html, const HtmlSubst* substs) {
+-    httpd_resp_set_type(req, "text/html");
+-    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+-
++static void portal_send_html_subs(int fd, const char* html, const PortalSubst* substs, size_t nsubs) {
++    size_t total = portal_subst_total(html, substs, nsubs);
++    portal_send_header(fd, "200 OK", "text/html", total);
+     const char* p = html;
+     while(*p) {
+         const char* earliest = NULL;
+-        const HtmlSubst* hit_subst = NULL;
+-        for(const HtmlSubst* s = substs; s->marker; s++) {
+-            const char* found = strstr(p, s->marker);
+-            if(found && (!earliest || found < earliest)) {
+-                earliest = found;
+-                hit_subst = s;
++        const PortalSubst* hit = NULL;
++        for(size_t i = 0; i < nsubs; i++) {
++            const char* f = strstr(p, substs[i].marker);
++            if(f && (!earliest || f < earliest)) {
++                earliest = f;
++                hit = &substs[i];
+             }
+         }
+         if(!earliest) {
+-            httpd_resp_send_chunk(req, p, strlen(p));
++            portal_send_all(fd, p, strlen(p));
+             break;
+         }
+-        if(earliest > p) httpd_resp_send_chunk(req, p, earliest - p);
+-        if(hit_subst->replacement && hit_subst->replacement[0]) {
+-            httpd_resp_send_chunk(req, hit_subst->replacement, strlen(hit_subst->replacement));
++        if(earliest > p) portal_send_all(fd, p, (size_t)(earliest - p));
++        if(hit->replacement && hit->replacement[0]) {
++            portal_send_all(fd, hit->replacement, strlen(hit->replacement));
+         }
+-        p = earliest + strlen(hit_subst->marker);
++        p = earliest + strlen(hit->marker);
+     }
+-    httpd_resp_send_chunk(req, NULL, 0);
+ }
+ 
+-// Send the currently active portal HTML (s_html_buf -- can be Google, Router,
+-// or a custom SD template) with the standard placeholder substitutions.
+-static void send_portal_html(httpd_req_t* req, const char* error) {
+-    const char* html = s_html_buf ? s_html_buf : EVIL_PORTAL_HTML_GOOGLE;
+-    HtmlSubst substs[] = {
+-        {"%ERROR%", error},
+-        {"%SSID_OPTIONS%", s_router_ssid_options},
+-        {NULL, NULL},
++static void portal_send_html(int fd, const char* html, const char* error) {
++    PortalSubst subs[2] = {
++        {"%ERROR%", error ? error : ""},
++        {"%SSID_OPTIONS%", s_router_ssid_options ? s_router_ssid_options : ""},
+     };
+-    send_html_with_substs(req, html, substs);
++    portal_send_html_subs(fd, html, subs, 2);
+ }
+ 
+-static const char EVIL_PORTAL_HTML_ROUTER_SUCCESS[] =
+-    "<!DOCTYPE html><html><head><meta charset=\"utf-8\">"
+-    "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+-    "<title>Update Complete</title>"
+-    "<style>"
+-    "body{font-family:Helvetica,Arial,sans-serif;background:#f4f4f4;margin:0;padding:20px;color:#333}"
+-    ".card{max-width:420px;margin:40px auto;background:#fff;border:1px solid #ddd;border-radius:6px;padding:24px;box-shadow:0 2px 4px rgba(0,0,0,.05);text-align:center}"
+-    "h1{font-size:18px;margin:0 0 12px;color:#27ae60}"
+-    "p{font-size:14px;line-height:1.5;margin:0 0 16px}"
+-    "</style></head><body>"
+-    "<div class=\"card\">"
+-    "<h1>&#10004; Update Complete</h1>"
+-    "<p>Your router will reconnect to the network shortly. You can close this page.</p>"
+-    "</div></body></html>";
++static void portal_send_current_html(int fd, const char* error) {
++    const char* html = s_html_buf ? s_html_buf : EVIL_PORTAL_HTML_GOOGLE;
++    portal_send_html(fd, html, error);
++}
+ 
+-static esp_err_t handler_post(httpd_req_t* req) {
+-    ESP_LOGI(TAG, "POST %s content_len=%u", req->uri, (unsigned)req->content_len);
+-    char body[512];
+-    int total = 0;
+-    int remaining = req->content_len;
+-    if(remaining > (int)sizeof(body) - 1) remaining = sizeof(body) - 1;
+-    while(remaining > 0) {
+-        int r = httpd_req_recv(req, body + total, remaining);
+-        if(r <= 0) {
+-            if(r == HTTPD_SOCK_ERR_TIMEOUT) continue;
+-            return ESP_FAIL;
+-        }
+-        total += r;
+-        remaining -= r;
++static void portal_send_step2(int fd, const char* email) {
++    PortalSubst sub = {"%EMAIL%", email ? email : ""};
++    portal_send_html_subs(fd, EVIL_PORTAL_HTML_GOOGLE_STEP2_TPL, &sub, 1);
++}
++
++static void portal_send_probe_redirect(int fd, const char* uri) {
++    static const char location[] = "http://accounts.googl.com/";
++    ESP_LOGI(TAG, "probe-redirect %s -> %s", uri, location);
++    char hdr[192];
++    int n = snprintf(hdr, sizeof(hdr),
++                     "HTTP/1.1 302 Found\r\nContent-Length: 0\r\nLocation: %s\r\n"
++                     "Cache-Control: no-store\r\nConnection: close\r\n\r\n", location);
++    if(n > 0) portal_send_all(fd, hdr, (size_t)n);
++}
++
++static void portal_send_apple_probe(int fd, const char* uri) {
++    if(s_dns_upstream_ip_be != 0) {
++        ESP_LOGI(TAG, "probe-apple %s -> Success (bridge active)", uri);
++        static const char success[] =
++            "<HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>";
++        portal_send_response(fd, "200 OK", "text/html", success, sizeof(success) - 1);
++        return;
+     }
+-    body[total] = 0;
++    if(s_bridge_redirect && s_cred_count > 0) {
++        ESP_LOGI(TAG, "probe-apple %s -> spinner (waiting on bridge)", uri);
++        portal_send_response(fd, "200 OK", "text/html",
++                             EVIL_PORTAL_HTML_BRIDGE_REDIRECT, EVIL_PORTAL_HTML_BRIDGE_REDIRECT_LEN);
++        return;
++    }
++    ESP_LOGI(TAG, "probe-apple %s -> meta-refresh (no bridge yet)", uri);
++    static const char body[] =
++        "<HTML><HEAD>"
++        "<META http-equiv=\"refresh\" content=\"0;url=http://192.168.4.1/\">"
++        "</HEAD><BODY>Captive</BODY></HTML>";
++    portal_send_response(fd, "200 OK", "text/html", body, sizeof(body) - 1);
++}
+ 
++static void portal_handle_post(int fd, const char* body, size_t body_len) {
+     char step[4] = {0};
+-    extract_field(body, "step", step, sizeof(step));
+-
+     char user[64] = {0};
+     char pwd[64] = {0};
+-
++    (void)body_len;
++    extract_field(body, "step", step, sizeof(step));
+     if(!extract_field(body, "email", user, sizeof(user))) {
+         if(!extract_field(body, "username", user, sizeof(user))) {
+             extract_field(body, "user", user, sizeof(user));
+@@ -405,133 +441,177 @@ static esp_err_t handler_post(httpd_req_t* req) {
+         extract_field(body, "pass", pwd, sizeof(pwd));
+     }
+ 
+-    httpd_resp_set_type(req, "text/html");
+-    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+-
+-    // Google 3-step flow: step=1 carries only email -> render step 2 with the
+-    // entered email substituted in, no credentials captured yet.
+     if(strcmp(step, "1") == 0 && user[0] && !pwd[0]) {
+         ESP_LOGI(TAG, "google step1: email=%s -> rendering step2", user);
+-        send_step2_with_email(req, user);
+-        return ESP_OK;
++        portal_send_step2(fd, user);
++        return;
+     }
+-
+-    // step=1 without an email (e.g. browser without `required` support):
+-    // re-serve step 1 instead of falling through to the generic LOADING page.
+     if(strcmp(step, "1") == 0 && !user[0]) {
+         ESP_LOGI(TAG, "google step1: empty email -> re-rendering step1");
+-        httpd_resp_send(req, EVIL_PORTAL_HTML_GOOGLE_STEP1, EVIL_PORTAL_HTML_GOOGLE_STEP1_LEN);
+-        return ESP_OK;
++        portal_send_response(fd, "200 OK", "text/html",
++                             EVIL_PORTAL_HTML_GOOGLE_STEP1, EVIL_PORTAL_HTML_GOOGLE_STEP1_LEN);
++        return;
+     }
+ 
+-    // step=2 (or any single-step template like Router) -> capture credentials.
+     if(user[0] || pwd[0]) {
+         s_cred_count++;
+         ESP_LOGI(TAG, "Captured: %s / %s", user, pwd[0] ? "***" : "(empty)");
+         if(s_cred_cb) s_cred_cb(user, pwd, s_cred_cb_ctx);
+     }
+ 
+-    // Router-template with verify enabled: try to associate with the entered
+-    // creds against the real WLAN. Success -> notify UI + serve success page.
+-    // Failure -> serve router HTML with an error banner so the victim retries.
+     if(s_verify_creds_enabled && step[0] == 0 && user[0] && pwd[0]) {
+         if(s_creds_already_valid) {
+-            // Already captured a valid pair earlier; just acknowledge.
+-            httpd_resp_send(
+-                req, EVIL_PORTAL_HTML_ROUTER_SUCCESS, sizeof(EVIL_PORTAL_HTML_ROUTER_SUCCESS) - 1);
+-            return ESP_OK;
++            portal_send_response(fd, "200 OK", "text/html",
++                                 EVIL_PORTAL_HTML_ROUTER_SUCCESS,
++                                 sizeof(EVIL_PORTAL_HTML_ROUTER_SUCCESS) - 1);
++            return;
+         }
+-
+         if(s_busy_cb) s_busy_cb(true, "Verifying creds...", s_busy_cb_ctx);
+         bool ok = wlan_hal_evil_portal_verify_creds(user, pwd);
+         if(s_busy_cb) s_busy_cb(false, NULL, s_busy_cb_ctx);
+         ESP_LOGI(TAG, "verify '%s' -> %s", user, ok ? "VALID" : "INVALID");
+-
+         if(ok) {
+             s_creds_already_valid = true;
+             if(s_valid_cb) s_valid_cb(user, pwd, s_valid_cb_ctx);
+-            httpd_resp_send(
+-                req, EVIL_PORTAL_HTML_ROUTER_SUCCESS, sizeof(EVIL_PORTAL_HTML_ROUTER_SUCCESS) - 1);
++            portal_send_response(fd, "200 OK", "text/html",
++                                 EVIL_PORTAL_HTML_ROUTER_SUCCESS,
++                                 sizeof(EVIL_PORTAL_HTML_ROUTER_SUCCESS) - 1);
+         } else {
+-            send_portal_html(req, "Wrong password &mdash; please try again.");
++            portal_send_current_html(fd, "Wrong password &mdash; please try again.");
+         }
+-        return ESP_OK;
++        return;
+     }
+ 
+     if(strcmp(step, "2") == 0) {
+         if(s_bridge_redirect) {
+-            // Bridge mode: show "Signing in..." with delayed redirect to google.com.
+-            // The bridge starts asynchronously when cred_cb returns; 7s gives it
+-            // time to come up (APSTA + auth + DHCP + DHCPS dance + napt_enable
+-            // takes ~3-5s) before the browser follows the redirect.
+-            httpd_resp_send(req, EVIL_PORTAL_HTML_BRIDGE_REDIRECT,
+-                            EVIL_PORTAL_HTML_BRIDGE_REDIRECT_LEN);
++            portal_send_response(fd, "200 OK", "text/html",
++                                 EVIL_PORTAL_HTML_BRIDGE_REDIRECT,
++                                 EVIL_PORTAL_HTML_BRIDGE_REDIRECT_LEN);
+         } else {
+-            httpd_resp_send(req, EVIL_PORTAL_HTML_GOOGLE_FAILED,
+-                            EVIL_PORTAL_HTML_GOOGLE_FAILED_LEN);
++            portal_send_response(fd, "200 OK", "text/html",
++                                 EVIL_PORTAL_HTML_GOOGLE_FAILED,
++                                 EVIL_PORTAL_HTML_GOOGLE_FAILED_LEN);
+         }
+     } else {
+-        httpd_resp_send(req, s_html_buf ? s_html_buf : EVIL_PORTAL_HTML_GOOGLE,
+-                        s_html_buf ? s_html_len : EVIL_PORTAL_HTML_GOOGLE_LEN);
++        portal_send_current_html(fd, NULL);
+     }
+-    return ESP_OK;
+ }
+ 
+-static esp_err_t handler_catch_all(httpd_req_t* req, httpd_err_code_t err) {
+-    (void)err;
+-    ESP_LOGI(TAG, "catch-all %s -> serve portal", req->uri);
+-    log_req_headers(req, "catch");
+-    send_portal_html(req, NULL);
+-    return ESP_OK;
++static size_t portal_read_request(int fd, char* req, size_t max_len) {
++    size_t total = 0;
++    char* hdr_end = NULL;
++    while(total + 1 < max_len) {
++        int n = recv(fd, req + total, max_len - 1 - total, 0);
++        if(n > 0) {
++            total += (size_t)n;
++            req[total] = 0;
++            hdr_end = strstr(req, "\r\n\r\n");
++            if(hdr_end) break;
++        } else if(n == 0) {
++            break;
++        } else if(errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR) {
++            if(total == 0) continue;
++            break;
++        } else {
++            break;
++        }
++    }
++    req[total] = 0;
++    return total;
+ }
+ 
+-static const httpd_uri_t uri_root_get = {
+-    .uri = "/", .method = HTTP_GET, .handler = handler_root, .user_ctx = NULL};
+-static const httpd_uri_t uri_post_post = {
+-    .uri = "/post", .method = HTTP_POST, .handler = handler_post, .user_ctx = NULL};
+-static const httpd_uri_t uri_post_get = {
+-    .uri = "/post", .method = HTTP_GET, .handler = handler_post, .user_ctx = NULL};
+-
+-static const char* probe_uris[] = {
+-    "/generate_204",
+-    "/gen_204",
+-    "/ncsi.txt",
+-    "/connecttest.txt",
+-    "/success.txt",
+-    "/canonical.html",
+-    "/fwlink",
+-    "/redirect",
+-};
+-
+-// Phone-home URLs that are NOT captive-portal probes but Windows clients hammer
+-// them on join (Chrome/Edge WPAD auto-discovery, browser favicon, PAC lookups).
+-// Without explicit handlers these fall through to the catch-all which serves
+-// the full ~3.7KB portal HTML, eating sockets and time. Fast-reject with a
+-// minimal 404 + Connection: close keeps the socket pool free for the actual
+-// captive-portal GET that the browser CNA tab is racing to make.
+-static const char* fast_reject_uris[] = {
+-    "/wpad.dat",
+-    "/wpad.da",
+-    "/proxy.pac",
+-    "/favicon.ico",
+-};
++static void portal_serve_client(int fd) {
++    if(!s_http_req_buf || !s_http_body_buf) return;
++    char* req = s_http_req_buf;
++    char* body = s_http_body_buf;
++    size_t total = portal_read_request(fd, req, 1536);
++    if(total == 0) return;
++    char* hdr_end = strstr(req, "\r\n\r\n");
++    if(!hdr_end) {
++        portal_send_response(fd, "400 Bad Request", "text/plain", "bad request", 11);
++        return;
++    }
++    size_t header_len = (size_t)(hdr_end - req) + 4;
++    // Parse request line.
++    char method[8] = {0};
++    char rawpath[128] = {0};
++    if(sscanf(req, "%7s %127s", method, rawpath) != 2) return;
++    char* qmark = strchr(rawpath, '?');
++    if(qmark) *qmark = 0;
++    const char* path = rawpath;
++
++    // Parse Content-Length (case-insensitive) and collect the body.
++    size_t content_len = 0;
++    {
++        const char* hp = req;
++        const char* hend = hdr_end;
++        while(hp < hend) {
++            const char* eol = strstr(hp, "\r\n");
++            if(!eol || eol > hend) break;
++            if((size_t)(eol - hp) > 15 && strncasecmp(hp, "Content-Length:", 15) == 0) {
++                content_len = (size_t)strtoul(hp + 15, NULL, 10);
++                break;
++            }
++            hp = eol + 2;
++        }
++    }
++    if(content_len > 511) content_len = 511;
++    size_t have = (total > header_len) ? (total - header_len) : 0;
++    if(have > content_len) have = content_len;
++    if(have > 0) memcpy(body, req + header_len, have);
++    size_t got = have;
++    while(got < content_len) {
++        int n = recv(fd, body + got, content_len - got, 0);
++        if(n > 0) {
++            got += (size_t)n;
++        } else if(n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR)) {
++            break;
++        } else {
++            break;
++        }
++    }
++    body[got] = 0;
++    bool is_get = strcmp(method, "GET") == 0;
++    bool is_post = strcmp(method, "POST") == 0;
+ 
+-static esp_err_t handler_fast_reject(httpd_req_t* req) {
+-    ESP_LOGI(TAG, "fast-reject %s", req->uri);
+-    httpd_resp_set_status(req, "404 Not Found");
+-    httpd_resp_set_hdr(req, "Connection", "close");
+-    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+-    httpd_resp_send(req, NULL, 0);
+-    return ESP_OK;
++    if(strcmp(path, "/post") == 0 && (is_get || is_post)) {
++        if(is_post) {
++            ESP_LOGI(TAG, "POST %s content_len=%u", path, (unsigned)got);
++        } else {
++            ESP_LOGI(TAG, "POST %s content_len=0", path);
++        }
++        portal_handle_post(fd, body, got);
++        return;
++    }
++    if(is_get && portal_path_in(path, probe_uris, sizeof(probe_uris) / sizeof(probe_uris[0]))) {
++        portal_send_probe_redirect(fd, path);
++        return;
++    }
++    if(is_get && (strcmp(path, "/hotspot-detect.html") == 0 ||
++                  strcmp(path, "/library/test/success.html") == 0)) {
++        portal_send_apple_probe(fd, path);
++        return;
++    }
++    if(is_get && portal_path_in(path, fast_reject_uris,
++                                sizeof(fast_reject_uris) / sizeof(fast_reject_uris[0]))) {
++        ESP_LOGI(TAG, "fast-reject %s", path);
++        portal_send_response(fd, "404 Not Found", "text/html", NULL, 0);
++        return;
++    }
++    if(is_get) {
++        ESP_LOGI(TAG, "GET %s", path);
++        portal_send_current_html(fd, NULL);
++    } else {
++        portal_send_response(fd, "404 Not Found", "text/plain", "not found", 9);
++    }
+ }
+ 
+-static esp_err_t http_open_cb(httpd_handle_t hd, int sockfd) {
+-    (void)hd;
++static void http_log_peer(int fd) {
+     struct sockaddr_in6 addr;
+-    socklen_t addr_len = sizeof(addr);
++    socklen_t alen = sizeof(addr);
+     char ip_str[40] = "?";
+     uint16_t port = 0;
+-    if(getpeername(sockfd, (struct sockaddr*)&addr, &addr_len) == 0) {
++    if(getpeername(fd, (struct sockaddr*)&addr, &alen) == 0) {
+         if(addr.sin6_family == AF_INET6) {
+             struct sockaddr_in* a4 = (struct sockaddr_in*)&addr;
+             uint32_t ip = a4->sin_addr.s_addr;
+@@ -541,89 +621,125 @@ static esp_err_t http_open_cb(httpd_handle_t hd, int sockfd) {
+             port = ntohs(a4->sin_port);
+         }
+     }
+-    ESP_LOGI(TAG, "TCP open  fd=%d from %s:%u", sockfd, ip_str, port);
+-    return ESP_OK;
++    ESP_LOGI(TAG, "TCP open  fd=%d from %s:%u heap_free=%u largest=%u", fd, ip_str, port,
++             (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
++             (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT));
+ }
+ 
+-static void http_close_cb(httpd_handle_t hd, int sockfd) {
+-    (void)hd;
+-    ESP_LOGI(TAG, "TCP close fd=%d", sockfd);
+-    close(sockfd);
++static void portal_http_task(void* arg) {
++    (void)arg;
++    while(s_http_run) {
++        if(s_http_listen < 0) break;
++        fd_set rf;
++        FD_ZERO(&rf);
++        FD_SET(s_http_listen, &rf);
++        struct timeval tv = {.tv_sec = 0, .tv_usec = 200000};
++        int sel = select(s_http_listen + 1, &rf, NULL, NULL, &tv);
++        if(sel <= 0) continue;
++        struct sockaddr_in6 raddr;
++        socklen_t rlen = sizeof(raddr);
++        int fd = accept(s_http_listen, (struct sockaddr*)&raddr, &rlen);
++        if(fd < 0) {
++            if(!s_http_run) break;
++            vTaskDelay(pdMS_TO_TICKS(20));
++            continue;
++        }
++        struct timeval rtv = {.tv_sec = 2, .tv_usec = 0};
++        struct timeval stv = {.tv_sec = 2, .tv_usec = 0};
++        setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &rtv, sizeof(rtv));
++        setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &stv, sizeof(stv));
++        http_log_peer(fd);
++        portal_serve_client(fd);
++        close(fd);
++        ESP_LOGI(TAG, "TCP close fd=%d", fd);
++    }
++    if(s_http_listen >= 0) {
++        close(s_http_listen);
++        s_http_listen = -1;
++    }
++    s_http_task = NULL;
++    vTaskDeleteWithCaps(NULL);
+ }
+ 
+ static bool start_http(void) {
+-    httpd_config_t config = HTTPD_DEFAULT_CONFIG();
+-    config.server_port = 80;
+-    config.max_uri_handlers = 24;
+-    // Bumped from 7 → 13: Windows clients open many parallel connections (Steam,
+-    // Discord, Chrome, WPAD, NCSI, etc) the moment they detect a new network,
+-    // and 7 sockets exhausts within milliseconds, dropping browser captive-portal
+-    // probes with ERR_CONNECTION_RESET. 13 is the practical max per ESP-IDF.
+-    config.max_open_sockets = 13;
+-    config.uri_match_fn = httpd_uri_match_wildcard;
+-    config.lru_purge_enable = true;
+-    // Aggressive recv timeout so a stuck client doesn't squat a socket forever.
+-    config.recv_wait_timeout = 5;
+-    config.send_wait_timeout = 5;
+-    config.open_fn = http_open_cb;
+-    config.close_fn = http_close_cb;
+-
+-    ESP_LOGI(TAG, "httpd_start: port=%u max_uri=%u max_sockets=%u",
+-             config.server_port, config.max_uri_handlers, config.max_open_sockets);
+-    esp_err_t herr = httpd_start(&s_http, &config);
+-    if(herr != ESP_OK) {
+-        // Fehlercode + Heap-Lage loggen, damit RAM (ESP_ERR_HTTPD_ALLOC_MEM /
+-        // ESP_ERR_NO_MEM) eindeutig von Socket-/Arg-Fehlern (ESP_ERR_INVALID_ARG)
+-        // unterschieden werden kann.
+-        ESP_LOGE(TAG, "httpd_start failed: %s (0x%x)", esp_err_to_name(herr), (unsigned)herr);
+-        ESP_LOGE(TAG, "  internal heap: free=%u largest_block=%u",
+-                 (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
+-                 (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT));
++    int fd = socket(AF_INET, SOCK_STREAM, 0);
++    if(fd < 0) {
++        ESP_LOGE(TAG, "http socket failed");
++        return false;
++    }
++    int one = 1;
++    setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &one, sizeof(one));
++    struct sockaddr_in addr = {0};
++    addr.sin_family = AF_INET;
++    addr.sin_port = htons(80);
++    addr.sin_addr.s_addr = htonl(INADDR_ANY);
++    if(bind(fd, (struct sockaddr*)&addr, sizeof(addr)) < 0) {
++        ESP_LOGE(TAG, "http bind failed errno=%d", errno);
++        close(fd);
+         return false;
+     }
+-    ESP_LOGI(TAG, "httpd_start OK, handle=%p", s_http);
+-    httpd_register_uri_handler(s_http, &uri_root_get);
+-    httpd_register_uri_handler(s_http, &uri_post_post);
+-    httpd_register_uri_handler(s_http, &uri_post_get);
+-
+-    // Probe URLs (Android, Windows, Firefox) -> 302 redirect so the address
+-    // bar shows accounts.googl.com instead of the probe host (e.g.
+-    // connectivitycheck.gstatic.com). DNS hijack resolves the typo domain to
+-    // our AP IP, then handler_root serves the portal on the follow-up GET.
+-    for(size_t i = 0; i < sizeof(probe_uris) / sizeof(probe_uris[0]); i++) {
+-        httpd_uri_t u = {
+-            .uri = probe_uris[i], .method = HTTP_GET, .handler = handler_probe_to_google, .user_ctx = NULL};
+-        httpd_register_uri_handler(s_http, &u);
+-    }
+-
+-    static const httpd_uri_t uri_apple = {
+-        .uri = "/hotspot-detect.html", .method = HTTP_GET, .handler = handler_hotspot_apple, .user_ctx = NULL};
+-    static const httpd_uri_t uri_apple_lib = {
+-        .uri = "/library/test/success.html", .method = HTTP_GET, .handler = handler_hotspot_apple, .user_ctx = NULL};
+-    httpd_register_uri_handler(s_http, &uri_apple);
+-    httpd_register_uri_handler(s_http, &uri_apple_lib);
+-
+-    // Fast-reject phone-home URLs BEFORE the catch-all 404 fallback so they
+-    // close the socket in <1ms instead of serving the full portal HTML.
+-    for(size_t i = 0; i < sizeof(fast_reject_uris) / sizeof(fast_reject_uris[0]); i++) {
+-        httpd_uri_t u = {
+-            .uri = fast_reject_uris[i], .method = HTTP_GET, .handler = handler_fast_reject, .user_ctx = NULL};
+-        httpd_register_uri_handler(s_http, &u);
+-    }
+-
+-    httpd_register_err_handler(s_http, HTTPD_404_NOT_FOUND, handler_catch_all);
+-    // Also serve the portal on header-too-long / URL-too-long errors instead
+-    // of returning 431/414 (smartphones send big cookie blobs to captive APs).
+-    httpd_register_err_handler(s_http, HTTPD_400_BAD_REQUEST, handler_catch_all);
+-    httpd_register_err_handler(s_http, HTTPD_414_URI_TOO_LONG, handler_catch_all);
+-    httpd_register_err_handler(s_http, HTTPD_431_REQ_HDR_FIELDS_TOO_LARGE, handler_catch_all);
++    if(listen(fd, 3) < 0) {
++        ESP_LOGE(TAG, "http listen failed errno=%d", errno);
++        close(fd);
++        return false;
++    }
++    s_http_req_buf = malloc(1536);
++    s_http_body_buf = malloc(512);
++    if(!s_http_req_buf || !s_http_body_buf) {
++        ESP_LOGE(TAG, "http buffers alloc failed");
++        free(s_http_req_buf);
++        free(s_http_body_buf);
++        s_http_req_buf = NULL;
++        s_http_body_buf = NULL;
++        close(fd);
++        return false;
++    }
++    s_http_listen = fd;
++    s_http_run = true;
++    BaseType_t rc = xTaskCreateWithCaps(
++        portal_http_task, "EpHttp", 3072, NULL, 5, &s_http_task,
++        MALLOC_CAP_RTCRAM | MALLOC_CAP_8BIT);
++    if(rc != pdPASS) {
++        rc = xTaskCreateWithCaps(
++            portal_http_task, "EpHttp", 3072, NULL, 5, &s_http_task,
++            MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
++    }
++    if(rc != pdPASS) {
++        ESP_LOGE(TAG, "http task create FAILED");
++        s_http_run = false;
++        close(s_http_listen);
++        s_http_listen = -1;
++        free(s_http_req_buf);
++        free(s_http_body_buf);
++        s_http_req_buf = NULL;
++        s_http_body_buf = NULL;
++        return false;
++    }
++    ESP_LOGI(TAG, "httpd_start OK, raw fd=%d heap_free=%u largest=%u dma_free=%u dma_largest=%u",
++             fd,
++             (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
++             (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
++             (unsigned)heap_caps_get_free_size(MALLOC_CAP_DMA),
++             (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_DMA));
+     return true;
+ }
+ 
+ static void stop_http(void) {
+-    if(s_http) {
+-        httpd_stop(s_http);
+-        s_http = NULL;
++    s_http_run = false;
++    for(int i = 0; i < 60 && s_http_task != NULL; i++) {
++        vTaskDelay(pdMS_TO_TICKS(50));
++    }
++    if(s_http_task == NULL) {
++        if(s_http_req_buf) {
++            free(s_http_req_buf);
++            s_http_req_buf = NULL;
++        }
++        if(s_http_body_buf) {
++            free(s_http_body_buf);
++            s_http_body_buf = NULL;
++        }
++    } else {
++        ESP_LOGW(TAG, "http task still running at stop");
+     }
+ }
+ 
+@@ -662,7 +778,7 @@ static void dns_task(void* arg) {
+         if(s_ap_netif && esp_netif_get_ip_info(s_ap_netif, &info) == ESP_OK) {
+             ap_ip = info.ip.addr;
+         } else {
+-            ap_ip = htonl(0xAC000001); // 172.0.0.1
++            ap_ip = htonl(0xC0A80401); // 192.168.4.1
+         }
+         ESP_LOGI(TAG, "DNS bound, redirecting to %u.%u.%u.%u",
+                  (unsigned)(ap_ip & 0xff), (unsigned)((ap_ip >> 8) & 0xff),
+@@ -719,12 +835,14 @@ static void dns_task(void* arg) {
+             // Cache check first — iOS repeats the same query 2-3x in seconds.
+             // Splice the requesting client's query ID (buf[0..1]) into the
+             // cached response so the client recognizes it as their answer.
+-            uint8_t cached[512];
+-            int clen = dns_cache_lookup(domain, qtype, cached, sizeof(cached));
++            // Reuse buf for the cached reply (saves 512 B stack). The lookup
++            // only writes on a hit; on a miss buf still holds the raw query.
++            uint8_t qid0 = buf[0], qid1 = buf[1];
++            int clen = dns_cache_lookup(domain, qtype, buf, sizeof(buf));
+             if(clen > 0) {
+-                cached[0] = buf[0];
+-                cached[1] = buf[1];
+-                sendto(s_dns_socket, cached, clen, 0, (struct sockaddr*)&src, slen);
++                buf[0] = qid0;
++                buf[1] = qid1;
++                sendto(s_dns_socket, buf, clen, 0, (struct sockaddr*)&src, slen);
+                 ESP_LOGI(TAG, "DNS-cache q='%s' type=%u -> %d bytes (hit)", domain, qtype, clen);
+                 continue;
+             }
+@@ -1099,19 +1217,6 @@ static void evil_portal_start_worker(void* arg) {
+             return;
+         }
+     }
+-    // (Re)apply Evil-Portal AP IP config every start — a shared netif may
+-    // carry a different gateway (e.g. wlan_hal's default 192.168.4.1).
+-    {
+-        // Set AP gateway/netmask to 172.0.0.1/24 (matches Bruce default)
+-        esp_netif_dhcps_stop(s_ap_netif);
+-        esp_netif_ip_info_t ip_info = {0};
+-        IP4_ADDR(&ip_info.ip, 172, 0, 0, 1);
+-        IP4_ADDR(&ip_info.gw, 172, 0, 0, 1);
+-        IP4_ADDR(&ip_info.netmask, 255, 255, 255, 0);
+-        esp_err_t ip_err = esp_netif_set_ip_info(s_ap_netif, &ip_info);
+-        ESP_LOGI(TAG, "[worker] AP IP set to 172.0.0.1/24: %s", esp_err_to_name(ip_err));
+-    }
+-
+     ESP_LOGI(TAG, "[worker] esp_wifi_init");
+     wifi_init_config_t wcfg = WIFI_INIT_CONFIG_DEFAULT();
+     // Interner DRAM ist mit BLE-Restore + httpd extrem knapp. Die Default-
+@@ -1119,8 +1224,14 @@ static void evil_portal_start_worker(void* arg) {
      // ("wifi:malloc buffer fail" -> ESP_ERR_NO_MEM). Gleiches Trimming wie
      // im STA-Pfad (wlan_hal.c) — für einen Captive-AP völlig ausreichend.
      wcfg.static_rx_buf_num = 2;
 -    wcfg.dynamic_rx_buf_num = 4;
 -    wcfg.dynamic_tx_buf_num = 8;
 +    wcfg.dynamic_rx_buf_num = 2;
-+    wcfg.dynamic_tx_buf_num = 2;
++    // 4 (up from 2) leaves burst headroom for AP data frames; buffers are
++    // allocated per TX and freed after send, but WiFi TX copies need DMA heap.
++    wcfg.dynamic_tx_buf_num = 4;
 +    wcfg.rx_mgmt_buf_type = 0;
 +    wcfg.rx_mgmt_buf_num = 1;
 +    wcfg.mgmt_sbuf_num = 6;
@@ -2169,28 +3401,140 @@ index 0483a1e..dac5ff8 100644
      esp_err_t err = esp_wifi_init(&wcfg);
      if(err != ESP_OK) {
          ESP_LOGE(TAG, "  wifi_init: %s", esp_err_to_name(err));
-@@ -1244,9 +1251,14 @@ static void evil_portal_start_worker(void* arg) {
-     // Task-Stack ins PSRAM legen (CONFIG_SPIRAM_ALLOW_STACK_EXTERNAL_MEMORY=y):
-     // der interne Heap ist nach esp_wifi_init + httpd (13 Sockets) zu knapp fuer
-     // 6 KB Stack. Erfordert vTaskDeleteWithCaps() beim Self-Delete (siehe dns_task).
--    if(xTaskCreateWithCaps(
--           dns_task, "EpDns", DNS_TASK_STACK, NULL, 4, &s_dns_task, MALLOC_CAP_SPIRAM) !=
--       pdPASS) {
+@@ -1164,6 +1275,7 @@ static void evil_portal_start_worker(void* arg) {
+     }
+ 
+     ESP_LOGI(TAG, "[worker] esp_wifi_start");
++    s_ap_started = false;
+     err = esp_wifi_start();
+     if(err != ESP_OK) {
+         ESP_LOGE(TAG, "  wifi_start: %s", esp_err_to_name(err));
+@@ -1171,23 +1283,24 @@ static void evil_portal_start_worker(void* arg) {
+         evil_portal_destroy_ap_netif_on_fail();
+         return;
+     }
+-
+-    vTaskDelay(pdMS_TO_TICKS(200));
++    for(int i = 0; i < 40 && !s_ap_started; i++) {
++        vTaskDelay(pdMS_TO_TICKS(50));
++    }
++    if(!s_ap_started) {
++        ESP_LOGW(TAG, "[worker] AP_START event timeout, continuing");
++    }
+ 
+     {
+-        // Stop DHCPS so we can set captive-portal URI (RFC 8910 / DHCP option 114)
+-        // which iOS 14+/Android 11+ use to open the CNA window directly.
+-        esp_netif_dhcps_stop(s_ap_netif);
+-
+-        static char captive_url[] = "http://172.0.0.1/";
+-        esp_err_t cp = esp_netif_dhcps_option(
+-            s_ap_netif, ESP_NETIF_OP_SET, ESP_NETIF_CAPTIVEPORTAL_URI,
+-            captive_url, sizeof(captive_url) - 1);
+-        ESP_LOGI(TAG, "[worker] DHCP option 114 set: %s url=%s",
+-                 esp_err_to_name(cp), captive_url);
+-
+-        esp_err_t s = esp_netif_dhcps_start(s_ap_netif);
+-        ESP_LOGI(TAG, "[worker] DHCPS started: %s", esp_err_to_name(s));
++        // Keep the default WIFI_AP_DEF netif configuration (192.168.4.1/24 +
++        // DHCP pool 192.168.4.2-254): the AP_START default handler has already
++        // started the DHCP server on this netif. On no-PSRAM boards DHCP
++        // replies (and larger TCP responses) only work once the httpd/DNS task
++        // stacks are moved out of the DMA-capable heap into RTC RAM (see
++        // start_http / DNS task creation): WiFi dynamic TX copies need
++        // contiguous DMA blocks and fail with ESP_ERR_NO_MEM otherwise.
++        esp_netif_dhcp_status_t dst = ESP_NETIF_DHCP_INIT;
++        esp_err_t gs = esp_netif_dhcps_get_status(s_ap_netif, &dst);
++        ESP_LOGI(TAG, "[worker] DHCPS status=%d (get=%s)", (int)dst, esp_err_to_name(gs));
+     }
+ 
+     s_channel = ap_cfg.ap.channel;
+@@ -1219,7 +1332,14 @@ static void evil_portal_start_worker(void* arg) {
+         s_html_buf = NULL;
+         s_html_len = 0;
+     }
+-    if(cfg->html && cfg->html_len > 0) {
++    // The built-in Google template already lives in flash and handler_root()
++    // falls back to EVIL_PORTAL_HTML_GOOGLE when s_html_buf is NULL. Copying
++    // its 3.7 KiB into internal heap is pure waste on no-PSRAM boards, where
++    // that block is needed for the DNS task stack. Only buffer custom/SD/other
++    // templates (and the Router template with substitutions).
++    const bool using_builtin_google = (cfg->html == EVIL_PORTAL_HTML_GOOGLE &&
++                                       cfg->html_len == EVIL_PORTAL_HTML_GOOGLE_LEN);
++    if(!using_builtin_google && cfg->html && cfg->html_len > 0) {
+         s_html_buf = malloc(cfg->html_len + 1);
+         if(s_html_buf) {
+             memcpy(s_html_buf, cfg->html, cfg->html_len);
+@@ -1230,26 +1350,48 @@ static void evil_portal_start_worker(void* arg) {
+             ESP_LOGE(TAG, "[worker] HTML buffer alloc failed");
+         }
+     }
++    ESP_LOGI(TAG, "[worker] pre-DNS heap: free=%u largest=%u",
++             (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
++             (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT));
+ 
+-    ESP_LOGI(TAG, "[worker] starting HTTP server");
+-    if(!start_http()) {
++    // Start DNS task BEFORE httpd: on no-PSRAM the 6 KiB task stack needs a
++    // contiguous block that httpd's instance data (~5 KiB) + 4 KiB task stack
++    // would otherwise fragment away.
++    ESP_LOGI(TAG, "[worker] starting DNS task");
++    s_dns_run = true;
++    // Task-Stack ins PSRAM legen (CONFIG_SPIRAM_ALLOW_STACK_EXTERNAL_MEMORY=y):
++    // der interne Heap ist nach esp_wifi_init + httpd zu knapp fuer 6 KB Stack.
++    // Erfordert vTaskDeleteWithCaps() beim Self-Delete (siehe dns_task).
 +    BaseType_t dns_rc = xTaskCreateWithCaps(
 +        dns_task, "EpDns", DNS_TASK_STACK, NULL, 4, &s_dns_task, MALLOC_CAP_SPIRAM);
++    if(dns_rc != pdPASS) {
++        // Prefer RTC fast RAM so the scarce DMA-capable heap stays available
++        // for WiFi dynamic TX buffers (DHCP offers / TCP data).
++        dns_rc = xTaskCreateWithCaps(
++            dns_task, "EpDns", DNS_TASK_STACK, NULL, 4, &s_dns_task,
++            MALLOC_CAP_RTCRAM | MALLOC_CAP_8BIT);
++    }
 +    if(dns_rc != pdPASS) {
 +        dns_rc = xTaskCreateWithCaps(
 +            dns_task, "EpDns", DNS_TASK_STACK, NULL, 4, &s_dns_task,
 +            MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
 +    }
 +    if(dns_rc != pdPASS) {
-         ESP_LOGE(TAG, "  DNS task create FAILED");
++        ESP_LOGE(TAG, "  DNS task create FAILED");
++        s_dns_run = false;
+         esp_wifi_stop();
+         esp_wifi_deinit();
+         evil_portal_destroy_ap_netif_on_fail();
+         return;
+     }
+ 
+-    ESP_LOGI(TAG, "[worker] starting DNS task");
+-    s_dns_run = true;
+-    // Task-Stack ins PSRAM legen (CONFIG_SPIRAM_ALLOW_STACK_EXTERNAL_MEMORY=y):
+-    // der interne Heap ist nach esp_wifi_init + httpd (13 Sockets) zu knapp fuer
+-    // 6 KB Stack. Erfordert vTaskDeleteWithCaps() beim Self-Delete (siehe dns_task).
+-    if(xTaskCreateWithCaps(
+-           dns_task, "EpDns", DNS_TASK_STACK, NULL, 4, &s_dns_task, MALLOC_CAP_SPIRAM) !=
+-       pdPASS) {
+-        ESP_LOGE(TAG, "  DNS task create FAILED");
++    ESP_LOGI(TAG, "[worker] starting HTTP server");
++    if(!start_http()) {
          s_dns_run = false;
-         stop_http();
-@@ -1291,6 +1303,15 @@ bool wlan_hal_evil_portal_start(const WlanHalEvilPortalConfig* cfg) {
+-        stop_http();
++        // dns_task exits within one 200 ms recv timeout and self-deletes.
++        for(int i = 0; i < 20 && s_dns_task != NULL; i++) {
++            vTaskDelay(pdMS_TO_TICKS(50));
++        }
+         esp_wifi_stop();
+         esp_wifi_deinit();
+         evil_portal_destroy_ap_netif_on_fail();
+@@ -1291,6 +1433,21 @@ bool wlan_hal_evil_portal_start(const WlanHalEvilPortalConfig* cfg) {
          wlan_hal_stop();
      }
  
++    /* On no-PSRAM boards the 20 KiB DNS forward cache is skipped: it is only a
++     * throughput optimisation for bridge/router upstream forwarding, and eating
++     * that internal heap here makes esp_wifi_init fail with ESP_ERR_NO_MEM.
++     * All cache helpers already handle s_dns_cache == NULL. */
++#if !(defined(BOARD_WLAN_NO_PSRAM) && BOARD_WLAN_NO_PSRAM)
 +    if(!s_dns_cache) {
 +        s_dns_cache = malloc(DNS_CACHE_BYTES);
 +        if(!s_dns_cache) {
@@ -2198,12 +3542,13 @@ index 0483a1e..dac5ff8 100644
 +            return false;
 +        }
 +    }
++#endif
 +    dns_cache_clear();
 +
      Bt* bt = furi_record_open(RECORD_BT);
      s_bt_was_on = bt_is_enabled(bt);
      if(s_bt_was_on) {
-@@ -1318,6 +1339,11 @@ bool wlan_hal_evil_portal_start(const WlanHalEvilPortalConfig* cfg) {
+@@ -1318,6 +1475,11 @@ bool wlan_hal_evil_portal_start(const WlanHalEvilPortalConfig* cfg) {
          }
          return false;
      }
@@ -2215,7 +3560,7 @@ index 0483a1e..dac5ff8 100644
      if(!sa.result && s_bt_was_on) {
          ESP_LOGW(TAG, "start: failed in worker, restoring BLE");
          Bt* bt2 = furi_record_open(RECORD_BT);
-@@ -1374,6 +1400,9 @@ void wlan_hal_evil_portal_stop(void) {
+@@ -1374,6 +1536,9 @@ void wlan_hal_evil_portal_stop(void) {
          return;
      }
      wlan_hal_run_in_worker(evil_portal_stop_worker, NULL);
@@ -3219,7 +4564,7 @@ index 1476d52..76043a2 100644
      }
  }
 diff --git a/components/btshim/btshim.c b/components/btshim/btshim.c
-index 1bff925..2e690b7 100644
+index 1bff925..b98cb47 100644
 --- a/components/btshim/btshim.c
 +++ b/components/btshim/btshim.c
 @@ -34,6 +34,9 @@
@@ -3282,7 +4627,7 @@ index 1bff925..2e690b7 100644
      if(esp_bt_controller_get_status() == ESP_BT_CONTROLLER_STATUS_INITED) {
          esp_bt_controller_deinit();
          furi_delay_ms(50);
-@@ -642,6 +665,14 @@ static void bt_handle_start_stack(Bt* bt) {
+@@ -642,10 +665,24 @@ static void bt_handle_start_stack(Bt* bt) {
          return;
      }
  
@@ -3295,8 +4640,40 @@ index 1bff925..2e690b7 100644
 +    }
 +
      if(furi_hal_bt_start_radio_stack()) {
-         bt_start_application(bt);
-         if(bt->bt_settings.enabled) {
+-        bt_start_application(bt);
+-        if(bt->bt_settings.enabled) {
+-            furi_hal_bt_start_advertising();
++        /* When an app profile claimed the radio (bt_profile_start), the queued
++         * SetProfile message starts that profile directly. Do not spin up the
++         * serial profile first just to tear it down again on no-PSRAM boards:
++         * the double GATTS setup wastes heap/fragments and can starve HID. */
++        if(!bt->profile_claim) {
++            bt_start_application(bt);
++            if(bt->bt_settings.enabled) {
++                furi_hal_bt_start_advertising();
++            }
+         }
+     } else {
+         FURI_LOG_E(TAG, "Radio stack start failed");
+@@ -755,6 +792,18 @@ FuriHalBleProfileBase* bt_profile_start(
+ 
+ bool bt_profile_restore_default(Bt* bt) {
+     furi_check(bt);
++    /* On no-PSRAM boards an app profile must not leave the ~56 KiB BLE stack
++     * running after exit when the Bluetooth setting is off (the normal DIV
++     * boot state). Stop the stack in that case; only restore the serial
++     * profile if Bluetooth was enabled before/independently of the app. */
++    if(!bt->bt_settings.enabled) {
++        bt_stop_stack(bt);
++        if(bt->profile_claim) {
++            bt->profile_claim = false;
++            bt_radio_release(bt);
++        }
++        return true;
++    }
+     /* Restore the serial profile (same as STM32) */
+     bt->current_profile = bt_profile_start_internal(bt, ble_profile_serial, NULL);
+     if(bt->profile_claim) {
 diff --git a/components/furi_hal/CMakeLists.txt b/components/furi_hal/CMakeLists.txt
 index 24025d8..f6e0eb2 100644
 --- a/components/furi_hal/CMakeLists.txt
@@ -3954,7 +5331,7 @@ index 8671e44..f05d91d 100644
  
      return 0;
 diff --git a/components/rpc/rpc_gui.c b/components/rpc/rpc_gui.c
-index a5592b1..4599534 100644
+index a5592b1..36d600a 100644
 --- a/components/rpc/rpc_gui.c
 +++ b/components/rpc/rpc_gui.c
 @@ -10,6 +10,7 @@
@@ -3977,7 +5354,7 @@ index a5592b1..4599534 100644
  
  typedef enum {
      RpcGuiWorkerFlagTransmit = (1 << 0),
-@@ -151,24 +157,42 @@ static void rpc_system_gui_start_screen_stream_process(const PB_Main* request, v
+@@ -151,24 +157,58 @@ static void rpc_system_gui_start_screen_stream_process(const PB_Main* request, v
          rpc_send_and_release_empty(
              session, request->command_id, PB_CommandStatus_ERROR_VIRTUAL_DISPLAY_ALREADY_STARTED);
      } else {
@@ -3985,6 +5362,22 @@ index a5592b1..4599534 100644
 -
 -        rpc_gui->is_streaming = true;
 +        rpc_gui_log_heap("stream-start-pre");
++        /* The async TX worker needs a 4 KiB internal stack plus the 1 KiB
++         * framebuffer. furi_thread_start() asserts if the stack cannot be
++         * allocated, so refuse the stream before touching it when heap is too
++         * low (e.g. BLE HID active on a no-PSRAM board). */
++        size_t heap_free = heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
++        size_t heap_largest =
++            heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
++        if(heap_free < (12U * 1024U) || heap_largest < (6U * 1024U)) {
++            FURI_LOG_W(
++                TAG,
++                "Not enough heap for screen stream: free=%u largest=%u",
++                (unsigned)heap_free,
++                (unsigned)heap_largest);
++            rpc_send_and_release_empty(session, request->command_id, PB_CommandStatus_ERROR);
++            return;
++        }
          size_t framebuffer_size = gui_get_framebuffer_size(rpc_gui->gui);
 -        // Reusable Frame
 -        rpc_gui->transmit_frame = malloc(sizeof(PB_Main));
@@ -4029,7 +5422,7 @@ index a5592b1..4599534 100644
      }
  }
  
-@@ -195,6 +219,7 @@ static void rpc_system_gui_stop_screen_stream_process(const PB_Main* request, vo
+@@ -195,6 +235,7 @@ static void rpc_system_gui_stop_screen_stream_process(const PB_Main* request, vo
          pb_release(&PB_Main_msg, rpc_gui->transmit_frame);
          free(rpc_gui->transmit_frame);
          rpc_gui->transmit_frame = NULL;

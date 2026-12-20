@@ -1,0 +1,187 @@
+ping b'ping'
+start wlan 0
+cap ssid_0_main 1024
+cap ssid_1_after4down 1024
+cap ssid_2_menu 1024
+cap ssid_3_run_early 1024
+cap ssid_4_run_late 1024
+ping b'ping' locked True
+final locked False ping b'ping'
+--- DIV key ---
+I (12575) WlanHal: Worker started
+I (12577) WlanHal: pre-init heap: int_free=50648 int_largest=31744 dma_largest=31744
+I (12715) WlanHal: WiFi started (STA)
+I (12725) WlanHal: WiFi started (light sleep inhibited)
+I (12729) wifi:Init max length of beacon: 752/752
+I (12734) wifi:Init max length of beacon: 752/752
+I (26280) WlanHal: WiFi stopped
+25526 [I][Loader] Application stopped. Free heap: 72632, min=9736
+--- C3 fake-ish SSIDs ---
+MON_BEACON ssid=<hidden> bssid=46:6a:48:5c:24:bf ch=2 rssi=-84 count=1
+MON_BEACON ssid=<hidden> bssid=e0:9d:1e:28:50:19 ch=2 rssi=-41 count=1
+MON_BEACON ssid=Mark bssid=e2:9d:1e:28:50:19 ch=2 rssi=-42 count=1
+MON_BEACON ssid=<hidden> bssid=e2:9d:1e:38:50:19 ch=2 rssi=-41 count=1
+MON_BEACON ssid=Mark bssid=7e:7d:21:e6:6e:8f ch=4 rssi=-95 count=1
+MON_SUM t=2869 ch=4 hop=1 beacons=14 unique=5 deauth=0 disassoc=0 auth=0 assoc=0
+MON_BEACON ssid=1301 bssid=08:10:7a:97:56:e3 ch=5 rssi=-84 count=1
+MON_BEACON ssid=501 bssid=00:e0:61:5f:f2:fd ch=6 rssi=-88 count=1
+MON_BEACON ssid=TP-LINK_ bssid=3c:6a:48:5c:24:bf ch=1 rssi=-85 count=1
+MON_BEACON ssid=<hidden> bssid=7e:7d:21:f6:6e:8f ch=4 rssi=-93 count=1
+MON_BEACON ssid=yzHOQQDWV9zde1qxL9apm9JzfhwiPl1Q bssid=46:6a:48:5c:24:bf ch=1 rssi=-84 count=1
+MON_BEACON ssid=Winternet Is Coming bssid=ea:d2:7e:16:46:f8 ch=5 rssi=-60 count=1
+MON_BEACON ssid=Area 51 Test Site bssid=56:35:8a:19:85:f8 ch=5 rssi=-61 count=1
+MON_BEACON ssid=Never Gonna Give You Up bssid=62:63:04:b2:ac:77 ch=5 rssi=-59 count=1
+MON_BEACON ssid=Loading... bssid=fe:a3:9a:d2:ac:49 ch=5 rssi=-60 count=1
+MON_BEACON ssid=VIRUS.EXE bssid=52:24:a9:f1:50:b2 ch=5 rssi=-64 count=1
+MON_BEACON ssid=Free Public Wi-Fi bssid=16:88:4a:39:27:5e ch=5 rssi=-64 count=1
+MON_BEACON ssid=404 Wi-Fi Unavailable bssid=a2:10:0f:ba:2e:b1 ch=5 rssi=-64 count=1
+MON_BEACON ssid=Mom Use This One bssid=0e:d1:4c:49:6f:cb ch=5 rssi=-64 count=1
+MON_BEACON ssid=Abraham Linksys bssid=1e:2e:59:c2:92:ac ch=5 rssi=-64 count=1
+MON_BEACON ssid=Winternet Is Coming bssid=4e:49:bd:86:df:cf ch=7 rssi=-64 count=1
+MON_BEACON ssid=FBI Surveillance Van 4 bssid=d2:5a:ca:21:2e:0e ch=7 rssi=-64 count=1
+MON_BEACON ssid=Area 51 Test Site bssid=82:90:cd:7a:32:51 ch=7 rssi=-65 count=1
+MON_BEACON ssid=Never Gonna Give You Up bssid=8e:3e:5d:41:3d:a6 ch=7 rssi=-64 count=1
+MON_BEACON ssid=Loading... bssid=2e:b9:81:4a:23:80 ch=7 rssi=-59 count=1
+MON_BEACON ssid=VIRUS.EXE bssid=1e:a8:b7:a4:df:36 ch=7 rssi=-60 count=1
+MON_BEACON ssid=Free Public Wi-Fi bssid=92:31:b3:0e:cd:64 ch=7 rssi=-59 count=1
+MON_BEACON ssid=404 Wi-Fi Unavailable bssid=4a:55:26:a0:64:62 ch=7 rssi=-60 count=1
+MON_BEACON ssid=Mom Use This One bssid=b2:08:79:46:65:c4 ch=7 rssi=-60 count=1
+MON_BEACON ssid=I Believe Wi Can Fi bssid=5e:dd:03:cf:5f:92 ch=8 rssi=-60 count=1
+MON_BEACON ssid=Silence of the LANs bssid=9e:6e:08:59:23:aa ch=9 rssi=-57 count=1
+MON_BEACON ssid=Winternet Is Coming bssid=7a:bd:11:1f:d9:35 ch=9 rssi=-56 count=1
+MON_BEACON ssid=Area 51 Test Site bssid=52:43:69:b2:ce:7b ch=9 rssi=-56 count=1
+MON_BEACON ssid=Never Gonna Give You Up bssid=6a:88:13:9f:d3:4e ch=9 rssi=-54 count=1
+MON_BEACON ssid=Loading... bssid=e6:00:46:63:f1:4b ch=9 rssi=-54 count=1
+MON_BEACON ssid=VIRUS.EXE bssid=3e:95:04:68:c7:1d ch=9 rssi=-55 count=1
+MON_BEACON ssid=Free Public Wi-Fi bssid=6e:b1:13:8a:d4:f4 ch=9 rssi=-55 count=1
+MON_BEACON ssid=404 Wi-Fi Unavailable bssid=4e:47:e8:ca:d9:ea ch=9 rssi=-55 count=1
+MON_BEACON ssid=Mom Use This One bssid=d6:d2:19:94:5c:86 ch=9 rssi=-55 count=1
+MON_BEACON ssid=Bill Wi the Science Fi bssid=42:10:5d:05:d1:e5 ch=10 rssi=-55 count=1
+MON_BEACON ssid=I Believe Wi Can Fi bssid=8a:83:0a:5c:7f:fb ch=10 rssi=-55 count=1
+MON_BEACON ssid=The LAN Before Time bssid=32:40:b3:92:a4:32 ch=11 rssi=-52 count=1
+MON_SUM t=18945 ch=11 hop=1 beacons=189 unique=41 deauth=0 disassoc=0 auth=0 assoc=0
+MON_BEACON ssid=Silence of the LANs bssid=0e:31:43:84:7d:b4 ch=11 rssi=-53 count=1
+MON_BEACON ssid=Area 51 Test Site bssid=fe:85:fc:fe:d0:da ch=11 rssi=-52 count=1
+MON_BEACON ssid=Never Gonna Give You Up bssid=a2:bb:ba:71:22:b7 ch=11 rssi=-52 count=1
+MON_BEACON ssid=Loading... bssid=4e:82:65:de:0a:ef ch=11 rssi=-51 count=1
+MON_BEACON ssid=VIRUS.EXE bssid=42:15:45:41:6c:10 ch=11 rssi=-51 count=1
+MON_BEACON ssid=Free Public Wi-Fi bssid=0a:0f:f7:53:62:4a ch=11 rssi=-52 count=1
+MON_BEACON ssid=Pretty Fly for a Wi-Fi bssid=b2:82:c4:bf:e6:62 ch=12 rssi=-52 count=1
+MON_BEACON ssid=No More Mister Wi-Fi bssid=22:32:67:29:8c:0a ch=12 rssi=-53 count=1
+MON_SUM t=19949 ch=13 hop=1 beacons=197 unique=49 deauth=0 disassoc=0 auth=0 assoc=0
+MON_BEACON ssid=Pretty Fly for a Wi-Fi bssid=e2:f6:65:35:d6:da ch=1 rssi=-53 count=1
+MON_BEACON ssid=Bill Wi the Science Fi bssid=02:59:1b:5c:17:e0 ch=1 rssi=-51 count=1
+MON_BEACON ssid=I Believe Wi Can Fi bssid=7a:4a:a3:25:fd:fc ch=1 rssi=-52 count=1
+MON_BEACON ssid=Tell My Wi-Fi Love Her bssid=5a:21:fa:8f:a1:50 ch=1 rssi=-53 count=1
+MON_BEACON ssid=No More Mister Wi-Fi bssid=12:3d:fa:bd:ef:c5 ch=1 rssi=-53 count=1
+MON_BEACON ssid=House LANister bssid=76:11:86:a3:6d:dd ch=2 rssi=-53 count=1
+MON_BEACON ssid=Winternet Is Coming bssid=2e:dc:cc:6c:91:04 ch=2 rssi=-53 count=1
+MON_BEACON ssid=Mom Use This One bssid=f6:83:0b:97:8a:30 ch=3 rssi=-55 count=1
+MON_BEACON ssid=John Wilkes Bluetooth bssid=96:a3:41:9c:eb:e2 ch=3 rssi=-56 count=1
+MON_BEACON ssid=Pretty Fly for a Wi-Fi bssid=86:40:30:f6:9f:c2 ch=3 rssi=-55 count=1
+MON_BEACON ssid=Bill Wi the Science Fi bssid=1a:ba:53:aa:52:b7 ch=3 rssi=-55 count=1
+MON_BEACON ssid=I Believe Wi Can Fi bssid=12:b3:97:1e:40:e7 ch=3 rssi=-56 count=1
+MON_BEACON ssid=Tell My Wi-Fi Love Her bssid=5a:a7:51:48:83:7a ch=3 rssi=-54 count=1
+MON_BEACON ssid=FBI Surveillance Van 4 bssid=aa:57:ab:3b:e9:33 ch=4 rssi=-64 count=1
+MON_BEACON ssid=Area 51 Test Site bssid=ce:0d:28:21:df:80 ch=4 rssi=-64 count=1
+MON_BEACON ssid=Never Gonna Give You Up bssid=ba:24:75:9f:29:ee ch=4 rssi=-64 count=1
+MON_BEACON ssid=Loading... bssid=16:13:fe:ef:8d:6b ch=4 rssi=-64 count=1
+MON_BEACON ssid=404 Wi-Fi Unavailable bssid=e2:b6:66:76:65:7d ch=5 rssi=-60 count=1
+MON_BEACON ssid=Mom Use This One bssid=3e:10:1c:ec:38:c6 ch=5 rssi=-60 count=1
+MON_BEACON ssid=Abraham Linksys bssid=36:e8:c2:fc:94:ab ch=5 rssi=-60 count=1
+MON_BEACON ssid=Benjamin FrankLAN bssid=7a:bb:97:db:57:01 ch=5 rssi=-60 count=1
+MON_BEACON ssid=Martin Router King bssid=8a:45:9e:ea:c7:53 ch=5 rssi=-64 count=1
+MON_BEACON ssid=John Wilkes Bluetooth bssid=82:d5:42:72:62:4e ch=5 rssi=-64 count=1
+MON_BEACON ssid=Pretty Fly for a Wi-Fi bssid=ce:3d:41:dc:35:ca ch=5 rssi=-64 count=1
+MON_BEACON ssid=Bill Wi the Science Fi bssid=ba:81:94:98:07:78 ch=5 rssi=-64 count=1
+MON_BEACON ssid=I Believe Wi Can Fi bssid=02:83:25:54:be:f6 ch=5 rssi=-65 count=1
+MON_BEACON ssid=VIRUS.EXE bssid=3a:9a:43:ca:69:ab ch=7 rssi=-64 count=1
+MON_BEACON ssid=Free Public Wi-Fi bssid=de:51:c5:c0:2b:40 ch=7 rssi=-65 count=1
+MON_BEACON ssid=404 Wi-Fi Unavailable bssid=de:48:30:2a:28:81 ch=7 rssi=-65 count=1
+MON_BEACON ssid=Mom Use This One bssid=52:0c:73:9e:0a:5f ch=7 rssi=-64 count=1
+MON_BEACON ssid=Abraham Linksys bssid=ae:0b:4e:27:73:e4 ch=7 rssi=-65 count=1
+MON_BEACON ssid=Benjamin FrankLAN bssid=76:88:bc:95:28:a2 ch=7 rssi=-60 count=1
+MON_BEACON ssid=Martin Router King bssid=76:a4:d6:22:9c:86 ch=7 rssi=-60 count=1
+MON_BEACON ssid=John Wilkes Bluetooth bssid=b6:59:fe:5d:d2:ae ch=7 rssi=-59 count=1
+MON_BEACON ssid=Pretty Fly for a Wi-Fi bssid=f2:7a:82:9e:06:1f ch=7 rssi=-60 count=1
+MON_BEACON ssid=Bill Wi the Science Fi bssid=46:09:d7:5e:1a:c9 ch=7 rssi=-59 count=1
+MON_BEACON ssid=I Believe Wi Can Fi bssid=42:32:66:b6:b9:7c ch=7 rssi=-59 count=1
+MON_BEACON ssid=VIRUS.EXE bssid=26:2b:57:a4:24:0e ch=9 rssi=-56 count=1
+MON_BEACON ssid=404 Wi-Fi Unavailable bssid=02:bd:68:b1:4f:e2 ch=9 rssi=-56 count=1
+MON_BEACON ssid=Abraham Linksys bssid=66:6b:40:39:2f:b2 ch=9 rssi=-55 count=1
+MON_BEACON ssid=Benjamin FrankLAN bssid=ba:a0:27:19:14:23 ch=9 rssi=-55 count=1
+MON_BEACON ssid=Martin Router King bssid=86:61:46:f5:6e:3f ch=9 rssi=-55 count=1
+MON_BEACON ssid=John Wilkes Bluetooth bssid=6e:b6:3a:ea:eb:b3 ch=9 rssi=-55 count=1
+MON_BEACON ssid=Pretty Fly for a Wi-Fi bssid=9e:94:18:64:c5:4e ch=9 rssi=-54 count=1
+MON_BEACON ssid=Silence of the LANs bssid=ee:18:fc:d7:1e:bc ch=10 rssi=-55 count=1
+MON_BEACON ssid=Never Gonna Give You Up bssid=92:c8:8f:00:c5:61 ch=11 rssi=-53 count=1
+MON_BEACON ssid=Free Public Wi-Fi bssid=46:13:54:a1:ad:76 ch=11 rssi=-52 count=1
+MON_BEACON ssid=Mom Use This One bssid=f2:a5:53:8b:85:7c ch=11 rssi=-52 count=1
+MON_BEACON ssid=Abraham Linksys bssid=42:19:28:5d:7d:7a ch=11 rssi=-50 count=1
+MON_BEACON ssid=Benjamin FrankLAN bssid=4e:15:4e:59:6e:c3 ch=11 rssi=-52 count=1
+MON_BEACON ssid=Martin Router King bssid=7e:00:61:ba:5c:83 ch=11 rssi=-50 count=1
+MON_BEACON ssid=John Wilkes Bluetooth bssid=d6:70:5b:bb:87:2f ch=11 rssi=-52 count=1
+MON_BEACON ssid=Pretty Fly for a Wi-Fi bssid=fa:46:5d:59:da:f1 ch=1 rssi=-51 count=1
+MON_BEACON ssid=Bill Wi the Science Fi bssid=ca:f2:5d:73:a5:eb ch=1 rssi=-53 count=1
+MON_BEACON ssid=I Believe Wi Can Fi bssid=c6:bb:73:c5:f9:c2 ch=1 rssi=-52 count=1
+MON_BEACON ssid=Tell My Wi-Fi Love Her bssid=d2:88:0f:dd:ce:e2 ch=1 rssi=-53 count=1
+MON_BEACON ssid=No More Mister Wi-Fi bssid=32:31:9f:06:52:a5 ch=1 rssi=-51 count=1
+MON_BEACON ssid=Mom Use This One bssid=92:a3:ca:3d:fb:0d ch=3 rssi=-54 count=1
+MON_BEACON ssid=Abraham Linksys bssid=92:84:0e:89:1f:98 ch=3 rssi=-53 count=1
+MON_BEACON ssid=Martin Router King bssid=16:d8:a6:21:14:60 ch=3 rssi=-53 count=1
+MON_BEACON ssid=John Wilkes Bluetooth bssid=d2:7b:6b:ed:12:af ch=3 rssi=-55 count=1
+MON_BEACON ssid=Pretty Fly for a Wi-Fi bssid=8a:7c:f1:09:b7:7f ch=3 rssi=-55 count=1
+MON_BEACON ssid=Bill Wi the Science Fi bssid=8e:41:7e:90:96:79 ch=3 rssi=-56 count=1
+MON_BEACON ssid=I Believe Wi Can Fi bssid=96:b1:9e:ef:bb:44 ch=3 rssi=-57 count=1
+MON_BEACON ssid=Tell My Wi-Fi Love Her bssid=22:58:ec:95:51:d5 ch=3 rssi=-56 count=1
+MON_BEACON ssid=No More Mister Wi-Fi bssid=8e:81:a7:46:5f:36 ch=3 rssi=-56 count=1
+MON_BEACON ssid=Loading... bssid=8e:6e:b2:59:62:63 ch=4 rssi=-64 count=1
+MON_BEACON ssid=Free Public Wi-Fi bssid=12:7a:4c:5d:d8:80 ch=5 rssi=-60 count=1
+MON_BEACON ssid=404 Wi-Fi Unavailable bssid=f6:ce:25:26:be:1d ch=5 rssi=-60 count=1
+MON_BEACON ssid=Mom Use This One bssid=9a:15:29:7f:91:f1 ch=5 rssi=-61 count=1
+MON_BEACON ssid=Benjamin FrankLAN bssid=4a:10:c5:8f:d3:f1 ch=5 rssi=-60 count=1
+MON_BEACON ssid=Martin Router King bssid=12:d1:22:aa:74:2a ch=5 rssi=-64 count=1
+MON_BEACON ssid=John Wilkes Bluetooth bssid=da:14:8e:9a:ec:3f ch=5 rssi=-65 count=1
+MON_BEACON ssid=Pretty Fly for a Wi-Fi bssid=d2:d7:58:f3:d1:a0 ch=5 rssi=-65 count=1
+MON_BEACON ssid=Bill Wi the Science Fi bssid=0a:bd:bc:06:33:e1 ch=5 rssi=-65 count=1
+MON_BEACON ssid=I Believe Wi Can Fi bssid=46:b3:7d:ea:56:6d ch=5 rssi=-64 count=1
+MON_BEACON ssid=VIRUS.EXE bssid=3a:c3:fd:dd:f4:58 ch=7 rssi=-64 count=1
+MON_BEACON ssid=Free Public Wi-Fi bssid=fa:4b:25:3a:5d:a6 ch=7 rssi=-65 count=1
+MON_BEACON ssid=404 Wi-Fi Unavailable bssid=a2:07:17:0e:92:4e ch=7 rssi=-64 count=1
+MON_BEACON ssid=Mom Use This One bssid=b2:05:21:fd:15:46 ch=7 rssi=-64 count=1
+MON_BEACON ssid=Abraham Linksys bssid=c2:50:10:4a:df:20 ch=7 rssi=-65 count=1
+MON_BEACON ssid=Benjamin FrankLAN bssid=ea:15:cf:a2:a1:c7 ch=7 rssi=-64 count=1
+MON_BEACON ssid=Martin Router King bssid=1e:a9:cd:ce:49:da ch=7 rssi=-60 count=1
+MON_BEACON ssid=John Wilkes Bluetooth bssid=fa:99:eb:18:45:7e ch=7 rssi=-60 count=1
+MON_BEACON ssid=Pretty Fly for a Wi-Fi bssid=5e:de:e0:69:6d:f6 ch=7 rssi=-60 count=1
+MON_BEACON ssid=Bill Wi the Science Fi bssid=c6:57:c5:8a:50:69 ch=7 rssi=-60 count=1
+MON_BEACON ssid=Mom Use This One bssid=76:f6:3b:48:d3:00 ch=9 rssi=-56 count=1
+MON_BEACON ssid=Abraham Linksys bssid=ce:e7:0a:57:c4:8c ch=9 rssi=-54 count=1
+MON_BEACON ssid=Benjamin FrankLAN bssid=9e:f9:60:98:a8:d3 ch=9 rssi=-54 count=1
+MON_BEACON ssid=Martin Router King bssid=26:fd:57:8f:9d:95 ch=9 rssi=-54 count=1
+MON_BEACON ssid=John Wilkes Bluetooth bssid=da:bf:4e:97:c9:2a ch=9 rssi=-55 count=1
+MON_BEACON ssid=Pretty Fly for a Wi-Fi bssid=56:ae:b0:4c:2e:b1 ch=9 rssi=-54 count=1
+MON_BEACON ssid=Silence of the LANs bssid=4e:9a:47:e4:6f:3c ch=10 rssi=-55 count=1
+MON_BEACON ssid=House LANister bssid=d6:c3:ce:5f:a1:35 ch=10 rssi=-55 count=1
+MON_BEACON ssid=FBI Surveillance Van 4 bssid=96:dc:f0:3b:5a:20 ch=10 rssi=-54 count=1
+MON_BEACON ssid=Mom Use This One bssid=6e:c1:ad:90:07:a3 ch=11 rssi=-52 count=1
+MON_BEACON ssid=Abraham Linksys bssid=56:08:b2:88:0b:c9 ch=11 rssi=-50 count=1
+MON_BEACON ssid=Benjamin FrankLAN bssid=82:4f:c2:99:d5:d0 ch=11 rssi=-50 count=1
+MON_BEACON ssid=Martin Router King bssid=7a:46:10:71:3d:ab ch=11 rssi=-51 count=1
+MON_BEACON ssid=John Wilkes Bluetooth bssid=b2:23:e6:7b:9b:5c ch=11 rssi=-52 count=1
+--- C3 tail ---
+MON_BEACON ssid=Pretty Fly for a Wi-Fi bssid=56:ae:b0:4c:2e:b1 ch=9 rssi=-54 count=1
+MON_SUM t=27989 ch=10 hop=1 beacons=368 unique=141 deauth=0 disassoc=0 auth=0 assoc=0
+MON_BEACON ssid=Silence of the LANs bssid=4e:9a:47:e4:6f:3c ch=10 rssi=-55 count=1
+MON_BEACON ssid=House LANister bssid=d6:c3:ce:5f:a1:35 ch=10 rssi=-55 count=1
+MON_BEACON ssid=FBI Surveillance Van 4 bssid=96:dc:f0:3b:5a:20 ch=10 rssi=-54 count=1
+MON_BEACON ssid=Mom Use This One bssid=6e:c1:ad:90:07:a3 ch=11 rssi=-52 count=1
+MON_BEACON ssid=Abraham Linksys bssid=56:08:b2:88:0b:c9 ch=11 rssi=-50 count=1
+MON_BEACON ssid=Benjamin FrankLAN bssid=82:4f:c2:99:d5:d0 ch=11 rssi=-50 count=1
+MON_BEACON ssid=Martin Router King bssid=7a:46:10:71:3d:ab ch=11 rssi=-51 count=1
+MON_BEACON ssid=John Wilkes Bluetooth bssid=b2:23:e6:7b:9b:5c ch=11 rssi=-52 count=1
+MON_SUM t=28994 ch=13 hop=1 beacons=377 unique=149 deauth=0 disassoc=0 auth=0 assoc=0
+MON_SUM t=29999 ch=3 hop=1 beacons=399 unique=149 deauth=0 disassoc=0 auth=0 assoc=0
+MON_SUM t=31004 ch=6 hop=1 beacons=402 unique=149 deauth=0 disassoc=0 auth=0 assoc=0
+CMD_RX off
+OFF

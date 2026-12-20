@@ -1,0 +1,3202 @@
+I (2160) BT_BTM: BTM_CheckAdvData type=0x03
+I (2160) BT_BTM: BTM_CheckAdvData type=0x19
+I (2170) BT_BTM: BTM_CheckAdvData type=0x09
+I (2170) BT_BTM: BTM_CheckAdvData type=0x08
+BLE: d4:43:8a:25:84:67, RSSI: -87, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC'
+I (2180) BT_BTM: BTM_CheckAdvData type=0x03
+I (2180) BT_BTM: BTM_CheckAdvData type=0x19
+I (2190) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: d4:43:8a:24:ff:43, RSSI: -91, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'linp.switch.t2dbw4'
+I (2200) BT_BTM: BTM_CheckAdvData type=0x03
+D (2210) BT_BTM: btm_identity_addr_to_random_pseudo
+D (2210) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (2220) BT_BTM: BTM_CheckAdvData type=0x01
+I (2230) BT_BTM: BTM_CheckAdvData type=0x19
+I (2230) BT_BTM: BTM_CheckAdvData type=0x03
+D (2230) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+I (2240) BT_BTM: BTM_CheckAdvData type=0x19
+I (2240) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: 14:d8:81:e1:d3:a9, RSSI: -91, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'linp.switch.t2dbw2'
+I (2260) BT_BTM: BTM_CheckAdvData type=0x03
+I (2260) BT_BTM: BTM_CheckAdvData type=0x19
+I (2270) BT_BTM: BTM_CheckAdvData type=0x09
+D (2270) BT_BTM: btm_identity_addr_to_random_pseudo
+I (2270) BT_BTM: BTM_CheckAdvData type=0x01
+D (2280) BT_APPL: bta_dm_observe_results_cb
+I (2280) BT_BTM: BTM_InqDbRead: bd addr [ccda20d16459]
+
+I (2290) BT_BTM: BTM_CheckAdvData type=0x01
+I (2290) BT_BTM: BTM_CheckAdvData type=0x19
+I (2290) BT_BTM: BTM_CheckAdvData type=0x03
+D (2300) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+I (2300) BT_BTM: BTM_CheckAdvData type=0x01
+D (2310) BT_APPL: bta_dm_observe_results_cb
+I (2310) BT_BTM: BTM_InqDbRead: bd addr [d4438a258467]
+
+D (2320) BT_BTM: btm_identity_addr_to_random_pseudo
+D (2320) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (2330) BT_BTM: BTM_CheckAdvData type=0x01
+I (2340) BT_BTM: BTM_CheckAdvData type=0x19
+I (2340) BT_BTM: BTM_CheckAdvData type=0x03
+D (2340) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (2350) BT_BTM: btm_identity_addr_to_random_pseudo
+I (2350) BT_BTM: BTM_CheckAdvData type=0x01
+I (2360) BT_BTM: BTM_CheckAdvData type=0x19
+I (2360) BT_BTM: BTM_CheckAdvData type=0x03
+D (2370) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+I (2370) BT_BTM: BTM_CheckAdvData type=0x01
+D (2370) BT_APPL: bta_dm_observe_results_cb
+I (2380) BT_BTM: BTM_InqDbRead: bd addr [d4438a1637af]
+
+BLE: 14:d8:81:e8:e8:f7, RSSI: -71, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'linp.switch.t2dbw4'
+I (2390) BT_BTM: BTM_CheckAdvData type=0x03
+I (2400) BT_BTM: BTM_CheckAdvData type=0x19
+I (2400) BT_BTM: BTM_CheckAdvData type=0x09
+I (2410) BT_BTM: BTM_CheckAdvData type=0x08
+BLE: cc:da:20:d1:64:59, RSSI: -96, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC'
+I (2420) BT_BTM: BTM_CheckAdvData type=0x03
+I (2420) BT_BTM: BTM_CheckAdvData type=0x19
+I (2420) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: d4:43:8a:25:84:67, RSSI: -93, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'xiaomi.light.btlm2'
+I (2440) BT_BTM: BTM_CheckAdvData type=0x03
+I (2440) BT_BTM: BTM_CheckAdvData type=0x19
+I (2450) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: d4:43:8a:16:37:af, RSSI: -94, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'xiaomi.light.btlm2'
+D (2530) BT_HCI: HCI Enqueue Command opcode=0xfd0a
+
+D (2950) BT_BTM: btm_identity_addr_to_random_pseudo
+D (2950) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (2950) BT_BTM: BTM_CheckAdvData type=0x01
+I (2960) BT_BTM: BTM_CheckAdvData type=0x19
+I (2960) BT_BTM: BTM_CheckAdvData type=0x03
+D (2970) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (3350) BT_BTM: btm_identity_addr_to_random_pseudo
+I (3350) BT_BTM: BTM_CheckAdvData type=0x01
+D (3350) BT_APPL: bta_dm_observe_results_cb
+I (3350) BT_BTM: BTM_InqDbRead: bd addr [f88306a4d04a]
+
+D (3360) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (3370) BT_BTM: BTM_CheckAdvData type=0x01
+I (3370) BT_BTM: BTM_CheckAdvData type=0x19
+I (3380) BT_BTM: BTM_CheckAdvData type=0x03
+D (3380) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (3390) BT_BTM: btm_identity_addr_to_random_pseudo
+I (3390) BT_BTM: BTM_CheckAdvData type=0x01
+I (3400) BT_BTM: BTM_CheckAdvData type=0x19
+I (3400) BT_BTM: BTM_CheckAdvData type=0x03
+D (3400) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+I (3410) BT_BTM: BTM_CheckAdvData type=0x01
+D (3410) BT_APPL: bta_dm_observe_results_cb
+I (3420) BT_BTM: BTM_InqDbRead: bd addr [14d881242db2]
+
+I (3420) BT_BTM: BTM_CheckAdvData type=0x03
+I (3430) BT_BTM: BTM_CheckAdvData type=0x19
+I (3430) BT_BTM: BTM_CheckAdvData type=0x09
+I (3430) BT_BTM: BTM_CheckAdvData type=0x08
+BLE: f8:83:06:a4:d0:4a, RSSI: -96, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC'
+I (3450) BT_BTM: BTM_CheckAdvData type=0x03
+I (3450) BT_BTM: BTM_CheckAdvData type=0x19
+I (3450) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: 14:d8:81:24:2d:b2, RSSI: -97, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'linp.switch.t2dbw4'
+D (3470) BT_HCI: HCI Enqueue Command opcode=0xfd0a
+
+D (3780) BT_BTM: btm_identity_addr_to_random_pseudo
+D (3780) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (3790) BT_BTM: BTM_CheckAdvData type=0x01
+I (3790) BT_BTM: BTM_CheckAdvData type=0x19
+I (3790) BT_BTM: BTM_CheckAdvData type=0x03
+D (3800) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (4220) BT_BTM: btm_identity_addr_to_random_pseudo
+I (4220) BT_BTM: BTM_CheckAdvData type=0x01
+D (4220) BT_APPL: bta_dm_observe_results_cb
+I (4220) BT_BTM: BTM_InqDbRead: bd addr [14d881e40180]
+
+D (4230) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (4240) BT_BTM: BTM_CheckAdvData type=0x01
+I (4240) BT_BTM: BTM_CheckAdvData type=0x19
+I (4250) BT_BTM: BTM_CheckAdvData type=0x03
+D (4250) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (4260) BT_BTM: btm_identity_addr_to_random_pseudo
+I (4260) BT_BTM: BTM_CheckAdvData type=0x01
+I (4270) BT_BTM: BTM_CheckAdvData type=0x19
+I (4270) BT_BTM: BTM_CheckAdvData type=0x03
+D (4270) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+I (4280) BT_BTM: BTM_CheckAdvData type=0x01
+D (4280) BT_APPL: bta_dm_observe_results_cb
+I (4290) BT_BTM: BTM_InqDbRead: bd addr [f88306a4ea5c]
+
+I (4290) BT_BTM: BTM_CheckAdvData type=0x03
+I (4300) BT_BTM: BTM_CheckAdvData type=0x19
+I (4300) BT_BTM: BTM_CheckAdvData type=0x09
+I (4300) BT_BTM: BTM_CheckAdvData type=0x08
+BLE: 14:d8:81:e4:01:80, RSSI: -98, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC'
+I (4320) BT_BTM: BTM_CheckAdvData type=0x03
+I (4320) BT_BTM: BTM_CheckAdvData type=0x19
+I (4320) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: f8:83:06:a4:ea:5c, RSSI: -97, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'yeelink.curtain.crc8'
+D (4340) BT_HCI: HCI Enqueue Command opcode=0xfd0a
+
+D (4480) BT_BTM: btm_identity_addr_to_random_pseudo
+I (4480) BT_BTM: BTM_CheckAdvData type=0x01
+I (4480) BT_BTM: BTM_CheckAdvData type=0x19
+I (4480) BT_BTM: BTM_CheckAdvData type=0x03
+D (4490) BT_BTM: BR/EDR NOT support bit not set, treat as DUMO
+I (4490) BT_BTM: BTM_CheckAdvData type=0x01
+D (4500) BT_APPL: bta_dm_observe_results_cb
+I (4500) BT_BTM: BTM_InqDbRead: bd addr [f88306a4d04a]
+
+I (4510) BT_BTM: BTM_CheckAdvData type=0x03
+I (4510) BT_BTM: BTM_CheckAdvData type=0x19
+I (4510) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: f8:83:06:a4:d0:4a, RSSI: -97, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'yeelink.curtain.crc8'
+D (4760) BT_BTM: btm_identity_addr_to_random_pseudo
+I (4760) BT_BTM: BTM_CheckAdvData type=0x01
+I (4760) BT_BTM: BTM_CheckAdvData type=0x19
+I (4760) BT_BTM: BTM_CheckAdvData type=0x03
+D (4770) BT_BTM: BR/EDR NOT support bit not set, treat as DUMO
+I (4770) BT_BTM: BTM_CheckAdvData type=0x01
+D (4780) BT_APPL: bta_dm_observe_results_cb
+I (4780) BT_BTM: BTM_InqDbRead: bd addr [ccda20d16459]
+
+I (4790) BT_BTM: BTM_CheckAdvData type=0x03
+I (4790) BT_BTM: BTM_CheckAdvData type=0x19
+I (4790) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: cc:da:20:d1:64:59, RSSI: -91, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'xiaomi.light.btlm2'
+D (5010) BT_HCI: HCI Enqueue Command opcode=0xfd0a
+
+D (5510) BT_BTM: btm_ble_timeout
+D (5510) BT_HCI: HCI Enqueue Command opcode=0x200c
+
+D (5510) BT_HCI: Receive packet event_code=0xe
+
+D (5510) BT_HCI: btu_hcif_command_complete_evt
+
+D (5510) BT_APPL: bta_dm_observe_cmpl_cb
+I (5520) ESP_HIDH_DEMO: SCAN_END results=0
+I (6020) ESP_HIDH_DEMO: SCAN_START
+D (6020) BT_APPL: BTA got event 0x120
+
+D (6020) BT_APPL: bta_dm_sm_execute event:0x20
+D (6020) BT_BTM: BTM_BleSetScanFilterParams
+
+D (6020) BT_HCI: HCI Enqueue Command opcode=0x200b
+
+D (6020) BT_HCI: Receive packet event_code=0xe
+
+D (6030) BT_HCI: btu_hcif_command_complete_evt
+
+I (6030) BT_APPL: BTA_DmBleScan:start = 1 
+D (6040) BT_APPL: BTA got event 0x122
+
+D (6040) BT_APPL: bta_dm_sm_execute event:0x22
+D (6040) BT_HCI: HCI Enqueue Command opcode=0x200c
+
+D (6050) BT_HCI: Receive packet event_code=0xe
+
+D (6050) BT_HCI: btu_hcif_command_complete_evt
+
+I (6060) ESP_HID_GAP: BLE GAP EVENT SCAN_START_COMPLETE
+D (6060) BT_BTM: btm_identity_addr_to_random_pseudo
+D (6070) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (6080) BT_BTM: BTM_CheckAdvData type=0x01
+I (6080) BT_BTM: BTM_CheckAdvData type=0x19
+I (6090) BT_BTM: BTM_CheckAdvData type=0x03
+D (6090) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (6090) BT_BTM: btm_identity_addr_to_random_pseudo
+I (6100) BT_BTM: BTM_CheckAdvData type=0x01
+I (6100) BT_BTM: BTM_CheckAdvData type=0x19
+I (6110) BT_BTM: BTM_CheckAdvData type=0x03
+D (6110) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+I (6120) BT_BTM: BTM_CheckAdvData type=0x01
+D (6120) BT_APPL: bta_dm_observe_results_cb
+I (6120) BT_BTM: BTM_InqDbRead: bd addr [14d881e8e8f7]
+
+D (6130) BT_BTM: btm_identity_addr_to_random_pseudo
+D (6130) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (6140) BT_BTM: BTM_CheckAdvData type=0x01
+I (6150) BT_BTM: BTM_CheckAdvData type=0x19
+I (6150) BT_BTM: BTM_CheckAdvData type=0x03
+D (6160) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (6160) BT_BTM: btm_identity_addr_to_random_pseudo
+I (6170) BT_BTM: BTM_CheckAdvData type=0x01
+I (6170) BT_BTM: BTM_CheckAdvData type=0x19
+I (6170) BT_BTM: BTM_CheckAdvData type=0x03
+D (6180) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+I (6180) BT_BTM: BTM_CheckAdvData type=0x01
+D (6190) BT_APPL: bta_dm_observe_results_cb
+I (6190) BT_BTM: BTM_InqDbRead: bd addr [d42787c70521]
+
+I (6200) BT_BTM: BTM_CheckAdvData type=0x03
+I (6200) BT_BTM: BTM_CheckAdvData type=0x19
+I (6200) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: 14:d8:81:e8:e8:f7, RSSI: -85, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'linp.switch.t2dbw4'
+I (6220) BT_BTM: BTM_CheckAdvData type=0x03
+I (6220) BT_BTM: BTM_CheckAdvData type=0x19
+I (6230) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: d4:27:87:c7:05:21, RSSI: -95, UUID: 0xfee7, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'VWAB_87C70520'
+D (6260) BT_BTM: btm_identity_addr_to_random_pseudo
+D (6260) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (6260) BT_BTM: BTM_CheckAdvData type=0x01
+I (6270) BT_BTM: BTM_CheckAdvData type=0x19
+I (6270) BT_BTM: BTM_CheckAdvData type=0x03
+D (6270) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (6280) BT_BTM: btm_identity_addr_to_random_pseudo
+I (6280) BT_BTM: BTM_CheckAdvData type=0x01
+I (6290) BT_BTM: BTM_CheckAdvData type=0x19
+I (6290) BT_BTM: BTM_CheckAdvData type=0x03
+D (6290) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+I (6300) BT_BTM: BTM_CheckAdvData type=0x01
+D (6300) BT_APPL: bta_dm_observe_results_cb
+I (6310) BT_BTM: BTM_InqDbRead: bd addr [f88306a4ea5c]
+
+I (6310) BT_BTM: BTM_CheckAdvData type=0x03
+I (6320) BT_BTM: BTM_CheckAdvData type=0x19
+I (6320) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: f8:83:06:a4:ea:5c, RSSI: -96, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'yeelink.curtain.crc8'
+D (6410) BT_BTM: btm_identity_addr_to_random_pseudo
+D (6410) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (6410) BT_BTM: BTM_CheckAdvData type=0x01
+I (6420) BT_BTM: BTM_CheckAdvData type=0x19
+I (6420) BT_BTM: BTM_CheckAdvData type=0x03
+D (6430) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (6430) BT_BTM: btm_identity_addr_to_random_pseudo
+I (6440) BT_BTM: BTM_CheckAdvData type=0x01
+I (6440) BT_BTM: BTM_CheckAdvData type=0x19
+I (6440) BT_BTM: BTM_CheckAdvData type=0x03
+D (6450) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+I (6450) BT_BTM: BTM_CheckAdvData type=0x01
+D (6460) BT_APPL: bta_dm_observe_results_cb
+I (6460) BT_BTM: BTM_InqDbRead: bd addr [14d881242db2]
+
+I (6470) BT_BTM: BTM_CheckAdvData type=0x03
+I (6470) BT_BTM: BTM_CheckAdvData type=0x19
+I (6470) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: 14:d8:81:24:2d:b2, RSSI: -97, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'linp.switch.t2dbw4'
+D (6520) BT_BTM: btm_identity_addr_to_random_pseudo
+D (6520) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (6530) BT_BTM: BTM_CheckAdvData type=0x01
+I (6530) BT_BTM: BTM_CheckAdvData type=0x19
+I (6540) BT_BTM: BTM_CheckAdvData type=0x03
+D (6540) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (6550) BT_BTM: btm_identity_addr_to_random_pseudo
+I (6550) BT_BTM: BTM_CheckAdvData type=0x01
+I (6550) BT_BTM: BTM_CheckAdvData type=0x19
+I (6560) BT_BTM: BTM_CheckAdvData type=0x03
+D (6560) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+I (6570) BT_BTM: BTM_CheckAdvData type=0x01
+D (6570) BT_APPL: bta_dm_observe_results_cb
+I (6580) BT_BTM: BTM_InqDbRead: bd addr [f88306a4d04a]
+
+D (6580) BT_HCI: HCI Enqueue Command opcode=0xfd0a
+
+I (6590) BT_BTM: BTM_CheckAdvData type=0x03
+I (6590) BT_BTM: BTM_CheckAdvData type=0x19
+I (6590) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: f8:83:06:a4:d0:4a, RSSI: -96, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'yeelink.curtain.crc8'
+D (6740) BT_BTM: btm_identity_addr_to_random_pseudo
+D (6750) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (6750) BT_BTM: BTM_CheckAdvData type=0x01
+I (6750) BT_BTM: BTM_CheckAdvData type=0x19
+I (6760) BT_BTM: BTM_CheckAdvData type=0x03
+D (6760) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (6770) BT_BTM: btm_identity_addr_to_random_pseudo
+I (6770) BT_BTM: BTM_CheckAdvData type=0x01
+I (6770) BT_BTM: BTM_CheckAdvData type=0x19
+I (6780) BT_BTM: BTM_CheckAdvData type=0x03
+D (6780) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+I (6790) BT_BTM: BTM_CheckAdvData type=0x01
+D (6790) BT_APPL: bta_dm_observe_results_cb
+I (6800) BT_BTM: BTM_InqDbRead: bd addr [ccda20d16b49]
+
+D (6800) BT_BTM: btm_identity_addr_to_random_pseudo
+D (6810) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (6820) BT_BTM: BTM_CheckAdvData type=0x01
+I (6820) BT_BTM: BTM_CheckAdvData type=0x19
+I (6820) BT_BTM: BTM_CheckAdvData type=0x03
+D (6830) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (6830) BT_BTM: btm_identity_addr_to_random_pseudo
+I (6840) BT_BTM: BTM_CheckAdvData type=0x01
+I (6840) BT_BTM: BTM_CheckAdvData type=0x19
+I (6850) BT_BTM: BTM_CheckAdvData type=0x03
+D (6850) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+I (6850) BT_BTM: BTM_CheckAdvData type=0x01
+D (6860) BT_APPL: bta_dm_observe_results_cb
+I (6860) BT_BTM: BTM_InqDbRead: bd addr [14d881e892d6]
+
+D (6870) BT_BTM: btm_identity_addr_to_random_pseudo
+D (6870) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (6880) BT_BTM: BTM_CheckAdvData type=0x01
+I (6890) BT_BTM: BTM_CheckAdvData type=0x19
+I (6890) BT_BTM: BTM_CheckAdvData type=0x03
+D (6890) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (6900) BT_BTM: btm_identity_addr_to_random_pseudo
+I (6900) BT_BTM: BTM_CheckAdvData type=0x01
+I (6910) BT_BTM: BTM_CheckAdvData type=0x19
+I (6910) BT_BTM: BTM_CheckAdvData type=0x03
+D (6920) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+I (6920) BT_BTM: BTM_CheckAdvData type=0x01
+D (6930) BT_APPL: bta_dm_observe_results_cb
+I (6930) BT_BTM: BTM_InqDbRead: bd addr [d4438a258467]
+
+D (6930) BT_BTM: btm_identity_addr_to_random_pseudo
+D (6940) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (6950) BT_BTM: BTM_CheckAdvData type=0x01
+I (6950) BT_BTM: BTM_CheckAdvData type=0x19
+I (6960) BT_BTM: BTM_CheckAdvData type=0x03
+D (6960) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (6970) BT_BTM: btm_identity_addr_to_random_pseudo
+I (6970) BT_BTM: BTM_CheckAdvData type=0x01
+I (6980) BT_BTM: BTM_CheckAdvData type=0x19
+I (6980) BT_BTM: BTM_CheckAdvData type=0x03
+D (6980) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+I (6990) BT_BTM: BTM_CheckAdvData type=0x01
+D (6990) BT_APPL: bta_dm_observe_results_cb
+I (7000) BT_BTM: BTM_InqDbRead: bd addr [d4438a1637af]
+
+I (7000) BT_BTM: BTM_CheckAdvData type=0x03
+I (7010) BT_BTM: BTM_CheckAdvData type=0x19
+I (7010) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: cc:da:20:d1:6b:49, RSSI: -83, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'xiaomi.light.btlm2'
+I (7020) BT_BTM: BTM_CheckAdvData type=0x03
+I (7030) BT_BTM: BTM_CheckAdvData type=0x19
+I (7030) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: 14:d8:81:e8:92:d6, RSSI: -79, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'linp.switch.t2dbw4'
+D (7040) BT_BTM: btm_identity_addr_to_random_pseudo
+D (7050) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (7060) BT_BTM: BTM_CheckAdvData type=0x01
+I (7060) BT_BTM: BTM_CheckAdvData type=0x19
+I (7070) BT_BTM: BTM_CheckAdvData type=0x03
+D (7070) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (7080) BT_BTM: btm_identity_addr_to_random_pseudo
+I (7080) BT_BTM: BTM_CheckAdvData type=0x01
+I (7090) BT_BTM: BTM_CheckAdvData type=0x19
+I (7090) BT_BTM: BTM_CheckAdvData type=0x03
+D (7090) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+I (7100) BT_BTM: BTM_CheckAdvData type=0x01
+D (7100) BT_APPL: bta_dm_observe_results_cb
+I (7110) BT_BTM: BTM_InqDbRead: bd addr [14d881e1d3a9]
+
+D (7110) BT_HCI: HCI Enqueue Command opcode=0xfd0a
+
+I (7120) BT_BTM: BTM_CheckAdvData type=0x03
+I (7120) BT_BTM: BTM_CheckAdvData type=0x19
+I (7120) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: d4:43:8a:25:84:67, RSSI: -98, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'xiaomi.light.btlm2'
+I (7140) BT_BTM: BTM_CheckAdvData type=0x03
+I (7140) BT_BTM: BTM_CheckAdvData type=0x19
+I (7150) BT_BTM: BTM_CheckAdvData type=0x09
+D (7150) BT_BTM: btm_identity_addr_to_random_pseudo
+I (7160) BT_BTM: BTM_CheckAdvData type=0x01
+I (7160) BT_BTM: BTM_CheckAdvData type=0x19
+I (7160) BT_BTM: BTM_CheckAdvData type=0x03
+D (7170) BT_BTM: BR/EDR NOT support bit not set, treat as DUMO
+I (7170) BT_BTM: BTM_CheckAdvData type=0x01
+D (7180) BT_APPL: bta_dm_observe_results_cb
+I (7180) BT_BTM: BTM_InqDbRead: bd addr [d4532a2ee93f]
+
+BLE: d4:43:8a:16:37:af, RSSI: -92, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'xiaomi.light.btlm2'
+I (7200) BT_BTM: BTM_CheckAdvData type=0x03
+I (7200) BT_BTM: BTM_CheckAdvData type=0x19
+I (7200) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: 14:d8:81:e1:d3:a9, RSSI: -95, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'linp.switch.t2dbw2'
+I (7220) BT_BTM: BTM_CheckAdvData type=0x03
+I (7220) BT_BTM: BTM_CheckAdvData type=0x19
+I (7230) BT_BTM: BTM_CheckAdvData type=0x09
+I (7230) BT_BTM: BTM_CheckAdvData type=0x08
+BLE: d4:53:2a:2e:e9:3f, RSSI: -88, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC'
+D (7400) BT_BTM: btm_identity_addr_to_random_pseudo
+D (7400) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (7400) BT_BTM: BTM_CheckAdvData type=0x01
+I (7410) BT_BTM: BTM_CheckAdvData type=0x19
+I (7410) BT_BTM: BTM_CheckAdvData type=0x03
+D (7410) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (7420) BT_BTM: btm_identity_addr_to_random_pseudo
+I (7420) BT_BTM: BTM_CheckAdvData type=0x01
+I (7430) BT_BTM: BTM_CheckAdvData type=0x19
+I (7430) BT_BTM: BTM_CheckAdvData type=0x03
+D (7440) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+I (7440) BT_BTM: BTM_CheckAdvData type=0x01
+D (7440) BT_APPL: bta_dm_observe_results_cb
+I (7450) BT_BTM: BTM_InqDbRead: bd addr [d4438a24ff43]
+
+I (7450) BT_BTM: BTM_CheckAdvData type=0x03
+I (7460) BT_BTM: BTM_CheckAdvData type=0x19
+I (7460) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: d4:43:8a:24:ff:43, RSSI: -90, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'linp.switch.t2dbw4'
+D (7690) BT_HCI: HCI Enqueue Command opcode=0xfd0a
+
+D (7810) BT_BTM: btm_identity_addr_to_random_pseudo
+D (7810) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (7810) BT_BTM: BTM_CheckAdvData type=0x01
+I (7810) BT_BTM: BTM_CheckAdvData type=0x19
+I (7820) BT_BTM: BTM_CheckAdvData type=0x03
+D (7820) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (8180) BT_BTM: btm_identity_addr_to_random_pseudo
+I (8180) BT_BTM: BTM_CheckAdvData type=0x01
+D (8180) BT_APPL: bta_dm_observe_results_cb
+I (8180) BT_BTM: BTM_InqDbRead: bd addr [ccda20d16459]
+
+D (8180) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (8190) BT_BTM: BTM_CheckAdvData type=0x01
+I (8200) BT_BTM: BTM_CheckAdvData type=0x19
+I (8200) BT_BTM: BTM_CheckAdvData type=0x03
+D (8210) BT_BTM: Random address, treating device as LE only
+I (8210) BT_BTM: BTM_CheckAdvData type=0x03
+I (8210) BT_BTM: BTM_CheckAdvData type=0x19
+I (8220) BT_BTM: BTM_CheckAdvData type=0x09
+I (8220) BT_BTM: BTM_CheckAdvData type=0x08
+BLE: cc:da:20:d1:64:59, RSSI: -94, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC'
+D (8330) BT_HCI: HCI Enqueue Command opcode=0xfd0a
+
+D (9340) BT_BTM: btm_identity_addr_to_random_pseudo
+I (9340) BT_BTM: BTM_CheckAdvData type=0x01
+D (9340) BT_APPL: bta_dm_observe_results_cb
+I (9340) BT_BTM: BTM_InqDbRead: bd addr [e27d9f735a43]
+
+I (9350) BT_BTM: BTM_CheckAdvData type=0x01
+I (9350) BT_BTM: BTM_CheckAdvData type=0x19
+I (9350) BT_BTM: BTM_CheckAdvData type=0x03
+D (9360) BT_BTM: BR/EDR NOT support bit not set, treat as DUMO
+I (9360) BT_BTM: BTM_CheckAdvData type=0x01
+D (9370) BT_APPL: bta_dm_observe_results_cb
+I (9370) BT_BTM: BTM_InqDbRead: bd addr [ccda20d16459]
+
+I (9380) BT_BTM: BTM_CheckAdvData type=0x03
+I (9380) BT_BTM: BTM_CheckAdvData type=0x19
+I (9380) BT_BTM: BTM_CheckAdvData type=0x09
+I (9390) BT_BTM: BTM_CheckAdvData type=0x08
+BLE: e2:7d:9f:73:5a:43, RSSI: -102, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'RANDOM'
+I (9400) BT_BTM: BTM_CheckAdvData type=0x03
+I (9400) BT_BTM: BTM_CheckAdvData type=0x19
+I (9410) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: cc:da:20:d1:64:59, RSSI: -91, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'xiaomi.light.btlm2'
+D (9710) BT_BTM: btm_identity_addr_to_random_pseudo
+I (9710) BT_BTM: BTM_CheckAdvData type=0x01
+I (9710) BT_BTM: BTM_CheckAdvData type=0x19
+I (9720) BT_BTM: BTM_CheckAdvData type=0x03
+D (9720) BT_BTM: BR/EDR NOT support bit not set, treat as DUMO
+I (9730) BT_BTM: BTM_CheckAdvData type=0x01
+D (9730) BT_APPL: bta_dm_observe_results_cb
+I (9730) BT_BTM: BTM_InqDbRead: bd addr [14d881e1d3a9]
+
+D (9740) BT_BTM: btm_identity_addr_to_random_pseudo
+I (9740) BT_BTM: BTM_CheckAdvData type=0x01
+I (9750) BT_BTM: BTM_CheckAdvData type=0x19
+I (9750) BT_BTM: BTM_CheckAdvData type=0x03
+D (9750) BT_BTM: BR/EDR NOT support bit not set, treat as DUMO
+I (9760) BT_BTM: BTM_CheckAdvData type=0x01
+D (9760) BT_APPL: bta_dm_observe_results_cb
+I (9770) BT_BTM: BTM_InqDbRead: bd addr [d4438a1637af]
+
+D (9770) BT_BTM: btm_identity_addr_to_random_pseudo
+I (9780) BT_BTM: BTM_CheckAdvData type=0x01
+I (9780) BT_BTM: BTM_CheckAdvData type=0x19
+I (9790) BT_BTM: BTM_CheckAdvData type=0x03
+D (9790) BT_BTM: BR/EDR NOT support bit not set, treat as DUMO
+I (9790) BT_BTM: BTM_CheckAdvData type=0x01
+D (9800) BT_APPL: bta_dm_observe_results_cb
+I (9800) BT_BTM: BTM_InqDbRead: bd addr [ccda20d16b49]
+
+D (9810) BT_BTM: btm_identity_addr_to_random_pseudo
+I (9810) BT_BTM: BTM_CheckAdvData type=0x01
+I (9820) BT_BTM: BTM_CheckAdvData type=0x19
+I (9820) BT_BTM: BTM_CheckAdvData type=0x03
+D (9820) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+I (9830) BT_BTM: BTM_CheckAdvData type=0x01
+D (9830) BT_APPL: bta_dm_observe_results_cb
+I (9840) BT_BTM: BTM_InqDbRead: bd addr [d4438a24ff43]
+
+D (9840) BT_BTM: btm_identity_addr_to_random_pseudo
+I (9850) BT_BTM: BTM_CheckAdvData type=0x01
+I (9850) BT_BTM: BTM_CheckAdvData type=0x19
+I (9850) BT_BTM: BTM_CheckAdvData type=0x03
+D (9860) BT_BTM: BR/EDR NOT support bit not set, treat as DUMO
+I (9860) BT_BTM: BTM_CheckAdvData type=0x01
+D (9870) BT_APPL: bta_dm_observe_results_cb
+I (9870) BT_BTM: BTM_InqDbRead: bd addr [14d881e8e8f7]
+
+D (9880) BT_BTM: btm_identity_addr_to_random_pseudo
+I (9880) BT_BTM: BTM_CheckAdvData type=0x01
+I (9890) BT_BTM: BTM_CheckAdvData type=0x19
+I (9890) BT_BTM: BTM_CheckAdvData type=0x03
+D (9890) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+I (9900) BT_BTM: BTM_CheckAdvData type=0x01
+D (9900) BT_APPL: bta_dm_observe_results_cb
+I (9910) BT_BTM: BTM_InqDbRead: bd addr [14d881e892d6]
+
+D (9910) BT_HCI: HCI Enqueue Command opcode=0xfd0a
+
+I (9920) BT_BTM: BTM_CheckAdvData type=0x03
+I (9920) BT_BTM: BTM_CheckAdvData type=0x19
+I (9920) BT_BTM: BTM_CheckAdvData type=0x09
+I (9930) BT_BTM: BTM_CheckAdvData type=0x08
+BLE: 14:d8:81:e1:d3:a9, RSSI: -94, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC'
+I (9940) BT_BTM: BTM_CheckAdvData type=0x03
+I (9940) BT_BTM: BTM_CheckAdvData type=0x19
+I (9950) BT_BTM: BTM_CheckAdvData type=0x09
+I (9950) BT_BTM: BTM_CheckAdvData type=0x08
+BLE: d4:43:8a:16:37:af, RSSI: -92, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC'
+I (9960) BT_BTM: BTM_CheckAdvData type=0x03
+I (9970) BT_BTM: BTM_CheckAdvData type=0x19
+I (9970) BT_BTM: BTM_CheckAdvData type=0x09
+I (9970) BT_BTM: BTM_CheckAdvData type=0x08
+BLE: cc:da:20:d1:6b:49, RSSI: -82, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC'
+I (9990) BT_BTM: BTM_CheckAdvData type=0x03
+I (9990) BT_BTM: BTM_CheckAdvData type=0x19
+I (9990) BT_BTM: BTM_CheckAdvData type=0x09
+I (10000) BT_BTM: BTM_CheckAdvData type=0x08
+BLE: d4:43:8a:24:ff:43, RSSI: -95, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC'
+I (10010) BT_BTM: BTM_CheckAdvData type=0x03
+I (10010) BT_BTM: BTM_CheckAdvData type=0x19
+I (10020) BT_BTM: BTM_CheckAdvData type=0x09
+I (10020) BT_BTM: BTM_CheckAdvData type=0x08
+BLE: 14:d8:81:e8:e8:f7, RSSI: -84, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC'
+I (10030) BT_BTM: BTM_CheckAdvData type=0x03
+I (10040) BT_BTM: BTM_CheckAdvData type=0x19
+I (10040) BT_BTM: BTM_CheckAdvData type=0x09
+I (10050) BT_BTM: BTM_CheckAdvData type=0x08
+BLE: 14:d8:81:e8:92:d6, RSSI: -90, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC'
+D (10060) BT_BTM: btm_ble_timeout
+D (10060) BT_HCI: HCI Enqueue Command opcode=0x200c
+
+D (10070) BT_HCI: Receive packet event_code=0xe
+
+D (10070) BT_HCI: btu_hcif_command_complete_evt
+
+D (10070) BT_APPL: bta_dm_observe_cmpl_cb
+I (10080) ESP_HIDH_DEMO: SCAN_END results=0
+I (10580) ESP_HIDH_DEMO: SCAN_START
+D (10580) BT_APPL: BTA got event 0x120
+
+D (10580) BT_APPL: bta_dm_sm_execute event:0x20
+D (10580) BT_BTM: BTM_BleSetScanFilterParams
+
+D (10580) BT_HCI: HCI Enqueue Command opcode=0x200b
+
+D (10580) BT_HCI: Receive packet event_code=0xe
+
+D (10590) BT_HCI: btu_hcif_command_complete_evt
+
+I (10590) BT_APPL: BTA_DmBleScan:start = 1 
+D (10600) BT_APPL: BTA got event 0x122
+
+D (10600) BT_APPL: bta_dm_sm_execute event:0x22
+D (10600) BT_HCI: HCI Enqueue Command opcode=0x200c
+
+D (10610) BT_HCI: Receive packet event_code=0xe
+
+D (10610) BT_HCI: btu_hcif_command_complete_evt
+
+D (10620) BT_BTM: btm_identity_addr_to_random_pseudo
+D (10620) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (10630) BT_BTM: BTM_CheckAdvData type=0x01
+I (10640) BT_BTM: BTM_CheckAdvData type=0x19
+I (10640) BT_BTM: BTM_CheckAdvData type=0x03
+D (10650) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (10650) BT_BTM: btm_identity_addr_to_random_pseudo
+I (10660) BT_BTM: BTM_CheckAdvData type=0x01
+I (10660) BT_BTM: BTM_CheckAdvData type=0x19
+I (10660) BT_BTM: BTM_CheckAdvData type=0x03
+D (10670) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+I (10670) BT_BTM: BTM_CheckAdvData type=0x01
+D (10680) BT_APPL: bta_dm_observe_results_cb
+I (10680) BT_BTM: BTM_InqDbRead: bd addr [14d881e1d3a9]
+
+D (10690) BT_BTM: btm_identity_addr_to_random_pseudo
+D (10690) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (10700) BT_BTM: BTM_CheckAdvData type=0x01
+I (10710) BT_BTM: BTM_CheckAdvData type=0x19
+I (10710) BT_BTM: BTM_CheckAdvData type=0x03
+D (10710) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (10720) BT_BTM: btm_identity_addr_to_random_pseudo
+I (10720) BT_BTM: BTM_CheckAdvData type=0x01
+I (10730) BT_BTM: BTM_CheckAdvData type=0x19
+I (10730) BT_BTM: BTM_CheckAdvData type=0x03
+D (10740) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+I (10740) BT_BTM: BTM_CheckAdvData type=0x01
+D (10750) BT_APPL: bta_dm_observe_results_cb
+I (10750) BT_BTM: BTM_InqDbRead: bd addr [d0787d621b5c]
+
+D (10750) BT_BTM: btm_identity_addr_to_random_pseudo
+D (10760) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (10770) BT_BTM: BTM_CheckAdvData type=0x01
+I (10770) BT_BTM: BTM_CheckAdvData type=0x19
+I (10780) BT_BTM: BTM_CheckAdvData type=0x03
+D (10780) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (10790) BT_BTM: btm_identity_addr_to_random_pseudo
+I (10790) BT_BTM: BTM_CheckAdvData type=0x01
+I (10800) BT_BTM: BTM_CheckAdvData type=0x19
+I (10800) BT_BTM: BTM_CheckAdvData type=0x03
+D (10800) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+I (10810) BT_BTM: BTM_CheckAdvData type=0x01
+D (10810) BT_APPL: bta_dm_observe_results_cb
+I (10820) BT_BTM: BTM_InqDbRead: bd addr [d42787c70521]
+
+D (10820) BT_BTM: btm_identity_addr_to_random_pseudo
+D (10830) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (10840) BT_BTM: BTM_CheckAdvData type=0x01
+I (10840) BT_BTM: BTM_CheckAdvData type=0x19
+I (10850) BT_BTM: BTM_CheckAdvData type=0x03
+D (10850) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (10860) BT_BTM: btm_identity_addr_to_random_pseudo
+I (10860) BT_BTM: BTM_CheckAdvData type=0x01
+I (10860) BT_BTM: BTM_CheckAdvData type=0x19
+I (10870) BT_BTM: BTM_CheckAdvData type=0x03
+D (10870) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+I (10880) BT_BTM: BTM_CheckAdvData type=0x01
+D (10880) BT_APPL: bta_dm_observe_results_cb
+I (10890) BT_BTM: BTM_InqDbRead: bd addr [14d881e892d6]
+
+D (10890) BT_BTM: btm_identity_addr_to_random_pseudo
+D (10900) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (10910) BT_BTM: BTM_CheckAdvData type=0x01
+I (10910) BT_BTM: BTM_CheckAdvData type=0x19
+I (10910) BT_BTM: BTM_CheckAdvData type=0x03
+D (10920) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (10920) BT_BTM: btm_identity_addr_to_random_pseudo
+I (10930) BT_BTM: BTM_CheckAdvData type=0x01
+I (10930) BT_BTM: BTM_CheckAdvData type=0x19
+I (10940) BT_BTM: BTM_CheckAdvData type=0x03
+D (10940) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+I (10950) BT_BTM: BTM_CheckAdvData type=0x01
+D (10950) BT_APPL: bta_dm_observe_results_cb
+I (10950) BT_BTM: BTM_InqDbRead: bd addr [ccda20d16b49]
+
+D (10960) BT_HCI: HCI Enqueue Command opcode=0xfd0a
+
+D (10960) BT_BTM: btm_identity_addr_to_random_pseudo
+D (10970) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (10980) BT_BTM: BTM_CheckAdvData type=0x01
+I (10980) BT_BTM: BTM_CheckAdvData type=0x19
+I (10990) BT_BTM: BTM_CheckAdvData type=0x03
+D (10990) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (11000) BT_BTM: btm_identity_addr_to_random_pseudo
+I (11000) BT_BTM: BTM_CheckAdvData type=0x01
+I (11010) BT_BTM: BTM_CheckAdvData type=0x19
+I (11010) BT_BTM: BTM_CheckAdvData type=0x03
+D (11010) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+I (11020) BT_BTM: BTM_CheckAdvData type=0x01
+D (11020) BT_APPL: bta_dm_observe_results_cb
+I (11030) BT_BTM: BTM_InqDbRead: bd addr [f88306a4ea5c]
+
+D (11030) BT_BTM: btm_identity_addr_to_random_pseudo
+D (11040) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (11050) BT_BTM: BTM_CheckAdvData type=0x01
+I (11050) BT_BTM: BTM_CheckAdvData type=0x19
+I (11060) BT_BTM: BTM_CheckAdvData type=0x03
+D (11060) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (11060) BT_BTM: btm_identity_addr_to_random_pseudo
+I (11070) BT_BTM: BTM_CheckAdvData type=0x01
+I (11070) BT_BTM: BTM_CheckAdvData type=0x19
+I (11080) BT_BTM: BTM_CheckAdvData type=0x03
+D (11080) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+I (11090) BT_BTM: BTM_CheckAdvData type=0x01
+D (11090) BT_APPL: bta_dm_observe_results_cb
+I (11090) BT_BTM: BTM_InqDbRead: bd addr [ccda20d16459]
+
+D (11100) BT_BTM: btm_identity_addr_to_random_pseudo
+I (11100) BT_BTM: BTM_CheckAdvData type=0x01
+I (11110) BT_BTM: BTM_CheckAdvData type=0x19
+I (11110) BT_BTM: BTM_CheckAdvData type=0x03
+D (11120) BT_BTM: BR/EDR NOT support bit not set, treat as DUMO
+I (11120) BT_BTM: BTM_CheckAdvData type=0x01
+D (11130) BT_APPL: bta_dm_observe_results_cb
+I (11130) BT_BTM: BTM_InqDbRead: bd addr [b88880cc6c4e]
+
+D (11140) BT_BTM: btm_identity_addr_to_random_pseudo
+D (11140) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (11150) BT_BTM: BTM_CheckAdvData type=0x01
+I (11160) BT_BTM: BTM_CheckAdvData type=0x19
+I (11160) BT_BTM: BTM_CheckAdvData type=0x03
+D (11160) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (11170) BT_BTM: btm_identity_addr_to_random_pseudo
+I (11170) BT_BTM: BTM_CheckAdvData type=0x01
+D (11180) BT_APPL: bta_dm_observe_results_cb
+I (11180) BT_BTM: BTM_InqDbRead: bd addr [d4438a1637af]
+
+D (11190) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (11200) BT_BTM: BTM_CheckAdvData type=0x01
+I (11200) BT_BTM: BTM_CheckAdvData type=0x19
+I (11210) BT_BTM: BTM_CheckAdvData type=0x03
+D (11210) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (11210) BT_BTM: btm_identity_addr_to_random_pseudo
+I (11220) BT_BTM: BTM_CheckAdvData type=0x01
+I (11220) BT_BTM: BTM_CheckAdvData type=0x19
+I (11230) BT_BTM: BTM_CheckAdvData type=0x03
+D (11230) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+I (11240) BT_BTM: BTM_CheckAdvData type=0x01
+D (11240) BT_APPL: bta_dm_observe_results_cb
+I (11240) BT_BTM: BTM_InqDbRead: bd addr [14d881e8e8f7]
+
+I (11250) ESP_HID_GAP: BLE GAP EVENT SCAN_START_COMPLETE
+I (11250) BT_BTM: BTM_CheckAdvData type=0x03
+I (11260) BT_BTM: BTM_CheckAdvData type=0x19
+I (11260) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: 14:d8:81:e1:d3:a9, RSSI: -91, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'linp.switch.t2dbw2'
+I (11280) BT_BTM: BTM_CheckAdvData type=0x03
+I (11280) BT_BTM: BTM_CheckAdvData type=0x19
+I (11280) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: d0:78:7d:62:1b:5c, RSSI: -60, UUID: 0x1812, APPEARANCE: 0x0000, ADDR_TYPE: 'RANDOM', NAME: 'DIV-HID3'
+I (11300) BT_BTM: BTM_CheckAdvData type=0x03
+I (11300) BT_BTM: BTM_CheckAdvData type=0x19
+I (11310) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: d4:27:87:c7:05:21, RSSI: -94, UUID: 0xfee7, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'VWAB_87C70520'
+I (11320) BT_BTM: BTM_CheckAdvData type=0x03
+I (11320) BT_BTM: BTM_CheckAdvData type=0x19
+I (11330) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: 14:d8:81:e8:92:d6, RSSI: -94, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'linp.switch.t2dbw4'
+I (11340) BT_BTM: BTM_CheckAdvData type=0x03
+I (11350) BT_BTM: BTM_CheckAdvData type=0x19
+I (11350) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: cc:da:20:d1:6b:49, RSSI: -76, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'xiaomi.light.btlm2'
+I (11360) BT_BTM: BTM_CheckAdvData type=0x03
+I (11370) BT_BTM: BTM_CheckAdvData type=0x19
+I (11370) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: f8:83:06:a4:ea:5c, RSSI: -97, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'yeelink.curtain.crc8'
+I (11390) BT_BTM: BTM_CheckAdvData type=0x03
+I (11390) BT_BTM: BTM_CheckAdvData type=0x19
+I (11390) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: cc:da:20:d1:64:59, RSSI: -95, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'xiaomi.light.btlm2'
+I (11410) BT_BTM: BTM_CheckAdvData type=0x03
+I (11410) BT_BTM: BTM_CheckAdvData type=0x19
+I (11420) BT_BTM: BTM_CheckAdvData type=0x09
+I (11420) BT_BTM: BTM_CheckAdvData type=0x08
+BLE: b8:88:80:cc:6c:4e, RSSI: -97, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC'
+I (11430) BT_BTM: BTM_CheckAdvData type=0x03
+I (11440) BT_BTM: BTM_CheckAdvData type=0x19
+I (11440) BT_BTM: BTM_CheckAdvData type=0x09
+I (11440) BT_BTM: BTM_CheckAdvData type=0x08
+BLE: d4:43:8a:16:37:af, RSSI: -94, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC'
+D (11450) BT_BTM: btm_identity_addr_to_random_pseudo
+D (11460) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (11470) BT_BTM: BTM_CheckAdvData type=0x01
+I (11480) BT_BTM: BTM_CheckAdvData type=0x19
+I (11480) BT_BTM: BTM_CheckAdvData type=0x03
+D (11480) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (11490) BT_BTM: btm_identity_addr_to_random_pseudo
+I (11490) BT_BTM: BTM_CheckAdvData type=0x01
+I (11500) BT_BTM: BTM_CheckAdvData type=0x19
+I (11500) BT_BTM: BTM_CheckAdvData type=0x03
+D (11510) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+I (11510) BT_BTM: BTM_CheckAdvData type=0x01
+D (11520) BT_APPL: bta_dm_observe_results_cb
+I (11520) BT_BTM: BTM_InqDbRead: bd addr [d4438a258467]
+
+D (11520) BT_HCI: HCI Enqueue Command opcode=0xfd0a
+
+I (11530) BT_BTM: BTM_CheckAdvData type=0x03
+I (11530) BT_BTM: BTM_CheckAdvData type=0x19
+I (11540) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: 14:d8:81:e8:e8:f7, RSSI: -68, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'linp.switch.t2dbw4'
+I (11550) BT_BTM: BTM_CheckAdvData type=0x03
+I (11560) BT_BTM: BTM_CheckAdvData type=0x19
+I (11560) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: d4:43:8a:25:84:67, RSSI: -88, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'xiaomi.light.btlm2'
+D (11970) BT_BTM: btm_identity_addr_to_random_pseudo
+D (11970) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (11980) BT_BTM: BTM_CheckAdvData type=0x01
+I (11980) BT_BTM: BTM_CheckAdvData type=0x19
+I (11980) BT_BTM: BTM_CheckAdvData type=0x03
+D (11990) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (11990) BT_BTM: btm_identity_addr_to_random_pseudo
+I (12000) BT_BTM: BTM_CheckAdvData type=0x01
+I (12000) BT_BTM: BTM_CheckAdvData type=0x19
+I (12010) BT_BTM: BTM_CheckAdvData type=0x03
+D (12010) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+I (12010) BT_BTM: BTM_CheckAdvData type=0x01
+D (12020) BT_APPL: bta_dm_observe_results_cb
+I (12020) BT_BTM: BTM_InqDbRead: bd addr [d4438a24ff43]
+
+D (12030) BT_BTM: btm_identity_addr_to_random_pseudo
+I (12030) BT_BTM: BTM_CheckAdvData type=0x01
+I (12040) BT_BTM: BTM_CheckAdvData type=0x19
+I (12040) BT_BTM: BTM_CheckAdvData type=0x03
+D (12040) BT_BTM: BR/EDR NOT support bit not set, treat as DUMO
+I (12050) BT_BTM: BTM_CheckAdvData type=0x01
+D (12050) BT_APPL: bta_dm_observe_results_cb
+I (12060) BT_BTM: BTM_InqDbRead: bd addr [d4438a1637af]
+
+I (12060) BT_BTM: BTM_CheckAdvData type=0x03
+I (12070) BT_BTM: BTM_CheckAdvData type=0x19
+I (12070) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: d4:43:8a:24:ff:43, RSSI: -90, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'linp.switch.t2dbw4'
+I (12090) BT_BTM: BTM_CheckAdvData type=0x03
+I (12090) BT_BTM: BTM_CheckAdvData type=0x19
+I (12090) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: d4:43:8a:16:37:af, RSSI: -94, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'xiaomi.light.btlm2'
+D (12490) BT_HCI: HCI Enqueue Command opcode=0xfd0a
+
+D (13000) BT_BTM: btm_identity_addr_to_random_pseudo
+I (13000) BT_BTM: BTM_CheckAdvData type=0x01
+I (13000) BT_BTM: BTM_CheckAdvData type=0x19
+I (13000) BT_BTM: BTM_CheckAdvData type=0x03
+D (13000) BT_BTM: Random address, treating device as LE only
+I (13010) BT_BTM: BTM_CheckAdvData type=0x01
+D (13010) BT_APPL: bta_dm_observe_results_cb
+I (13020) BT_BTM: BTM_InqDbRead: bd addr [fe1f4fb27a87]
+
+I (13020) BT_BTM: BTM_CheckAdvData type=0x03
+I (13030) BT_BTM: BTM_CheckAdvData type=0x19
+I (13030) BT_BTM: BTM_CheckAdvData type=0x09
+I (13030) BT_BTM: BTM_CheckAdvData type=0x08
+BLE: fe:1f:4f:b2:7a:87, RSSI: -99, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'RANDOM'
+D (13520) BT_HCI: HCI Enqueue Command opcode=0xfd0a
+
+D (14190) BT_BTM: btm_identity_addr_to_random_pseudo
+D (14190) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (14190) BT_BTM: BTM_CheckAdvData type=0x01
+I (14200) BT_BTM: BTM_CheckAdvData type=0x19
+I (14200) BT_BTM: BTM_CheckAdvData type=0x03
+D (14200) BT_BTM: Random address, treating device as LE only
+D (14620) BT_BTM: btm_ble_timeout
+D (14620) BT_HCI: HCI Enqueue Command opcode=0x200c
+
+D (14620) BT_HCI: Receive packet event_code=0xe
+
+D (14620) BT_HCI: btu_hcif_command_complete_evt
+
+D (14620) BT_APPL: bta_dm_observe_cmpl_cb
+I (14630) ESP_HIDH_DEMO: SCAN_END results=1
+  BLE: d0:78:7d:62:1b:5c, RSSI: -60, USAGE: GENERIC, NAME: DIV-HID3
+I (14640) ESP_HIDH_DEMO: OPEN_TARGET d0:78:7d:62:1b:5c name=DIV-HID3
+D (14640) BT_APPL: BTA got event 0x1f00
+
+I (14650) BT_GATT: GATT_Connect gatt_if=3
+D (14650) BT_GATT: gatt_get_ch_state: ch_state=0
+D (14660) BT_GATT: gatt_set_ch_state: old=0 new=2
+D (14660) BT_HCI: btu_free_timer Unable to find expected alarm in hashmap
+D (14670) BT_HCI: btu_free_timer Unable to find expected alarm in hashmap
+D (14670) BT_HCI: btu_free_timer Unable to find expected alarm in hashmap
+D (14680) BT_HCI: btu_free_quick_timer Unable to find expected alarm in hashmap
+D (14690) BT_HCI: btu_free_quick_timer Unable to find expected alarm in hashmap
+D (14690) BT_HCI: btu_free_timer Unable to find expected alarm in hashmap
+D (14700) BT_BTM: btm_find_or_alloc_dev
+
+D (14700) BT_BTM: btm_sec_alloc_dev
+
+I (14710) BT_BTM: BTM_InqDbRead: bd addr [d0787d621b5c]
+
+D (14710) BT_BTM: BTM_GetHCIConnHandle
+
+D (14720) BT_BTM: BTM_GetHCIConnHandle
+
+D (14720) BT_HCI: HCI Enqueue Command opcode=0x200d
+
+D (14730) BT_HCI: Receive packet event_code=0xf
+
+D (14730) BT_GATT: gatt_update_app_use_link_flag  is_add=1 chk_link=0
+D (14740) BT_GATT: gatt_update_app_hold_link_status found=1[1-found] idx=0 gatt_if=3 is_add=1
+D (14740) BT_GATT: gatt_get_ch_state: ch_state=2
+I (14750) BT_GATT: GATT_GetConnIdIfConnected status=0
+
+D (14750) BT_HCI: HCI Enqueue Command opcode=0xfd0a
+
+D (14760) BT_HCI: Receive packet event_code=0x3e
+
+D (14760) BT_HCI: Receive packet event_code=0x3e
+
+D (14770) BT_HCI: BLE HCI(id=62) event = 0x0a)
+D (14770) BT_BTM: status = 0, handle = 1, role = 0, bda_type = 1
+D (14780) BT_BTM: btm_identity_addr_to_random_pseudo
+D (14780) BT_BTM: btm_ble_connected
+D (14780) BT_BTM: btm_find_or_alloc_dev
+
+D (14790) BT_BTM: btm_acl_created hci_handle=1 link_role=0  transport=2
+
+D (14790) BT_BTM: device_type=0x2
+
+D (14800) BT_HCI: HCI Enqueue Command opcode=0x2016
+
+D (14800) BT_HCI: Receive packet event_code=0xf
+
+D (14810) BT_HCI: BLE HCI(id=62) event = 0x14)
+I (14810) ESP_HID_GAP: BLE GAP EVENT UNKNOWN
+D (14840) BT_HCI: Receive packet event_code=0x3e
+
+D (14840) BT_HCI: BLE HCI(id=62) event = 0x04)
+D (14840) BT_BTM: btm_ble_read_remote_features_complete 
+D (14850) BT_BTM: btm_handle_to_acl_index: 1
+
+D (14850) BT_HCI: HCI Enqueue Command opcode=0x41d
+
+D (14850) BT_HCI: Receive packet event_code=0xf
+
+D (14860) BT_HCI: Receive packet event_code=0xc
+
+D (14860) BT_BTM: btm_read_remote_version_complete
+
+D (14870) BT_HCI: Receive packet event_code=0x3e
+
+D (14870) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (14880) BT_HCI: reassemble_and_dispatch
+
+D (14880) BT_BTM: btm_handle_to_acl_index: 1
+
+D (14890) BT_HCI: HCI Enqueue Command opcode=0x2022
+
+D (14890) BT_HCI: Receive packet event_code=0xe
+
+D (14890) BT_HCI: btu_hcif_command_complete_evt
+
+D (14900) BT_BTM: btm_establish_continue
+
+D (14900) BT_BTM: btm_acl_update_busy_level
+
+D (14910) BT_BTM: BTM_BLI_ACL_UP_EVT
+
+D (14910) BT_GATT: GATT   ATT protocol channel with BDA: d0787d621b5c is connected
+D (14920) BT_GATT: gatt_is_bda_in_the_srv_chg_clt_list :d0-78-7d-62-1b-5c
+D (14920) BT_BTM: btm_sec_is_a_bonded_dev() is_bonded=0
+
+D (14930) BT_GATT: gatt_get_ch_state: ch_state=2
+D (14930) BT_GATT: gatt_set_ch_state: old=2 new=4
+D (14940) BT_GATT: gatt_connect_cback: from d0787d621b5c connected:1 conn_id=1 reason = 0x0000
+D (14950) BT_GATT: gatt_get_ch_state: ch_state=4
+I (14950) BT_GATT: GATT_GetConnIdIfConnected status=1
+
+D (14960) BT_GATT: gatt_num_apps_hold_link   num=1
+I (14960) BT_GATT: GATT_SetIdleTimeout idle_tout=65535 status=1(1-OK 0-not performed)
+D (14970) BT_SMP: SMDBG l2c smp_connect_callback
+
+D (14970) BT_HCI: BLE HCI(id=62) event = 0x07)
+D (14980) BT_BTM: btm_handle_to_acl_index: 1
+
+D (14980) BT_HCI: btu_free_quick_timer Unable to find expected alarm in hashmap
+D (14990) BT_HCI: btu_free_quick_timer Unable to find expected alarm in hashmap
+D (14990) BT_HCI: btu_free_timer Unable to find expected alarm in hashmap
+D (15000) BT_SMP: 
+SMDBG l2c smp_data_received
+
+D (15010) BT_SMP: main smp_sm_event
+
+D (15010) BT_SMP: SMP Role: Master
+ State: [SMP_STATE_IDLE (0)], Event: [SECURITY_REQ_EVT (11)]
+D (15020) BT_SMP: State change: SMP_STATE_IDLE(0) ==> SMP_STATE_WAIT_APP_RSP(1)
+D (15020) BT_SMP: smp_proc_sec_req auth_req=0xd
+D (15030) BT_BTM: btm_ble_link_sec_check auth_req =0xd
+D (15030) BT_BTM: dev_rec sec_flags=0x80
+D (15040) BT_BTM: cur_sec_level=0 req_sec_level=4 sec_req_act=2
+D (15040) BT_SMP: smp_proc_sec_req sec_req_act=0x2
+D (15050) BT_SMP: smp_send_app_cback p_cb->cb_evt=2
+
+D (15050) BT_BTM: btm_proc_smp_cback event = 2
+D (15060) BT_BTM: btm_cb.api.p_le_callback=0x4207198a
+D (15060) BT_SMP: callback_rc=0  p_cb->cb_evt=2
+
+D (15070) BT_SMP: smp_send_app_cback return
+
+D (15070) BT_SMP: result state = SMP_STATE_WAIT_APP_RSP
+
+D (15070) BT_APPL: BTA got event 0x108
+
+D (15080) BT_APPL: bta_dm_sm_execute event:0x8
+D (15080) BT_APPL: bta_dm_acl_change info: 0x0
+D (15090) BT_APPL: BTA got event 0x108
+
+D (15090) BT_APPL: bta_dm_sm_execute event:0x8
+D (15090) BT_APPL: BTA got event 0x1f0e
+
+D (15100) BT_APPL: bta_gattc_conn server cache state=0
+D (15100) BT_APPL: bta_gattc_conn conn_id=3
+I (15110) BT_GATT: GATT_GetConnectionInfor conn_id=3
+D (15110) BT_APPL: bta_gattc_start_discover conn_id=3 p_clcb->p_srcb->state = 3 
+I (15120) BT_GATT: GATTC_Discover conn_id=3 disc_type=1
+D (15120) BT_GATT: gatt_get_ch_state: ch_state=4
+I (15130) ESP_HID_GAP: BLE GAP EVENT SET_PKT_LENGTH_COMPLETE
+I (15130) ESP_HID_GAP: BLE GAP SEC_REQ
+I (15140) ESP_HIDH_DEMO: GATTC CONNECT bda=d0:78:7d:62:1b:5c conn_id=0
+D (15140) BT_HCI: Receive packet event_code=0x13
+
+I (15150) ESP_HIDH_DEMO: GATTC OPEN status=0 conn_id=0
+I (15150) ESP_HIDH_DEMO: esp_ble_set_encryption rc=0
+D (15160) BT_APPL: BTA got event 0x11b
+
+D (15160) BT_APPL: bta_dm_sm_execute event:0x1b
+D (15160) BT_BTM: BTM_SecurityGrant
+D (15170) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (15170) BT_HCI: reassemble_and_dispatch
+
+D (15180) BT_SMP: SMP_SecurityGrant 
+D (15180) BT_SMP: main smp_sm_event
+
+D (15180) BT_SMP: SMP Role: Master
+ State: [SMP_STATE_WAIT_APP_RSP (1)], Event: [API_SEC_GRANT_EVT (21)]
+D (15190) BT_SMP: State change: SMP_STATE_WAIT_APP_RSP(1) ==> SMP_STATE_WAIT_APP_RSP(1)
+D (15200) BT_SMP: smp_proc_sec_grant
+D (15200) BT_SMP: smp_send_app_cback p_cb->cb_evt=1
+
+D (15210) BT_SMP: io_cap = 4
+D (15210) BT_BTM: btm_proc_smp_cback event = 1
+D (15220) BT_BTM: btm_ble_io_capabilities_req
+D (15220) BT_APPL: io mitm: 13 oob_data:0
+
+D (15220) BT_BTM: btm_ble_io_capabilities_req 1: p_dev_rec->security_required = 0 auth_req:13
+D (15230) BT_BTM: btm_ble_io_capabilities_req 2: i_keys=0xf r_keys=0xf (bit 0-LTK 1-IRK 2-CSRK)
+D (15240) BT_BTM: btm_ble_io_capabilities_req 3: auth_req:13
+
+D (15250) BT_BTM: btm_ble_io_capabilities_req 4: i_keys=0xf r_keys=0xf
+
+D (15250) BT_BTM: btm_ble_io_capabilities_req 5: p_data->io_cap = 4 auth_req:13
+
+D (15260) BT_BTM: btm_ble_io_capabilities_req 6: IO_CAP:4 oob_data:0 auth_req:0x0d
+
+D (15270) BT_SMP: callback_rc=0  p_cb->cb_evt=1
+
+D (15270) BT_SMP: rcvd auth_req: 0x0d, io_cap: 4                         loc_oob_flag: 0 loc_enc_size: 16,local_i_key: 0x0f, local_r_key: 0x0f
+
+D (15280) BT_SMP: lmp_version_below LMP version 9 < 8
+D (15290) BT_SMP: set auth_req: 0x0d, local_i_key: 0x0f, local_r_key: 0x0f
+
+D (15300) BT_SMP: main smp_sm_event
+
+D (15300) BT_SMP: SMP Role: Master
+ State: [SMP_STATE_WAIT_APP_RSP (1)], Event: [API_IO_RSP_EVT (20)]
+D (15310) BT_SMP: State change: SMP_STATE_WAIT_APP_RSP(1) ==> SMP_STATE_PAIR_REQ_RSP(3)
+D (15320) BT_SMP: smp_send_pair_req
+
+D (15320) BT_BTM: btm_sec_clear_ble_keys() Clearing BLE Keys
+
+D (15320) BT_BTM: btm_ble_resolving_list_remove_dev
+
+D (15330) BT_BTM: Device not in resolving list
+
+D (15330) BT_SMP: smp_send_cmd on l2cap cmd_code=0x1
+
+D (15340) BT_SMP: smp_build_pairing_cmd
+D (15340) BT_SMP: smp_send_msg_to_L2CAP
+D (15350) BT_SMP: result state = SMP_STATE_PAIR_REQ_RSP
+
+D (15350) BT_SMP: smp_send_app_cback return
+
+D (15350) BT_SMP: result state = SMP_STATE_PAIR_REQ_RSP
+
+D (15360) BT_GATT: gatt_get_ch_state: ch_state=4
+D (15360) BT_APPL: bta_gattc_add_srvc_to_list handle=1, service type=0x1801
+D (15370) BT_HCI: Receive packet event_code=0x13
+
+D (15380) BT_APPL: bta_gattc_add_srvc_to_list handle=20, service type=0x1800
+D (15380) BT_APPL: bta_gattc_add_srvc_to_list handle=40, service type=0x180f
+I (15390) BT_APPL: BTA_DmSetEncryption
+D (15390) BT_APPL: BTA got event 0x10f
+
+D (15390) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (15400) BT_HCI: reassemble_and_dispatch
+
+D (15400) BT_HCI: Receive packet event_code=0x13
+
+D (15410) BT_APPL: bta_dm_sm_execute event:0xf
+D (15410) BT_APPL: bta_dm_set_encryption
+
+W (15420) BT_BTM: Security Manager: BTM_SetEncryption busy, enqueue request
+
+D (15420) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (15430) BT_HCI: reassemble_and_dispatch
+
+D (15430) BT_SMP: 
+SMDBG l2c smp_data_received
+
+D (15440) BT_SMP: main smp_sm_event
+
+D (15440) BT_SMP: SMP Role: Master
+ State: [SMP_STATE_PAIR_REQ_RSP (3)], Event: [PAIRING_RSP_EVT (2)]
+D (15450) BT_SMP: State change: SMP_STATE_PAIR_REQ_RSP(3) ==> SMP_STATE_PAIR_REQ_RSP(3)
+D (15460) BT_SMP: smp_proc_pair_cmd
+
+D (15460) BT_SMP: smp_command_has_invalid_parameters for cmd code 0x02
+
+D (15470) BT_SMP: smp_command_has_valid_fixed_length for cmd code 0x02
+
+D (15470) BT_SMP: smp_pairing_request_response_parameters_are_valid for cmd code 0x02
+
+D (15480) BT_SMP: smp_select_association_model
+
+D (15490) BT_SMP: smp_select_association_model p_cb->peer_io_caps = 1 p_cb->local_io_capability = 4
+
+D (15490) BT_SMP: smp_select_association_model p_cb->peer_oob_flag = 0 p_cb->loc_oob_flag = 0
+
+D (15500) BT_SMP: smp_select_association_model p_cb->peer_auth_req = 0x0d p_cb->loc_auth_req = 0x0d
+
+D (15510) BT_SMP: smp_select_association_model p_cb->secure_connections_only_mode_required = FALSE
+
+D (15520) BT_SMP: use_sc_process = 1
+
+D (15520) BT_SMP: smp_select_association_model_secure_connections
+
+D (15530) BT_SMP: smp_get_auth_mode model 5
+D (15530) BT_SMP: smp_decide_association_model Association Model = 5
+
+D (15540) BT_SMP: sec_level=0 
+
+D (15540) BT_SMP: main smp_sm_event
+
+D (15550) BT_SMP: SMP Role: Master
+ State: [SMP_STATE_PAIR_REQ_RSP (3)], Event: [PUBLIC_KEY_EXCHANGE_REQ_EVT (27)]
+D (15560) BT_SMP: State change: SMP_STATE_PAIR_REQ_RSP(3) ==> SMP_STATE_PUBLIC_KEY_EXCH(7)
+D (15560) BT_SMP: smp_create_private_key
+D (15570) BT_HCI: HCI Enqueue Command opcode=0x2018
+
+D (15570) BT_HCI: Receive packet event_code=0xe
+
+D (15580) BT_HCI: btu_hcif_command_complete_evt
+
+D (15580) BT_SMP: result state = SMP_STATE_PUBLIC_KEY_EXCH
+
+D (15590) BT_SMP: result state = SMP_STATE_PUBLIC_KEY_EXCH
+
+D (15590) BT_GATT: gatt_get_ch_state: ch_state=4
+D (15600) BT_APPL: bta_gattc_add_srvc_to_list handle=45, service type=0x180a
+D (15600) BT_APPL: bta_gattc_add_srvc_to_list handle=52, service type=0x1812
+D (15610) BT_GATT: gatt_end_operation status=0 op=1 subtype=1
+D (15620) BT_APPL: Start service discovery: srvc_idx = 0
+I (15620) BT_GATT: GATTC_Discover conn_id=3 disc_type=3
+D (15630) BT_GATT: gatt_get_ch_state: ch_state=4
+D (15630) BT_BTM: btm_ble_rand_enc_complete
+D (15630) BT_SMP: smp_rand_back state=0x9
+D (15640) BT_SMP: smp_continue_private_key_creation state=0x9
+
+D (15640) BT_HCI: Receive packet event_code=0x13
+
+D (15650) BT_HCI: HCI Enqueue Command opcode=0x2018
+
+D (15650) BT_HCI: Receive packet event_code=0xe
+
+D (15660) BT_HCI: btu_hcif_command_complete_evt
+
+D (15660) BT_BTM: btm_ble_rand_enc_complete
+D (15670) BT_SMP: smp_rand_back state=0xa
+D (15670) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (15670) BT_HCI: reassemble_and_dispatch
+
+D (15680) BT_SMP: smp_continue_private_key_creation state=0xa
+
+D (15680) BT_HCI: HCI Enqueue Command opcode=0x2018
+
+D (15690) BT_HCI: Receive packet event_code=0xe
+
+D (15690) BT_HCI: btu_hcif_command_complete_evt
+
+D (15700) BT_GATT: gatt_get_ch_state: ch_state=4
+D (15700) BT_GATT: gatt_process_error_rsp
+D (15710) BT_GATT: gatt_proc_disc_error_rsp reason: 0a cmd_code 0008
+D (15710) BT_GATT: gatt_end_operation status=0 op=1 subtype=3
+I (15720) BT_GATT: GATTC_Discover conn_id=3 disc_type=4
+D (15720) BT_GATT: gatt_get_ch_state: ch_state=4
+D (15730) BT_BTM: btm_ble_rand_enc_complete
+D (15730) BT_SMP: smp_rand_back state=0xb
+D (15730) BT_SMP: smp_continue_private_key_creation state=0xb
+
+D (15740) BT_HCI: HCI Enqueue Command opcode=0x2018
+
+D (15740) BT_HCI: Receive packet event_code=0x13
+
+D (15750) BT_HCI: Receive packet event_code=0xe
+
+D (15750) BT_HCI: btu_hcif_command_complete_evt
+
+D (15760) BT_BTM: btm_ble_rand_enc_complete
+D (15760) BT_SMP: smp_rand_back state=0xc
+D (15770) BT_SMP: smp_continue_private_key_creation state=0xc
+
+D (15770) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (15780) BT_HCI: reassemble_and_dispatch
+
+D (15780) BT_SMP: smp_process_private_key
+D (15840) BT_SMP: main smp_sm_event
+
+D (15840) BT_SMP: SMP Role: Master
+ State: [SMP_STATE_PUBLIC_KEY_EXCH (7)], Event: [LOCAL_PUBLIC_KEY_CRTD_EVT (28)]
+D (15840) BT_SMP: State change: SMP_STATE_PUBLIC_KEY_EXCH(7) ==> SMP_STATE_PUBLIC_KEY_EXCH(7)
+D (15850) BT_SMP: smp_send_pair_public_key
+
+D (15860) BT_SMP: smp_send_cmd on l2cap cmd_code=0xc
+
+D (15860) BT_SMP: smp_build_pair_public_key_cmd
+
+D (15860) BT_SMP: smp_send_msg_to_L2CAP
+D (15870) BT_SMP: result state = SMP_STATE_PUBLIC_KEY_EXCH
+
+D (15870) BT_GATT: gatt_get_ch_state: ch_state=4
+D (15880) BT_APPL: BTA got event 0x1f09
+
+D (15890) BT_HCI: Receive packet event_code=0x13
+
+D (15890) BT_HCI: Receive packet event_code=0x13
+
+D (15940) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (15940) BT_HCI: reassemble_and_dispatch
+
+D (15940) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (15950) BT_HCI: reassemble_and_dispatch
+
+D (15950) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (15950) BT_HCI: reassemble_and_dispatch
+
+D (15960) BT_SMP: 
+SMDBG l2c smp_data_received
+
+D (15960) BT_SMP: main smp_sm_event
+
+D (15970) BT_SMP: SMP Role: Master
+ State: [SMP_STATE_PUBLIC_KEY_EXCH (7)], Event: [PAIR_PUBLIC_KEY_EVT (12)]
+D (15980) BT_SMP: State change: SMP_STATE_PUBLIC_KEY_EXCH(7) ==> SMP_STATE_PUBLIC_KEY_EXCH(7)
+D (15980) BT_SMP: smp_process_pairing_public_key
+D (15990) BT_SMP: smp_command_has_invalid_parameters for cmd code 0x0c
+
+D (15990) BT_SMP: smp_command_has_valid_fixed_length for cmd code 0x0c
+
+D (16000) BT_SMP: smp_wait_for_both_public_keys
+
+D (16010) BT_SMP: main smp_sm_event
+
+D (16010) BT_SMP: SMP Role: Master
+ State: [SMP_STATE_PUBLIC_KEY_EXCH (7)], Event: [BOTH_PUBLIC_KEYS_RCVD_EVT (29)]
+D (16020) BT_SMP: State change: SMP_STATE_PUBLIC_KEY_EXCH(7) ==> SMP_STATE_SEC_CONN_PHS1_START(8)
+D (16030) BT_SMP: smp_both_have_public_keys
+
+D (16030) BT_SMP: smp_compute_dhkey
+
+D (16090) BT_SMP: main smp_sm_event
+
+D (16090) BT_SMP: SMP Role: Master
+ State: [SMP_STATE_SEC_CONN_PHS1_START (8)], Event: [SEC_CONN_DHKEY_COMPLETE_EVT (30)]
+D (16100) BT_SMP: State change: SMP_STATE_SEC_CONN_PHS1_START(8) ==> SMP_STATE_SEC_CONN_PHS1_START(8)
+D (16100) BT_SMP: smp_start_secure_connection_phase1
+
+D (16110) BT_SMP: p_cb->sec_level =4 (SMP_SEC_AUTHENTICATED)
+ 
+D (16110) BT_SMP: smp_start_nonce_generation
+D (16120) BT_HCI: HCI Enqueue Command opcode=0x2018
+
+D (16120) BT_HCI: Receive packet event_code=0xe
+
+D (16130) BT_HCI: btu_hcif_command_complete_evt
+
+D (16130) BT_SMP: result state = SMP_STATE_SEC_CONN_PHS1_START
+
+D (16140) BT_SMP: result state = SMP_STATE_SEC_CONN_PHS1_START
+
+D (16140) BT_SMP: result state = SMP_STATE_SEC_CONN_PHS1_START
+
+D (16150) BT_GATT: gatt_get_ch_state: ch_state=4
+D (16150) BT_GATT: gatt_process_error_rsp
+D (16160) BT_GATT: gatt_proc_disc_error_rsp reason: 0a cmd_code 0008
+D (16160) BT_GATT: gatt_end_operation status=0 op=1 subtype=4
+D (16170) BT_APPL: starting discover characteristics descriptor
+I (16180) BT_GATT: GATTC_Discover conn_id=3 disc_type=6
+D (16180) BT_GATT: gatt_get_ch_state: ch_state=4
+D (16190) BT_SMP: 
+SMDBG l2c smp_data_received
+
+D (16190) BT_SMP: in smp_data_received cmd = 0x03, peer_auth_req = 0x0d,loc_auth_req = 0x0d
+
+D (16190) BT_HCI: Receive packet event_code=0x13
+
+D (16200) BT_SMP: main smp_sm_event
+
+D (16200) BT_SMP: SMP Role: Master
+ State: [SMP_STATE_SEC_CONN_PHS1_START (8)], Event: [PAIR_COMMITMENT_EVT (15)]
+D (16210) BT_SMP: State change: SMP_STATE_SEC_CONN_PHS1_START(8) ==> SMP_STATE_SEC_CONN_PHS1_START(8)
+D (16220) BT_SMP: smp_process_pairing_commitment
+D (16230) BT_SMP: smp_command_has_invalid_parameters for cmd code 0x0f
+
+D (16230) BT_SMP: smp_command_has_valid_fixed_length for cmd code 0x0f
+
+D (16240) BT_SMP: result state = SMP_STATE_SEC_CONN_PHS1_START
+
+D (16240) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (16250) BT_HCI: reassemble_and_dispatch
+
+D (16260) BT_BTM: btm_ble_rand_enc_complete
+D (16260) BT_SMP: smp_rand_back state=0xd
+D (16260) BT_SMP: smp_finish_nonce_generation
+D (16270) BT_HCI: HCI Enqueue Command opcode=0x2018
+
+D (16270) BT_HCI: Receive packet event_code=0xe
+
+D (16280) BT_HCI: btu_hcif_command_complete_evt
+
+D (16280) BT_GATT: gatt_get_ch_state: ch_state=4
+D (16290) BT_BTM: btm_ble_rand_enc_complete
+D (16290) BT_SMP: smp_rand_back state=0xe
+D (16290) BT_HCI: Receive packet event_code=0x13
+
+D (16300) BT_SMP: smp_process_new_nonce round 0
+D (16300) BT_SMP: main smp_sm_event
+
+D (16300) BT_SMP: SMP Role: Master
+ State: [SMP_STATE_SEC_CONN_PHS1_START (8)], Event: [HAVE_LOCAL_NONCE_EVT (31)]
+D (16320) BT_SMP: State change: SMP_STATE_SEC_CONN_PHS1_START(8) ==> SMP_STATE_WAIT_COMMITMENT(9)
+D (16320) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (16330) BT_HCI: reassemble_and_dispatch
+
+D (16330) BT_SMP: smp_process_local_nonce
+
+D (16340) BT_SMP: master in assoc mode = 5                     already rcvd slave commitment - race condition
+
+D (16350) BT_SMP: smp_send_rand
+
+D (16350) BT_SMP: smp_send_cmd on l2cap cmd_code=0x4
+
+D (16350) BT_SMP: smp_build_rand_cmd
+
+D (16360) BT_SMP: smp_send_msg_to_L2CAP
+D (16360) BT_SMP: State change: SMP_STATE_WAIT_COMMITMENT(9) ==> SMP_STATE_WAIT_NONCE(10)
+D (16370) BT_HCI: Receive packet event_code=0x13
+
+D (16370) BT_SMP: result state = SMP_STATE_WAIT_NONCE
+
+D (16380) BT_GATT: gatt_get_ch_state: ch_state=4
+D (16380) BT_GATT: gatt_process_error_rsp
+D (16390) BT_GATT: gatt_proc_disc_error_rsp reason: 0a cmd_code 0004
+D (16390) BT_GATT: gatt_end_operation status=0 op=1 subtype=6
+D (16390) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (16400) BT_HCI: reassemble_and_dispatch
+
+D (16410) BT_APPL: Start service discovery: srvc_idx = 1
+I (16410) BT_GATT: GATTC_Discover conn_id=3 disc_type=3
+D (16420) BT_GATT: gatt_get_ch_state: ch_state=4
+D (16420) BT_SMP: 
+SMDBG l2c smp_data_received
+
+D (16430) BT_SMP: main smp_sm_event
+
+D (16430) BT_SMP: SMP Role: Master
+ State: [SMP_STATE_WAIT_NONCE (10)], Event: [RAND_EVT (4)]
+D (16440) BT_SMP: State change: SMP_STATE_WAIT_NONCE(10) ==> SMP_STATE_SEC_CONN_PHS2_START(11)
+D (16440) BT_HCI: Receive packet event_code=0x13
+
+D (16450) BT_SMP: smp_proc_rand
+
+D (16450) BT_SMP: smp_command_has_invalid_parameters for cmd code 0x04
+
+D (16460) BT_SMP: smp_command_has_valid_fixed_length for cmd code 0x04
+
+D (16470) BT_SMP: smp_process_peer_nonce start 
+
+D (16470) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (16470) BT_HCI: reassemble_and_dispatch
+
+D (16480) BT_SMP: smp_check_commitment
+
+D (16480) BT_SMP: smp_calculate_peer_commitment
+D (16490) BT_SMP: smp_calculate_f4
+D (16490) BT_SMP: aes_cipher_msg_auth_code
+D (16490) BT_SMP: AES128_CMAC started, allocate buffer size = 80
+D (16500) BT_SMP:  cmac_generate_subkey
+D (16500) BT_SMP: smp_encrypt_data
+
+D (16510) BT_SMP: cmac_subkey_cont 
+D (16510) BT_SMP: leftshift_onebit 
+D (16510) BT_SMP: leftshift_onebit 
+D (16520) BT_SMP: cmac_prepare_last_block 
+D (16520) BT_SMP: flag = 0 round = 5
+D (16520) BT_SMP: smp_xor_128
+
+D (16530) BT_SMP: cmac_aes_k_calculate 
+D (16530) BT_SMP: smp_xor_128
+
+D (16530) BT_SMP: smp_encrypt_data
+
+D (16540) BT_SMP: smp_xor_128
+
+D (16540) BT_SMP: smp_encrypt_data
+
+D (16540) BT_SMP: smp_xor_128
+
+D (16540) BT_SMP: smp_encrypt_data
+
+D (16550) BT_SMP: smp_xor_128
+
+D (16550) BT_SMP: smp_encrypt_data
+
+D (16550) BT_SMP: smp_xor_128
+
+D (16560) BT_SMP: smp_encrypt_data
+
+D (16560) BT_SMP: tlen = 16 p_mac = 0x3fcaa740
+D (16560) BT_SMP: p_mac[0] = 0xad p_mac[1] = 0x71 p_mac[2] = 0x79 p_mac[3] = 0x78
+D (16570) BT_SMP: p_mac[4] = 0x0e p_mac[5] = 0xa1 p_mac[6] = 0xd5 p_mac[7] = 0x7c
+D (16580) BT_SMP: peer commitment calculation is completed
+
+D (16580) BT_SMP: Commitment check succeeds
+
+D (16590) BT_SMP: State change: SMP_STATE_SEC_CONN_PHS2_START(11) ==> SMP_STATE_WAIT_NONCE(10)
+D (16600) BT_SMP: main smp_sm_event
+
+D (16600) BT_SMP: SMP Role: Master
+ State: [SMP_STATE_WAIT_NONCE (10)], Event: [SEC_CONN_CALC_NC_EVT (33)]
+D (16610) BT_SMP: State change: SMP_STATE_WAIT_NONCE(10) ==> SMP_STATE_WAIT_NONCE(10)
+D (16620) BT_SMP: smp_calculate_numeric_comparison_display_number
+D (16620) BT_SMP: smp_calculate_g2
+
+D (16630) BT_SMP: aes_cipher_msg_auth_code
+D (16630) BT_SMP: AES128_CMAC started, allocate buffer size = 80
+D (16640) BT_SMP:  cmac_generate_subkey
+D (16640) BT_SMP: smp_encrypt_data
+
+D (16640) BT_SMP: cmac_subkey_cont 
+D (16650) BT_SMP: leftshift_onebit 
+D (16650) BT_SMP: smp_xor_128
+
+D (16650) BT_SMP: leftshift_onebit 
+D (16650) BT_SMP: cmac_prepare_last_block 
+D (16660) BT_SMP: flag = 1 round = 5
+D (16660) BT_SMP: smp_xor_128
+
+D (16660) BT_SMP: cmac_aes_k_calculate 
+D (16670) BT_SMP: smp_xor_128
+
+D (16670) BT_SMP: smp_encrypt_data
+
+D (16670) BT_SMP: smp_xor_128
+
+D (16680) BT_SMP: smp_encrypt_data
+
+D (16680) BT_SMP: smp_xor_128
+
+D (16680) BT_SMP: smp_encrypt_data
+
+D (16690) BT_SMP: smp_xor_128
+
+D (16690) BT_SMP: smp_encrypt_data
+
+D (16690) BT_SMP: smp_xor_128
+
+D (16700) BT_SMP: smp_encrypt_data
+
+D (16700) BT_SMP: tlen = 16 p_mac = 0x3fcaa710
+D (16700) BT_SMP: p_mac[0] = 0x39 p_mac[1] = 0x68 p_mac[2] = 0x2f p_mac[3] = 0xa1
+D (16710) BT_SMP: p_mac[4] = 0xc6 p_mac[5] = 0xad p_mac[6] = 0x95 p_mac[7] = 0xea
+E (16720) BT_SMP: Value for numeric comparison = 238649
+D (16720) BT_SMP: Number to display in numeric comparison = 238649
+D (16730) BT_SMP: main smp_sm_event
+
+D (16730) BT_SMP: SMP Role: Master
+ State: [SMP_STATE_WAIT_NONCE (10)], Event: [SEC_CONN_DISPLAY_NC_EVT (34)]
+D (16740) BT_SMP: State change: SMP_STATE_WAIT_NONCE(10) ==> SMP_STATE_WAIT_APP_RSP(1)
+D (16750) BT_SMP: smp_send_app_cback p_cb->cb_evt=6
+
+D (16750) BT_BTM: btm_proc_smp_cback event = 6
+D (16760) BT_BTM: btm_cb.api.p_le_callback=0x4207198a
+D (16760) BT_SMP: callback_rc=0  p_cb->cb_evt=6
+
+D (16770) BT_SMP: smp_send_app_cback return
+
+D (16770) BT_SMP: result state = SMP_STATE_WAIT_APP_RSP
+
+D (16780) BT_SMP: result state = SMP_STATE_WAIT_APP_RSP
+
+D (16780) BT_SMP: smp_process_peer_nonce end
+ 
+D (16790) BT_SMP: result state = SMP_STATE_WAIT_APP_RSP
+
+D (16790) BT_GATT: gatt_get_ch_state: ch_state=4
+D (16800) BT_GATT: gatt_process_error_rsp
+D (16800) BT_GATT: gatt_proc_disc_error_rsp reason: 0a cmd_code 0008
+D (16810) BT_GATT: gatt_end_operation status=0 op=1 subtype=3
+I (16810) BT_GATT: GATTC_Discover conn_id=3 disc_type=4
+D (16820) BT_GATT: gatt_get_ch_state: ch_state=4
+I (16820) ESP_HID_GAP: BLE GAP NC_REQ passkey:238649
+D (16820) BT_APPL: BTA got event 0x11a
+
+D (16830) BT_APPL: bta_dm_sm_execute event:0x1a
+D (16830) BT_BTM: BTM_BleConfirmReply
+
+D (16840) BT_SMP: SMP_ConfirmReply: Result:0
+D (16840) BT_SMP: main smp_sm_event
+
+D (16840) BT_SMP: SMP Role: Master
+ State: [SMP_STATE_WAIT_APP_RSP (1)], Event: [SEC_CONN_OK_EVT (35)]
+D (16850) BT_SMP: State change: SMP_STATE_WAIT_APP_RSP(1) ==> SMP_STATE_SEC_CONN_PHS2_START(11)
+D (16860) BT_SMP: smp_move_to_secure_connections_phase2
+
+D (16870) BT_SMP: main smp_sm_event
+
+D (16870) BT_HCI: Receive packet event_code=0x13
+
+D (16870) BT_SMP: SMP Role: Master
+ State: [SMP_STATE_SEC_CONN_PHS2_START (11)], Event: [SEC_CONN_PHASE1_CMPLT_EVT (32)]
+D (16880) BT_SMP: State change: SMP_STATE_SEC_CONN_PHS2_START(11) ==> SMP_STATE_WAIT_DHK_CHECK(12)
+D (16890) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (16900) BT_HCI: reassemble_and_dispatch
+
+D (16900) BT_SMP: smp_calculate_local_dhkey_check
+D (16910) BT_SMP: smp_calculate_f5_mackey_and_long_term_key
+
+D (16910) BT_SMP: smp_collect_local_ble_address
+
+D (16920) BT_BTM: BTM_ReadConnectionAddr address type: 0 addr: 0x50
+D (16920) BT_SMP: smp_collect_peer_ble_address
+
+D (16930) BT_SMP: smp_calculate_f5
+D (16930) BT_SMP: smp_calculate_f5_key
+D (16930) BT_SMP: aes_cipher_msg_auth_code
+D (16940) BT_SMP: AES128_CMAC started, allocate buffer size = 32
+D (16940) BT_SMP:  cmac_generate_subkey
+D (16950) BT_SMP: smp_encrypt_data
+
+D (16950) BT_SMP: cmac_subkey_cont 
+D (16950) BT_SMP: leftshift_onebit 
+D (16960) BT_SMP: smp_xor_128
+
+D (16960) BT_SMP: leftshift_onebit 
+D (16960) BT_SMP: cmac_prepare_last_block 
+D (16970) BT_SMP: flag = 1 round = 2
+D (16970) BT_SMP: smp_xor_128
+
+D (16970) BT_SMP: cmac_aes_k_calculate 
+D (16980) BT_SMP: smp_xor_128
+
+D (16980) BT_SMP: smp_encrypt_data
+
+D (16980) BT_SMP: smp_xor_128
+
+D (16980) BT_SMP: smp_encrypt_data
+
+D (16990) BT_SMP: tlen = 16 p_mac = 0x3fcaa6f0
+D (16990) BT_SMP: p_mac[0] = 0x65 p_mac[1] = 0x2d p_mac[2] = 0xce p_mac[3] = 0x7a
+D (17000) BT_SMP: p_mac[4] = 0x46 p_mac[5] = 0x45 p_mac[6] = 0x65 p_mac[7] = 0xd3
+D (17010) BT_SMP: smp_calculate_f5_mackey_or_long_term_key
+D (17010) BT_SMP: aes_cipher_msg_auth_code
+D (17020) BT_SMP: AES128_CMAC started, allocate buffer size = 64
+D (17020) BT_SMP:  cmac_generate_subkey
+D (17020) BT_SMP: smp_encrypt_data
+
+D (17030) BT_SMP: cmac_subkey_cont 
+D (17030) BT_SMP: leftshift_onebit 
+D (17030) BT_SMP: smp_xor_128
+
+D (17040) BT_SMP: leftshift_onebit 
+D (17040) BT_SMP: cmac_prepare_last_block 
+D (17040) BT_SMP: flag = 0 round = 4
+D (17050) BT_SMP: smp_xor_128
+
+D (17050) BT_SMP: cmac_aes_k_calculate 
+D (17050) BT_SMP: smp_xor_128
+
+D (17060) BT_SMP: smp_encrypt_data
+
+D (17060) BT_SMP: smp_xor_128
+
+D (17060) BT_SMP: smp_encrypt_data
+
+D (17070) BT_SMP: smp_xor_128
+
+D (17070) BT_SMP: smp_encrypt_data
+
+D (17070) BT_SMP: smp_xor_128
+
+D (17080) BT_SMP: smp_encrypt_data
+
+D (17080) BT_SMP: tlen = 16 p_mac = 0x3fcaa6c0
+D (17080) BT_SMP: p_mac[0] = 0xc6 p_mac[1] = 0x5f p_mac[2] = 0x3c p_mac[3] = 0xc8
+D (17090) BT_SMP: p_mac[4] = 0x8f p_mac[5] = 0x0a p_mac[6] = 0x46 p_mac[7] = 0x35
+D (17100) BT_SMP: smp_calculate_f5_mackey_or_long_term_key
+D (17100) BT_SMP: aes_cipher_msg_auth_code
+D (17110) BT_SMP: AES128_CMAC started, allocate buffer size = 64
+D (17110) BT_SMP:  cmac_generate_subkey
+D (17120) BT_SMP: smp_encrypt_data
+
+D (17120) BT_SMP: cmac_subkey_cont 
+D (17120) BT_SMP: leftshift_onebit 
+D (17130) BT_SMP: smp_xor_128
+
+D (17130) BT_SMP: leftshift_onebit 
+D (17130) BT_SMP: cmac_prepare_last_block 
+D (17140) BT_SMP: flag = 0 round = 4
+D (17140) BT_SMP: smp_xor_128
+
+D (17140) BT_SMP: cmac_aes_k_calculate 
+D (17150) BT_SMP: smp_xor_128
+
+D (17150) BT_SMP: smp_encrypt_data
+
+D (17150) BT_SMP: smp_xor_128
+
+D (17150) BT_SMP: smp_encrypt_data
+
+D (17160) BT_SMP: smp_xor_128
+
+D (17160) BT_SMP: smp_encrypt_data
+
+D (17160) BT_SMP: smp_xor_128
+
+D (17170) BT_SMP: smp_encrypt_data
+
+D (17170) BT_SMP: tlen = 16 p_mac = 0x3fcaa6c0
+D (17170) BT_SMP: p_mac[0] = 0xa7 p_mac[1] = 0x36 p_mac[2] = 0x81 p_mac[3] = 0xf0
+D (17180) BT_SMP: p_mac[4] = 0xe0 p_mac[5] = 0x8f p_mac[6] = 0xc8 p_mac[7] = 0xed
+D (17190) BT_SMP: smp_calculate_f5_mackey_and_long_term_key is completed
+
+D (17190) BT_SMP: smp_collect_local_io_capabilities
+
+D (17200) BT_SMP: smp_collect_local_ble_address
+
+D (17200) BT_BTM: BTM_ReadConnectionAddr address type: 0 addr: 0x50
+D (17210) BT_SMP: smp_collect_peer_ble_address
+
+D (17210) BT_SMP: smp_calculate_f6
+D (17220) BT_SMP: aes_cipher_msg_auth_code
+D (17220) BT_SMP: AES128_CMAC started, allocate buffer size = 80
+D (17230) BT_SMP:  cmac_generate_subkey
+D (17230) BT_SMP: smp_encrypt_data
+
+D (17230) BT_SMP: cmac_subkey_cont 
+D (17240) BT_SMP: leftshift_onebit 
+D (17240) BT_SMP: smp_xor_128
+
+D (17240) BT_SMP: leftshift_onebit 
+D (17250) BT_SMP: smp_xor_128
+
+D (17250) BT_SMP: cmac_prepare_last_block 
+D (17250) BT_SMP: flag = 0 round = 5
+D (17260) BT_SMP: smp_xor_128
+
+D (17260) BT_SMP: cmac_aes_k_calculate 
+D (17260) BT_SMP: smp_xor_128
+
+D (17270) BT_SMP: smp_encrypt_data
+
+D (17270) BT_SMP: smp_xor_128
+
+D (17270) BT_SMP: smp_encrypt_data
+
+D (17280) BT_SMP: smp_xor_128
+
+D (17280) BT_SMP: smp_encrypt_data
+
+D (17280) BT_SMP: smp_xor_128
+
+D (17280) BT_SMP: smp_encrypt_data
+
+D (17290) BT_SMP: smp_xor_128
+
+D (17290) BT_SMP: smp_encrypt_data
+
+D (17290) BT_SMP: tlen = 16 p_mac = 0x3fcaa720
+D (17300) BT_SMP: p_mac[0] = 0x34 p_mac[1] = 0x20 p_mac[2] = 0x5b p_mac[3] = 0x68
+D (17310) BT_SMP: p_mac[4] = 0x4d p_mac[5] = 0x24 p_mac[6] = 0x44 p_mac[7] = 0xc0
+D (17310) BT_SMP: local DHKey check calculation is completed
+D (17320) BT_SMP: smp_send_dhkey_check
+D (17320) BT_SMP: smp_send_cmd on l2cap cmd_code=0xd
+
+D (17330) BT_SMP: smp_build_pair_dhkey_check_cmd
+
+D (17330) BT_SMP: smp_send_msg_to_L2CAP
+D (17330) BT_SMP: result state = SMP_STATE_WAIT_DHK_CHECK
+
+D (17340) BT_SMP: result state = SMP_STATE_WAIT_DHK_CHECK
+
+D (17340) BT_HCI: Receive packet event_code=0x13
+
+D (17350) BT_GATT: gatt_get_ch_state: ch_state=4
+D (17370) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (17370) BT_HCI: reassemble_and_dispatch
+
+D (17370) BT_HCI: Receive packet event_code=0x13
+
+D (17370) BT_SMP: 
+SMDBG l2c smp_data_received
+
+D (17370) BT_SMP: main smp_sm_event
+
+D (17380) BT_SMP: SMP Role: Master
+ State: [SMP_STATE_WAIT_DHK_CHECK (12)], Event: [PAIR_DHKEY_CHECK_EVT (13)]
+D (17390) BT_SMP: State change: SMP_STATE_WAIT_DHK_CHECK(12) ==> SMP_STATE_DHK_CHECK(13)
+D (17390) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (17400) BT_HCI: reassemble_and_dispatch
+
+D (17400) BT_SMP: smp_process_dhkey_check
+D (17410) BT_SMP: smp_command_has_invalid_parameters for cmd code 0x0d
+
+D (17410) BT_SMP: smp_command_has_valid_fixed_length for cmd code 0x0d
+
+D (17420) BT_SMP: smp_calculate_peer_dhkey_check
+D (17430) BT_SMP: smp_collect_peer_io_capabilities
+
+D (17430) BT_SMP: smp_collect_local_ble_address
+
+D (17430) BT_BTM: BTM_ReadConnectionAddr address type: 0 addr: 0x50
+D (17440) BT_SMP: smp_collect_peer_ble_address
+
+D (17440) BT_SMP: smp_calculate_f6
+D (17450) BT_SMP: aes_cipher_msg_auth_code
+D (17450) BT_SMP: AES128_CMAC started, allocate buffer size = 80
+D (17460) BT_SMP:  cmac_generate_subkey
+D (17460) BT_SMP: smp_encrypt_data
+
+D (17460) BT_SMP: cmac_subkey_cont 
+D (17470) BT_SMP: leftshift_onebit 
+D (17470) BT_SMP: smp_xor_128
+
+D (17470) BT_SMP: leftshift_onebit 
+D (17480) BT_SMP: smp_xor_128
+
+D (17480) BT_SMP: cmac_prepare_last_block 
+D (17480) BT_SMP: flag = 0 round = 5
+D (17490) BT_SMP: smp_xor_128
+
+D (17490) BT_SMP: cmac_aes_k_calculate 
+D (17490) BT_SMP: smp_xor_128
+
+D (17500) BT_SMP: smp_encrypt_data
+
+D (17500) BT_SMP: smp_xor_128
+
+D (17500) BT_SMP: smp_encrypt_data
+
+D (17510) BT_SMP: smp_xor_128
+
+D (17510) BT_SMP: smp_encrypt_data
+
+D (17510) BT_SMP: smp_xor_128
+
+D (17510) BT_SMP: smp_encrypt_data
+
+D (17520) BT_SMP: smp_xor_128
+
+D (17520) BT_SMP: smp_encrypt_data
+
+D (17520) BT_SMP: tlen = 16 p_mac = 0x3fcaa740
+D (17530) BT_SMP: p_mac[0] = 0xe2 p_mac[1] = 0xe7 p_mac[2] = 0x76 p_mac[3] = 0x6d
+D (17540) BT_SMP: p_mac[4] = 0x8a p_mac[5] = 0xe4 p_mac[6] = 0x92 p_mac[7] = 0x9c
+D (17540) BT_SMP: peer DHKey check calculation is completed
+D (17550) BT_SMP: main smp_sm_event
+
+D (17550) BT_SMP: SMP Role: Master
+ State: [SMP_STATE_DHK_CHECK (13)], Event: [SEC_CONN_KEY_READY_EVT (37)]
+D (17560) BT_SMP: State change: SMP_STATE_DHK_CHECK(13) ==> SMP_STATE_DHK_CHECK(13)
+D (17570) BT_SMP: smp_match_dhkey_checks
+
+D (17570) BT_SMP: dhkey checks match
+
+D (17580) BT_SMP: main smp_sm_event
+
+D (17580) BT_SMP: SMP Role: Master
+ State: [SMP_STATE_DHK_CHECK (13)], Event: [ENC_REQ_EVT (24)]
+D (17590) BT_SMP: State change: SMP_STATE_DHK_CHECK(13) ==> SMP_STATE_ENCRYPTION_PENDING(14)
+D (17600) BT_SMP: smp_generate_stk
+
+W (17600) BT_SMP: FOR LE SC LTK IS USED INSTEAD OF STK
+D (17600) BT_SMP: smp_process_stk 
+D (17610) BT_SMP: smp_mask_enc_key
+
+D (17610) BT_SMP: main smp_sm_event
+
+D (17610) BT_SMP: SMP Role: Master
+ State: [SMP_STATE_ENCRYPTION_PENDING (14)], Event: [KEY_READY_EVT (16)]
+D (17620) BT_SMP: State change: SMP_STATE_ENCRYPTION_PENDING(14) ==> SMP_STATE_ENCRYPTION_PENDING(14)
+D (17630) BT_SMP: smp_start_enc
+
+D (17630) BT_BTM: btm_ble_start_encrypt
+D (17640) BT_HCI: HCI Enqueue Command opcode=0x2019
+
+D (17640) BT_HCI: Receive packet event_code=0xf
+
+D (17650) BT_SMP: result state = SMP_STATE_ENCRYPTION_PENDING
+
+D (17650) BT_SMP: result state = SMP_STATE_ENCRYPTION_PENDING
+
+D (17660) BT_SMP: result state = SMP_STATE_ENCRYPTION_PENDING
+
+D (17660) BT_SMP: result state = SMP_STATE_ENCRYPTION_PENDING
+
+D (17670) BT_GATT: gatt_get_ch_state: ch_state=4
+D (17670) BT_GATT: gatt_process_error_rsp
+D (17680) BT_GATT: gatt_proc_disc_error_rsp reason: 0a cmd_code 0008
+D (17680) BT_GATT: gatt_end_operation status=0 op=1 subtype=4
+D (17690) BT_APPL: starting discover characteristics descriptor
+I (17700) BT_GATT: GATTC_Discover conn_id=3 disc_type=6
+D (17700) BT_GATT: gatt_get_ch_state: ch_state=4
+D (17770) BT_HCI: Receive packet event_code=0x8
+
+D (17770) BT_BTM: btm_acl_encrypt_change handle=1 status=0 encr_enabl=1
+
+D (17770) BT_BTM: btm_handle_to_acl_index: 1
+
+D (17770) BT_BTM: Security Manager: encrypt_change status:0 State:1, encr_enable = 1
+
+D (17780) BT_BTM: before update p_dev_rec->sec_flags=0x280
+
+D (17780) BT_BTM: after update p_dev_rec->sec_flags=0x680
+
+D (17790) BT_BTM: btm_handle_to_acl_index: 1
+
+D (17790) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (17800) BT_HCI: reassemble_and_dispatch
+
+D (17800) BT_HCI: Receive packet event_code=0x13
+
+D (17810) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (17810) BT_HCI: reassemble_and_dispatch
+
+D (17820) BT_APPL: bta_dm_encrypt_cback status =0 p_callback=0x420123d2
+D (17820) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (17830) BT_HCI: reassemble_and_dispatch
+
+D (17830) BT_BTM: btm_ble_link_encrypted encr_enable=1
+D (17840) BT_SMP: smp_link_encrypted encr_enable=1
+
+D (17840) BT_BTM: btm_ble_update_sec_key_size enc_key_size = 16
+D (17850) BT_SMP: main smp_sm_event
+
+D (17850) BT_SMP: SMP Role: Master
+ State: [SMP_STATE_ENCRYPTION_PENDING (14)], Event: [ENCRYPTED_EVT (17)]
+D (17860) BT_SMP: State change: SMP_STATE_ENCRYPTION_PENDING(14) ==> SMP_STATE_ENCRYPTION_PENDING(14)
+D (17870) BT_SMP: smp_check_auth_req rcvs enc_enable=1 i_keys=0x3 r_keys=0x3 (i-initiator r-responder)
+
+D (17880) BT_SMP: smp_check_auth_req rcvs upgrades: i_keys=0x3 r_keys=0x2 (i-initiator r-responder)
+
+D (17890) BT_SMP: main smp_sm_event
+
+D (17890) BT_SMP: SMP Role: Master
+ State: [SMP_STATE_ENCRYPTION_PENDING (14)], Event: [BOND_REQ_EVT (25)]
+D (17900) BT_SMP: State change: SMP_STATE_ENCRYPTION_PENDING(14) ==> SMP_STATE_BOND_PENDING(15)
+D (17910) BT_SMP: 
+smp_key_distribution role=0 (0-master) r_keys=0x2 i_keys=0x3
+
+D (17910) BT_SMP: result state = SMP_STATE_BOND_PENDING
+
+D (17920) BT_SMP: result state = SMP_STATE_BOND_PENDING
+
+D (17920) BT_BTM:  p_dev_rec->sec_flags=0x680
+D (17930) BT_APPL: bta_gattc_enc_cmpl_cback: cif = 3
+D (17930) BT_SMP: 
+SMDBG l2c smp_data_received
+
+D (17940) BT_SMP: main smp_sm_event
+
+D (17940) BT_SMP: SMP Role: Master
+ State: [SMP_STATE_BOND_PENDING (15)], Event: [ID_INFO_EVT (8)]
+D (17950) BT_SMP: State change: SMP_STATE_BOND_PENDING(15) ==> SMP_STATE_BOND_PENDING(15)
+D (17960) BT_SMP: smp_proc_id_info
+D (17960) BT_SMP: smp_key_distribution_by_transport
+
+D (17970) BT_SMP: 
+smp_key_distribution role=0 (0-master) r_keys=0x2 i_keys=0x3
+
+D (17970) BT_SMP: result state = SMP_STATE_BOND_PENDING
+
+D (17980) BT_SMP: 
+SMDBG l2c smp_data_received
+
+D (17980) BT_SMP: main smp_sm_event
+
+D (17990) BT_SMP: SMP Role: Master
+ State: [SMP_STATE_BOND_PENDING (15)], Event: [ID_ADDR_EVT (9)]
+D (18000) BT_SMP: State change: SMP_STATE_BOND_PENDING(15) ==> SMP_STATE_BOND_PENDING(15)
+D (18000) BT_SMP: smp_proc_id_addr
+D (18010) BT_SMP: smp_update_key_mask before update role=0 recv=1 local_i_key = 03, local_r_key = 02
+
+D (18020) BT_SMP: updated local_i_key = 03, local_r_key = 00
+
+D (18020) BT_BTM: btm_sec_save_le_key key_type=0x2 pass_to_application=1
+D (18030) BT_BTM: bd_addr:d0-78-7d-62-1b-5c
+D (18030) BT_BTM: BTM_LE_KEY_PID key_type=0x2 save peer IRK
+D (18040) BT_BTM: btm_consolidate_dev
+
+D (18040) BT_BTM: BLE key type 0x02 updated for BDA: d0787d621b5c (btm_sec_save_le_key)
+D (18050) BT_SMP: smp_key_distribution_by_transport
+
+D (18050) BT_SMP: 
+smp_key_distribution role=0 (0-master) r_keys=0x0 i_keys=0x3
+
+D (18060) BT_SMP: smp_key_pick_key key_to_dist=0x3
+
+D (18060) BT_SMP: key to send = 03, i = 0
+
+D (18070) BT_SMP: smp_distribute_act[0]
+
+D (18070) BT_SMP: smp_generate_ltk
+
+D (18080) BT_SMP: smp_process_secure_connection_long_term_key
+
+D (18080) BT_SMP: smp_save_secure_connections_long_term_key-Save LTK as local LTK key
+
+D (18090) BT_BTM: btm_sec_save_le_key key_type=0x10 pass_to_application=1
+D (18100) BT_BTM: bd_addr:d0-78-7d-62-1b-5c
+D (18100) BT_BTM: BTM_LE_KEY_LENC key_type=0x12 DIV=0x0 key_size=0x10 sec_level=0x4
+D (18110) BT_BTM: BLE key type 0x10 updated for BDA: d0787d621b5c (btm_sec_save_le_key)
+D (18110) BT_SMP: smp_save_secure_connections_long_term_key-Save LTK as peer LTK key
+
+D (18120) BT_BTM: btm_sec_save_le_key key_type=0x1 pass_to_application=1
+D (18130) BT_BTM: bd_addr:d0-78-7d-62-1b-5c
+D (18130) BT_BTM: BTM_LE_KEY_PENC key_type=0x13 sec_flags=0x3680 sec_leve=0x4
+D (18140) BT_BTM: BLE key type 0x01 updated for BDA: d0787d621b5c (btm_sec_save_le_key)
+D (18150) BT_SMP: smp_update_key_mask before update role=0 recv=0 local_i_key = 03, local_r_key = 00
+
+D (18160) BT_SMP: updated local_i_key = 02, local_r_key = 00
+
+D (18160) BT_SMP: 
+smp_key_distribution role=0 (0-master) r_keys=0x0 i_keys=0x2
+
+D (18170) BT_SMP: smp_key_pick_key key_to_dist=0x2
+
+D (18170) BT_SMP: key to send = 02, i = 0
+
+D (18180) BT_SMP: key to send = 02, i = 1
+
+D (18180) BT_SMP: smp_distribute_act[1]
+
+D (18180) BT_SMP: smp_send_id_info
+
+D (18190) BT_SMP: smp_update_key_mask before update role=0 recv=0 local_i_key = 02, local_r_key = 00
+
+D (18200) BT_SMP: updated local_i_key = 00, local_r_key = 00
+
+D (18200) BT_SMP: smp_send_cmd on l2cap cmd_code=0x8
+
+D (18210) BT_SMP: smp_build_identity_info_cmd
+
+D (18210) BT_BTM: BTM_GetDeviceIDRoot 
+D (18220) BT_SMP: smp_send_msg_to_L2CAP
+D (18220) BT_SMP: smp_send_cmd on l2cap cmd_code=0x9
+
+D (18220) BT_SMP: smp_build_id_addr_cmd
+
+D (18230) BT_SMP: smp_send_msg_to_L2CAP
+D (18230) BT_BTM: btm_sec_save_le_key key_type=0x20 pass_to_application=1
+D (18240) BT_BTM: bd_addr:d0-78-7d-62-1b-5c
+D (18240) BT_BTM: BLE key type 0x20 updated for BDA: d0787d621b5c (btm_sec_save_le_key)
+D (18240) BT_HCI: Receive packet event_code=0x13
+
+D (18250) BT_HCI: Receive packet event_code=0x13
+
+D (18260) BT_SMP: smp_key_distribution_by_transport
+
+D (18260) BT_SMP: 
+smp_key_distribution role=0 (0-master) r_keys=0x0 i_keys=0x0
+
+D (18270) BT_SMP: smp_key_pick_key key_to_dist=0x0
+
+D (18270) BT_SMP: key to send = 00, i = 0
+
+D (18280) BT_SMP: key to send = 00, i = 1
+
+D (18280) BT_SMP: key to send = 00, i = 2
+
+D (18290) BT_SMP: key to send = 00, i = 3
+
+D (18290) BT_SMP: main smp_sm_event
+
+D (18290) BT_SMP: SMP Role: Master
+ State: [SMP_STATE_BOND_PENDING (15)], Event: [AUTH_CMPL_EVT (23)]
+D (18300) BT_SMP: State change: SMP_STATE_BOND_PENDING(15) ==> SMP_STATE_IDLE(0)
+D (18310) BT_SMP: smp_send_pair_fail status=0 failure=0 
+D (18320) BT_SMP: smp_proc_pairing_cmpl 
+
+D (18320) BT_SMP: send SMP_COMPLT_EVT reason=0x0 sec_level=0x4
+
+D (18320) BT_SMP: smp_reset_control_value
+
+D (18330) BT_SMP: smp_remove_fixed_channel
+
+D (18330) BT_HCI: btu_free_timer Unable to find expected alarm in hashmap
+D (18340) BT_SMP: smp_cb_cleanup
+
+D (18340) BT_BTM: btm_proc_smp_cback event = 7
+D (18350) BT_BTM: btm_cb.api.p_le_callback=0x4207198a
+I (18350) BT_BTM: BTM_InqDbRead: bd addr [d0787d621b5c]
+
+D (18360) BT_BTM: btm_find_dev_type - device_type = 2 addr_type = 1
+D (18360) BT_BTM: evt=SMP_COMPLT_EVT before update sec_level=0x4 sec_flags=0x3680
+D (18370) BT_BTM: after update result=0 sec_level=0x4 sec_flags=0x3680
+D (18380) BT_BTM: btm_cb pairing_state=0 pairing_flags=80
+D (18380) BT_BTM: btm_cb.pairing_bda d0:78:7d:62:1b:5c
+D (18390) BT_BTM: btm_ble_resolving_list_load_dev btm_cb.ble_ctr_cb.privacy_mode = 0
+
+D (18390) BT_BTM: btm_ble_resolving_list_load_dev btm_cb.ble_ctr_cb.privacy_mode = 0
+
+D (18400) BT_BTM: btm_ble_resolving_list_load_dev:adding device to controller resolving list
+
+D (18410) BT_HCI: HCI Enqueue Command opcode=0x2027
+
+D (18410) BT_HCI: Receive packet event_code=0xe
+
+D (18420) BT_HCI: btu_hcif_command_complete_evt
+
+D (18420) BT_SMP: result state = SMP_STATE_IDLE
+
+D (18430) BT_SMP: result state = SMP_STATE_IDLE
+
+D (18430) BT_GATT: gatt_get_ch_state: ch_state=4
+D (18440) BT_GATT: gatt_process_error_rsp
+D (18440) BT_GATT: gatt_proc_disc_error_rsp reason: 0a cmd_code 0004
+D (18450) BT_GATT: gatt_end_operation status=0 op=1 subtype=6
+D (18450) BT_APPL: Start service discovery: srvc_idx = 2
+I (18460) BT_GATT: GATTC_Discover conn_id=3 disc_type=3
+D (18460) BT_GATT: gatt_get_ch_state: ch_state=4
+D (18470) BT_APPL: BTA got event 0x1f1b
+
+D (18470) BT_HCI: Receive packet event_code=0x13
+
+D (18470) BT_BTM: no resolving list callback
+D (18480) BT_BTM: btm_ble_add_resolving_list_entry_complete status = 0
+I (18480) ESP_HID_GAP: BLE GAP KEY type = ESP_LE_KEY_PID
+I (18490) ESP_HID_GAP: BLE GAP KEY type = ESP_LE_KEY_LENC
+D (18490) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (18500) BT_HCI: reassemble_and_dispatch
+
+D (18500) BT_GATT: gatt_get_ch_state: ch_state=4
+D (18510) BT_GATT: gatt_process_error_rsp
+D (18510) BT_GATT: gatt_proc_disc_error_rsp reason: 0a cmd_code 0008
+D (18520) BT_GATT: gatt_end_operation status=0 op=1 subtype=3
+I (18520) BT_GATT: GATTC_Discover conn_id=3 disc_type=4
+D (18530) BT_GATT: gatt_get_ch_state: ch_state=4
+I (18530) ESP_HID_GAP: BLE GAP KEY type = ESP_LE_KEY_PENC
+I (18540) ESP_HID_GAP: BLE GAP KEY type = ESP_LE_KEY_LID
+D (18540) BT_HCI: Receive packet event_code=0x13
+
+D (18550) nvs: nvs_open_from_partition bt_config.conf 1
+D (18550) nvs: nvs_set_blob bt_cfg_key0 510
+D (18570) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (18570) BT_HCI: reassemble_and_dispatch
+
+D (18570) BT_GATT: gatt_get_ch_state: ch_state=4
+D (18570) nvs: nvs_close 5
+D (18570) nvs: nvs_open_from_partition bt_config.conf 1
+D (18580) nvs: nvs_set_blob bt_cfg_key0 524
+D (18580) nvs: nvs_close 6
+D (18590) nvs: nvs_open_from_partition bt_config.conf 1
+D (18590) nvs: nvs_set_blob bt_cfg_key0 607
+D (18590) BT_HCI: Receive packet event_code=0x13
+
+D (18600) nvs: nvs_close 7
+D (18600) nvs: nvs_open_from_partition bt_config.conf 1
+D (18600) nvs: nvs_set_blob bt_cfg_key0 667
+D (18610) nvs: nvs_close 8
+D (18610) nvs: nvs_open_from_partition bt_config.conf 1
+D (18620) nvs: nvs_set_blob bt_cfg_key0 722
+D (18620) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (18620) BT_HCI: reassemble_and_dispatch
+
+D (18680) BT_GATT: gatt_get_ch_state: ch_state=4
+D (18680) BT_GATT: gatt_process_error_rsp
+D (18680) BT_GATT: gatt_proc_disc_error_rsp reason: 0a cmd_code 0008
+D (18680) BT_GATT: gatt_end_operation status=0 op=1 subtype=4
+D (18690) nvs: nvs_close 9
+D (18690) BT_APPL: starting discover characteristics descriptor
+I (18700) BT_GATT: GATTC_Discover conn_id=3 disc_type=6
+D (18700) BT_GATT: gatt_get_ch_state: ch_state=4
+D (18710) nvs: nvs_open_from_partition bt_config.conf 1
+D (18710) nvs: nvs_set_blob bt_cfg_key0 736
+D (18720) BT_HCI: Receive packet event_code=0x13
+
+D (18720) nvs: nvs_close 10
+I (18720) ESP_HID_GAP: BLE GAP AUTH SUCCESS
+D (18740) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (18740) BT_HCI: reassemble_and_dispatch
+
+D (18740) BT_GATT: gatt_get_ch_state: ch_state=4
+D (18740) BT_GATT: gatt_end_operation status=0 op=1 subtype=6
+D (18750) BT_APPL: Start service discovery: srvc_idx = 3
+I (18760) BT_GATT: GATTC_Discover conn_id=3 disc_type=3
+D (18760) BT_GATT: gatt_get_ch_state: ch_state=4
+D (18770) BT_HCI: Receive packet event_code=0x13
+
+D (18790) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (18790) BT_HCI: reassemble_and_dispatch
+
+D (18790) BT_GATT: gatt_get_ch_state: ch_state=4
+D (18790) BT_GATT: gatt_process_error_rsp
+D (18800) BT_GATT: gatt_proc_disc_error_rsp reason: 0a cmd_code 0008
+D (18800) BT_GATT: gatt_end_operation status=0 op=1 subtype=3
+I (18810) BT_GATT: GATTC_Discover conn_id=3 disc_type=4
+D (18810) BT_GATT: gatt_get_ch_state: ch_state=4
+D (18840) BT_HCI: Receive packet event_code=0x13
+
+D (18870) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (18870) BT_HCI: reassemble_and_dispatch
+
+D (18870) BT_GATT: gatt_get_ch_state: ch_state=4
+D (18890) BT_HCI: Receive packet event_code=0x13
+
+D (18920) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (18920) BT_HCI: reassemble_and_dispatch
+
+D (18920) BT_GATT: gatt_get_ch_state: ch_state=4
+D (18920) BT_GATT: gatt_process_error_rsp
+D (18920) BT_GATT: gatt_proc_disc_error_rsp reason: 0a cmd_code 0008
+D (18930) BT_GATT: gatt_end_operation status=0 op=1 subtype=4
+D (18940) BT_APPL: starting discover characteristics descriptor
+D (18940) BT_APPL: Start service discovery: srvc_idx = 4
+I (18950) BT_GATT: GATTC_Discover conn_id=3 disc_type=3
+D (18950) BT_GATT: gatt_get_ch_state: ch_state=4
+D (18970) BT_HCI: Receive packet event_code=0x13
+
+D (19020) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (19020) BT_HCI: reassemble_and_dispatch
+
+D (19020) BT_GATT: gatt_get_ch_state: ch_state=4
+D (19040) BT_HCI: Receive packet event_code=0x13
+
+D (19070) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (19070) BT_HCI: reassemble_and_dispatch
+
+D (19070) BT_GATT: gatt_get_ch_state: ch_state=4
+D (19070) BT_GATT: gatt_process_error_rsp
+D (19070) BT_GATT: gatt_proc_disc_error_rsp reason: 0a cmd_code 0008
+D (19080) BT_GATT: gatt_end_operation status=0 op=1 subtype=3
+I (19090) BT_GATT: GATTC_Discover conn_id=3 disc_type=4
+D (19090) BT_GATT: gatt_get_ch_state: ch_state=4
+D (19120) BT_HCI: Receive packet event_code=0x13
+
+D (19140) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (19140) BT_HCI: reassemble_and_dispatch
+
+D (19140) BT_GATT: gatt_get_ch_state: ch_state=4
+D (19170) BT_HCI: Receive packet event_code=0x13
+
+D (19190) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (19190) BT_HCI: reassemble_and_dispatch
+
+D (19190) BT_GATT: gatt_get_ch_state: ch_state=4
+D (19220) BT_HCI: Receive packet event_code=0x13
+
+D (19240) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (19240) BT_HCI: reassemble_and_dispatch
+
+D (19240) BT_GATT: gatt_get_ch_state: ch_state=4
+D (19270) BT_HCI: Receive packet event_code=0x13
+
+D (19290) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (19290) BT_HCI: reassemble_and_dispatch
+
+D (19290) BT_GATT: gatt_get_ch_state: ch_state=4
+D (19320) BT_HCI: Receive packet event_code=0x13
+
+D (19340) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (19340) BT_HCI: reassemble_and_dispatch
+
+D (19340) BT_GATT: gatt_get_ch_state: ch_state=4
+D (19340) BT_GATT: gatt_process_error_rsp
+D (19350) BT_GATT: gatt_proc_disc_error_rsp reason: 0a cmd_code 0008
+D (19350) BT_GATT: gatt_end_operation status=0 op=1 subtype=4
+D (19360) BT_APPL: starting discover characteristics descriptor
+I (19370) BT_GATT: GATTC_Discover conn_id=3 disc_type=6
+D (19370) BT_GATT: gatt_get_ch_state: ch_state=4
+D (19390) BT_HCI: Receive packet event_code=0x13
+
+D (19420) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (19420) BT_HCI: reassemble_and_dispatch
+
+D (19420) BT_GATT: gatt_get_ch_state: ch_state=4
+D (19420) BT_GATT: gatt_end_operation status=0 op=1 subtype=6
+I (19430) BT_GATT: GATTC_Discover conn_id=3 disc_type=6
+D (19430) BT_GATT: gatt_get_ch_state: ch_state=4
+D (19440) BT_HCI: Receive packet event_code=0x13
+
+D (19470) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (19470) BT_HCI: reassemble_and_dispatch
+
+D (19470) BT_GATT: gatt_get_ch_state: ch_state=4
+D (19470) BT_GATT: gatt_end_operation status=0 op=1 subtype=6
+I (19480) BT_GATT: GATTC_Discover conn_id=3 disc_type=6
+D (19480) BT_GATT: gatt_get_ch_state: ch_state=4
+D (19490) BT_HCI: Receive packet event_code=0x13
+
+D (19520) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (19520) BT_HCI: reassemble_and_dispatch
+
+D (19520) BT_GATT: gatt_get_ch_state: ch_state=4
+D (19520) BT_GATT: gatt_end_operation status=0 op=1 subtype=6
+I (19530) BT_GATT: GATTC_Discover conn_id=3 disc_type=6
+D (19530) BT_GATT: gatt_get_ch_state: ch_state=4
+D (19540) BT_HCI: Receive packet event_code=0x13
+
+D (19570) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (19570) BT_HCI: reassemble_and_dispatch
+
+D (19570) BT_GATT: gatt_get_ch_state: ch_state=4
+D (19570) BT_GATT: gatt_end_operation status=0 op=1 subtype=6
+I (19580) BT_GATT: GATTC_Discover conn_id=3 disc_type=6
+D (19580) BT_GATT: gatt_get_ch_state: ch_state=4
+D (19590) BT_HCI: Receive packet event_code=0x13
+
+D (19620) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (19620) BT_HCI: reassemble_and_dispatch
+
+D (19620) BT_GATT: gatt_get_ch_state: ch_state=4
+D (19620) BT_GATT: gatt_end_operation status=0 op=1 subtype=6
+I (19630) BT_GATT: GATTC_Discover conn_id=3 disc_type=6
+D (19630) BT_GATT: gatt_get_ch_state: ch_state=4
+D (19640) BT_HCI: Receive packet event_code=0x13
+
+D (19670) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (19670) BT_HCI: reassemble_and_dispatch
+
+D (19670) BT_GATT: gatt_get_ch_state: ch_state=4
+D (19670) BT_GATT: gatt_end_operation status=0 op=1 subtype=6
+I (19680) BT_GATT: GATTC_Discover conn_id=3 disc_type=6
+D (19680) BT_GATT: gatt_get_ch_state: ch_state=4
+D (19690) BT_HCI: Receive packet event_code=0x13
+
+D (19720) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (19720) BT_HCI: reassemble_and_dispatch
+
+D (19720) BT_GATT: gatt_get_ch_state: ch_state=4
+D (19740) BT_HCI: Receive packet event_code=0x13
+
+D (19770) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (19770) BT_HCI: reassemble_and_dispatch
+
+D (19770) BT_GATT: gatt_get_ch_state: ch_state=4
+D (19770) BT_GATT: gatt_process_error_rsp
+D (19770) BT_GATT: gatt_proc_disc_error_rsp reason: 0a cmd_code 0004
+D (19780) BT_GATT: gatt_end_operation status=0 op=1 subtype=6
+D (19790) BT_APPL: Start service discovery: srvc_idx = 5
+D (19790) BT_APPL: bta_gattc_explore_srvc no more services found
+D (19800) BT_APPL: bta_gattc_disc_cmpl conn_id=3, status = 0
+D (19800) BT_APPL: bta_gattc_search conn_id=3
+D (19810) BT_APPL: BTA got event 0x1f05
+
+D (19810) BT_GATT: gatt_get_ch_state: ch_state=4
+I (19810) ESP_HIDH_DEMO: GATTC SEARCH_CMPL status=0
+D (19820) BT_HCI: Receive packet event_code=0x13
+
+D (19820) BLE_HIDH: Found 1 HID Services
+D (19830) BT_APPL: bta_gattc_get_db_with_opration(), uuid match.
+D (19830) BT_APPL: bta_gattc_get_db_with_opration(), uuid match.
+D (19840) BT_APPL: bta_gattc_get_db_with_opration(), uuid match.
+D (19840) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (19850) BT_HCI: reassemble_and_dispatch
+
+D (19850) BT_GATT: gatt_get_ch_state: ch_state=4
+D (19860) BT_GATT: gatt_end_operation status=0 op=3 subtype=2
+D (19860) BT_APPL: bta_gattc_cmpl_cback: conn_id = 3 op = 3 status = 0
+D (19870) BT_APPL: BTA got event 0x1f11
+
+D (19870) BT_APPL: bta_gattc_op_cmpl op = 3
+D (19880) BT_GATT: gatt_get_ch_state: ch_state=4
+D (19880) BT_APPL: BTA got event 0x1f04
+
+I (19880) BT_GATT: GATTC_Read conn_id=3 type=2
+D (19890) BT_GATT: gatt_get_ch_state: ch_state=4
+D (19890) BT_BTM: btm_ble_link_sec_check auth_req =0x1
+D (19900) BT_BTM: dev_rec sec_flags=0x3680
+D (19900) BT_BTM: cur_sec_level=4 req_sec_level=1 sec_req_act=1
+D (19920) BT_HCI: Receive packet event_code=0x13
+
+D (19940) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (19940) BT_HCI: reassemble_and_dispatch
+
+D (19940) BT_GATT: gatt_get_ch_state: ch_state=4
+D (19940) BT_GATT: gatt_end_operation status=0 op=2 subtype=2
+D (19950) BT_APPL: bta_gattc_cmpl_cback: conn_id = 3 op = 2 status = 0
+D (19960) BT_APPL: BTA got event 0x1f11
+
+D (19960) BT_APPL: bta_gattc_op_cmpl op = 2
+D (19960) BT_APPL: bta_gattc_get_db_with_opration(), uuid match.
+D (19970) BT_APPL: bta_gattc_get_db_with_opration(), uuid match.
+D (19980) BT_APPL: bta_gattc_get_db_with_opration(), uuid match.
+D (19980) BT_APPL: bta_gattc_get_db_with_opration(), uuid match.
+D (19990) BT_GATT: gatt_get_ch_state: ch_state=4
+D (19990) BT_APPL: BTA got event 0x1f04
+
+I (19990) BT_GATT: GATTC_Read conn_id=3 type=2
+D (20000) BT_GATT: gatt_get_ch_state: ch_state=4
+D (20000) BT_BTM: btm_ble_link_sec_check auth_req =0x1
+D (20010) BT_BTM: dev_rec sec_flags=0x3680
+D (20010) BT_BTM: cur_sec_level=4 req_sec_level=1 sec_req_act=1
+D (20040) BT_HCI: Receive packet event_code=0x13
+
+D (20070) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (20070) BT_HCI: reassemble_and_dispatch
+
+D (20070) BT_GATT: gatt_get_ch_state: ch_state=4
+D (20070) BT_GATT: gatt_end_operation status=0 op=2 subtype=2
+D (20080) BT_APPL: bta_gattc_cmpl_cback: conn_id = 3 op = 2 status = 0
+D (20080) BT_APPL: BTA got event 0x1f11
+
+D (20080) BT_APPL: bta_gattc_op_cmpl op = 2
+D (20090) BT_GATT: gatt_get_ch_state: ch_state=4
+D (20090) BT_APPL: BTA got event 0x1f04
+
+I (20100) BT_GATT: GATTC_Read conn_id=3 type=2
+D (20100) BT_GATT: gatt_get_ch_state: ch_state=4
+D (20110) BT_BTM: btm_ble_link_sec_check auth_req =0x1
+D (20110) BT_BTM: dev_rec sec_flags=0x3680
+D (20110) BT_BTM: cur_sec_level=4 req_sec_level=1 sec_req_act=1
+D (20140) BT_HCI: Receive packet event_code=0x13
+
+D (20170) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (20170) BT_HCI: reassemble_and_dispatch
+
+D (20170) BT_GATT: gatt_get_ch_state: ch_state=4
+D (20170) BT_GATT: gatt_end_operation status=0 op=2 subtype=2
+D (20180) BT_APPL: bta_gattc_cmpl_cback: conn_id = 3 op = 2 status = 0
+D (20180) BT_APPL: BTA got event 0x1f11
+
+D (20190) BT_APPL: bta_gattc_op_cmpl op = 2
+D (20190) BT_GATT: gatt_get_ch_state: ch_state=4
+D (20190) BT_APPL: BTA got event 0x1f04
+
+I (20200) BT_GATT: GATTC_Read conn_id=3 type=2
+D (20200) BT_GATT: gatt_get_ch_state: ch_state=4
+D (20210) BT_BTM: btm_ble_link_sec_check auth_req =0x1
+D (20210) BT_BTM: dev_rec sec_flags=0x3680
+D (20210) BT_BTM: cur_sec_level=4 req_sec_level=1 sec_req_act=1
+D (20240) BT_HCI: Receive packet event_code=0x13
+
+D (20270) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (20270) BT_HCI: reassemble_and_dispatch
+
+D (20270) BT_GATT: gatt_get_ch_state: ch_state=4
+D (20270) BT_GATT: gatt_end_operation status=0 op=2 subtype=2
+D (20280) BT_APPL: bta_gattc_cmpl_cback: conn_id = 3 op = 2 status = 0
+D (20280) BT_APPL: BTA got event 0x1f11
+
+D (20280) BT_APPL: bta_gattc_op_cmpl op = 2
+D (20290) BT_APPL: bta_gattc_get_db_with_opration(), uuid match.
+D (20290) BT_APPL: bta_gattc_get_db_with_opration(), uuid match.
+D (20300) BT_APPL: bta_gattc_get_db_with_opration(), uuid match.
+D (20310) BT_APPL: bta_gattc_get_db_with_opration(), uuid match.
+D (20310) BT_APPL: bta_gattc_get_db_with_opration(), uuid match.
+D (20320) BT_APPL: bta_gattc_get_db_with_opration(), uuid match.
+D (20320) BT_APPL: bta_gattc_get_db_with_opration(), uuid match.
+D (20330) BT_APPL: bta_gattc_get_db_with_opration(), uuid match.
+D (20330) BT_APPL: bta_gattc_get_db_with_opration(), uuid match.
+D (20340) BT_APPL: bta_gattc_get_db_with_opration(), uuid match.
+D (20350) BT_APPL: bta_gattc_get_db_with_opration(), uuid match.
+D (20350) BT_GATT: gatt_get_ch_state: ch_state=4
+D (20360) BT_APPL: BTA got event 0x1f04
+
+I (20360) BT_GATT: GATTC_Read conn_id=3 type=2
+D (20360) BT_GATT: gatt_get_ch_state: ch_state=4
+D (20370) BT_BTM: btm_ble_link_sec_check auth_req =0x1
+D (20370) BT_BTM: dev_rec sec_flags=0x3680
+D (20380) BT_BTM: cur_sec_level=4 req_sec_level=1 sec_req_act=1
+D (20390) BT_HCI: Receive packet event_code=0x13
+
+D (20420) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (20420) BT_HCI: reassemble_and_dispatch
+
+D (20420) BT_GATT: gatt_get_ch_state: ch_state=4
+D (20420) BT_GATT: full pkt issue read blob for remianing bytes old offset=0 len=22 new offset=22
+D (20430) BT_GATT: gatt_act_read first_read_blob_after_read=1
+D (20440) BT_HCI: Receive packet event_code=0x13
+
+D (20470) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (20470) BT_HCI: reassemble_and_dispatch
+
+D (20470) BT_GATT: gatt_get_ch_state: ch_state=4
+D (20470) BT_GATT: full pkt issue read blob for remianing bytes old offset=22 len=22 new offset=44
+D (20480) BT_GATT: gatt_act_read first_read_blob_after_read=0
+D (20490) BT_HCI: Receive packet event_code=0x13
+
+D (20520) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (20520) BT_HCI: reassemble_and_dispatch
+
+D (20520) BT_GATT: gatt_get_ch_state: ch_state=4
+D (20520) BT_GATT: full pkt issue read blob for remianing bytes old offset=44 len=22 new offset=66
+D (20530) BT_GATT: gatt_act_read first_read_blob_after_read=1
+D (20540) BT_HCI: Receive packet event_code=0x13
+
+D (20570) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (20570) BT_HCI: reassemble_and_dispatch
+
+D (20570) BT_GATT: gatt_get_ch_state: ch_state=4
+D (20570) BT_GATT: full pkt issue read blob for remianing bytes old offset=66 len=22 new offset=88
+D (20580) BT_GATT: gatt_act_read first_read_blob_after_read=0
+D (20590) BT_HCI: Receive packet event_code=0x13
+
+D (20620) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (20620) BT_HCI: reassemble_and_dispatch
+
+D (20620) BT_GATT: gatt_get_ch_state: ch_state=4
+D (20620) BT_GATT: full pkt issue read blob for remianing bytes old offset=88 len=22 new offset=110
+D (20630) BT_GATT: gatt_act_read first_read_blob_after_read=1
+D (20640) BT_HCI: Receive packet event_code=0x13
+
+D (20670) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (20670) BT_HCI: reassemble_and_dispatch
+
+D (20670) BT_GATT: gatt_get_ch_state: ch_state=4
+D (20670) BT_GATT: full pkt issue read blob for remianing bytes old offset=110 len=22 new offset=132
+D (20680) BT_GATT: gatt_act_read first_read_blob_after_read=0
+D (20690) BT_HCI: Receive packet event_code=0x13
+
+D (20720) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (20720) BT_HCI: reassemble_and_dispatch
+
+D (20720) BT_GATT: gatt_get_ch_state: ch_state=4
+D (20720) BT_GATT: gatt_end_operation status=0 op=2 subtype=2
+D (20730) BT_APPL: bta_gattc_cmpl_cback: conn_id = 3 op = 2 status = 0
+D (20730) BT_APPL: BTA got event 0x1f11
+
+D (20730) BT_APPL: bta_gattc_op_cmpl op = 2
+D (20740) BT_GATT: gatt_get_ch_state: ch_state=4
+D (20740) BT_APPL: BTA got event 0x1f04
+
+I (20750) BT_GATT: GATTC_Read conn_id=3 type=2
+D (20750) BT_GATT: gatt_get_ch_state: ch_state=4
+D (20760) BT_BTM: btm_ble_link_sec_check auth_req =0x1
+D (20760) BT_BTM: dev_rec sec_flags=0x3680
+D (20760) BT_BTM: cur_sec_level=4 req_sec_level=1 sec_req_act=1
+D (20790) BT_HCI: Receive packet event_code=0x13
+
+D (20820) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (20820) BT_HCI: reassemble_and_dispatch
+
+D (20820) BT_GATT: gatt_get_ch_state: ch_state=4
+D (20820) BT_GATT: gatt_end_operation status=0 op=2 subtype=2
+D (20830) BT_APPL: bta_gattc_cmpl_cback: conn_id = 3 op = 2 status = 0
+D (20830) BT_APPL: BTA got event 0x1f11
+
+D (20830) BT_APPL: bta_gattc_op_cmpl op = 2
+D (20840) BT_GATT: gatt_get_ch_state: ch_state=4
+D (20840) BT_APPL: BTA got event 0x1f04
+
+I (20850) BT_GATT: GATTC_Read conn_id=3 type=2
+D (20850) BT_GATT: gatt_get_ch_state: ch_state=4
+D (20860) BT_BTM: btm_ble_link_sec_check auth_req =0x1
+D (20860) BT_BTM: dev_rec sec_flags=0x3680
+D (20860) BT_BTM: cur_sec_level=4 req_sec_level=1 sec_req_act=1
+D (20890) BT_HCI: Receive packet event_code=0x13
+
+D (20920) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (20920) BT_HCI: reassemble_and_dispatch
+
+D (20920) BT_GATT: gatt_get_ch_state: ch_state=4
+D (20920) BT_GATT: gatt_end_operation status=0 op=2 subtype=2
+D (20930) BT_APPL: bta_gattc_cmpl_cback: conn_id = 3 op = 2 status = 0
+D (20930) BT_APPL: BTA got event 0x1f11
+
+D (20930) BT_APPL: bta_gattc_op_cmpl op = 2
+D (20940) BT_GATT: gatt_get_ch_state: ch_state=4
+D (20940) BT_APPL: BTA got event 0x1f04
+
+I (20950) BT_GATT: GATTC_Read conn_id=3 type=2
+D (20950) BT_GATT: gatt_get_ch_state: ch_state=4
+D (20960) BT_BTM: btm_ble_link_sec_check auth_req =0x1
+D (20960) BT_BTM: dev_rec sec_flags=0x3680
+D (20960) BT_BTM: cur_sec_level=4 req_sec_level=1 sec_req_act=1
+D (20990) BT_HCI: Receive packet event_code=0x13
+
+D (21020) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (21020) BT_HCI: reassemble_and_dispatch
+
+D (21020) BT_GATT: gatt_get_ch_state: ch_state=4
+D (21020) BT_GATT: gatt_end_operation status=0 op=2 subtype=2
+D (21030) BT_APPL: bta_gattc_cmpl_cback: conn_id = 3 op = 2 status = 0
+D (21030) BT_APPL: BTA got event 0x1f11
+
+D (21030) BT_APPL: bta_gattc_op_cmpl op = 2
+D (21040) BT_GATT: gatt_get_ch_state: ch_state=4
+D (21040) BT_APPL: BTA got event 0x1f04
+
+I (21050) BT_GATT: GATTC_Read conn_id=3 type=2
+D (21050) BT_GATT: gatt_get_ch_state: ch_state=4
+D (21060) BT_BTM: btm_ble_link_sec_check auth_req =0x1
+D (21060) BT_BTM: dev_rec sec_flags=0x3680
+D (21060) BT_BTM: cur_sec_level=4 req_sec_level=1 sec_req_act=1
+D (21090) BT_HCI: Receive packet event_code=0x13
+
+D (21120) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (21120) BT_HCI: reassemble_and_dispatch
+
+D (21120) BT_GATT: gatt_get_ch_state: ch_state=4
+D (21120) BT_GATT: gatt_end_operation status=0 op=2 subtype=2
+D (21130) BT_APPL: bta_gattc_cmpl_cback: conn_id = 3 op = 2 status = 0
+D (21130) BT_APPL: BTA got event 0x1f11
+
+D (21130) BT_APPL: bta_gattc_op_cmpl op = 2
+D (21140) BT_GATT: gatt_get_ch_state: ch_state=4
+D (21140) BT_APPL: BTA got event 0x1f05
+
+D (21150) BT_GATT: gatt_get_ch_state: ch_state=4
+D (21150) BT_BTM: btm_ble_link_sec_check auth_req =0x1
+D (21160) BT_BTM: dev_rec sec_flags=0x3680
+D (21160) BT_BTM: cur_sec_level=4 req_sec_level=1 sec_req_act=1
+D (21170) BT_GATT: gatt_end_operation status=0 op=3 subtype=1
+D (21170) BT_HCI: Receive packet event_code=0x13
+
+D (21180) BT_HCI: btu_free_timer Unable to find expected alarm in hashmap
+D (21180) BT_APPL: bta_gattc_cmpl_cback: conn_id = 3 op = 3 status = 0
+D (21190) BT_APPL: BTA got event 0x1f11
+
+D (21190) BT_APPL: bta_gattc_op_cmpl op = 3
+D (21200) BT_GATT: gatt_get_ch_state: ch_state=4
+D (21200) BT_APPL: BTA got event 0x1f05
+
+D (21200) BT_GATT: gatt_get_ch_state: ch_state=4
+D (21210) BT_BTM: btm_ble_link_sec_check auth_req =0x1
+D (21210) BT_BTM: dev_rec sec_flags=0x3680
+D (21220) BT_BTM: cur_sec_level=4 req_sec_level=1 sec_req_act=1
+D (21220) BT_GATT: gatt_end_operation status=0 op=3 subtype=1
+D (21230) BT_HCI: btu_free_timer Unable to find expected alarm in hashmap
+D (21230) BT_APPL: bta_gattc_cmpl_cback: conn_id = 3 op = 3 status = 0
+D (21240) BT_APPL: BTA got event 0x1f11
+
+D (21240) BT_HCI: Receive packet event_code=0x13
+
+D (21250) BT_APPL: bta_gattc_op_cmpl op = 3
+D (21250) BT_GATT: gatt_get_ch_state: ch_state=4
+D (21260) BT_APPL: BTA got event 0x1f05
+
+D (21260) BT_GATT: gatt_get_ch_state: ch_state=4
+D (21270) BT_BTM: btm_ble_link_sec_check auth_req =0x1
+D (21270) BT_BTM: dev_rec sec_flags=0x3680
+D (21270) BT_BTM: cur_sec_level=4 req_sec_level=1 sec_req_act=1
+D (21280) BT_GATT: gatt_end_operation status=0 op=3 subtype=1
+D (21290) BT_HCI: btu_free_timer Unable to find expected alarm in hashmap
+D (21290) BT_APPL: bta_gattc_cmpl_cback: conn_id = 3 op = 3 status = 0
+D (21290) BT_HCI: Receive packet event_code=0x13
+
+D (21300) BT_APPL: BTA got event 0x1f11
+
+D (21310) BT_APPL: bta_gattc_op_cmpl op = 3
+D (21310) BT_GATT: gatt_get_ch_state: ch_state=4
+D (21310) BT_APPL: BTA got event 0x1f05
+
+D (21320) BT_GATT: gatt_get_ch_state: ch_state=4
+D (21320) BT_BTM: btm_ble_link_sec_check auth_req =0x1
+D (21330) BT_BTM: dev_rec sec_flags=0x3680
+D (21330) BT_BTM: cur_sec_level=4 req_sec_level=1 sec_req_act=1
+D (21340) BT_GATT: gatt_end_operation status=0 op=3 subtype=1
+D (21340) BT_HCI: Receive packet event_code=0x13
+
+D (21350) BT_HCI: btu_free_timer Unable to find expected alarm in hashmap
+D (21350) BT_APPL: bta_gattc_cmpl_cback: conn_id = 3 op = 3 status = 0
+D (21360) BT_APPL: BTA got event 0x1f11
+
+D (21360) BT_APPL: bta_gattc_op_cmpl op = 3
+I (21370) ESP_HIDH_DEMO: OPEN_CALL dev=0x3fcac444
+D (21370) event: running post ESP_HIDH_EVENTS:0 with handler 0x4200c20e and context 0x3fcac010 on loop 0x3fca6888
+I (21380) ESP_HIDH_DEMO: d0:78:7d:62:1b:5c OPEN: DIV-HID3
+BDA:d0:78:7d:62:1b:5c, Appearance: 0x03c0, Connection ID: 0
+Name: DIV-HID3, Manufacturer: Flipper Devices, Serial Number: badusb
+PID: 0x05df, VID: 0x16c0, VERSION: 0x0100
+Battery: Handle: 42, CCC Handle: 43
+Report Maps: 1
+  Report Map Length: 140
+    CCONTROL   INPUT REPORT, ID:  3, Length:   2, Permissions: 0x12, Handle:  83, CCC Handle:  84
+       MOUSE   INPUT   BOOT, ID:  2, Length:   3, Permissions: 0x12, Handle:  80, CCC Handle:  81
+       MOUSE   INPUT REPORT, ID:  2, Length:   4, Permissions: 0x12, Handle:  76, CCC Handle:  77
+    KEYBOARD  OUTPUT   BOOT, ID:  1, Length:   1, Permissions: 0x0e, Handle:  74, CCC Handle:   0
+    KEYBOARD  OUTPUT REPORT, ID:  1, Length:   1, Permissions: 0x0e, Handle:  71, CCC Handle:   0
+    KEYBOARD   INPUT   BOOT, ID:  1, Length:   8, Permissions: 0x12, Handle:  68, CCC Handle:  69
+    KEYBOARD   INPUT REPORT, ID:  1, Length:   8, Permissions: 0x12, Handle:  64, CCC Handle:  65
+D (24390) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (24390) BT_HCI: reassemble_and_dispatch
+
+D (24390) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (24400) BT_HCI: reassemble_and_dispatch
+
+D (24400) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (24400) BT_HCI: reassemble_and_dispatch
+
+D (24410) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (24410) BT_HCI: reassemble_and_dispatch
+
+D (24420) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (24420) BT_HCI: reassemble_and_dispatch
+
+D (24420) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (24430) BT_HCI: reassemble_and_dispatch
+
+D (24430) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (24440) BT_HCI: reassemble_and_dispatch
+
+D (24440) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (24450) BT_HCI: reassemble_and_dispatch
+
+D (24450) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (24460) BT_HCI: reassemble_and_dispatch
+
+D (24460) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (24460) BT_HCI: reassemble_and_dispatch
+
+D (24470) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (24470) BT_HCI: reassemble_and_dispatch
+
+D (24480) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (24480) BT_HCI: reassemble_and_dispatch
+
+D (24480) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (24490) BT_HCI: reassemble_and_dispatch
+
+D (24490) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (24500) BT_HCI: reassemble_and_dispatch
+
+D (24500) BT_HCI: HCI Enqueue Command opcode=0xc35
+
+D (24510) BT_HCI: reassemble_and_dispatch
+
+D (24510) BT_GATT: gatt_get_ch_state: ch_state=4
+D (24520) BT_GATT: gatt_process_notification 
+D (24520) BT_GATT: gatt_get_link_encrypt_status status=0x0
+D (24520) BT_GATT: gatt_cl_op_cmpl_cback
+D (24530) BT_GAP: gap_ble_c_cmpl_cback() - op_code: 0x06  status: 0x00  read_type: 0x0000
+
+D (24540) BT_APPL: bta_gattc_cmpl_cback: conn_id = 3 op = 6 status = 0
+I (24540) BT_GATT: GATT_GetConnectionInfor conn_id=3
+D (24550) BT_APPL: Notification registered!
+D (24550) BT_APPL: bta_gattc_proc_other_indication check p_data->att_value.handle=64 p_data->handle=0
+D (24560) BT_APPL: is_notify 76
+D (24560) BT_GATT: gatt_get_ch_state: ch_state=4
+D (24570) BT_GATT: gatt_process_notification 
+D (24570) BT_GATT: gatt_get_link_encrypt_status status=0x0
+D (24580) BT_GATT: gatt_cl_op_cmpl_cback
+D (24580) BT_GAP: gap_ble_c_cmpl_cback() - op_code: 0x06  status: 0x00  read_type: 0x0000
+
+D (24590) BT_APPL: bta_gattc_cmpl_cback: conn_id = 3 op = 6 status = 0
+I (24590) BT_GATT: GATT_GetConnectionInfor conn_id=3
+D (24600) BT_APPL: Notification registered!
+D (24600) BT_APPL: bta_gattc_proc_other_indication check p_data->att_value.handle=64 p_data->handle=0
+D (24610) BT_APPL: is_notify 76
+D (24610) BT_GATT: gatt_get_ch_state: ch_state=4
+D (24620) BT_GATT: gatt_process_notification 
+D (24620) BT_GATT: gatt_get_link_encrypt_status status=0x0
+D (24630) BT_GATT: gatt_cl_op_cmpl_cback
+D (24630) BT_GAP: gap_ble_c_cmpl_cback() - op_code: 0x06  status: 0x00  read_type: 0x0000
+
+D (24640) BT_APPL: bta_gattc_cmpl_cback: conn_id = 3 op = 6 status = 0
+I (24650) BT_GATT: GATT_GetConnectionInfor conn_id=3
+D (24650) BT_APPL: Notification registered!
+D (24650) BT_APPL: bta_gattc_proc_other_indication check p_data->att_value.handle=64 p_data->handle=0
+D (24660) BT_APPL: is_notify 76
+D (24670) BT_GATT: gatt_get_ch_state: ch_state=4
+D (24670) BT_GATT: gatt_process_notification 
+D (24680) BT_GATT: gatt_get_link_encrypt_status status=0x0
+D (24680) BT_GATT: gatt_cl_op_cmpl_cback
+D (24680) BT_GAP: gap_ble_c_cmpl_cback() - op_code: 0x06  status: 0x00  read_type: 0x0000
+
+D (24690) BT_APPL: bta_gattc_cmpl_cback: conn_id = 3 op = 6 status = 0
+I (24700) BT_GATT: GATT_GetConnectionInfor conn_id=3
+D (24700) BT_APPL: Notification registered!
+D (24710) BT_APPL: bta_gattc_proc_other_indication check p_data->att_value.handle=64 p_data->handle=0
+D (24720) BT_APPL: is_notify 76
+D (24720) BT_GATT: gatt_get_ch_state: ch_state=4
+D (24720) BT_GATT: gatt_process_notification 
+D (24730) BT_GATT: gatt_get_link_encrypt_status status=0x0
+D (24730) BT_GATT: gatt_cl_op_cmpl_cback
+D (24740) BT_GAP: gap_ble_c_cmpl_cback() - op_code: 0x06  status: 0x00  read_type: 0x0000
+
+D (24740) BT_APPL: bta_gattc_cmpl_cback: conn_id = 3 op = 6 status = 0
+I (24750) BT_GATT: GATT_GetConnectionInfor conn_id=3
+D (24760) BT_APPL: Notification registered!
+D (24760) BT_APPL: bta_gattc_proc_other_indication check p_data->att_value.handle=64 p_data->handle=0
+D (24770) BT_APPL: is_notify 76
+D (24770) BT_GATT: gatt_get_ch_state: ch_state=4
+D (24780) BT_GATT: gatt_process_notification 
+D (24780) BT_GATT: gatt_get_link_encrypt_status status=0x0
+D (24780) BT_GATT: gatt_cl_op_cmpl_cback
+D (24790) BT_GAP: gap_ble_c_cmpl_cback() - op_code: 0x06  status: 0x00  read_type: 0x0000
+
+D (24800) BT_APPL: bta_gattc_cmpl_cback: conn_id = 3 op = 6 status = 0
+I (24800) BT_GATT: GATT_GetConnectionInfor conn_id=3
+D (24810) BT_APPL: Notification registered!
+D (24810) BT_APPL: bta_gattc_proc_other_indication check p_data->att_value.handle=64 p_data->handle=0
+D (24820) BT_APPL: is_notify 76
+D (24820) BT_GATT: gatt_get_ch_state: ch_state=4
+D (24830) BT_GATT: gatt_process_notification 
+D (24830) BT_GATT: gatt_get_link_encrypt_status status=0x0
+D (24840) BT_GATT: gatt_cl_op_cmpl_cback
+D (24840) BT_GAP: gap_ble_c_cmpl_cback() - op_code: 0x06  status: 0x00  read_type: 0x0000
+
+D (24850) BT_APPL: bta_gattc_cmpl_cback: conn_id = 3 op = 6 status = 0
+I (24850) BT_GATT: GATT_GetConnectionInfor conn_id=3
+D (24860) BT_APPL: Notification registered!
+D (24860) BT_APPL: bta_gattc_proc_other_indication check p_data->att_value.handle=64 p_data->handle=0
+D (24870) BT_APPL: is_notify 76
+D (24870) BT_GATT: gatt_get_ch_state: ch_state=4
+D (24880) BT_GATT: gatt_process_notification 
+D (24880) BT_GATT: gatt_get_link_encrypt_status status=0x0
+D (24890) BT_GATT: gatt_cl_op_cmpl_cback
+D (24890) BT_GAP: gap_ble_c_cmpl_cback() - op_code: 0x06  status: 0x00  read_type: 0x0000
+
+D (24900) BT_APPL: bta_gattc_cmpl_cback: conn_id = 3 op = 6 status = 0
+I (24910) BT_GATT: GATT_GetConnectionInfor conn_id=3
+D (24910) BT_APPL: Notification registered!
+D (24910) BT_APPL: bta_gattc_proc_other_indication check p_data->att_value.handle=64 p_data->handle=0
+D (24920) BT_APPL: is_notify 76
+D (24930) BT_GATT: gatt_get_ch_state: ch_state=4
+D (24930) BT_GATT: gatt_process_notification 
+D (24940) BT_GATT: gatt_get_link_encrypt_status status=0x0
+D (24940) BT_GATT: gatt_cl_op_cmpl_cback
+D (24940) BT_GAP: gap_ble_c_cmpl_cback() - op_code: 0x06  status: 0x00  read_type: 0x0000
+
+D (24950) BT_APPL: bta_gattc_cmpl_cback: conn_id = 3 op = 6 status = 0
+I (24960) BT_GATT: GATT_GetConnectionInfor conn_id=3
+D (24960) BT_APPL: Notification registered!
+D (24970) BT_APPL: bta_gattc_proc_other_indication check p_data->att_value.handle=64 p_data->handle=0
+D (24980) BT_APPL: is_notify 76
+D (24980) BT_GATT: gatt_get_ch_state: ch_state=4
+D (24980) BT_GATT: gatt_process_notification 
+D (24990) BT_GATT: gatt_get_link_encrypt_status status=0x0
+D (24990) BT_GATT: gatt_cl_op_cmpl_cback
+D (25000) BT_GAP: gap_ble_c_cmpl_cback() - op_code: 0x06  status: 0x00  read_type: 0x0000
+
+D (25000) BT_APPL: bta_gattc_cmpl_cback: conn_id = 3 op = 6 status = 0
+I (25010) BT_GATT: GATT_GetConnectionInfor conn_id=3
+D (25010) BT_APPL: Notification registered!
+D (25020) BT_APPL: bta_gattc_proc_other_indication check p_data->att_value.handle=64 p_data->handle=0
+D (25030) BT_APPL: is_notify 76
+D (25030) BT_GATT: gatt_get_ch_state: ch_state=4
+D (25040) BT_GATT: gatt_process_notification 
+D (25040) BT_GATT: gatt_get_link_encrypt_status status=0x0
+D (25040) BT_GATT: gatt_cl_op_cmpl_cback
+D (25050) BT_GAP: gap_ble_c_cmpl_cback() - op_code: 0x06  status: 0x00  read_type: 0x0000
+
+D (25060) BT_APPL: bta_gattc_cmpl_cback: conn_id = 3 op = 6 status = 0
+I (25060) BT_GATT: GATT_GetConnectionInfor conn_id=3
+D (25070) BT_APPL: Notification registered!
+D (25070) BT_APPL: bta_gattc_proc_other_indication check p_data->att_value.handle=64 p_data->handle=0
+D (25080) BT_APPL: is_notify 76
+D (25080) BT_GATT: gatt_get_ch_state: ch_state=4
+D (25090) BT_GATT: gatt_process_notification 
+D (25090) BT_GATT: gatt_get_link_encrypt_status status=0x0
+D (25100) BT_GATT: gatt_cl_op_cmpl_cback
+D (25100) BT_GAP: gap_ble_c_cmpl_cback() - op_code: 0x06  status: 0x00  read_type: 0x0000
+
+D (25110) BT_APPL: bta_gattc_cmpl_cback: conn_id = 3 op = 6 status = 0
+I (25110) BT_GATT: GATT_GetConnectionInfor conn_id=3
+D (25120) BT_APPL: Notification registered!
+D (25120) BT_APPL: bta_gattc_proc_other_indication check p_data->att_value.handle=64 p_data->handle=0
+D (25130) BT_APPL: is_notify 76
+D (25130) BT_GATT: gatt_get_ch_state: ch_state=4
+D (25140) BT_GATT: gatt_process_notification 
+D (25140) BT_GATT: gatt_get_link_encrypt_status status=0x0
+D (25150) BT_GATT: gatt_cl_op_cmpl_cback
+D (25150) BT_GAP: gap_ble_c_cmpl_cback() - op_code: 0x06  status: 0x00  read_type: 0x0000
+
+D (25160) BT_APPL: bta_gattc_cmpl_cback: conn_id = 3 op = 6 status = 0
+I (25170) BT_GATT: GATT_GetConnectionInfor conn_id=3
+D (25170) BT_APPL: Notification registered!
+D (25170) BT_APPL: bta_gattc_proc_other_indication check p_data->att_value.handle=64 p_data->handle=0
+D (25180) BT_APPL: is_notify 76
+D (25190) BT_GATT: gatt_get_ch_state: ch_state=4
+D (25190) BT_GATT: gatt_process_notification 
+D (25200) BT_GATT: gatt_get_link_encrypt_status status=0x0
+D (25200) BT_GATT: gatt_cl_op_cmpl_cback
+D (25200) BT_GAP: gap_ble_c_cmpl_cback() - op_code: 0x06  status: 0x00  read_type: 0x0000
+
+D (25210) BT_APPL: bta_gattc_cmpl_cback: conn_id = 3 op = 6 status = 0
+I (25220) BT_GATT: GATT_GetConnectionInfor conn_id=3
+D (25220) BT_APPL: Notification registered!
+D (25230) BT_APPL: bta_gattc_proc_other_indication check p_data->att_value.handle=83 p_data->handle=0
+D (25240) BT_APPL: is_notify 76
+D (25240) BT_GATT: gatt_get_ch_state: ch_state=4
+D (25240) BT_GATT: gatt_process_notification 
+D (25250) BT_GATT: gatt_get_link_encrypt_status status=0x0
+D (25250) BT_GATT: gatt_cl_op_cmpl_cback
+D (25260) BT_GAP: gap_ble_c_cmpl_cback() - op_code: 0x06  status: 0x00  read_type: 0x0000
+
+D (25260) BT_APPL: bta_gattc_cmpl_cback: conn_id = 3 op = 6 status = 0
+I (25270) BT_GATT: GATT_GetConnectionInfor conn_id=3
+D (25270) BT_APPL: Notification registered!
+D (25280) BT_APPL: bta_gattc_proc_other_indication check p_data->att_value.handle=76 p_data->handle=0
+D (25290) BT_APPL: is_notify 76
+D (25290) event: running post ESP_HIDH_EVENTS:2 with handler 0x4200c20e and context 0x3fcac010 on loop 0x3fca6888
+I (25300) ESP_HIDH_DEMO: HIDIN n=1 usage=KEYBOARD id=1 len=8 hex=0000150000000000
+D (25310) event: running post ESP_HIDH_EVENTS:2 with handler 0x4200c20e and context 0x3fcac010 on loop 0x3fca6888
+I (25320) ESP_HIDH_DEMO: HIDIN n=2 usage=KEYBOARD id=1 len=8 hex=0000000000000000
+D (25330) event: running post ESP_HIDH_EVENTS:2 with handler 0x4200c20e and context 0x3fcac010 on loop 0x3fca6888
+I (25340) ESP_HIDH_DEMO: HIDIN n=3 usage=KEYBOARD id=1 len=8 hex=0000090000000000
+D (25340) event: running post ESP_HIDH_EVENTS:2 with handler 0x4200c20e and context 0x3fcac010 on loop 0x3fca6888
+I (25350) ESP_HIDH_DEMO: HIDIN n=4 usage=KEYBOARD id=1 len=8 hex=0000000000000000
+D (25360) event: running post ESP_HIDH_EVENTS:2 with handler 0x4200c20e and context 0x3fcac010 on loop 0x3fca6888
+I (25370) ESP_HIDH_DEMO: HIDIN n=5 usage=KEYBOARD id=1 len=8 hex=00000f0000000000
+D (25380) event: running post ESP_HIDH_EVENTS:2 with handler 0x4200c20e and context 0x3fcac010 on loop 0x3fca6888
+I (25390) ESP_HIDH_DEMO: HIDIN n=6 usage=KEYBOARD id=1 len=8 hex=0000000000000000
+D (25390) event: running post ESP_HIDH_EVENTS:2 with handler 0x4200c20e and context 0x3fcac010 on loop 0x3fca6888
+I (25400) ESP_HIDH_DEMO: HIDIN n=7 usage=KEYBOARD id=1 len=8 hex=0000040000000000
+D (25410) event: running post ESP_HIDH_EVENTS:2 with handler 0x4200c20e and context 0x3fcac010 on loop 0x3fca6888
+I (25420) ESP_HIDH_DEMO: HIDIN n=8 usage=KEYBOARD id=1 len=8 hex=0000000000000000
+D (25430) event: running post ESP_HIDH_EVENTS:2 with handler 0x4200c20e and context 0x3fcac010 on loop 0x3fca6888
+I (25440) ESP_HIDH_DEMO: HIDIN n=9 usage=KEYBOARD id=1 len=8 hex=0000050000000000
+D (25450) event: running post ESP_HIDH_EVENTS:2 with handler 0x4200c20e and context 0x3fcac010 on loop 0x3fca6888
+I (25460) ESP_HIDH_DEMO: HIDIN n=10 usage=KEYBOARD id=1 len=8 hex=0000000000000000
+D (25460) event: running post ESP_HIDH_EVENTS:2 with handler 0x4200c20e and context 0x3fcac010 on loop 0x3fca6888
+I (25470) ESP_HIDH_DEMO: HIDIN n=11 usage=KEYBOARD id=1 len=8 hex=0000280000000000
+D (25480) event: running post ESP_HIDH_EVENTS:2 with handler 0x4200c20e and context 0x3fcac010 on loop 0x3fca6888
+I (25490) ESP_HIDH_DEMO: HIDIN n=12 usage=KEYBOARD id=1 len=8 hex=0000000000000000
+D (25500) event: running post ESP_HIDH_EVENTS:2 with handler 0x4200c20e and context 0x3fcac010 on loop 0x3fca6888
+I (25510) ESP_HIDH_DEMO: HIDIN n=13 usage=KEYBOARD id=1 len=8 hex=0000000000000000
+D (25510) event: running post ESP_HIDH_EVENTS:2 with handler 0x4200c20e and context 0x3fcac010 on loop 0x3fca6888
+I (25520) ESP_HIDH_DEMO: HIDIN n=14 usage=CCONTROL id=3 len=2 hex=0000
+D (25530) event: running post ESP_HIDH_EVENTS:2 with handler 0x4200c20e and context 0x3fcac010 on loop 0x3fca6888
+I (25540) ESP_HIDH_DEMO: HIDIN n=15 usage=MOUSE id=2 len=4 hex=00000000
+I (47090) ESP_HIDH_DEMO: SESSION_END inputs=15 open=1 closed=0
+I (47590) ESP_HIDH_DEMO: SCAN_START
+D (47590) BT_APPL: BTA got event 0x120
+
+D (47590) BT_APPL: bta_dm_sm_execute event:0x20
+D (47590) BT_BTM: BTM_BleSetScanFilterParams
+
+D (47590) BT_HCI: HCI Enqueue Command opcode=0x200b
+
+D (47590) BT_HCI: Receive packet event_code=0xe
+
+D (47600) BT_HCI: btu_hcif_command_complete_evt
+
+I (47600) BT_APPL: BTA_DmBleScan:start = 1 
+D (47610) BT_APPL: BTA got event 0x122
+
+D (47610) BT_APPL: bta_dm_sm_execute event:0x22
+D (47610) BT_HCI: HCI Enqueue Command opcode=0x200c
+
+D (47620) BT_HCI: Receive packet event_code=0xe
+
+D (47620) BT_HCI: btu_hcif_command_complete_evt
+
+I (47630) ESP_HID_GAP: BLE GAP EVENT SCAN_START_COMPLETE
+D (47640) BT_BTM: btm_identity_addr_to_random_pseudo
+I (47640) BT_BTM: BTM_CheckAdvData type=0x01
+D (47640) BT_APPL: bta_dm_observe_results_cb
+I (47650) BT_BTM: BTM_InqDbRead: bd addr [e27d9f735a43]
+
+D (47650) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (47660) BT_BTM: BTM_CheckAdvData type=0x01
+I (47670) BT_BTM: BTM_CheckAdvData type=0x19
+I (47670) BT_BTM: BTM_CheckAdvData type=0x03
+D (47670) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (47680) BT_BTM: btm_identity_addr_to_random_pseudo
+I (47680) BT_BTM: BTM_CheckAdvData type=0x01
+I (47690) BT_BTM: BTM_CheckAdvData type=0x19
+I (47690) BT_BTM: BTM_CheckAdvData type=0x03
+D (47700) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+I (47700) BT_BTM: BTM_CheckAdvData type=0x01
+D (47710) BT_APPL: bta_dm_observe_results_cb
+I (47710) BT_BTM: BTM_InqDbRead: bd addr [d4438a24ff43]
+
+D (47710) BT_BTM: btm_identity_addr_to_random_pseudo
+D (47720) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (47730) BT_BTM: BTM_CheckAdvData type=0x01
+I (47730) BT_BTM: BTM_CheckAdvData type=0x19
+I (47740) BT_BTM: BTM_CheckAdvData type=0x03
+D (47740) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (47750) BT_BTM: btm_identity_addr_to_random_pseudo
+I (47750) BT_BTM: BTM_CheckAdvData type=0x01
+D (47760) BT_APPL: bta_dm_observe_results_cb
+I (47760) BT_BTM: BTM_InqDbRead: bd addr [d42787c70521]
+
+D (47770) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (47780) BT_BTM: BTM_CheckAdvData type=0x01
+I (47780) BT_BTM: BTM_CheckAdvData type=0x19
+I (47780) BT_BTM: BTM_CheckAdvData type=0x03
+D (47790) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (47790) BT_BTM: btm_identity_addr_to_random_pseudo
+I (47800) BT_BTM: BTM_CheckAdvData type=0x01
+I (47800) BT_BTM: BTM_CheckAdvData type=0x19
+I (47810) BT_BTM: BTM_CheckAdvData type=0x03
+D (47810) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+I (47820) BT_BTM: BTM_CheckAdvData type=0x01
+D (47820) BT_APPL: bta_dm_observe_results_cb
+I (47820) BT_BTM: BTM_InqDbRead: bd addr [d4438a258467]
+
+D (47830) BT_BTM: btm_identity_addr_to_random_pseudo
+I (47830) BT_BTM: BTM_CheckAdvData type=0x01
+I (47840) BT_BTM: BTM_CheckAdvData type=0x19
+I (47840) BT_BTM: BTM_CheckAdvData type=0x03
+D (47850) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+I (47850) BT_BTM: BTM_CheckAdvData type=0x01
+D (47850) BT_APPL: bta_dm_observe_results_cb
+I (47860) BT_BTM: BTM_InqDbRead: bd addr [d42787c70521]
+
+D (47860) BT_BTM: btm_identity_addr_to_random_pseudo
+D (47870) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (47880) BT_BTM: BTM_CheckAdvData type=0x01
+I (47880) BT_BTM: BTM_CheckAdvData type=0x19
+I (47890) BT_BTM: BTM_CheckAdvData type=0x03
+D (47890) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (47900) BT_BTM: btm_identity_addr_to_random_pseudo
+I (47900) BT_BTM: BTM_CheckAdvData type=0x01
+I (47910) BT_BTM: BTM_CheckAdvData type=0x19
+I (47910) BT_BTM: BTM_CheckAdvData type=0x03
+D (47910) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+I (47920) BT_BTM: BTM_CheckAdvData type=0x01
+D (47920) BT_APPL: bta_dm_observe_results_cb
+I (47930) BT_BTM: BTM_InqDbRead: bd addr [14d881e8e8f7]
+
+I (47930) BT_BTM: BTM_CheckAdvData type=0x03
+I (47940) BT_BTM: BTM_CheckAdvData type=0x19
+I (47940) BT_BTM: BTM_CheckAdvData type=0x09
+I (47940) BT_BTM: BTM_CheckAdvData type=0x08
+BLE: e2:7d:9f:73:5a:43, RSSI: -99, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'RANDOM'
+I (47960) BT_BTM: BTM_CheckAdvData type=0x03
+I (47960) BT_BTM: BTM_CheckAdvData type=0x19
+I (47960) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: d4:43:8a:24:ff:43, RSSI: -88, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'linp.switch.t2dbw4'
+I (47980) BT_BTM: BTM_CheckAdvData type=0x03
+I (47980) BT_BTM: BTM_CheckAdvData type=0x19
+I (47990) BT_BTM: BTM_CheckAdvData type=0x09
+I (47990) BT_BTM: BTM_CheckAdvData type=0x08
+BLE: d4:27:87:c7:05:21, RSSI: -95, UUID: 0xfee7, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC'
+I (48000) BT_BTM: BTM_CheckAdvData type=0x03
+I (48010) BT_BTM: BTM_CheckAdvData type=0x19
+I (48010) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: d4:43:8a:25:84:67, RSSI: -97, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'xiaomi.light.btlm2'
+I (48020) BT_BTM: BTM_CheckAdvData type=0x03
+D (48030) BT_BTM: btm_identity_addr_to_random_pseudo
+D (48030) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (48040) BT_BTM: BTM_CheckAdvData type=0x01
+I (48050) BT_BTM: BTM_CheckAdvData type=0x19
+I (48050) BT_BTM: BTM_CheckAdvData type=0x03
+D (48060) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (48060) BT_BTM: btm_identity_addr_to_random_pseudo
+I (48070) BT_BTM: BTM_CheckAdvData type=0x01
+I (48070) BT_BTM: BTM_CheckAdvData type=0x19
+I (48070) BT_BTM: BTM_CheckAdvData type=0x03
+D (48080) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+I (48080) BT_BTM: BTM_CheckAdvData type=0x01
+D (48090) BT_APPL: bta_dm_observe_results_cb
+I (48090) BT_BTM: BTM_InqDbRead: bd addr [ccda20d16b49]
+
+D (48100) BT_HCI: HCI Enqueue Command opcode=0xfd0a
+
+D (48100) BT_BTM: btm_identity_addr_to_random_pseudo
+D (48110) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (48120) BT_BTM: BTM_CheckAdvData type=0x01
+I (48120) BT_BTM: BTM_CheckAdvData type=0x19
+I (48120) BT_BTM: BTM_CheckAdvData type=0x03
+D (48130) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (48130) BT_BTM: btm_identity_addr_to_random_pseudo
+I (48140) BT_BTM: BTM_CheckAdvData type=0x01
+I (48140) BT_BTM: BTM_CheckAdvData type=0x19
+I (48150) BT_BTM: BTM_CheckAdvData type=0x03
+D (48150) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+I (48160) BT_BTM: BTM_CheckAdvData type=0x01
+D (48160) BT_APPL: bta_dm_observe_results_cb
+I (48160) BT_BTM: BTM_InqDbRead: bd addr [ccda20d16459]
+
+I (48170) BT_BTM: BTM_CheckAdvData type=0x19
+I (48170) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: d4:27:87:c7:05:21, RSSI: -94, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'VWAB_87C70520'
+I (48190) BT_BTM: BTM_CheckAdvData type=0x03
+I (48190) BT_BTM: BTM_CheckAdvData type=0x19
+I (48190) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: 14:d8:81:e8:e8:f7, RSSI: -69, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'linp.switch.t2dbw4'
+I (48210) BT_BTM: BTM_CheckAdvData type=0x03
+I (48210) BT_BTM: BTM_CheckAdvData type=0x19
+I (48220) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: cc:da:20:d1:6b:49, RSSI: -80, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'xiaomi.light.btlm2'
+I (48230) BT_BTM: BTM_CheckAdvData type=0x03
+I (48240) BT_BTM: BTM_CheckAdvData type=0x19
+I (48240) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: cc:da:20:d1:64:59, RSSI: -94, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'xiaomi.light.btlm2'
+D (48330) BT_BTM: btm_identity_addr_to_random_pseudo
+D (48330) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (48340) BT_BTM: BTM_CheckAdvData type=0x01
+I (48340) BT_BTM: BTM_CheckAdvData type=0x19
+I (48340) BT_BTM: BTM_CheckAdvData type=0x03
+D (48350) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (48560) BT_BTM: btm_identity_addr_to_random_pseudo
+I (48560) BT_BTM: BTM_CheckAdvData type=0x01
+D (48560) BT_APPL: bta_dm_observe_results_cb
+I (48560) BT_BTM: BTM_InqDbRead: bd addr [14d881e1d3a9]
+
+D (48560) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (48580) BT_BTM: BTM_CheckAdvData type=0x01
+I (48580) BT_BTM: BTM_CheckAdvData type=0x19
+I (48580) BT_BTM: BTM_CheckAdvData type=0x03
+D (48590) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (48590) BT_BTM: btm_identity_addr_to_random_pseudo
+I (48600) BT_BTM: BTM_CheckAdvData type=0x01
+I (48600) BT_BTM: BTM_CheckAdvData type=0x19
+I (48610) BT_BTM: BTM_CheckAdvData type=0x03
+D (48610) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+I (48610) BT_BTM: BTM_CheckAdvData type=0x01
+D (48620) BT_APPL: bta_dm_observe_results_cb
+I (48620) BT_BTM: BTM_InqDbRead: bd addr [14d881e892d6]
+
+I (48630) BT_BTM: BTM_CheckAdvData type=0x03
+I (48630) BT_BTM: BTM_CheckAdvData type=0x19
+I (48640) BT_BTM: BTM_CheckAdvData type=0x09
+I (48640) BT_BTM: BTM_CheckAdvData type=0x08
+BLE: 14:d8:81:e1:d3:a9, RSSI: -95, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC'
+I (48650) BT_BTM: BTM_CheckAdvData type=0x03
+I (48660) BT_BTM: BTM_CheckAdvData type=0x19
+I (48660) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: 14:d8:81:e8:92:d6, RSSI: -95, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'linp.switch.t2dbw4'
+D (48670) BT_HCI: HCI Enqueue Command opcode=0xfd0a
+
+D (48740) BT_BTM: btm_identity_addr_to_random_pseudo
+D (48740) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (48740) BT_BTM: BTM_CheckAdvData type=0x01
+I (48740) BT_BTM: BTM_CheckAdvData type=0x19
+I (48750) BT_BTM: BTM_CheckAdvData type=0x03
+D (48750) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (48760) BT_BTM: btm_identity_addr_to_random_pseudo
+I (48760) BT_BTM: BTM_CheckAdvData type=0x01
+I (48770) BT_BTM: BTM_CheckAdvData type=0x19
+I (48770) BT_BTM: BTM_CheckAdvData type=0x03
+D (48770) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+I (48780) BT_BTM: BTM_CheckAdvData type=0x01
+D (48780) BT_APPL: bta_dm_observe_results_cb
+I (48790) BT_BTM: BTM_InqDbRead: bd addr [d4438a1637af]
+
+I (48790) BT_BTM: BTM_CheckAdvData type=0x03
+I (48800) BT_BTM: BTM_CheckAdvData type=0x19
+I (48800) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: d4:43:8a:16:37:af, RSSI: -94, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'xiaomi.light.btlm2'
+D (48840) BT_BTM: btm_identity_addr_to_random_pseudo
+D (48840) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (48840) BT_BTM: BTM_CheckAdvData type=0x01
+I (48850) BT_BTM: BTM_CheckAdvData type=0x19
+I (48850) BT_BTM: BTM_CheckAdvData type=0x03
+D (48850) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (48860) BT_BTM: btm_identity_addr_to_random_pseudo
+I (48860) BT_BTM: BTM_CheckAdvData type=0x01
+D (48870) BT_APPL: bta_dm_observe_results_cb
+I (48870) BT_BTM: BTM_InqDbRead: bd addr [f88306a4d04a]
+
+I (48880) BT_BTM: BTM_CheckAdvData type=0x01
+I (48880) BT_BTM: BTM_CheckAdvData type=0x19
+I (48880) BT_BTM: BTM_CheckAdvData type=0x03
+D (48890) BT_BTM: BR/EDR NOT support bit not set, treat as DUMO
+I (48890) BT_BTM: BTM_CheckAdvData type=0x01
+D (48900) BT_APPL: bta_dm_observe_results_cb
+I (48900) BT_BTM: BTM_InqDbRead: bd addr [14d881e1d3a9]
+
+I (48910) BT_BTM: BTM_CheckAdvData type=0x03
+I (48910) BT_BTM: BTM_CheckAdvData type=0x19
+I (48910) BT_BTM: BTM_CheckAdvData type=0x09
+I (48920) BT_BTM: BTM_CheckAdvData type=0x08
+BLE: f8:83:06:a4:d0:4a, RSSI: -97, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC'
+I (48930) BT_BTM: BTM_CheckAdvData type=0x03
+I (48930) BT_BTM: BTM_CheckAdvData type=0x19
+I (48940) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: 14:d8:81:e1:d3:a9, RSSI: -91, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'linp.switch.t2dbw2'
+D (49230) BT_BTM: btm_identity_addr_to_random_pseudo
+D (49230) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (49230) BT_BTM: BTM_CheckAdvData type=0x01
+I (49240) BT_BTM: BTM_CheckAdvData type=0x19
+I (49240) BT_BTM: BTM_CheckAdvData type=0x03
+D (49250) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (49260) BT_HCI: HCI Enqueue Command opcode=0xfd0a
+
+D (49350) BT_BTM: btm_identity_addr_to_random_pseudo
+I (49350) BT_BTM: BTM_CheckAdvData type=0x01
+D (49350) BT_APPL: bta_dm_observe_results_cb
+I (49350) BT_BTM: BTM_InqDbRead: bd addr [14d881242db2]
+
+I (49350) BT_BTM: BTM_CheckAdvData type=0x01
+I (49360) BT_BTM: BTM_CheckAdvData type=0x19
+I (49360) BT_BTM: BTM_CheckAdvData type=0x03
+D (49370) BT_BTM: BR/EDR NOT support bit not set, treat as DUMO
+I (49370) BT_BTM: BTM_CheckAdvData type=0x01
+D (49380) BT_APPL: bta_dm_observe_results_cb
+I (49380) BT_BTM: BTM_InqDbRead: bd addr [f88306a4d04a]
+
+I (49390) BT_BTM: BTM_CheckAdvData type=0x03
+I (49390) BT_BTM: BTM_CheckAdvData type=0x19
+I (49390) BT_BTM: BTM_CheckAdvData type=0x09
+I (49400) BT_BTM: BTM_CheckAdvData type=0x08
+BLE: 14:d8:81:24:2d:b2, RSSI: -98, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC'
+I (49410) BT_BTM: BTM_CheckAdvData type=0x03
+I (49410) BT_BTM: BTM_CheckAdvData type=0x19
+I (49420) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: f8:83:06:a4:d0:4a, RSSI: -95, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'yeelink.curtain.crc8'
+D (49620) BT_BTM: btm_identity_addr_to_random_pseudo
+D (49620) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (49630) BT_BTM: BTM_CheckAdvData type=0x01
+I (49630) BT_BTM: BTM_CheckAdvData type=0x19
+I (49640) BT_BTM: BTM_CheckAdvData type=0x03
+D (49640) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (49650) BT_BTM: btm_identity_addr_to_random_pseudo
+I (49650) BT_BTM: BTM_CheckAdvData type=0x01
+I (49660) BT_BTM: BTM_CheckAdvData type=0x19
+I (49660) BT_BTM: BTM_CheckAdvData type=0x03
+D (49660) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+I (49670) BT_BTM: BTM_CheckAdvData type=0x01
+D (49670) BT_APPL: bta_dm_observe_results_cb
+I (49680) BT_BTM: BTM_InqDbRead: bd addr [f88306a4ea5c]
+
+D (49680) BT_BTM: btm_identity_addr_to_random_pseudo
+D (49690) BT_BTM: btm_ble_update_inq_result scan_rsp=false, to_report=false,                              scan_type_active=1
+I (49700) BT_BTM: BTM_CheckAdvData type=0x01
+I (49700) BT_BTM: BTM_CheckAdvData type=0x19
+I (49710) BT_BTM: BTM_CheckAdvData type=0x03
+D (49710) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+D (49710) BT_BTM: btm_identity_addr_to_random_pseudo
+I (49720) BT_BTM: BTM_CheckAdvData type=0x01
+I (49720) BT_BTM: BTM_CheckAdvData type=0x19
+I (49730) BT_BTM: BTM_CheckAdvData type=0x03
+D (49730) BT_BTM: BR/EDR NOT SUPPORT bit set, LE only device
+I (49740) BT_BTM: BTM_CheckAdvData type=0x01
+D (49740) BT_APPL: bta_dm_observe_results_cb
+I (49740) BT_BTM: BTM_InqDbRead: bd addr [14d881e40180]
+
+I (49750) BT_BTM: BTM_CheckAdvData type=0x03
+I (49750) BT_BTM: BTM_CheckAdvData type=0x19
+I (49760) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: f8:83:06:a4:ea:5c, RSSI: -97, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'yeelink.curtain.crc8'
+I (49770) BT_BTM: BTM_CheckAdvData type=0x03
+I (49780) BT_BTM: BTM_CheckAdvData type=0x19
+I (49780) BT_BTM: BTM_CheckAdvData type=0x09
+BLE: 14:d8:81:e4:01:80, RSSI: -97, UUID: 0x0000, APPEARANCE: 0x0000, ADDR_TYPE: 'PUBLIC', NAME: 'linp.switch.t2dbw4'
+D (49890) BT_HCI: HCI Enqueue Command opcode=0xfd0a
+

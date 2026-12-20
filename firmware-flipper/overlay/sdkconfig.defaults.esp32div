@@ -83,19 +83,41 @@ CONFIG_FREERTOS_PLACE_FUNCTIONS_INTO_FLASH=y
 CONFIG_BT_CTRL_BLE_MAX_ACT=3
 CONFIG_BT_CTRL_BLE_MAX_ACT_EFF=3
 CONFIG_BT_ACL_CONNECTIONS=2
-CONFIG_BT_GATT_MAX_SR_ATTRIBUTES=20
+CONFIG_BT_GATT_MAX_SR_ATTRIBUTES=40
 CONFIG_BT_BTU_TASK_STACK_SIZE=4096
 
 # =============================================================================
-# LWIP — trimmed for no-PSRAM.
+# LWIP — trimmed for no-PSRAM. Evil Portal uses 3 httpd client sockets +
+# 3 httpd internal + 1 DNS UDP = 7, so 8 leaves 1 spare (httpd_start
+# validates max_open_sockets+3 <= CONFIG_LWIP_MAX_SOCKETS).
 # =============================================================================
 CONFIG_LWIP_MAX_SOCKETS=8
+
+# =============================================================================
+# HTTP server — Evil Portal scratch buffer is max(req_hdr, uri) inside
+# httpd_data; defaults 2048/2048 burned 2 KiB of internal heap. 1024 B headers
+# still fit normal browser requests (oversized headers hit the portal 431
+# catch-all) and 512 B URIs are IDF's default.
+# =============================================================================
+CONFIG_HTTPD_MAX_REQ_HDR_LEN=1024
+CONFIG_HTTPD_MAX_URI_LEN=512
 CONFIG_LWIP_TCPIP_CORE_LOCKING=y
 CONFIG_LWIP_TCPIP_RECVMBOX_SIZE=8
 CONFIG_LWIP_TCPIP_TASK_STACK_SIZE=2560
 CONFIG_LWIP_TCP_MSS=1436
 CONFIG_LWIP_TCP_RECVMBOX_SIZE=4
-CONFIG_LWIP_TCP_WND_DEFAULT=5760
+# 2880 B send window/buffer (2 * TCP_MSS; lwIP sanity check rejects less):
+# Evil Portal's HTML (~3.7 KiB) otherwise pushes free internal heap down to
+# ~1.3 KiB while serving a client.
+CONFIG_LWIP_TCP_SND_BUF_DEFAULT=2880
+CONFIG_LWIP_TCP_WND_DEFAULT=2880
+# CONFIG_LWIP_TCP_QUEUE_OOSEQ is not set
+# QUARTER_MSS (359 B instead of the default 1436 B): LWIP_NETIF_TX_SINGLE_PBUF
+# requires TCP_OVERSIZE enabled, but full-MSS oversize pbufs exhaust the few KB
+# of internal/DMA heap while serving the portal's chunked HTML.
+# CONFIG_LWIP_TCP_OVERSIZE_MSS is not set
+CONFIG_LWIP_TCP_OVERSIZE_QUARTER_MSS=y
+# CONFIG_LWIP_TCP_OVERSIZE_DISABLE is not set
 
 # =============================================================================
 # Bluetooth — Bluedroid inherited from base sdkconfig.defaults (do NOT switch

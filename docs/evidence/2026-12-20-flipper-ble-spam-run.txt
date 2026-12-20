@@ -1,0 +1,136 @@
+ping b'ping'
+start ble_spam 0
+attack 0 apple_popup
+attack 1 apple_action
+attack 2 apple_notyour
+attack 3 fastpair
+attack 4 swiftpair
+attack 5 samsung_buds
+attack 6 samsung_watch
+attack 7 xiaomi
+attack 8 pair_spam
+attack 9 pair_rickroll
+ping b'ping' locked True
+final locked False ping b'ping'
+--- DIV key ---
+I (6267) BleSpam: Skipping SD UUID maps on no-PSRAM board
+I (9265) BleSpamHal: Starting BLE spam HAL...
+I (10006) BleSpamHal: BLE spam HAL heap: free=79112 largest=31744
+I (10038) BleSpamHal: BLE spam HAL ready
+9803 [W][FuriThread] Stack for 'BleSpam' (4096 B) in internal RAM (PSRAM full)
+I (10637) BleSpam: Spam thread started (attack=0)
+I (10646) BleSpam: Cycle 1: len=31, ok=1, device='AirPods Pro'
+I (10753) BleSpam: Cycle 2: len=31, ok=1, device='AirPods Pro 2nd Gen'
+I (10859) BleSpam: Cycle 3: len=31, ok=1, device='AirPods Pro 2nd Gen USB-C'
+I (19192) BleSpam: Spam thread stopped, 80 packets
+I (19902) BleSpamHal: Stopping BLE spam HAL...
+I (20317) BleSpamHal: BLE spam HAL stopped (free=78980)
+I (22442) BleSpamHal: Starting BLE spam HAL...
+I (23150) BleSpamHal: BLE spam HAL heap: free=78980 largest=22528
+I (23182) BleSpamHal: BLE spam HAL ready
+22950 [W][FuriThread] Stack for 'BleSpam' (4096 B) in internal RAM (PSRAM full)
+I (23784) BleSpam: Spam thread started (attack=1)
+I (23793) BleSpam: Cycle 1: len=11, ok=1, device='AppleTV AutoFill'
+I (23901) BleSpam: Cycle 2: len=11, ok=1, device='AppleTV Connecting...'
+I (24008) BleSpam: Cycle 3: len=11, ok=1, device='Join This AppleTV?'
+I (32129) BleSpam: Spam thread stopped, 78 packets
+I (32970) BleSpamHal: Stopping BLE spam HAL...
+I (33386) BleSpamHal: BLE spam HAL stopped (free=78980)
+I (35781) BleSpamHal: Starting BLE spam HAL...
+I (36490) BleSpamHal: BLE spam HAL heap: free=78980 largest=22528
+I (36522) BleSpamHal: BLE spam HAL ready
+36287 [W][FuriThread] Stack for 'BleSpam' (4096 B) in internal RAM (PSRAM full)
+I (37121) BleSpam: Spam thread started (attack=2)
+I (37130) BleSpam: Cycle 1: len=31, ok=1, device='AirPods Pro'
+I (37237) BleSpam: Cycle 2: len=31, ok=1, device='AirPods Pro 2nd Gen'
+I (37343) BleSpam: Cycle 3: len=31, ok=1, device='AirPods Pro 2nd Gen USB-C'
+I (45781) BleSpam: Spam thread stopped, 81 packets
+I (46572) BleSpamHal: Stopping BLE spam HAL...
+I (46987) BleSpamHal: BLE spam HAL stopped (free=78980)
+I (49818) BleSpamHal: Starting BLE spam HAL...
+I (50526) BleSpamHal: BLE spam HAL heap: free=78980 largest=22528
+I (50558) BleSpamHal: BLE spam HAL ready
+50334 [W][FuriThread] Stack for 'BleSpam' (4096 B) in internal RAM (PSRAM full)
+I (51168) BleSpam: Spam thread started (attack=3)
+I (51178) BleSpam: Cycle 1: len=14, ok=1, device='FastPair'
+I (51286) BleSpam: Cycle 2: len=14, ok=1, device='FastPair'
+I (51392) BleSpam: Cycle 3: len=14, ok=1, device='FastPair'
+I (59501) BleSpam: Spam thread stopped, 78 packets
+I (60324) BleSpamHal: Stopping BLE spam HAL...
+I (60739) BleSpamHal: BLE spam HAL stopped (free=78980)
+I (64524) BleSpamHal: Starting BLE spam HAL...
+I (65233) BleSpamHal: BLE spam HAL heap: free=78980 largest=22528
+I (65265) BleSpamHal: BLE spam HAL ready
+65037 [W][FuriThread] Stack for 'BleSpam' (4096 B) in internal RAM (PSRAM full)
+I (65871) BleSpam: Spam thread started (attack=4)
+I (65880) BleSpam: Cycle 1: len=23, ok=1, device='Windows Protocol'
+I (65988) BleSpam: Cycle 2: len=18, ok=1, device='DLL Missing'
+I (66094) BleSpam: Cycle 3: len=26, ok=1, device='Download Windows 12'
+I (74311) BleSpam: Spam thread stopped, 79 packets
+I (75093) BleSpamHal: Stopping BLE spam HAL...
+I (75509) BleSpamHal: BLE spam HAL stopped (free=78980)
+I (78858) BleSpamHal: Starting BLE spam HAL...
+I (79566) BleSpamHal: BLE spam HAL heap: free=78980 largest=22528
+I (79598) BleSpamHal: BLE spam HAL ready
+79364 [W][FuriThread] Stack for 'BleSpam' (4096 B) in internal RAM (PSRAM full)
+I (80198) BleSpam: Spam thread started (attack=5)
+I (80208) BleSpam: Cycle 1: len=31, ok=1, device='Fallback Buds'
+I (80315) BleSpam: Cycle 2: len=31, ok=1, device='Fallback Dots'
+I (80421) BleSpam: Cycle 3: len=31, ok=1, device='Light Purple Buds2'
+I (88530) BleSpam: Spam thread stopped, 78 packets
+I (89610) BleSpamHal: Stopping BLE spam HAL...
+I (90025) BleSpamHal: BLE spam HAL stopped (free=78980)
+I (93951) BleSpamHal: Starting BLE spam HAL...
+I (94659) BleSpamHal: BLE spam HAL heap: free=78980 largest=22528
+I (94692) BleSpamHal: BLE spam HAL ready
+94456 [W][FuriThread] Stack for 'BleSpam' (4096 B) in internal RAM (PSRAM full)
+I (95290) BleSpam: Spam thread started (attack=6)
+I (95299) BleSpam: Cycle 1: len=15, ok=1, device='Fallback Watch'
+I (95407) BleSpam: Cycle 2: len=15, ok=1, device='White Watch4 Classic 44m'
+I (95513) BleSpam: Cycle 3: len=15, ok=1, device='Black Watch4 Classic 40m'
+I (103624) BleSpam: Spam thread stopped, 78 packets
+I (104483) BleSpamHal: Stopping BLE spam HAL...
+I (104898) BleSpamHal: BLE spam HAL stopped (free=78980)
+I (108831) BleSpamHal: Starting BLE spam HAL...
+I (109542) BleSpamHal: BLE spam HAL heap: free=78980 largest=22528
+I (109575) BleSpamHal: BLE spam HAL ready
+109415 [W][FuriThread] Stack for 'BleSpam' (4096 B) in internal RAM (PSRAM full)
+I (110250) BleSpam: Spam thread started (attack=7)
+I (110259) BleSpam: Cycle 1: len=28, ok=1, device='Xiaomi Device'
+I (110366) BleSpam: Cycle 2: len=28, ok=1, device='Xiaomi Device'
+I (110473) BleSpam: Cycle 3: len=28, ok=1, device='Xiaomi Device'
+I (118702) BleSpam: Spam thread stopped, 79 packets
+I (119561) BleSpamHal: Stopping BLE spam HAL...
+I (119976) BleSpamHal: BLE spam HAL stopped (free=78980)
+I (126066) BleSpamHal: Starting BLE spam HAL...
+I (126777) BleSpamHal: BLE spam HAL heap: free=78980 largest=22528
+I (126810) BleSpamHal: BLE spam HAL ready
+126897 [W][FuriThread] Stack for 'BleSpam' (4096 B) in internal RAM (PSRAM full)
+I (127732) BleSpam: Spam thread started (attack=8)
+I (127742) BleSpam: Cycle 1: len=29, ok=1, device='Your Sister's Apple Watch'
+I (127849) BleSpam: Cycle 2: len=15, ok=1, device='Mom's iPad'
+I (127956) BleSpam: Cycle 3: len=21, ok=1, device='Dad's Headphones'
+I (135643) BleSpam: Spam thread stopped, 74 packets
+I (136423) BleSpamHal: Stopping BLE spam HAL...
+I (136838) BleSpamHal: BLE spam HAL stopped (free=78980)
+I (141346) BleSpamHal: Starting BLE spam HAL...
+I (142057) BleSpamHal: BLE spam HAL heap: free=78980 largest=22528
+I (142090) BleSpamHal: BLE spam HAL ready
+141893 [W][FuriThread] Stack for 'BleSpam' (4096 B) in internal RAM (PSRAM full)
+I (142728) BleSpam: Spam thread started (attack=9)
+I (142737) BleSpam: Cycle 1: len=28, ok=1, device='Never Gonna Give You Up'
+I (142846) BleSpam: Cycle 2: len=26, ok=1, device='Rick Astley Bluetooth'
+I (142952) BleSpam: Cycle 3: len=29, ok=1, device='Never Gonna Let You Down'
+I (151385) BleSpam: Spam thread stopped, 81 packets
+I (152311) BleSpamHal: Stopping BLE spam HAL...
+I (152726) BleSpamHal: BLE spam HAL stopped (free=78980)
+153057 [I][Loader] Application stopped. Free heap: 90036, min=14672
+--- C3 signatures ---
+counts {'pair_spam_name': 346, 'other': 157, 'apple_device': 74, 'apple_action': 75, 'fastpair': 76, 'swiftpair': 75, 'samsung_buds': 73, 'samsung_watch': 76, 'xiaomi': 76}
+some_pair_names []
+apple_action sample da:94:3c:4e:b3:7b -44 - 0AFF4C000F05C027D8C610
+fastpair sample e1:11:c0:a3:b9:74 -41 - 03032CFE06162CFE72EF8D020A08
+swiftpair sample ff:79:92:35:28:18 -58 - 16FF060003008057696E646F77732050726F746F636F6C
+samsung_buds sample f5:a4:3d:f4:d2:3e -41 - 1BFF750042098102141503210109EE7A010C063C948E00000000C70010FF75
+xiaomi sample ec:c6:a1:91:0c:95 -58 - 1BFF8F03160120FCF6170A00000000885011B1FF82F5000000000000
+pair_spam_name sample d4:43:8a:25:84:67 -95 xiaomi.light.btlm2 020106101695FE90548954006784258A43D40E0013097869616F6D692E6C696768742E62746C6D32

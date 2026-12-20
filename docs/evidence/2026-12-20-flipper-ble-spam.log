@@ -1,0 +1,1581 @@
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x28 (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2810,len:0x159c
+load:0x403c8700,len:0x4
+load:0x403c8704,len:0xcc4
+load:0x403cb700,len:0x2eb0
+entry 0x403c890c
+I (27) boot: ESP-IDF v5.4.1-dirty 2nd stage bootloader
+I (27) boot: compile time Dec 19 2026 10:37:17
+W (27) boot: Unicore bootloader
+I (27) boot: chip revision: v0.2
+I (30) boot: efuse block revision: v1.4
+I (34) boot.esp32s3: Boot SPI Speed : 80MHz
+I (38) boot.esp32s3: SPI Mode       : DIO
+I (41) boot.esp32s3: SPI Flash Size : 16MB
+I (45) boot: Enabling RNG early entropy source...
+I (50) boot: Partition Table:
+I (52) boot: ## Label            Usage          Type ST Offset   Length
+I (59) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (65) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (72) boot:  2 ota_0            OTA app          00 10 00010000 005f0000
+I (78) boot:  3 ota_1            OTA app          00 11 00600000 005f0000
+I (85) boot:  4 otadata          OTA data         01 00 00bf0000 00002000
+I (91) boot:  5 coredump         Unknown data     01 03 00bf2000 00020000
+I (98) boot:  6 u2fkeys          WiFi data        01 02 00c12000 00004000
+I (104) boot: End of partition table
+I (108) esp_image: segment 0: paddr=00010020 vaddr=3c220020 size=a3cb4h (670900) map
+I (233) esp_image: segment 1: paddr=000b3cdc vaddr=3fc9bf00 size=06e24h ( 28196) load
+I (244) esp_image: segment 2: paddr=000bab08 vaddr=40374000 size=05510h ( 21776) load
+I (249) esp_image: segment 3: paddr=000c0020 vaddr=42000020 size=21b7d8h (2209752) map
+I (639) esp_image: segment 4: paddr=002db800 vaddr=40379510 size=12920h ( 76064) load
+I (661) esp_image: segment 5: paddr=002ee128 vaddr=600fe000 size=00120h (   288) load
+I (671) boot: Loaded app from partition at offset 0x10000
+I (671) boot: Disabling RNG early entropy source...
+I (681) cpu_start: Unicore app
+I (681) cpu_start: Single core mode
+I (690) cpu_start: Pro cpu start user code
+I (690) cpu_start: cpu freq: 240000000 Hz
+I (690) app_init: Application information:
+I (690) app_init: Project name:     furi_esp32
+I (694) app_init: App version:      2.3.5
+I (698) app_init: Compile time:     Dec 20 2026 15:53:26
+I (703) app_init: ELF file SHA256:  39c013a87...
+I (707) app_init: ESP-IDF:          v5.4.1-dirty
+I (712) efuse_init: Min chip rev:     v0.0
+I (715) efuse_init: Max chip rev:     v0.99 
+I (719) efuse_init: Chip rev:         v0.2
+I (723) heap_init: Initializing. RAM available for dynamic allocation:
+I (730) heap_init: At 3FCB61B8 len 00033558 (205 KiB): RAM
+I (735) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (740) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (745) heap_init: At 600FE120 len 00001EC8 (7 KiB): RTCRAM
+I (751) spi_flash: detected chip: generic
+I (754) spi_flash: flash io: dio
+W (757) spi_flash: Flash suspend feature is enabled
+W (762) i2c: This driver is an old driver, please migrate your application code to adapt `driver/i2c_master.h`
+I (772) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (778) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (784) esp_core_dump_flash: Init core dump to flash
+I (789) esp_core_dump_flash: Found partition 'coredump' @ bf2000 131072 bytes
+I (822) esp_core_dump_flash: Core dump data checksum is correct
+I (822) esp_core_dump_flash: Found core dump 55428 bytes in flash @ 0xbf2000
+I (834) coexist: coex firmware version: e727207
+I (835) coexist: coexist rom version e7ae62f
+I (835) main_task: Started on CPU0
+I (835) main_task: Calling app_main()
+I (837) Main: Starting Furi Core on ESP32...
+I (841) Main: Reset reason=1 (POWERON)
+I (845) FuriHal: PWR_EN GPIO65535 set HIGH
+I (849) gpio: GPIO[4]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (857) FuriHal: NRF24_CSN GPIO4 set HIGH (deselect)
+I (862) gpio: GPIO[15]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (870) FuriHal: NRF24_CE GPIO15 set LOW (standby)
+I (874) FuriHal: Early init complete
+I (884) pm: Frequency switching config: CPU_MAX: 240, APB_MAX: 80, APB_MIN: 80, Light sleep: ENABLED
+I (887) sleep: Code start at 0x42000020, total 2209750, data start at 0x3c220020, total 670900 Bytes
+I (896) FuriHalPower: DFS 80-160 MHz + gated light sleep enabled
+W (952) BQ27220: BQ27220 not found at 0x00 (no ACK)
+W (952) BQ25896: BQ25896 not found at 0x6B
+W (953) INA219: INA219 not found at 0x40 (no ACK)
+I (955) FuriHalSpi: Initialized HW SPI host=2 on MOSI=11 MISO=13 SCK=12
+I (962) FuriHalLight: Backlight PWM initialized on GPIO7
+I (967) FuriHalLight: WS2812 ring (1 LEDs) on GPIO1 initialized (RMT DMA)
+I (972) FuriHalDisplay: Initializing display for ESP32-DIV V2
+I (978) gpio: GPIO[16]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (986) gpio: GPIO[0]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (1324) gpio: GPIO[0]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x15 (USB_UART_CHIP_RESET),boot:0x28 (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40381fbe
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2810,len:0x159c
+load:0x403c8700,len:0x4
+load:0x403c8704,len:0xcc4
+load:0x403cb700,len:0x2eb0
+entry 0x403c890c
+I (26) boot: ESP-IDF v5.4.1-dirty 2nd stage bootloader
+I (27) boot: compile time Dec 19 2026 10:37:17
+W (27) boot: Unicore bootloader
+I (27) boot: chip revision: v0.2
+I (30) boot: efuse block revision: v1.4
+I (34) boot.esp32s3: Boot SPI Speed : 80MHz
+I (38) boot.esp32s3: SPI Mode       : DIO
+I (41) boot.esp32s3: SPI Flash Size : 16MB
+I (45) boot: Enabling RNG early entropy source...
+I (50) boot: Partition Table:
+I (52) boot: ## Label            Usage          Type ST Offset   Length
+I (59) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (65) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (72) boot:  2 ota_0            OTA app          00 10 00010000 005f0000
+I (78) boot:  3 ota_1            OTA app          00 11 00600000 005f0000
+I (85) boot:  4 otadata          OTA data         01 00 00bf0000 00002000
+I (91) boot:  5 coredump         Unknown data     01 03 00bf2000 00020000
+I (98) boot:  6 u2fkeys          WiFi data        01 02 00c12000 00004000
+I (104) boot: End of partition table
+I (108) esp_image: segment 0: paddr=00010020 vaddr=3c220020 size=a3cb4h (670900) map
+I (233) esp_image: segment 1: paddr=000b3cdc vaddr=3fc9bf00 size=06e24h ( 28196) load
+I (244) esp_image: segment 2: paddr=000bab08 vaddr=40374000 size=05510h ( 21776) load
+I (249) esp_image: segment 3: paddr=000c0020 vaddr=42000020 size=21b7d8h (2209752) map
+I (639) esp_image: segment 4: paddr=002db800 vaddr=40379510 size=12920h ( 76064) load
+I (656) esp_image: segment 5: paddr=002ee128 vaddr=600fe000 size=00120h (   288) load
+I (666) boot: Loaded app from partition at offset 0x10000
+I (666) boot: Disabling RNG early entropy source...
+I (676) cpu_start: Unicore app
+I (676) cpu_start: Single core mode
+I (685) cpu_start: Pro cpu start user code
+I (685) cpu_start: cpu freq: 240000000 Hz
+I (685) app_init: Application information:
+I (685) app_init: Project name:     furi_esp32
+I (689) app_init: App version:      2.3.5
+I (693) app_init: Compile time:     Dec 20 2026 15:53:26
+I (698) app_init: ELF file SHA256:  39c013a87...
+I (702) app_init: ESP-IDF:          v5.4.1-dirty
+I (706) efuse_init: Min chip rev:     v0.0
+I (710) efuse_init: Max chip rev:     v0.99 
+I (714) efuse_init: Chip rev:         v0.2
+I (718) heap_init: Initializing. RAM available for dynamic allocation:
+I (724) heap_init: At 3FCB61B8 len 00033558 (205 KiB): RAM
+I (729) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (735) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (740) heap_init: At 600FE120 len 00001EC8 (7 KiB): RTCRAM
+I (746) spi_flash: detected chip: generic
+I (749) spi_flash: flash io: dio
+W (752) spi_flash: Flash suspend feature is enabled
+W (757) i2c: This driver is an old driver, please migrate your application code to adapt `driver/i2c_master.h`
+I (767) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (772) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (779) esp_core_dump_flash: Init core dump to flash
+I (784) esp_core_dump_flash: Found partition 'coredump' @ bf2000 131072 bytes
+I (817) esp_core_dump_flash: Core dump data checksum is correct
+I (817) esp_core_dump_flash: Found core dump 55428 bytes in flash @ 0xbf2000
+I (829) coexist: coex firmware version: e727207
+I (830) coexist: coexist rom version e7ae62f
+I (830) main_task: Started on CPU0
+I (830) main_task: Calling app_main()
+I (832) Main: Starting Furi Core on ESP32...
+I (836) Main: Reset reason=11 (?)
+I (840) FuriHal: PWR_EN GPIO65535 set HIGH
+I (843) gpio: GPIO[4]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (852) FuriHal: NRF24_CSN GPIO4 set HIGH (deselect)
+I (856) gpio: GPIO[15]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (865) FuriHal: NRF24_CE GPIO15 set LOW (standby)
+I (869) FuriHal: Early init complete
+I (878) pm: Frequency switching config: CPU_MAX: 240, APB_MAX: 80, APB_MIN: 80, Light sleep: ENABLED
+I (881) sleep: Code start at 0x42000020, total 2209750, data start at 0x3c220020, total 670900 Bytes
+I (890) FuriHalPower: DFS 80-160 MHz + gated light sleep enabled
+W (946) BQ27220: BQ27220 not found at 0x00 (no ACK)
+W (946) BQ25896: BQ25896 not found at 0x6B
+W (947) INA219: INA219 not found at 0x40 (no ACK)
+I (949) FuriHalSpi: Initialized HW SPI host=2 on MOSI=11 MISO=13 SCK=12
+I (956) FuriHalLight: Backlight PWM initialized on GPIO7
+I (961) FuriHalLight: WS2812 ring (1 LEDs) on GPIO1 initialized (RMT DMA)
+I (966) FuriHalDisplay: Initializing display for ESP32-DIV V2
+I (972) gpio: GPIO[16]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (980) gpio: GPIO[0]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (1318) gpio: GPIO[0]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (1808) FuriHalDisplay: Display initialized (128x64, scaled 312x156, stripe=8 lines, buf=5120 bytes)
+978 [I][FuriHalSpeaker] Buzzer initialized on GPIO2
+981 [I][FuriHalNfc] NFC HAL: no NFC hardware on this board
+I (1817) FuriHal: Init complete
+990 [I][Flipper] 
+	Firmware version:	2.3.5
+	Build date:		Dec 20 2026
+	Git Commit:		esp32-dev (0) (dirty)
+	Git Branch:		main
+1002 [I][Flipper] Boot mode 0, ESP32 port
+1007 [I][Flipper] Startup complete
+I (1841) Main: Registry counts: services=12 startup=8 apps=1 settings=5 extsettings=4 external=7 internal_external=3 system=16 debug=0
+I (1853) Main: service[0]: appid=input name=InputSrv stack=4096
+I (1859) Main: service[1]: appid=cli_vcp name=CliVcpSrv stack=4096
+I (1864) Main: service[2]: appid=notification name=NotificationSrv stack=4096
+I (1871) Main: service[3]: appid=gui name=GuiSrv stack=8192
+I (1877) Main: service[4]: appid=dialogs name=DialogsSrv stack=4096
+I (1883) Main: service[5]: appid=bt name=BtSrv stack=4096
+I (1888) Main: service[6]: appid=wifi name=WifiSrv stack=4096
+I (1893) Main: service[7]: appid=dolphin name=DolphinSrv stack=4096
+I (1899) Main: service[8]: appid=loader name=LoaderSrv stack=4096
+I (1905) Main: service[9]: appid=power name=PowerSrv stack=4096
+I (1911) Main: service[10]: appid=storage name=StorageSrv stack=4096
+I (1917) Main: service[11]: appid=desktop name=DesktopSrv stack=4096
+I (1923) Main: settings[0]: appid=power_settings name=Power stack=4096
+I (1929) Main: settings[1]: appid=storage_settings name=Storage stack=4096
+I (1936) Main: settings[2]: appid=desktop_settings name=Desktop stack=4096
+I (1942) Main: settings[3]: appid=notification_settings name=Sound & Display stack=4096
+I (1950) Main: settings[4]: appid=interface_settings name=Interface stack=4096
+I (1957) Main: extsettings[0]: name=About launch=about
+I (1962) Main: extsettings[1]: name=Bluetooth launch=bt_settings
+I (1967) Main: extsettings[2]: name=Spoofing Options launch=spoofing_settings
+I (1974) Main: extsettings[3]: name=Passport launch=passport
+1150 [W][FuriThread] Stack for 'InputSrv' (4096 B) in internal RAM (PSRAM full)
+I (1988) gpio: GPIO[18]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (1996) InputEsp32Div: XPT2046 on SPI1 CS=GPIO18
+E (2001) i2c: i2c driver install error
+I (2004) InputEsp32Div: I2C port 0 already installed, reusing
+I (2010) InputEsp32Div: PCF8574 @0x20 initialized (UP=7 DOWN=5 LEFT=3 RIGHT=4 SELECT=6)
+1187 [I][Input] Input service started
+1192 [W][FuriThread] Stack for 'CliVcpSrv' (4096 B) in internal RAM (PSRAM full)
+1211 [W][FuriThread] Stack for 'NotificationSrv' (4096 B) in internal RAM (PSRAM full)
+1211 [W][FuriThread] Stack for 'LedEffect' (4096 B) in internal RAM (PSRAM full)
+1217 [I][SavedStruct] Loading "/int/.notification.settings"
+1223 [W][NotificationSrv] LOAD failed — using defaults
+1241 [W][FuriThread] Stack for 'GuiSrv' (8192 B) in internal RAM (PSRAM full)
+1253 [W][FuriThread] Stack for 'DialogsSrv' (4096 B) in internal RAM (PSRAM full)
+1265 [W][FuriThread] Stack for 'BtSrv' (4096 B) in internal RAM (PSRAM full)
+1277 [W][FuriThread] Stack for 'WifiSrv' (4096 B) in internal RAM (PSRAM full)
+1289 [W][FuriThread] Stack for 'DolphinSrv' (4096 B) in internal RAM (PSRAM full)
+1302 [W][FuriThread] Stack for 'LoaderSrv' (4096 B) in internal RAM (PSRAM full)
+1303 [I][Loader] Loader service started
+1315 [W][FuriThread] Stack for 'PowerSrv' (4096 B) in internal RAM (PSRAM full)
+1327 [W][FuriThread] Stack for 'StorageSrv' (4096 B) in internal RAM (PSRAM full)
+1328 [I][StorageExt] card detected
+E (2158) spi: spi_bus_initialize(802): SPI bus already initialized.
+I (2164) FuriHalSd: Initializing SD card on SPI2_HOST, CS=10 MISO=13 MOSI=11 CLK=12
+I (2171) FuriHalSd: SDSPI config: host=2 cs=10 cd=-1 wp=-1 int=-1 target_freq_khz=20000
+1360 [W][FuriThread] Stack for 'DesktopSrv' (4096 B) in internal RAM (PSRAM full)
+I (2287) gpio: GPIO[10]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+1458 [I][RpcSrv] RPC service initialized
+W (2329) sdspi_host: idle MISO stayed low, disabling pre-command ready poll
+I (2329) sdspi_transaction: cmd=52, R1 response: command not supported
+I (2372) sdspi_transaction: cmd=5, R1 response: command not supported
+I (2413) FuriHalSd: SD clock: requested=20000 kHz actual=20000 kHz (card max=20000 kHz) err=ESP_OK
+Name: SC16G
+Type: SDHC
+Speed: 20.00 MHz (limit: 20.00 MHz)
+Size: luMB
+CSD: ver=2, sector_size=512, capacity=31116288 read_bl_len=9
+SSR: bus_width=1
+1602 [I][StorageExt] card mounted
+1603 [I][SavedStruct] Loading "/int/.momentum.settings"
+1605 [I][SavedStruct] Loading "/int/.dolphin.state"
+1610 [I][SavedStruct] Loading "/int/.notification.settings"
+1617 [I][SavedStruct] Loading "/int/.bt.settings"
+1623 [I][SavedStruct] Loading "/int/.wifi.settings"
+1629 [I][SavedStruct] Loading "/int/.desktop.settings"
+1638 [I][MomentumSettings] Loaded
+1667 [I][NotificationSrv] LOAD ok: brightness=1.00 vol=1.00 delay_ms=30000
+1673 [I][BtSrv] BT disabled in settings, skipping BLE stack init
+1673 [I][BtSrv] BtSrv ready (enabled=0)
+1683 [I][WifiSrv] WifiSrv ready (enabled=0, last_ssid='RF-Lab-1B59')
+W (2631) FuriHalSd: slow read: 1 sect @182352 took ld ms (lock=ld xfer=ld)
+1816 [I][SavedStruct] Loading "/int/.power.settings"
+2159 [W][AnimationStorage] Animation 'Worley' needs 4160 B frames > budget 4096 B, using fallback
+2159 [E][AnimationStorage] Load '/ext/asset_packs/Worley/Worley/frame_9.bm' failed, 128x64, size: lu
+2168 [E][AnimationManager] Can't upload animation described in manifest: 'Worley'
+2175 [I][AnimationManager] Select 'L1_Tv_128x47' animation
+2186 [I][SavedStruct] Loading "/int/.lock.screen"
+W (3078) FuriHalSd: slow read: 1 sect @34816 took ld ms (lock=ld xfer=ld)
+2256 [I][SavedStruct] Loading "/int/.desktop.settings"
+W (3157) FuriHalSd: slow read: 1 sect @34816 took ld ms (lock=ld xfer=ld)
+I (3172) Main: All services started, entering background...
+2342 [W][FuriThread] Stack for 'SdUpload' (6144 B) in internal RAM (PSRAM full)
+I (3175) SdUpload: listening on UART0 (trigger 'SDUP' @115200) free=119308 largest=53248
+3443 [I][Desktop] Starting qFlipper bridge (host request / OTA resume)
+3444 [I][qFlipperBridge] heap[start-before]: free=117756 largest=53248
+3446 [W][FuriThread] Stack for 'QflipperBridge' (8192 B) in internal RAM (PSRAM full)
+3455 [I][FuriHalUsbComp] composite_install entered: vid=0000 pid=0000 s_installed=0
+I (4293) tusb_desc: 
+┌─────────────────────────────────┐
+│  USB Device Descriptor Summary  │
+├───────────────────┬─────────────┤
+│bDeviceClass       │ 239         │
+├───────────────────┼─────────────┤
+│bDeviceSubClass    │ 2           │
+├───────────────────┼─────────────┤
+│bDeviceProtocol    │ 1           │
+├───────────────────┼─────────────┤
+│bMaxPacketSize0    │ 64          │
+├───────────────────┼─────────────┤
+│idVendor           │ 0x483       │
+├───────────────────┼─────────────┤
+│idProduct          │ 0x5740      │
+├───────────────────┼─────────────┤
+│bcdDevice          │ 0x100       │
+├───────────────────┼─────────────┤
+│iManufacturer      │ 0x1         │
+├───────────────────┼─────────────┤
+│iProduct           │ 0x2         │
+├───────────────────┼─────────────┤
+│iSerialNumber      │ 0x3         │
+├───────────────────┼─────────────┤
+│bNumConfigurations │ 0x1         │
+└───────────────────┴─────────────┘
+I (4461) TinyUSB: TinyUSB Driver installed
+3634 [I][FuriHalUsbComp] TinyUSB Composite installed: vid=0483 pid=5740 (HID + CDC)
+3645 [I][qFlipperBridge] heap[after-composite]: free=104544 largest=40960
+3951 [I][qFlipperBridge] heap[bridge-started]: free=104544 largest=40960
+5223 [I][qFlipperBridge] DTR up — entering CLI, sending prompt
+5224 [I][qFlipperBridge] DTR down — closing RPC session
+5275 [I][qFlipperBridge] DTR up — entering CLI, sending prompt
+5296 [W][FuriThread] Stack for 'RpcSessionWorker' (6144 B) in internal RAM (PSRAM full)
+5297 [I][qFlipperBridge] RPC session opened
+5299 [I][qFlipperBridge] heap[session-open]: free=91216 largest=31744
+I (6216) RpcSrv: Decoded msg: cmd_id=1 which=5 has_next=0
+I (6216) RpcSrv: Handler found, executing...
+I (6226) RpcSrv: Decoded msg: cmd_id=2 which=17 has_next=0
+I (6226) RpcSrv: Handler found, executing...
+I (6235) RpcSrv: Decoded msg: cmd_id=3 which=16 has_next=0
+I (6235) RpcSrv: Handler found, executing...
+
+[LDR] start_by_name name='ble_spam'
+5407 [I][AnimationManager] Unload animation 'L1_Tv_128x47'
+[LDR] find_app('ble_spam')=0x3c27afd0
+[LDR] found name='Bluetooth' appid='ble_spam' stack=8192
+5421 [I][Loader] Starting Bluetooth (stack=8192, free=90440, largest=31744)
+5429 [W][FuriThread] Stack for 'Bluetooth' (8192 B) in internal RAM (PSRAM full)
+I (6267) BleSpam: Skipping SD UUID maps on no-PSRAM board
+5735 [I][FuriHalUsbMsc] Host PREVENT removal
+5735 [I][FuriHalUsbMsc] Host ALLOW removal
+5744 [I][FuriHalUsbMsc] Host PREVENT removal
+5745 [I][FuriHalUsbMsc] Host ALLOW removal
+5785 [I][FuriHalUsbMsc] Host PREVENT removal
+6157 [I][FuriHalUsbMsc] Host ALLOW removal
+I (8280) RpcSrv: Decoded msg: cmd_id=4 which=23 has_next=0
+I (8280) RpcSrv: Handler found, executing...
+I (8379) RpcSrv: Decoded msg: cmd_id=5 which=23 has_next=0
+I (8379) RpcSrv: Handler found, executing...
+I (8427) RpcSrv: Decoded msg: cmd_id=6 which=23 has_next=0
+I (8427) RpcSrv: Handler found, executing...
+I (9183) RpcSrv: Decoded msg: cmd_id=7 which=23 has_next=0
+I (9183) RpcSrv: Handler found, executing...
+I (9262) RpcSrv: Decoded msg: cmd_id=8 which=23 has_next=0
+I (9263) RpcSrv: Handler found, executing...
+I (9265) BleSpamHal: Starting BLE spam HAL...
+8437 [I][BtSrv] Starting BLE stack...
+8439 [I][BtSrv] bt_start_application: current_profile=0
+8445 [I][BtSrv] Starting ble_profile_serial...
+I (9280) BLE_INIT: BT controller compile version [d74042a]
+W (9286) BLE_INIT: light sleep mode will not be able to apply when bluetooth is enabled.
+I (9295) BLE_INIT: Bluetooth MAC: 80:45:6b:43:c1:e6
+I (9300) phy_init: phy_version 700,8582a7fd,Feb 10 2025,20:13:11
+I (9354) ble_serial: alloc name=Flipper Spark bonding=1 pairing=0
+I (9355) ble_serial: alloc: registering GAP callback
+I (9355) ble_serial: alloc: registering GATTS callback
+I (9359) ble_serial: alloc: applying security config
+I (9364) ble_serial: alloc: configuring advertising, has_custom_mac=0
+I (9370) ble_serial: adv_config name_len=13 adv_name_len=13 raw_len=22
+I (9377) ble_serial: gap: adv data set complete
+I (9380) ble_serial: try_start_adv: requested=0 adv_pending=0 rand_pending=0 advertising=0 active=0x3fcf3230 connected=0 svc_started=0
+W (9392) ble_serial:   blocked: not requested
+I (9397) ble_serial: alloc: adv configured, adv_data_pending=0
+I (9402) ble_serial: alloc: registering GATTS app (async)
+I (9408) ble_serial: gatts: app registered, gatts_if=3
+I (9413) ble_serial: gatts: serial attr table created, starting service
+I (9419) ble_serial: gatts: service started, status=0
+I (9423) ble_serial: gatts: creating DIS attribute table...
+I (9429) ble_serial: gatts: DIS attr table created, starting service
+I (9435) ble_serial: gatts: service started, status=0
+I (9439) ble_serial: gatts: creating BAS attribute table...
+I (9445) ble_serial: gatts: BAS attr table created, starting service
+I (9451) ble_serial: gatts: service started, status=0
+I (9455) ble_serial: gatts: BAS started, all services ready
+I (9461) ble_serial: alloc: waiting for GATT service start...
+I (9466) ble_serial: Serial service ready, adv_data_pending=0 rand_addr_pending=0
+I (9473) FuriHalBt: BLE profile started
+8647 [I][BtSrv] BLE App started OK, profile=0x3fce4f9c
+8653 [I][BtSrv] BLE stack started
+8657 [I][BtSrv] Stopping BLE stack...
+W (9494) BT_APPL: bta_dm_disable BTA_DISABLE_DELAY set to 200 ms
+I (9499) RpcSrv: Decoded msg: cmd_id=9 which=23 has_next=0
+I (9502) RpcSrv: Handler found, executing...
+9075 [I][BtSrv] BLE stack stopped
+I (10006) BleSpamHal: BLE spam HAL heap: free=79112 largest=31744
+I (10006) BLE_INIT: BT controller compile version [d74042a]
+W (10006) BLE_INIT: light sleep mode will not be able to apply when bluetooth is enabled.
+I (10014) BLE_INIT: Bluetooth MAC: 80:45:6b:43:c1:e6
+I (10038) BleSpamHal: BLE spam HAL ready
+I (10553) RpcSrv: Decoded msg: cmd_id=10 which=23 has_next=0
+I (10553) RpcSrv: Handler found, executing...
+I (10630) RpcSrv: Decoded msg: cmd_id=11 which=23 has_next=0
+I (10631) RpcSrv: Handler found, executing...
+9803 [W][FuriThread] Stack for 'BleSpam' (4096 B) in internal RAM (PSRAM full)
+I (10637) BleSpam: Spam thread started (attack=0)
+I (10646) BleSpam: Cycle 1: len=31, ok=1, device='AirPods Pro'
+I (10678) RpcSrv: Decoded msg: cmd_id=12 which=23 has_next=0
+I (10678) RpcSrv: Handler found, executing...
+I (10753) BleSpam: Cycle 2: len=31, ok=1, device='AirPods Pro 2nd Gen'
+I (10859) BleSpam: Cycle 3: len=31, ok=1, device='AirPods Pro 2nd Gen USB-C'
+I (15726) RpcSrv: Decoded msg: cmd_id=13 which=20 has_next=0
+I (15726) RpcSrv: Handler found, executing...
+14897 [I][RpcGui] heap[stream-start-pre]: free=22548 largest=12800
+14902 [W][FuriThread] Stack for 'GuiRpcWorker' (4096 B) in internal RAM (PSRAM full)
+14912 [I][RpcGui] heap[stream-started]: free=16132 largest=8192
+I (18843) RpcSrv: Decoded msg: cmd_id=14 which=21 has_next=0
+I (18844) RpcSrv: Handler found, executing...
+18016 [I][RpcGui] heap[stream-stopped]: free=22308 largest=8192
+I (18946) RpcSrv: Decoded msg: cmd_id=15 which=23 has_next=0
+I (18946) RpcSrv: Handler found, executing...
+I (19027) RpcSrv: Decoded msg: cmd_id=16 which=23 has_next=0
+I (19027) RpcSrv: Handler found, executing...
+I (19075) RpcSrv: Decoded msg: cmd_id=17 which=23 has_next=0
+I (19075) RpcSrv: Handler found, executing...
+I (19192) BleSpam: Spam thread stopped, 80 packets
+I (19823) RpcSrv: Decoded msg: cmd_id=18 which=23 has_next=0
+I (19823) RpcSrv: Handler found, executing...
+I (19900) RpcSrv: Decoded msg: cmd_id=19 which=23 has_next=0
+I (19900) RpcSrv: Handler found, executing...
+I (19902) BleSpamHal: Stopping BLE spam HAL...
+W (19905) BT_APPL: bta_dm_disable BTA_DISABLE_DELAY set to 200 ms
+I (19950) RpcSrv: Decoded msg: cmd_id=20 which=23 has_next=0
+I (19950) RpcSrv: Handler found, executing...
+I (20317) BleSpamHal: BLE spam HAL stopped (free=78980)
+I (20498) RpcSrv: Decoded msg: cmd_id=21 which=23 has_next=0
+I (20498) RpcSrv: Handler found, executing...
+I (20576) RpcSrv: Decoded msg: cmd_id=22 which=23 has_next=0
+I (20576) RpcSrv: Handler found, executing...
+I (20624) RpcSrv: Decoded msg: cmd_id=23 which=23 has_next=0
+I (20624) RpcSrv: Handler found, executing...
+I (21172) RpcSrv: Decoded msg: cmd_id=24 which=23 has_next=0
+I (21172) RpcSrv: Handler found, executing...
+I (21249) RpcSrv: Decoded msg: cmd_id=25 which=23 has_next=0
+I (21250) RpcSrv: Handler found, executing...
+20425 [W][ViewPort] ViewPort lockup: see ./components/gui/view_port.c:211
+I (21310) RpcSrv: Decoded msg: cmd_id=26 which=23 has_next=0
+I (21310) RpcSrv: Handler found, executing...
+I (22063) RpcSrv: Decoded msg: cmd_id=27 which=23 has_next=0
+I (22063) RpcSrv: Handler found, executing...
+I (22143) RpcSrv: Decoded msg: cmd_id=28 which=23 has_next=0
+I (22143) RpcSrv: Handler found, executing...
+I (22194) RpcSrv: Decoded msg: cmd_id=29 which=23 has_next=0
+I (22194) RpcSrv: Handler found, executing...
+I (22362) RpcSrv: Decoded msg: cmd_id=30 which=23 has_next=0
+I (22362) RpcSrv: Handler found, executing...
+I (22440) RpcSrv: Decoded msg: cmd_id=31 which=23 has_next=0
+I (22440) RpcSrv: Handler found, executing...
+I (22442) BleSpamHal: Starting BLE spam HAL...
+21614 [I][BtSrv] Starting BLE stack...
+21617 [I][BtSrv] bt_start_application: current_profile=0
+21623 [I][BtSrv] Starting ble_profile_serial...
+I (22458) BLE_INIT: BT controller compile version [d74042a]
+W (22463) BLE_INIT: light sleep mode will not be able to apply when bluetooth is enabled.
+I (22472) BLE_INIT: Bluetooth MAC: 80:45:6b:43:c1:e6
+I (22496) ble_serial: alloc name=Flipper Spark bonding=1 pairing=0
+I (22496) ble_serial: alloc: registering GAP callback
+I (22496) ble_serial: alloc: registering GATTS callback
+I (22500) ble_serial: alloc: applying security config
+I (22506) ble_serial: alloc: configuring advertising, has_custom_mac=0
+I (22511) ble_serial: adv_config name_len=13 adv_name_len=13 raw_len=22
+I (22519) ble_serial: gap: adv data set complete
+I (22522) ble_serial: try_start_adv: requested=0 adv_pending=0 rand_pending=0 advertising=0 active=0x3fcf1030 connected=0 svc_started=0
+W (22534) ble_serial:   blocked: not requested
+I (22539) ble_serial: alloc: adv configured, adv_data_pending=0
+I (22544) ble_serial: alloc: registering GATTS app (async)
+I (22549) ble_serial: gatts: app registered, gatts_if=3
+I (22555) ble_serial: gatts: serial attr table created, starting service
+I (22561) ble_serial: gatts: service started, status=0
+I (22565) ble_serial: gatts: creating DIS attribute table...
+I (22571) ble_serial: gatts: DIS attr table created, starting service
+I (22577) ble_serial: gatts: service started, status=0
+I (22582) ble_serial: gatts: creating BAS attribute table...
+I (22588) ble_serial: gatts: BAS attr table created, starting service
+I (22593) ble_serial: gatts: service started, status=0
+I (22598) ble_serial: gatts: BAS started, all services ready
+I (22604) ble_serial: alloc: waiting for GATT service start...
+I (22609) ble_serial: Serial service ready, adv_data_pending=0 rand_addr_pending=0
+I (22616) FuriHalBt: BLE profile started
+21790 [I][BtSrv] BLE App started OK, profile=0x3fce4f9c
+21796 [I][BtSrv] BLE stack started
+21800 [I][BtSrv] Stopping BLE stack...
+W (22637) BT_APPL: bta_dm_disable BTA_DISABLE_DELAY set to 200 ms
+I (22642) RpcSrv: Decoded msg: cmd_id=32 which=23 has_next=0
+I (22645) RpcSrv: Handler found, executing...
+22219 [I][BtSrv] BLE stack stopped
+I (23150) BleSpamHal: BLE spam HAL heap: free=78980 largest=22528
+I (23150) BLE_INIT: BT controller compile version [d74042a]
+W (23150) BLE_INIT: light sleep mode will not be able to apply when bluetooth is enabled.
+I (23158) BLE_INIT: Bluetooth MAC: 80:45:6b:43:c1:e6
+I (23182) BleSpamHal: BLE spam HAL ready
+I (23698) RpcSrv: Decoded msg: cmd_id=33 which=23 has_next=0
+I (23698) RpcSrv: Handler found, executing...
+I (23778) RpcSrv: Decoded msg: cmd_id=34 which=23 has_next=0
+I (23778) RpcSrv: Handler found, executing...
+22950 [W][FuriThread] Stack for 'BleSpam' (4096 B) in internal RAM (PSRAM full)
+I (23784) BleSpam: Spam thread started (attack=1)
+I (23793) BleSpam: Cycle 1: len=11, ok=1, device='AppleTV AutoFill'
+I (23827) RpcSrv: Decoded msg: cmd_id=35 which=23 has_next=0
+I (23827) RpcSrv: Handler found, executing...
+I (23901) BleSpam: Cycle 2: len=11, ok=1, device='AppleTV Connecting...'
+I (24008) BleSpam: Cycle 3: len=11, ok=1, device='Join This AppleTV?'
+I (24585) FuriHalDisplay: commit: avg=60ms max=110ms over 60 frames
+I (28876) RpcSrv: Decoded msg: cmd_id=36 which=20 has_next=0
+I (28876) RpcSrv: Handler found, executing...
+28047 [I][RpcGui] heap[stream-start-pre]: free=22448 largest=12800
+28052 [W][FuriThread] Stack for 'GuiRpcWorker' (4096 B) in internal RAM (PSRAM full)
+28062 [I][RpcGui] heap[stream-started]: free=16164 largest=8192
+I (31945) RpcSrv: Decoded msg: cmd_id=37 which=21 has_next=0
+I (31945) RpcSrv: Handler found, executing...
+31117 [I][RpcGui] heap[stream-stopped]: free=22448 largest=12800
+I (32016) RpcSrv: Decoded msg: cmd_id=38 which=23 has_next=0
+I (32016) RpcSrv: Handler found, executing...
+I (32096) RpcSrv: Decoded msg: cmd_id=39 which=23 has_next=0
+I (32096) RpcSrv: Handler found, executing...
+I (32129) BleSpam: Spam thread stopped, 78 packets
+I (32143) RpcSrv: Decoded msg: cmd_id=40 which=23 has_next=0
+I (32143) RpcSrv: Handler found, executing...
+I (32890) RpcSrv: Decoded msg: cmd_id=41 which=23 has_next=0
+I (32891) RpcSrv: Handler found, executing...
+I (32968) RpcSrv: Decoded msg: cmd_id=42 which=23 has_next=0
+I (32969) RpcSrv: Handler found, executing...
+I (32970) BleSpamHal: Stopping BLE spam HAL...
+W (32973) BT_APPL: bta_dm_disable BTA_DISABLE_DELAY set to 200 ms
+I (33017) RpcSrv: Decoded msg: cmd_id=43 which=23 has_next=0
+I (33017) RpcSrv: Handler found, executing...
+I (33386) BleSpamHal: BLE spam HAL stopped (free=78980)
+I (33565) RpcSrv: Decoded msg: cmd_id=44 which=23 has_next=0
+I (33565) RpcSrv: Handler found, executing...
+I (33642) RpcSrv: Decoded msg: cmd_id=45 which=23 has_next=0
+I (33642) RpcSrv: Handler found, executing...
+I (33690) RpcSrv: Decoded msg: cmd_id=46 which=23 has_next=0
+I (33690) RpcSrv: Handler found, executing...
+I (34237) RpcSrv: Decoded msg: cmd_id=47 which=23 has_next=0
+I (34238) RpcSrv: Handler found, executing...
+I (34314) RpcSrv: Decoded msg: cmd_id=48 which=23 has_next=0
+I (34315) RpcSrv: Handler found, executing...
+I (34364) RpcSrv: Decoded msg: cmd_id=49 which=23 has_next=0
+I (34365) RpcSrv: Handler found, executing...
+I (35113) RpcSrv: Decoded msg: cmd_id=50 which=23 has_next=0
+I (35113) RpcSrv: Handler found, executing...
+I (35190) RpcSrv: Decoded msg: cmd_id=51 which=23 has_next=0
+I (35191) RpcSrv: Handler found, executing...
+I (35238) RpcSrv: Decoded msg: cmd_id=52 which=23 has_next=0
+I (35238) RpcSrv: Handler found, executing...
+I (35406) RpcSrv: Decoded msg: cmd_id=53 which=23 has_next=0
+I (35406) RpcSrv: Handler found, executing...
+I (35483) RpcSrv: Decoded msg: cmd_id=54 which=23 has_next=0
+I (35484) RpcSrv: Handler found, executing...
+I (35532) RpcSrv: Decoded msg: cmd_id=55 which=23 has_next=0
+I (35532) RpcSrv: Handler found, executing...
+I (35702) RpcSrv: Decoded msg: cmd_id=56 which=23 has_next=0
+I (35702) RpcSrv: Handler found, executing...
+I (35779) RpcSrv: Decoded msg: cmd_id=57 which=23 has_next=0
+I (35779) RpcSrv: Handler found, executing...
+I (35781) BleSpamHal: Starting BLE spam HAL...
+34954 [I][BtSrv] Starting BLE stack...
+34956 [I][BtSrv] bt_start_application: current_profile=0
+34962 [I][BtSrv] Starting ble_profile_serial...
+I (35797) BLE_INIT: BT controller compile version [d74042a]
+W (35802) BLE_INIT: light sleep mode will not be able to apply when bluetooth is enabled.
+I (35811) BLE_INIT: Bluetooth MAC: 80:45:6b:43:c1:e6
+I (35836) ble_serial: alloc name=Flipper Spark bonding=1 pairing=0
+I (35836) ble_serial: alloc: registering GAP callback
+I (35836) ble_serial: alloc: registering GATTS callback
+I (35840) ble_serial: alloc: applying security config
+I (35845) ble_serial: alloc: configuring advertising, has_custom_mac=0
+I (35851) ble_serial: adv_config name_len=13 adv_name_len=13 raw_len=22
+I (35859) ble_serial: gap: adv data set complete
+I (35862) ble_serial: try_start_adv: requested=0 adv_pending=0 rand_pending=0 advertising=0 active=0x3fceb524 connected=0 svc_started=0
+W (35874) ble_serial:   blocked: not requested
+I (35878) ble_serial: alloc: adv configured, adv_data_pending=0
+I (35884) ble_serial: alloc: registering GATTS app (async)
+I (35889) ble_serial: gatts: app registered, gatts_if=3
+I (35895) ble_serial: gatts: serial attr table created, starting service
+I (35901) ble_serial: gatts: service started, status=0
+I (35905) ble_serial: gatts: creating DIS attribute table...
+I (35912) ble_serial: gatts: DIS attr table created, starting service
+I (35917) ble_serial: gatts: service started, status=0
+I (35922) ble_serial: gatts: creating BAS attribute table...
+I (35928) ble_serial: gatts: BAS attr table created, starting service
+I (35933) ble_serial: gatts: service started, status=0
+I (35938) ble_serial: gatts: BAS started, all services ready
+I (35944) ble_serial: alloc: waiting for GATT service start...
+I (35949) ble_serial: Serial service ready, adv_data_pending=0 rand_addr_pending=0
+I (35956) FuriHalBt: BLE profile started
+35130 [I][BtSrv] BLE App started OK, profile=0x3fce4f9c
+35136 [I][BtSrv] BLE stack started
+35140 [I][BtSrv] Stopping BLE stack...
+W (35977) BT_APPL: bta_dm_disable BTA_DISABLE_DELAY set to 200 ms
+I (35982) RpcSrv: Decoded msg: cmd_id=58 which=23 has_next=0
+I (35985) RpcSrv: Handler found, executing...
+35559 [I][BtSrv] BLE stack stopped
+I (36490) BleSpamHal: BLE spam HAL heap: free=78980 largest=22528
+I (36490) BLE_INIT: BT controller compile version [d74042a]
+W (36490) BLE_INIT: light sleep mode will not be able to apply when bluetooth is enabled.
+I (36498) BLE_INIT: Bluetooth MAC: 80:45:6b:43:c1:e6
+I (36522) BleSpamHal: BLE spam HAL ready
+I (37037) RpcSrv: Decoded msg: cmd_id=59 which=23 has_next=0
+I (37037) RpcSrv: Handler found, executing...
+I (37114) RpcSrv: Decoded msg: cmd_id=60 which=23 has_next=0
+I (37115) RpcSrv: Handler found, executing...
+36287 [W][FuriThread] Stack for 'BleSpam' (4096 B) in internal RAM (PSRAM full)
+I (37121) BleSpam: Spam thread started (attack=2)
+I (37130) BleSpam: Cycle 1: len=31, ok=1, device='AirPods Pro'
+I (37162) RpcSrv: Decoded msg: cmd_id=61 which=23 has_next=0
+I (37162) RpcSrv: Handler found, executing...
+I (37237) BleSpam: Cycle 2: len=31, ok=1, device='AirPods Pro 2nd Gen'
+I (37343) BleSpam: Cycle 3: len=31, ok=1, device='AirPods Pro 2nd Gen USB-C'
+I (42209) RpcSrv: Decoded msg: cmd_id=62 which=20 has_next=0
+I (42210) RpcSrv: Handler found, executing...
+41380 [I][RpcGui] heap[stream-start-pre]: free=22420 largest=12800
+41385 [W][FuriThread] Stack for 'GuiRpcWorker' (4096 B) in internal RAM (PSRAM full)
+41397 [I][RpcGui] heap[stream-started]: free=16136 largest=8192
+I (42587) FuriHalDisplay: commit: avg=59ms max=110ms over 120 frames
+I (45546) RpcSrv: Decoded msg: cmd_id=63 which=21 has_next=0
+I (45546) RpcSrv: Handler found, executing...
+44718 [I][RpcGui] heap[stream-stopped]: free=22428 largest=8192
+I (45615) RpcSrv: Decoded msg: cmd_id=64 which=23 has_next=0
+I (45615) RpcSrv: Handler found, executing...
+I (45692) RpcSrv: Decoded msg: cmd_id=65 which=23 has_next=0
+I (45693) RpcSrv: Handler found, executing...
+I (45741) RpcSrv: Decoded msg: cmd_id=66 which=23 has_next=0
+I (45742) RpcSrv: Handler found, executing...
+I (45781) BleSpam: Spam thread stopped, 81 packets
+I (46491) RpcSrv: Decoded msg: cmd_id=67 which=23 has_next=0
+I (46491) RpcSrv: Handler found, executing...
+I (46570) RpcSrv: Decoded msg: cmd_id=68 which=23 has_next=0
+I (46570) RpcSrv: Handler found, executing...
+I (46572) BleSpamHal: Stopping BLE spam HAL...
+W (46575) BT_APPL: bta_dm_disable BTA_DISABLE_DELAY set to 200 ms
+I (46618) RpcSrv: Decoded msg: cmd_id=69 which=23 has_next=0
+I (46618) RpcSrv: Handler found, executing...
+I (46987) BleSpamHal: BLE spam HAL stopped (free=78980)
+I (47167) RpcSrv: Decoded msg: cmd_id=70 which=23 has_next=0
+I (47168) RpcSrv: Handler found, executing...
+I (47251) RpcSrv: Decoded msg: cmd_id=71 which=23 has_next=0
+I (47251) RpcSrv: Handler found, executing...
+I (47299) RpcSrv: Decoded msg: cmd_id=72 which=23 has_next=0
+I (47299) RpcSrv: Handler found, executing...
+I (47847) RpcSrv: Decoded msg: cmd_id=73 which=23 has_next=0
+I (47847) RpcSrv: Handler found, executing...
+I (47928) RpcSrv: Decoded msg: cmd_id=74 which=23 has_next=0
+I (47928) RpcSrv: Handler found, executing...
+I (48020) RpcSrv: Decoded msg: cmd_id=75 which=23 has_next=0
+I (48021) RpcSrv: Handler found, executing...
+I (48846) RpcSrv: Decoded msg: cmd_id=76 which=23 has_next=0
+I (48846) RpcSrv: Handler found, executing...
+I (48923) RpcSrv: Decoded msg: cmd_id=77 which=23 has_next=0
+I (48924) RpcSrv: Handler found, executing...
+I (48984) RpcSrv: Decoded msg: cmd_id=78 which=23 has_next=0
+I (48984) RpcSrv: Handler found, executing...
+I (49152) RpcSrv: Decoded msg: cmd_id=79 which=23 has_next=0
+I (49152) RpcSrv: Handler found, executing...
+I (49229) RpcSrv: Decoded msg: cmd_id=80 which=23 has_next=0
+I (49229) RpcSrv: Handler found, executing...
+I (49277) RpcSrv: Decoded msg: cmd_id=81 which=23 has_next=0
+I (49277) RpcSrv: Handler found, executing...
+I (49444) RpcSrv: Decoded msg: cmd_id=82 which=23 has_next=0
+I (49445) RpcSrv: Handler found, executing...
+I (49522) RpcSrv: Decoded msg: cmd_id=83 which=23 has_next=0
+I (49522) RpcSrv: Handler found, executing...
+I (49570) RpcSrv: Decoded msg: cmd_id=84 which=23 has_next=0
+I (49570) RpcSrv: Handler found, executing...
+I (49738) RpcSrv: Decoded msg: cmd_id=85 which=23 has_next=0
+I (49738) RpcSrv: Handler found, executing...
+I (49816) RpcSrv: Decoded msg: cmd_id=86 which=23 has_next=0
+I (49816) RpcSrv: Handler found, executing...
+I (49818) BleSpamHal: Starting BLE spam HAL...
+48991 [I][BtSrv] Starting BLE stack...
+48993 [I][BtSrv] bt_start_application: current_profile=0
+48999 [I][BtSrv] Starting ble_profile_serial...
+I (49834) BLE_INIT: BT controller compile version [d74042a]
+W (49840) BLE_INIT: light sleep mode will not be able to apply when bluetooth is enabled.
+I (49848) BLE_INIT: Bluetooth MAC: 80:45:6b:43:c1:e6
+I (49872) ble_serial: alloc name=Flipper Spark bonding=1 pairing=0
+I (49872) ble_serial: alloc: registering GAP callback
+I (49872) ble_serial: alloc: registering GATTS callback
+I (49876) ble_serial: alloc: applying security config
+I (49882) ble_serial: alloc: configuring advertising, has_custom_mac=0
+I (49887) ble_serial: adv_config name_len=13 adv_name_len=13 raw_len=22
+I (49895) ble_serial: gap: adv data set complete
+I (49898) ble_serial: try_start_adv: requested=0 adv_pending=0 rand_pending=0 advertising=0 active=0x3fcf1040 connected=0 svc_started=0
+W (49910) ble_serial:   blocked: not requested
+I (49915) ble_serial: alloc: adv configured, adv_data_pending=0
+I (49920) ble_serial: alloc: registering GATTS app (async)
+I (49925) ble_serial: gatts: app registered, gatts_if=3
+I (49931) ble_serial: gatts: serial attr table created, starting service
+I (49937) ble_serial: gatts: service started, status=0
+I (49941) ble_serial: gatts: creating DIS attribute table...
+I (49948) ble_serial: gatts: DIS attr table created, starting service
+I (49953) ble_serial: gatts: service started, status=0
+I (49958) ble_serial: gatts: creating BAS attribute table...
+I (49964) ble_serial: gatts: BAS attr table created, starting service
+I (49969) ble_serial: gatts: service started, status=0
+I (49974) ble_serial: gatts: BAS started, all services ready
+I (49980) ble_serial: alloc: waiting for GATT service start...
+I (49985) ble_serial: Serial service ready, adv_data_pending=0 rand_addr_pending=0
+I (49992) FuriHalBt: BLE profile started
+49166 [I][BtSrv] BLE App started OK, profile=0x3fce4f9c
+49172 [I][BtSrv] BLE stack started
+49176 [I][BtSrv] Stopping BLE stack...
+W (50013) BT_APPL: bta_dm_disable BTA_DISABLE_DELAY set to 200 ms
+I (50018) RpcSrv: Decoded msg: cmd_id=87 which=23 has_next=0
+I (50022) RpcSrv: Handler found, executing...
+49595 [I][BtSrv] BLE stack stopped
+I (50526) BleSpamHal: BLE spam HAL heap: free=78980 largest=22528
+I (50526) BLE_INIT: BT controller compile version [d74042a]
+W (50526) BLE_INIT: light sleep mode will not be able to apply when bluetooth is enabled.
+I (50534) BLE_INIT: Bluetooth MAC: 80:45:6b:43:c1:e6
+I (50558) BleSpamHal: BLE spam HAL ready
+I (51078) RpcSrv: Decoded msg: cmd_id=88 which=23 has_next=0
+I (51079) RpcSrv: Handler found, executing...
+I (51161) RpcSrv: Decoded msg: cmd_id=89 which=23 has_next=0
+I (51162) RpcSrv: Handler found, executing...
+50334 [W][FuriThread] Stack for 'BleSpam' (4096 B) in internal RAM (PSRAM full)
+I (51168) BleSpam: Spam thread started (attack=3)
+I (51178) BleSpam: Cycle 1: len=14, ok=1, device='FastPair'
+I (51212) RpcSrv: Decoded msg: cmd_id=90 which=23 has_next=0
+I (51213) RpcSrv: Handler found, executing...
+I (51286) BleSpam: Cycle 2: len=14, ok=1, device='FastPair'
+I (51392) BleSpam: Cycle 3: len=14, ok=1, device='FastPair'
+I (56260) RpcSrv: Decoded msg: cmd_id=91 which=20 has_next=0
+I (56260) RpcSrv: Handler found, executing...
+55431 [I][RpcGui] heap[stream-start-pre]: free=22444 largest=12800
+55436 [W][FuriThread] Stack for 'GuiRpcWorker' (4096 B) in internal RAM (PSRAM full)
+55448 [I][RpcGui] heap[stream-started]: free=16168 largest=7680
+I (59297) RpcSrv: Decoded msg: cmd_id=92 which=21 has_next=0
+I (59297) RpcSrv: Handler found, executing...
+58469 [I][RpcGui] heap[stream-stopped]: free=22308 largest=12800
+I (59372) RpcSrv: Decoded msg: cmd_id=93 which=23 has_next=0
+I (59372) RpcSrv: Handler found, executing...
+I (59449) RpcSrv: Decoded msg: cmd_id=94 which=23 has_next=0
+I (59449) RpcSrv: Handler found, executing...
+I (59496) RpcSrv: Decoded msg: cmd_id=95 which=23 has_next=0
+I (59497) RpcSrv: Handler found, executing...
+I (59501) BleSpam: Spam thread stopped, 78 packets
+I (60244) RpcSrv: Decoded msg: cmd_id=96 which=23 has_next=0
+I (60244) RpcSrv: Handler found, executing...
+I (60322) RpcSrv: Decoded msg: cmd_id=97 which=23 has_next=0
+I (60322) RpcSrv: Handler found, executing...
+I (60324) BleSpamHal: Stopping BLE spam HAL...
+W (60327) BT_APPL: bta_dm_disable BTA_DISABLE_DELAY set to 200 ms
+I (60369) RpcSrv: Decoded msg: cmd_id=98 which=23 has_next=0
+I (60370) RpcSrv: Handler found, executing...
+I (60739) BleSpamHal: BLE spam HAL stopped (free=78980)
+I (60921) RpcSrv: Decoded msg: cmd_id=99 which=23 has_next=0
+I (60921) RpcSrv: Handler found, executing...
+I (61001) RpcSrv: Decoded msg: cmd_id=100 which=23 has_next=0
+I (61002) RpcSrv: Handler found, executing...
+I (61104) RpcSrv: Decoded msg: cmd_id=101 which=23 has_next=0
+I (61104) RpcSrv: Handler found, executing...
+I (62361) RpcSrv: Decoded msg: cmd_id=102 which=23 has_next=0
+I (62362) RpcSrv: Handler found, executing...
+I (62440) RpcSrv: Decoded msg: cmd_id=103 which=23 has_next=0
+I (62440) RpcSrv: Handler found, executing...
+I (62494) RpcSrv: Decoded msg: cmd_id=104 which=23 has_next=0
+I (62495) RpcSrv: Handler found, executing...
+I (63255) RpcSrv: Decoded msg: cmd_id=105 which=23 has_next=0
+I (63255) RpcSrv: Handler found, executing...
+I (63333) RpcSrv: Decoded msg: cmd_id=106 which=23 has_next=0
+I (63333) RpcSrv: Handler found, executing...
+I (63380) RpcSrv: Decoded msg: cmd_id=107 which=23 has_next=0
+I (63381) RpcSrv: Handler found, executing...
+I (63548) RpcSrv: Decoded msg: cmd_id=108 which=23 has_next=0
+I (63548) RpcSrv: Handler found, executing...
+I (63639) RpcSrv: Decoded msg: cmd_id=109 which=23 has_next=0
+I (63640) RpcSrv: Handler found, executing...
+I (63687) RpcSrv: Decoded msg: cmd_id=110 which=23 has_next=0
+I (63687) RpcSrv: Handler found, executing...
+I (63702) FuriHalDisplay: commit: avg=59ms max=110ms over 180 frames
+I (63854) RpcSrv: Decoded msg: cmd_id=111 which=23 has_next=0
+I (63855) RpcSrv: Handler found, executing...
+I (63932) RpcSrv: Decoded msg: cmd_id=112 which=23 has_next=0
+I (63932) RpcSrv: Handler found, executing...
+I (63980) RpcSrv: Decoded msg: cmd_id=113 which=23 has_next=0
+I (63981) RpcSrv: Handler found, executing...
+I (64149) RpcSrv: Decoded msg: cmd_id=114 which=23 has_next=0
+I (64149) RpcSrv: Handler found, executing...
+I (64229) RpcSrv: Decoded msg: cmd_id=115 which=23 has_next=0
+I (64229) RpcSrv: Handler found, executing...
+I (64277) RpcSrv: Decoded msg: cmd_id=116 which=23 has_next=0
+I (64277) RpcSrv: Handler found, executing...
+I (64444) RpcSrv: Decoded msg: cmd_id=117 which=23 has_next=0
+I (64445) RpcSrv: Handler found, executing...
+I (64522) RpcSrv: Decoded msg: cmd_id=118 which=23 has_next=0
+I (64522) RpcSrv: Handler found, executing...
+I (64524) BleSpamHal: Starting BLE spam HAL...
+63696 [I][BtSrv] Starting BLE stack...
+63699 [I][BtSrv] bt_start_application: current_profile=0
+63705 [I][BtSrv] Starting ble_profile_serial...
+I (64540) BLE_INIT: BT controller compile version [d74042a]
+W (64546) BLE_INIT: light sleep mode will not be able to apply when bluetooth is enabled.
+I (64554) BLE_INIT: Bluetooth MAC: 80:45:6b:43:c1:e6
+I (64579) ble_serial: alloc name=Flipper Spark bonding=1 pairing=0
+I (64579) ble_serial: alloc: registering GAP callback
+I (64579) ble_serial: alloc: registering GATTS callback
+I (64583) ble_serial: alloc: applying security config
+I (64588) ble_serial: alloc: configuring advertising, has_custom_mac=0
+I (64594) ble_serial: adv_config name_len=13 adv_name_len=13 raw_len=22
+I (64602) ble_serial: gap: adv data set complete
+I (64605) ble_serial: try_start_adv: requested=0 adv_pending=0 rand_pending=0 advertising=0 active=0x3fceb524 connected=0 svc_started=0
+W (64617) ble_serial:   blocked: not requested
+I (64621) ble_serial: alloc: adv configured, adv_data_pending=0
+I (64627) ble_serial: alloc: registering GATTS app (async)
+I (64632) ble_serial: gatts: app registered, gatts_if=3
+I (64638) ble_serial: gatts: serial attr table created, starting service
+I (64644) ble_serial: gatts: service started, status=0
+I (64648) ble_serial: gatts: creating DIS attribute table...
+I (64655) ble_serial: gatts: DIS attr table created, starting service
+I (64660) ble_serial: gatts: service started, status=0
+I (64665) ble_serial: gatts: creating BAS attribute table...
+I (64671) ble_serial: gatts: BAS attr table created, starting service
+I (64676) ble_serial: gatts: service started, status=0
+I (64681) ble_serial: gatts: BAS started, all services ready
+I (64687) ble_serial: alloc: waiting for GATT service start...
+I (64692) ble_serial: Serial service ready, adv_data_pending=0 rand_addr_pending=0
+I (64699) FuriHalBt: BLE profile started
+63873 [I][BtSrv] BLE App started OK, profile=0x3fce4f9c
+63879 [I][BtSrv] BLE stack started
+63883 [I][BtSrv] Stopping BLE stack...
+W (64720) BT_APPL: bta_dm_disable BTA_DISABLE_DELAY set to 200 ms
+I (64725) RpcSrv: Decoded msg: cmd_id=119 which=23 has_next=0
+I (64729) RpcSrv: Handler found, executing...
+64302 [I][BtSrv] BLE stack stopped
+I (65233) BleSpamHal: BLE spam HAL heap: free=78980 largest=22528
+I (65233) BLE_INIT: BT controller compile version [d74042a]
+W (65233) BLE_INIT: light sleep mode will not be able to apply when bluetooth is enabled.
+I (65241) BLE_INIT: Bluetooth MAC: 80:45:6b:43:c1:e6
+I (65265) BleSpamHal: BLE spam HAL ready
+I (65780) RpcSrv: Decoded msg: cmd_id=120 which=23 has_next=0
+I (65780) RpcSrv: Handler found, executing...
+I (65864) RpcSrv: Decoded msg: cmd_id=121 which=23 has_next=0
+I (65865) RpcSrv: Handler found, executing...
+65037 [W][FuriThread] Stack for 'BleSpam' (4096 B) in internal RAM (PSRAM full)
+I (65871) BleSpam: Spam thread started (attack=4)
+I (65880) BleSpam: Cycle 1: len=23, ok=1, device='Windows Protocol'
+I (65912) RpcSrv: Decoded msg: cmd_id=122 which=23 has_next=0
+I (65912) RpcSrv: Handler found, executing...
+I (65988) BleSpam: Cycle 2: len=18, ok=1, device='DLL Missing'
+I (66094) BleSpam: Cycle 3: len=26, ok=1, device='Download Windows 12'
+I (70960) RpcSrv: Decoded msg: cmd_id=123 which=20 has_next=0
+I (70960) RpcSrv: Handler found, executing...
+70130 [I][RpcGui] heap[stream-start-pre]: free=22440 largest=12800
+70135 [W][FuriThread] Stack for 'GuiRpcWorker' (4096 B) in internal RAM (PSRAM full)
+70146 [I][RpcGui] heap[stream-started]: free=16164 largest=7680
+I (74062) RpcSrv: Decoded msg: cmd_id=124 which=21 has_next=0
+I (74063) RpcSrv: Handler found, executing...
+73235 [I][RpcGui] heap[stream-stopped]: free=22428 largest=12800
+I (74137) RpcSrv: Decoded msg: cmd_id=125 which=23 has_next=0
+I (74138) RpcSrv: Handler found, executing...
+I (74216) RpcSrv: Decoded msg: cmd_id=126 which=23 has_next=0
+I (74216) RpcSrv: Handler found, executing...
+I (74264) RpcSrv: Decoded msg: cmd_id=127 which=23 has_next=0
+I (74265) RpcSrv: Handler found, executing...
+I (74311) BleSpam: Spam thread stopped, 79 packets
+I (75012) RpcSrv: Decoded msg: cmd_id=128 which=23 has_next=0
+I (75012) RpcSrv: Handler found, executing...
+I (75091) RpcSrv: Decoded msg: cmd_id=129 which=23 has_next=0
+I (75092) RpcSrv: Handler found, executing...
+I (75093) BleSpamHal: Stopping BLE spam HAL...
+W (75096) BT_APPL: bta_dm_disable BTA_DISABLE_DELAY set to 200 ms
+I (75142) RpcSrv: Decoded msg: cmd_id=130 which=23 has_next=0
+I (75142) RpcSrv: Handler found, executing...
+I (75509) BleSpamHal: BLE spam HAL stopped (free=78980)
+I (75689) RpcSrv: Decoded msg: cmd_id=131 which=23 has_next=0
+I (75689) RpcSrv: Handler found, executing...
+I (75769) RpcSrv: Decoded msg: cmd_id=132 which=23 has_next=0
+I (75770) RpcSrv: Handler found, executing...
+I (75824) RpcSrv: Decoded msg: cmd_id=133 which=23 has_next=0
+I (75824) RpcSrv: Handler found, executing...
+I (76372) RpcSrv: Decoded msg: cmd_id=134 which=23 has_next=0
+I (76372) RpcSrv: Handler found, executing...
+I (76450) RpcSrv: Decoded msg: cmd_id=135 which=23 has_next=0
+I (76450) RpcSrv: Handler found, executing...
+I (76501) RpcSrv: Decoded msg: cmd_id=136 which=23 has_next=0
+I (76502) RpcSrv: Handler found, executing...
+I (77250) RpcSrv: Decoded msg: cmd_id=137 which=23 has_next=0
+I (77250) RpcSrv: Handler found, executing...
+I (77337) RpcSrv: Decoded msg: cmd_id=138 which=23 has_next=0
+I (77338) RpcSrv: Handler found, executing...
+I (77385) RpcSrv: Decoded msg: cmd_id=139 which=23 has_next=0
+I (77385) RpcSrv: Handler found, executing...
+I (77555) RpcSrv: Decoded msg: cmd_id=140 which=23 has_next=0
+I (77556) RpcSrv: Handler found, executing...
+I (77640) RpcSrv: Decoded msg: cmd_id=141 which=23 has_next=0
+I (77641) RpcSrv: Handler found, executing...
+I (77692) RpcSrv: Decoded msg: cmd_id=142 which=23 has_next=0
+I (77692) RpcSrv: Handler found, executing...
+I (77863) RpcSrv: Decoded msg: cmd_id=143 which=23 has_next=0
+I (77863) RpcSrv: Handler found, executing...
+I (77946) RpcSrv: Decoded msg: cmd_id=144 which=23 has_next=0
+I (77947) RpcSrv: Handler found, executing...
+I (77996) RpcSrv: Decoded msg: cmd_id=145 which=23 has_next=0
+I (77996) RpcSrv: Handler found, executing...
+I (78167) RpcSrv: Decoded msg: cmd_id=146 which=23 has_next=0
+I (78168) RpcSrv: Handler found, executing...
+I (78246) RpcSrv: Decoded msg: cmd_id=147 which=23 has_next=0
+I (78246) RpcSrv: Handler found, executing...
+I (78299) RpcSrv: Decoded msg: cmd_id=148 which=23 has_next=0
+I (78299) RpcSrv: Handler found, executing...
+I (78470) RpcSrv: Decoded msg: cmd_id=149 which=23 has_next=0
+I (78470) RpcSrv: Handler found, executing...
+I (78550) RpcSrv: Decoded msg: cmd_id=150 which=23 has_next=0
+I (78551) RpcSrv: Handler found, executing...
+I (78607) RpcSrv: Decoded msg: cmd_id=151 which=23 has_next=0
+I (78608) RpcSrv: Handler found, executing...
+I (78777) RpcSrv: Decoded msg: cmd_id=152 which=23 has_next=0
+I (78778) RpcSrv: Handler found, executing...
+I (78856) RpcSrv: Decoded msg: cmd_id=153 which=23 has_next=0
+I (78856) RpcSrv: Handler found, executing...
+I (78858) BleSpamHal: Starting BLE spam HAL...
+78030 [I][BtSrv] Starting BLE stack...
+78033 [I][BtSrv] bt_start_application: current_profile=0
+78039 [I][BtSrv] Starting ble_profile_serial...
+I (78874) BLE_INIT: BT controller compile version [d74042a]
+W (78880) BLE_INIT: light sleep mode will not be able to apply when bluetooth is enabled.
+I (78888) BLE_INIT: Bluetooth MAC: 80:45:6b:43:c1:e6
+I (78912) ble_serial: alloc name=Flipper Spark bonding=1 pairing=0
+I (78912) ble_serial: alloc: registering GAP callback
+I (78912) ble_serial: alloc: registering GATTS callback
+I (78916) ble_serial: alloc: applying security config
+I (78922) ble_serial: alloc: configuring advertising, has_custom_mac=0
+I (78927) ble_serial: adv_config name_len=13 adv_name_len=13 raw_len=22
+I (78935) ble_serial: gap: adv data set complete
+I (78938) ble_serial: try_start_adv: requested=0 adv_pending=0 rand_pending=0 advertising=0 active=0x3fcf1040 connected=0 svc_started=0
+W (78950) ble_serial:   blocked: not requested
+I (78955) ble_serial: alloc: adv configured, adv_data_pending=0
+I (78960) ble_serial: alloc: registering GATTS app (async)
+I (78965) ble_serial: gatts: app registered, gatts_if=3
+I (78971) ble_serial: gatts: serial attr table created, starting service
+I (78977) ble_serial: gatts: service started, status=0
+I (78981) ble_serial: gatts: creating DIS attribute table...
+I (78988) ble_serial: gatts: DIS attr table created, starting service
+I (78993) ble_serial: gatts: service started, status=0
+I (78998) ble_serial: gatts: creating BAS attribute table...
+I (79004) ble_serial: gatts: BAS attr table created, starting service
+I (79009) ble_serial: gatts: service started, status=0
+I (79014) ble_serial: gatts: BAS started, all services ready
+I (79020) ble_serial: alloc: waiting for GATT service start...
+I (79025) ble_serial: Serial service ready, adv_data_pending=0 rand_addr_pending=0
+I (79032) FuriHalBt: BLE profile started
+78206 [I][BtSrv] BLE App started OK, profile=0x3fce4f9c
+78212 [I][BtSrv] BLE stack started
+78216 [I][BtSrv] Stopping BLE stack...
+W (79053) BT_APPL: bta_dm_disable BTA_DISABLE_DELAY set to 200 ms
+I (79058) RpcSrv: Decoded msg: cmd_id=154 which=23 has_next=0
+I (79062) RpcSrv: Handler found, executing...
+78635 [I][BtSrv] BLE stack stopped
+I (79566) BleSpamHal: BLE spam HAL heap: free=78980 largest=22528
+I (79566) BLE_INIT: BT controller compile version [d74042a]
+W (79566) BLE_INIT: light sleep mode will not be able to apply when bluetooth is enabled.
+I (79574) BLE_INIT: Bluetooth MAC: 80:45:6b:43:c1:e6
+I (79598) BleSpamHal: BLE spam HAL ready
+I (80114) RpcSrv: Decoded msg: cmd_id=155 which=23 has_next=0
+I (80114) RpcSrv: Handler found, executing...
+I (80191) RpcSrv: Decoded msg: cmd_id=156 which=23 has_next=0
+I (80192) RpcSrv: Handler found, executing...
+79364 [W][FuriThread] Stack for 'BleSpam' (4096 B) in internal RAM (PSRAM full)
+I (80198) BleSpam: Spam thread started (attack=5)
+I (80208) BleSpam: Cycle 1: len=31, ok=1, device='Fallback Buds'
+I (80245) RpcSrv: Decoded msg: cmd_id=157 which=23 has_next=0
+I (80245) RpcSrv: Handler found, executing...
+I (80315) BleSpam: Cycle 2: len=31, ok=1, device='Fallback Dots'
+I (80421) BleSpam: Cycle 3: len=31, ok=1, device='Light Purple Buds2'
+I (83084) FuriHalDisplay: commit: avg=59ms max=110ms over 240 frames
+I (85292) RpcSrv: Decoded msg: cmd_id=158 which=20 has_next=0
+I (85293) RpcSrv: Handler found, executing...
+84463 [I][RpcGui] heap[stream-start-pre]: free=22416 largest=12800
+84468 [W][FuriThread] Stack for 'GuiRpcWorker' (4096 B) in internal RAM (PSRAM full)
+84478 [I][RpcGui] heap[stream-started]: free=16132 largest=8192
+I (88347) RpcSrv: Decoded msg: cmd_id=159 which=21 has_next=0
+I (88348) RpcSrv: Handler found, executing...
+87520 [I][RpcGui] heap[stream-stopped]: free=22308 largest=8192
+I (88417) RpcSrv: Decoded msg: cmd_id=160 which=23 has_next=0
+I (88417) RpcSrv: Handler found, executing...
+I (88495) RpcSrv: Decoded msg: cmd_id=161 which=23 has_next=0
+I (88495) RpcSrv: Handler found, executing...
+I (88530) BleSpam: Spam thread stopped, 78 packets
+I (88543) RpcSrv: Decoded msg: cmd_id=162 which=23 has_next=0
+I (88543) RpcSrv: Handler found, executing...
+I (89290) RpcSrv: Decoded msg: cmd_id=163 which=23 has_next=0
+I (89291) RpcSrv: Handler found, executing...
+I (89608) RpcSrv: Decoded msg: cmd_id=164 which=23 has_next=0
+I (89608) RpcSrv: Handler found, executing...
+I (89610) BleSpamHal: Stopping BLE spam HAL...
+W (89613) BT_APPL: bta_dm_disable BTA_DISABLE_DELAY set to 200 ms
+I (89656) RpcSrv: Decoded msg: cmd_id=165 which=23 has_next=0
+I (89656) RpcSrv: Handler found, executing...
+I (90025) BleSpamHal: BLE spam HAL stopped (free=78980)
+I (90204) RpcSrv: Decoded msg: cmd_id=166 which=23 has_next=0
+I (90204) RpcSrv: Handler found, executing...
+I (90281) RpcSrv: Decoded msg: cmd_id=167 which=23 has_next=0
+I (90282) RpcSrv: Handler found, executing...
+I (90329) RpcSrv: Decoded msg: cmd_id=168 which=23 has_next=0
+I (90329) RpcSrv: Handler found, executing...
+I (90876) RpcSrv: Decoded msg: cmd_id=169 which=23 has_next=0
+I (90877) RpcSrv: Handler found, executing...
+I (90953) RpcSrv: Decoded msg: cmd_id=170 which=23 has_next=0
+I (90954) RpcSrv: Handler found, executing...
+I (91001) RpcSrv: Decoded msg: cmd_id=171 which=23 has_next=0
+I (91002) RpcSrv: Handler found, executing...
+I (91749) RpcSrv: Decoded msg: cmd_id=172 which=23 has_next=0
+I (91749) RpcSrv: Handler found, executing...
+I (91826) RpcSrv: Decoded msg: cmd_id=173 which=23 has_next=0
+I (91827) RpcSrv: Handler found, executing...
+I (91875) RpcSrv: Decoded msg: cmd_id=174 which=23 has_next=0
+I (91875) RpcSrv: Handler found, executing...
+I (92042) RpcSrv: Decoded msg: cmd_id=175 which=23 has_next=0
+I (92043) RpcSrv: Handler found, executing...
+I (92120) RpcSrv: Decoded msg: cmd_id=176 which=23 has_next=0
+I (92120) RpcSrv: Handler found, executing...
+I (92169) RpcSrv: Decoded msg: cmd_id=177 which=23 has_next=0
+I (92169) RpcSrv: Handler found, executing...
+I (92340) RpcSrv: Decoded msg: cmd_id=178 which=23 has_next=0
+I (92340) RpcSrv: Handler found, executing...
+I (92535) RpcSrv: Decoded msg: cmd_id=179 which=23 has_next=0
+I (92536) RpcSrv: Handler found, executing...
+I (92671) RpcSrv: Decoded msg: cmd_id=180 which=23 has_next=0
+I (92671) RpcSrv: Handler found, executing...
+I (92986) RpcSrv: Decoded msg: cmd_id=181 which=23 has_next=0
+I (92987) RpcSrv: Handler found, executing...
+I (93064) RpcSrv: Decoded msg: cmd_id=182 which=23 has_next=0
+I (93064) RpcSrv: Handler found, executing...
+I (93112) RpcSrv: Decoded msg: cmd_id=183 which=23 has_next=0
+I (93112) RpcSrv: Handler found, executing...
+I (93280) RpcSrv: Decoded msg: cmd_id=184 which=23 has_next=0
+I (93281) RpcSrv: Handler found, executing...
+I (93360) RpcSrv: Decoded msg: cmd_id=185 which=23 has_next=0
+I (93361) RpcSrv: Handler found, executing...
+I (93408) RpcSrv: Decoded msg: cmd_id=186 which=23 has_next=0
+I (93408) RpcSrv: Handler found, executing...
+I (93576) RpcSrv: Decoded msg: cmd_id=187 which=23 has_next=0
+I (93577) RpcSrv: Handler found, executing...
+I (93654) RpcSrv: Decoded msg: cmd_id=188 which=23 has_next=0
+I (93654) RpcSrv: Handler found, executing...
+I (93702) RpcSrv: Decoded msg: cmd_id=189 which=23 has_next=0
+I (93703) RpcSrv: Handler found, executing...
+I (93871) RpcSrv: Decoded msg: cmd_id=190 which=23 has_next=0
+I (93872) RpcSrv: Handler found, executing...
+I (93949) RpcSrv: Decoded msg: cmd_id=191 which=23 has_next=0
+I (93949) RpcSrv: Handler found, executing...
+I (93951) BleSpamHal: Starting BLE spam HAL...
+93124 [I][BtSrv] Starting BLE stack...
+93126 [I][BtSrv] bt_start_application: current_profile=0
+93132 [I][BtSrv] Starting ble_profile_serial...
+I (93967) BLE_INIT: BT controller compile version [d74042a]
+W (93973) BLE_INIT: light sleep mode will not be able to apply when bluetooth is enabled.
+I (93981) BLE_INIT: Bluetooth MAC: 80:45:6b:43:c1:e6
+I (94005) ble_serial: alloc name=Flipper Spark bonding=1 pairing=0
+I (94005) ble_serial: alloc: registering GAP callback
+I (94005) ble_serial: alloc: registering GATTS callback
+I (94009) ble_serial: alloc: applying security config
+I (94015) ble_serial: alloc: configuring advertising, has_custom_mac=0
+I (94020) ble_serial: adv_config name_len=13 adv_name_len=13 raw_len=22
+I (94028) ble_serial: gap: adv data set complete
+I (94031) ble_serial: try_start_adv: requested=0 adv_pending=0 rand_pending=0 advertising=0 active=0x3fcf1118 connected=0 svc_started=0
+W (94043) ble_serial:   blocked: not requested
+I (94047) ble_serial: alloc: adv configured, adv_data_pending=0
+I (94053) ble_serial: alloc: registering GATTS app (async)
+I (94058) ble_serial: gatts: app registered, gatts_if=3
+I (94064) ble_serial: gatts: serial attr table created, starting service
+I (94070) ble_serial: gatts: service started, status=0
+I (94074) ble_serial: gatts: creating DIS attribute table...
+I (94081) ble_serial: gatts: DIS attr table created, starting service
+I (94086) ble_serial: gatts: service started, status=0
+I (94091) ble_serial: gatts: creating BAS attribute table...
+I (94097) ble_serial: gatts: BAS attr table created, starting service
+I (94102) ble_serial: gatts: service started, status=0
+I (94107) ble_serial: gatts: BAS started, all services ready
+I (94113) ble_serial: alloc: waiting for GATT service start...
+I (94118) ble_serial: Serial service ready, adv_data_pending=0 rand_addr_pending=0
+I (94125) FuriHalBt: BLE profile started
+93299 [I][BtSrv] BLE App started OK, profile=0x3fce4f9c
+93305 [I][BtSrv] BLE stack started
+93309 [I][BtSrv] Stopping BLE stack...
+W (94146) BT_APPL: bta_dm_disable BTA_DISABLE_DELAY set to 200 ms
+I (94151) RpcSrv: Decoded msg: cmd_id=192 which=23 has_next=0
+I (94155) RpcSrv: Handler found, executing...
+93728 [I][BtSrv] BLE stack stopped
+I (94659) BleSpamHal: BLE spam HAL heap: free=78980 largest=22528
+I (94659) BLE_INIT: BT controller compile version [d74042a]
+W (94659) BLE_INIT: light sleep mode will not be able to apply when bluetooth is enabled.
+I (94667) BLE_INIT: Bluetooth MAC: 80:45:6b:43:c1:e6
+I (94692) BleSpamHal: BLE spam HAL ready
+I (95206) RpcSrv: Decoded msg: cmd_id=193 which=23 has_next=0
+I (95207) RpcSrv: Handler found, executing...
+I (95284) RpcSrv: Decoded msg: cmd_id=194 which=23 has_next=0
+I (95284) RpcSrv: Handler found, executing...
+94456 [W][FuriThread] Stack for 'BleSpam' (4096 B) in internal RAM (PSRAM full)
+I (95290) BleSpam: Spam thread started (attack=6)
+I (95299) BleSpam: Cycle 1: len=15, ok=1, device='Fallback Watch'
+I (95332) RpcSrv: Decoded msg: cmd_id=195 which=23 has_next=0
+I (95332) RpcSrv: Handler found, executing...
+I (95407) BleSpam: Cycle 2: len=15, ok=1, device='White Watch4 Classic 44m'
+I (95513) BleSpam: Cycle 3: len=15, ok=1, device='Black Watch4 Classic 40m'
+I (100380) RpcSrv: Decoded msg: cmd_id=196 which=20 has_next=0
+I (100380) RpcSrv: Handler found, executing...
+99551 [I][RpcGui] heap[stream-start-pre]: free=22472 largest=12800
+99556 [W][FuriThread] Stack for 'GuiRpcWorker' (4096 B) in internal RAM (PSRAM full)
+99566 [I][RpcGui] heap[stream-started]: free=16188 largest=7680
+I (102089) FuriHalDisplay: commit: avg=59ms max=110ms over 300 frames
+I (103445) RpcSrv: Decoded msg: cmd_id=197 which=21 has_next=0
+I (103446) RpcSrv: Handler found, executing...
+102618 [I][RpcGui] heap[stream-stopped]: free=22472 largest=12800
+I (103523) RpcSrv: Decoded msg: cmd_id=198 which=23 has_next=0
+I (103523) RpcSrv: Handler found, executing...
+I (103603) RpcSrv: Decoded msg: cmd_id=199 which=23 has_next=0
+I (103603) RpcSrv: Handler found, executing...
+I (103624) BleSpam: Spam thread stopped, 78 packets
+I (103651) RpcSrv: Decoded msg: cmd_id=200 which=23 has_next=0
+I (103652) RpcSrv: Handler found, executing...
+I (104402) RpcSrv: Decoded msg: cmd_id=201 which=23 has_next=0
+I (104403) RpcSrv: Handler found, executing...
+I (104481) RpcSrv: Decoded msg: cmd_id=202 which=23 has_next=0
+I (104481) RpcSrv: Handler found, executing...
+I (104483) BleSpamHal: Stopping BLE spam HAL...
+W (104486) BT_APPL: bta_dm_disable BTA_DISABLE_DELAY set to 200 ms
+I (104529) RpcSrv: Decoded msg: cmd_id=203 which=23 has_next=0
+I (104529) RpcSrv: Handler found, executing...
+I (104898) BleSpamHal: BLE spam HAL stopped (free=78980)
+I (105077) RpcSrv: Decoded msg: cmd_id=204 which=23 has_next=0
+I (105077) RpcSrv: Handler found, executing...
+I (105157) RpcSrv: Decoded msg: cmd_id=205 which=23 has_next=0
+I (105158) RpcSrv: Handler found, executing...
+I (105207) RpcSrv: Decoded msg: cmd_id=206 which=23 has_next=0
+I (105207) RpcSrv: Handler found, executing...
+I (105755) RpcSrv: Decoded msg: cmd_id=207 which=23 has_next=0
+I (105756) RpcSrv: Handler found, executing...
+I (105833) RpcSrv: Decoded msg: cmd_id=208 which=23 has_next=0
+I (105834) RpcSrv: Handler found, executing...
+I (105882) RpcSrv: Decoded msg: cmd_id=209 which=23 has_next=0
+I (105882) RpcSrv: Handler found, executing...
+I (106629) RpcSrv: Decoded msg: cmd_id=210 which=23 has_next=0
+I (106630) RpcSrv: Handler found, executing...
+I (106710) RpcSrv: Decoded msg: cmd_id=211 which=23 has_next=0
+I (106711) RpcSrv: Handler found, executing...
+I (106758) RpcSrv: Decoded msg: cmd_id=212 which=23 has_next=0
+I (106759) RpcSrv: Handler found, executing...
+I (106932) RpcSrv: Decoded msg: cmd_id=213 which=23 has_next=0
+I (106933) RpcSrv: Handler found, executing...
+I (107011) RpcSrv: Decoded msg: cmd_id=214 which=23 has_next=0
+I (107012) RpcSrv: Handler found, executing...
+I (107060) RpcSrv: Decoded msg: cmd_id=215 which=23 has_next=0
+I (107060) RpcSrv: Handler found, executing...
+I (107229) RpcSrv: Decoded msg: cmd_id=216 which=23 has_next=0
+I (107230) RpcSrv: Handler found, executing...
+I (107307) RpcSrv: Decoded msg: cmd_id=217 which=23 has_next=0
+I (107308) RpcSrv: Handler found, executing...
+I (107355) RpcSrv: Decoded msg: cmd_id=218 which=23 has_next=0
+I (107356) RpcSrv: Handler found, executing...
+I (107528) RpcSrv: Decoded msg: cmd_id=219 which=23 has_next=0
+I (107529) RpcSrv: Handler found, executing...
+I (107609) RpcSrv: Decoded msg: cmd_id=220 which=23 has_next=0
+I (107610) RpcSrv: Handler found, executing...
+I (107660) RpcSrv: Decoded msg: cmd_id=221 which=23 has_next=0
+I (107661) RpcSrv: Handler found, executing...
+I (107828) RpcSrv: Decoded msg: cmd_id=222 which=23 has_next=0
+I (107828) RpcSrv: Handler found, executing...
+I (107911) RpcSrv: Decoded msg: cmd_id=223 which=23 has_next=0
+I (107912) RpcSrv: Handler found, executing...
+I (107959) RpcSrv: Decoded msg: cmd_id=224 which=23 has_next=0
+I (107960) RpcSrv: Handler found, executing...
+I (108142) RpcSrv: Decoded msg: cmd_id=225 which=23 has_next=0
+I (108142) RpcSrv: Handler found, executing...
+I (108220) RpcSrv: Decoded msg: cmd_id=226 which=23 has_next=0
+I (108221) RpcSrv: Handler found, executing...
+I (108268) RpcSrv: Decoded msg: cmd_id=227 which=23 has_next=0
+I (108269) RpcSrv: Handler found, executing...
+I (108439) RpcSrv: Decoded msg: cmd_id=228 which=23 has_next=0
+I (108440) RpcSrv: Handler found, executing...
+I (108523) RpcSrv: Decoded msg: cmd_id=229 which=23 has_next=0
+I (108523) RpcSrv: Handler found, executing...
+I (108573) RpcSrv: Decoded msg: cmd_id=230 which=23 has_next=0
+I (108573) RpcSrv: Handler found, executing...
+I (108750) RpcSrv: Decoded msg: cmd_id=231 which=23 has_next=0
+I (108751) RpcSrv: Handler found, executing...
+I (108829) RpcSrv: Decoded msg: cmd_id=232 which=23 has_next=0
+I (108829) RpcSrv: Handler found, executing...
+I (108831) BleSpamHal: Starting BLE spam HAL...
+108004 [I][BtSrv] Starting BLE stack...
+108006 [I][BtSrv] bt_start_application: current_profile=0
+108012 [I][BtSrv] Starting ble_profile_serial...
+I (108848) BLE_INIT: BT controller compile version [d74042a]
+W (108853) BLE_INIT: light sleep mode will not be able to apply when bluetooth is enabled.
+I (108862) BLE_INIT: Bluetooth MAC: 80:45:6b:43:c1:e6
+I (108885) ble_serial: alloc name=Flipper Spark bonding=1 pairing=0
+I (108886) ble_serial: alloc: registering GAP callback
+I (108886) ble_serial: alloc: registering GATTS callback
+I (108891) ble_serial: alloc: applying security config
+I (108896) ble_serial: alloc: configuring advertising, has_custom_mac=0
+I (108902) ble_serial: adv_config name_len=13 adv_name_len=13 raw_len=22
+I (108910) ble_serial: gap: adv data set complete
+I (108913) ble_serial: try_start_adv: requested=0 adv_pending=0 rand_pending=0 advertising=0 active=0x3fcf1030 connected=0 svc_started=0
+W (108925) ble_serial:   blocked: not requested
+I (108929) ble_serial: alloc: adv configured, adv_data_pending=0
+I (108935) ble_serial: alloc: registering GATTS app (async)
+I (108940) ble_serial: gatts: app registered, gatts_if=3
+I (108946) ble_serial: gatts: serial attr table created, starting service
+I (108952) ble_serial: gatts: service started, status=0
+I (108956) ble_serial: gatts: creating DIS attribute table...
+I (108963) ble_serial: gatts: DIS attr table created, starting service
+I (108968) ble_serial: gatts: service started, status=0
+I (108973) ble_serial: gatts: creating BAS attribute table...
+I (108979) ble_serial: gatts: BAS attr table created, starting service
+I (108985) ble_serial: gatts: service started, status=0
+I (108990) ble_serial: gatts: BAS started, all services ready
+I (108995) ble_serial: alloc: waiting for GATT service start...
+I (109001) ble_serial: Serial service ready, adv_data_pending=0 rand_addr_pending=0
+I (109008) FuriHalBt: BLE profile started
+108182 [I][BtSrv] BLE App started OK, profile=0x3fce4f9c
+108188 [I][BtSrv] BLE stack started
+108192 [I][BtSrv] Stopping BLE stack...
+W (109029) BT_APPL: bta_dm_disable BTA_DISABLE_DELAY set to 200 ms
+I (109034) RpcSrv: Decoded msg: cmd_id=233 which=23 has_next=0
+I (109038) RpcSrv: Handler found, executing...
+108611 [I][BtSrv] BLE stack stopped
+I (109542) BleSpamHal: BLE spam HAL heap: free=78980 largest=22528
+I (109542) BLE_INIT: BT controller compile version [d74042a]
+W (109542) BLE_INIT: light sleep mode will not be able to apply when bluetooth is enabled.
+I (109551) BLE_INIT: Bluetooth MAC: 80:45:6b:43:c1:e6
+I (109575) BleSpamHal: BLE spam HAL ready
+I (110165) RpcSrv: Decoded msg: cmd_id=234 which=23 has_next=0
+I (110165) RpcSrv: Handler found, executing...
+I (110243) RpcSrv: Decoded msg: cmd_id=235 which=23 has_next=0
+I (110243) RpcSrv: Handler found, executing...
+109415 [W][FuriThread] Stack for 'BleSpam' (4096 B) in internal RAM (PSRAM full)
+I (110250) BleSpam: Spam thread started (attack=7)
+I (110259) BleSpam: Cycle 1: len=28, ok=1, device='Xiaomi Device'
+I (110291) RpcSrv: Decoded msg: cmd_id=236 which=23 has_next=0
+I (110291) RpcSrv: Handler found, executing...
+I (110366) BleSpam: Cycle 2: len=28, ok=1, device='Xiaomi Device'
+I (110473) BleSpam: Cycle 3: len=28, ok=1, device='Xiaomi Device'
+I (115343) RpcSrv: Decoded msg: cmd_id=237 which=20 has_next=0
+I (115344) RpcSrv: Handler found, executing...
+114514 [I][RpcGui] heap[stream-start-pre]: free=22308 largest=12800
+114520 [W][FuriThread] Stack for 'GuiRpcWorker' (4096 B) in internal RAM (PSRAM full)
+114530 [I][RpcGui] heap[stream-started]: free=16144 largest=8192
+I (118451) RpcSrv: Decoded msg: cmd_id=238 which=21 has_next=0
+I (118452) RpcSrv: Handler found, executing...
+117624 [I][RpcGui] heap[stream-stopped]: free=22432 largest=12288
+I (118521) RpcSrv: Decoded msg: cmd_id=239 which=23 has_next=0
+I (118522) RpcSrv: Handler found, executing...
+I (118601) RpcSrv: Decoded msg: cmd_id=240 which=23 has_next=0
+I (118602) RpcSrv: Handler found, executing...
+I (118649) RpcSrv: Decoded msg: cmd_id=241 which=23 has_next=0
+I (118649) RpcSrv: Handler found, executing...
+I (118702) BleSpam: Spam thread stopped, 79 packets
+I (119442) RpcSrv: Decoded msg: cmd_id=242 which=23 has_next=0
+I (119443) RpcSrv: Handler found, executing...
+I (119559) RpcSrv: Decoded msg: cmd_id=243 which=23 has_next=0
+I (119559) RpcSrv: Handler found, executing...
+I (119561) BleSpamHal: Stopping BLE spam HAL...
+W (119564) BT_APPL: bta_dm_disable BTA_DISABLE_DELAY set to 200 ms
+I (119647) RpcSrv: Decoded msg: cmd_id=244 which=23 has_next=0
+I (119648) RpcSrv: Handler found, executing...
+I (119976) BleSpamHal: BLE spam HAL stopped (free=78980)
+I (120207) RpcSrv: Decoded msg: cmd_id=245 which=23 has_next=0
+I (120207) RpcSrv: Handler found, executing...
+I (120306) RpcSrv: Decoded msg: cmd_id=246 which=23 has_next=0
+I (120306) RpcSrv: Handler found, executing...
+I (120362) RpcSrv: Decoded msg: cmd_id=247 which=23 has_next=0
+I (120362) RpcSrv: Handler found, executing...
+I (120909) RpcSrv: Decoded msg: cmd_id=248 which=23 has_next=0
+I (120910) RpcSrv: Handler found, executing...
+I (120987) RpcSrv: Decoded msg: cmd_id=249 which=23 has_next=0
+I (120987) RpcSrv: Handler found, executing...
+I (121036) RpcSrv: Decoded msg: cmd_id=250 which=23 has_next=0
+I (121037) RpcSrv: Handler found, executing...
+I (121784) RpcSrv: Decoded msg: cmd_id=251 which=23 has_next=0
+I (121784) RpcSrv: Handler found, executing...
+I (121864) RpcSrv: Decoded msg: cmd_id=252 which=23 has_next=0
+I (121865) RpcSrv: Handler found, executing...
+I (121915) RpcSrv: Decoded msg: cmd_id=253 which=23 has_next=0
+I (121915) RpcSrv: Handler found, executing...
+I (122082) RpcSrv: Decoded msg: cmd_id=254 which=23 has_next=0
+I (122083) RpcSrv: Handler found, executing...
+I (122161) RpcSrv: Decoded msg: cmd_id=255 which=23 has_next=0
+I (122162) RpcSrv: Handler found, executing...
+I (122211) RpcSrv: Decoded msg: cmd_id=256 which=23 has_next=0
+I (122211) RpcSrv: Handler found, executing...
+I (122380) RpcSrv: Decoded msg: cmd_id=257 which=23 has_next=0
+I (122381) RpcSrv: Handler found, executing...
+I (122459) RpcSrv: Decoded msg: cmd_id=258 which=23 has_next=0
+I (122460) RpcSrv: Handler found, executing...
+I (122507) RpcSrv: Decoded msg: cmd_id=259 which=23 has_next=0
+I (122507) RpcSrv: Handler found, executing...
+I (122522) FuriHalDisplay: commit: avg=59ms max=110ms over 360 frames
+I (122676) RpcSrv: Decoded msg: cmd_id=260 which=23 has_next=0
+I (122677) RpcSrv: Handler found, executing...
+I (122755) RpcSrv: Decoded msg: cmd_id=261 which=23 has_next=0
+I (122755) RpcSrv: Handler found, executing...
+I (122804) RpcSrv: Decoded msg: cmd_id=262 which=23 has_next=0
+I (122804) RpcSrv: Handler found, executing...
+I (122977) RpcSrv: Decoded msg: cmd_id=263 which=23 has_next=0
+I (122978) RpcSrv: Handler found, executing...
+I (123055) RpcSrv: Decoded msg: cmd_id=264 which=23 has_next=0
+I (123055) RpcSrv: Handler found, executing...
+I (123105) RpcSrv: Decoded msg: cmd_id=265 which=23 has_next=0
+I (123105) RpcSrv: Handler found, executing...
+I (123318) RpcSrv: Decoded msg: cmd_id=266 which=23 has_next=0
+I (123318) RpcSrv: Handler found, executing...
+I (125176) RpcSrv: Decoded msg: cmd_id=267 which=23 has_next=0
+I (125177) RpcSrv: Handler found, executing...
+I (125231) RpcSrv: Decoded msg: cmd_id=268 which=23 has_next=0
+I (125231) RpcSrv: Handler found, executing...
+I (125398) RpcSrv: Decoded msg: cmd_id=269 which=23 has_next=0
+I (125399) RpcSrv: Handler found, executing...
+I (125475) RpcSrv: Decoded msg: cmd_id=270 which=23 has_next=0
+I (125476) RpcSrv: Handler found, executing...
+I (125525) RpcSrv: Decoded msg: cmd_id=271 which=23 has_next=0
+I (125525) RpcSrv: Handler found, executing...
+I (125693) RpcSrv: Decoded msg: cmd_id=272 which=23 has_next=0
+I (125693) RpcSrv: Handler found, executing...
+I (125770) RpcSrv: Decoded msg: cmd_id=273 which=23 has_next=0
+I (125771) RpcSrv: Handler found, executing...
+I (125818) RpcSrv: Decoded msg: cmd_id=274 which=23 has_next=0
+I (125818) RpcSrv: Handler found, executing...
+I (125986) RpcSrv: Decoded msg: cmd_id=275 which=23 has_next=0
+I (125986) RpcSrv: Handler found, executing...
+I (126063) RpcSrv: Decoded msg: cmd_id=276 which=23 has_next=0
+I (126064) RpcSrv: Handler found, executing...
+I (126066) BleSpamHal: Starting BLE spam HAL...
+125238 [I][BtSrv] Starting BLE stack...
+125241 [I][BtSrv] bt_start_application: current_profile=0
+125247 [I][BtSrv] Starting ble_profile_serial...
+I (126082) BLE_INIT: BT controller compile version [d74042a]
+W (126088) BLE_INIT: light sleep mode will not be able to apply when bluetooth is enabled.
+I (126097) BLE_INIT: Bluetooth MAC: 80:45:6b:43:c1:e6
+I (126121) ble_serial: alloc name=Flipper Spark bonding=1 pairing=0
+I (126121) ble_serial: alloc: registering GAP callback
+I (126121) ble_serial: alloc: registering GATTS callback
+I (126126) ble_serial: alloc: applying security config
+I (126131) ble_serial: alloc: configuring advertising, has_custom_mac=0
+I (126137) ble_serial: adv_config name_len=13 adv_name_len=13 raw_len=22
+I (126145) ble_serial: gap: adv data set complete
+I (126148) ble_serial: try_start_adv: requested=0 adv_pending=0 rand_pending=0 advertising=0 active=0x3fceb524 connected=0 svc_started=0
+W (126160) ble_serial:   blocked: not requested
+I (126164) ble_serial: alloc: adv configured, adv_data_pending=0
+I (126170) ble_serial: alloc: registering GATTS app (async)
+I (126175) ble_serial: gatts: app registered, gatts_if=3
+I (126181) ble_serial: gatts: serial attr table created, starting service
+I (126187) ble_serial: gatts: service started, status=0
+I (126191) ble_serial: gatts: creating DIS attribute table...
+I (126198) ble_serial: gatts: DIS attr table created, starting service
+I (126203) ble_serial: gatts: service started, status=0
+I (126208) ble_serial: gatts: creating BAS attribute table...
+I (126214) ble_serial: gatts: BAS attr table created, starting service
+I (126220) ble_serial: gatts: service started, status=0
+I (126225) ble_serial: gatts: BAS started, all services ready
+I (126231) ble_serial: alloc: waiting for GATT service start...
+I (126236) ble_serial: Serial service ready, adv_data_pending=0 rand_addr_pending=0
+I (126243) FuriHalBt: BLE profile started
+125417 [I][BtSrv] BLE App started OK, profile=0x3fce4f9c
+125423 [I][BtSrv] BLE stack started
+125427 [I][BtSrv] Stopping BLE stack...
+W (126264) BT_APPL: bta_dm_disable BTA_DISABLE_DELAY set to 200 ms
+I (126269) RpcSrv: Decoded msg: cmd_id=277 which=23 has_next=0
+I (126273) RpcSrv: Handler found, executing...
+125846 [I][BtSrv] BLE stack stopped
+I (126777) BleSpamHal: BLE spam HAL heap: free=78980 largest=22528
+I (126777) BLE_INIT: BT controller compile version [d74042a]
+W (126777) BLE_INIT: light sleep mode will not be able to apply when bluetooth is enabled.
+I (126786) BLE_INIT: Bluetooth MAC: 80:45:6b:43:c1:e6
+I (126810) BleSpamHal: BLE spam HAL ready
+I (127648) RpcSrv: Decoded msg: cmd_id=278 which=23 has_next=0
+I (127648) RpcSrv: Handler found, executing...
+I (127725) RpcSrv: Decoded msg: cmd_id=279 which=23 has_next=0
+I (127725) RpcSrv: Handler found, executing...
+126897 [W][FuriThread] Stack for 'BleSpam' (4096 B) in internal RAM (PSRAM full)
+I (127732) BleSpam: Spam thread started (attack=8)
+I (127742) BleSpam: Cycle 1: len=29, ok=1, device='Your Sister's Apple Watch'
+I (127777) RpcSrv: Decoded msg: cmd_id=280 which=23 has_next=0
+I (127777) RpcSrv: Handler found, executing...
+I (127849) BleSpam: Cycle 2: len=15, ok=1, device='Mom's iPad'
+I (127956) BleSpam: Cycle 3: len=21, ok=1, device='Dad's Headphones'
+I (132824) RpcSrv: Decoded msg: cmd_id=281 which=20 has_next=0
+I (132825) RpcSrv: Handler found, executing...
+131995 [I][RpcGui] heap[stream-start-pre]: free=22320 largest=12800
+132001 [W][FuriThread] Stack for 'GuiRpcWorker' (4096 B) in internal RAM (PSRAM full)
+132011 [I][RpcGui] heap[stream-started]: free=16148 largest=8192
+I (135397) RpcSrv: Decoded msg: cmd_id=282 which=21 has_next=0
+I (135397) RpcSrv: Handler found, executing...
+134570 [I][RpcGui] heap[stream-stopped]: free=22432 largest=8192
+I (135470) RpcSrv: Decoded msg: cmd_id=283 which=23 has_next=0
+I (135471) RpcSrv: Handler found, executing...
+I (135548) RpcSrv: Decoded msg: cmd_id=284 which=23 has_next=0
+I (135548) RpcSrv: Handler found, executing...
+I (135595) RpcSrv: Decoded msg: cmd_id=285 which=23 has_next=0
+I (135596) RpcSrv: Handler found, executing...
+I (135643) BleSpam: Spam thread stopped, 74 packets
+I (136343) RpcSrv: Decoded msg: cmd_id=286 which=23 has_next=0
+I (136344) RpcSrv: Handler found, executing...
+I (136421) RpcSrv: Decoded msg: cmd_id=287 which=23 has_next=0
+I (136421) RpcSrv: Handler found, executing...
+I (136423) BleSpamHal: Stopping BLE spam HAL...
+W (136426) BT_APPL: bta_dm_disable BTA_DISABLE_DELAY set to 200 ms
+I (136469) RpcSrv: Decoded msg: cmd_id=288 which=23 has_next=0
+I (136469) RpcSrv: Handler found, executing...
+I (136838) BleSpamHal: BLE spam HAL stopped (free=78980)
+I (137017) RpcSrv: Decoded msg: cmd_id=289 which=23 has_next=0
+I (137017) RpcSrv: Handler found, executing...
+I (137102) RpcSrv: Decoded msg: cmd_id=290 which=23 has_next=0
+I (137103) RpcSrv: Handler found, executing...
+I (137152) RpcSrv: Decoded msg: cmd_id=291 which=23 has_next=0
+I (137152) RpcSrv: Handler found, executing...
+I (137702) RpcSrv: Decoded msg: cmd_id=292 which=23 has_next=0
+I (137702) RpcSrv: Handler found, executing...
+I (137784) RpcSrv: Decoded msg: cmd_id=293 which=23 has_next=0
+I (137785) RpcSrv: Handler found, executing...
+I (137836) RpcSrv: Decoded msg: cmd_id=294 which=23 has_next=0
+I (137836) RpcSrv: Handler found, executing...
+I (138586) RpcSrv: Decoded msg: cmd_id=295 which=23 has_next=0
+I (138587) RpcSrv: Handler found, executing...
+I (138670) RpcSrv: Decoded msg: cmd_id=296 which=23 has_next=0
+I (138671) RpcSrv: Handler found, executing...
+I (138727) RpcSrv: Decoded msg: cmd_id=297 which=23 has_next=0
+I (138728) RpcSrv: Handler found, executing...
+I (138898) RpcSrv: Decoded msg: cmd_id=298 which=23 has_next=0
+I (138899) RpcSrv: Handler found, executing...
+I (138977) RpcSrv: Decoded msg: cmd_id=299 which=23 has_next=0
+I (138978) RpcSrv: Handler found, executing...
+I (139028) RpcSrv: Decoded msg: cmd_id=300 which=23 has_next=0
+I (139028) RpcSrv: Handler found, executing...
+I (139197) RpcSrv: Decoded msg: cmd_id=301 which=23 has_next=0
+I (139197) RpcSrv: Handler found, executing...
+I (139278) RpcSrv: Decoded msg: cmd_id=302 which=23 has_next=0
+I (139278) RpcSrv: Handler found, executing...
+I (139326) RpcSrv: Decoded msg: cmd_id=303 which=23 has_next=0
+I (139326) RpcSrv: Handler found, executing...
+I (139494) RpcSrv: Decoded msg: cmd_id=304 which=23 has_next=0
+I (139495) RpcSrv: Handler found, executing...
+I (139572) RpcSrv: Decoded msg: cmd_id=305 which=23 has_next=0
+I (139572) RpcSrv: Handler found, executing...
+I (139620) RpcSrv: Decoded msg: cmd_id=306 which=23 has_next=0
+I (139620) RpcSrv: Handler found, executing...
+I (139788) RpcSrv: Decoded msg: cmd_id=307 which=23 has_next=0
+I (139788) RpcSrv: Handler found, executing...
+I (139866) RpcSrv: Decoded msg: cmd_id=308 which=23 has_next=0
+I (139866) RpcSrv: Handler found, executing...
+I (139914) RpcSrv: Decoded msg: cmd_id=309 which=23 has_next=0
+I (139914) RpcSrv: Handler found, executing...
+I (140082) RpcSrv: Decoded msg: cmd_id=310 which=23 has_next=0
+I (140082) RpcSrv: Handler found, executing...
+I (140166) RpcSrv: Decoded msg: cmd_id=311 which=23 has_next=0
+I (140166) RpcSrv: Handler found, executing...
+I (140214) RpcSrv: Decoded msg: cmd_id=312 which=23 has_next=0
+I (140214) RpcSrv: Handler found, executing...
+I (140382) RpcSrv: Decoded msg: cmd_id=313 which=23 has_next=0
+I (140383) RpcSrv: Handler found, executing...
+I (140462) RpcSrv: Decoded msg: cmd_id=314 which=23 has_next=0
+I (140463) RpcSrv: Handler found, executing...
+I (140510) RpcSrv: Decoded msg: cmd_id=315 which=23 has_next=0
+I (140510) RpcSrv: Handler found, executing...
+I (140678) RpcSrv: Decoded msg: cmd_id=316 which=23 has_next=0
+I (140679) RpcSrv: Handler found, executing...
+I (140757) RpcSrv: Decoded msg: cmd_id=317 which=23 has_next=0
+I (140757) RpcSrv: Handler found, executing...
+I (140805) RpcSrv: Decoded msg: cmd_id=318 which=23 has_next=0
+I (140806) RpcSrv: Handler found, executing...
+I (140972) RpcSrv: Decoded msg: cmd_id=319 which=23 has_next=0
+I (140973) RpcSrv: Handler found, executing...
+I (141050) RpcSrv: Decoded msg: cmd_id=320 which=23 has_next=0
+I (141050) RpcSrv: Handler found, executing...
+I (141098) RpcSrv: Decoded msg: cmd_id=321 which=23 has_next=0
+I (141099) RpcSrv: Handler found, executing...
+I (141266) RpcSrv: Decoded msg: cmd_id=322 which=23 has_next=0
+I (141266) RpcSrv: Handler found, executing...
+I (141343) RpcSrv: Decoded msg: cmd_id=323 which=23 has_next=0
+I (141344) RpcSrv: Handler found, executing...
+I (141346) BleSpamHal: Starting BLE spam HAL...
+140518 [I][BtSrv] Starting BLE stack...
+140521 [I][BtSrv] bt_start_application: current_profile=0
+140527 [I][BtSrv] Starting ble_profile_serial...
+I (141363) BLE_INIT: BT controller compile version [d74042a]
+W (141368) BLE_INIT: light sleep mode will not be able to apply when bluetooth is enabled.
+I (141376) BLE_INIT: Bluetooth MAC: 80:45:6b:43:c1:e6
+I (141401) ble_serial: alloc name=Flipper Spark bonding=1 pairing=0
+I (141401) ble_serial: alloc: registering GAP callback
+I (141401) ble_serial: alloc: registering GATTS callback
+I (141406) ble_serial: alloc: applying security config
+I (141411) ble_serial: alloc: configuring advertising, has_custom_mac=0
+I (141417) ble_serial: adv_config name_len=13 adv_name_len=13 raw_len=22
+I (141425) ble_serial: gap: adv data set complete
+I (141428) ble_serial: try_start_adv: requested=0 adv_pending=0 rand_pending=0 advertising=0 active=0x3fceb524 connected=0 svc_started=0
+W (141440) ble_serial:   blocked: not requested
+I (141444) ble_serial: alloc: adv configured, adv_data_pending=0
+I (141450) ble_serial: alloc: registering GATTS app (async)
+I (141455) ble_serial: gatts: app registered, gatts_if=3
+I (141461) ble_serial: gatts: serial attr table created, starting service
+I (141467) ble_serial: gatts: service started, status=0
+I (141471) ble_serial: gatts: creating DIS attribute table...
+I (141478) ble_serial: gatts: DIS attr table created, starting service
+I (141483) ble_serial: gatts: service started, status=0
+I (141488) ble_serial: gatts: creating BAS attribute table...
+I (141494) ble_serial: gatts: BAS attr table created, starting service
+I (141500) ble_serial: gatts: service started, status=0
+I (141505) ble_serial: gatts: BAS started, all services ready
+I (141511) ble_serial: alloc: waiting for GATT service start...
+I (141516) ble_serial: Serial service ready, adv_data_pending=0 rand_addr_pending=0
+I (141523) FuriHalBt: BLE profile started
+140697 [I][BtSrv] BLE App started OK, profile=0x3fce4f9c
+140703 [I][BtSrv] BLE stack started
+140707 [I][BtSrv] Stopping BLE stack...
+W (141544) BT_APPL: bta_dm_disable BTA_DISABLE_DELAY set to 200 ms
+I (141549) RpcSrv: Decoded msg: cmd_id=324 which=23 has_next=0
+I (141553) RpcSrv: Handler found, executing...
+141126 [I][BtSrv] BLE stack stopped
+I (142057) BleSpamHal: BLE spam HAL heap: free=78980 largest=22528
+I (142057) BLE_INIT: BT controller compile version [d74042a]
+W (142057) BLE_INIT: light sleep mode will not be able to apply when bluetooth is enabled.
+I (142066) BLE_INIT: Bluetooth MAC: 80:45:6b:43:c1:e6
+I (142090) BleSpamHal: BLE spam HAL ready
+I (142605) RpcSrv: Decoded msg: cmd_id=325 which=23 has_next=0
+I (142605) RpcSrv: Handler found, executing...
+I (142721) RpcSrv: Decoded msg: cmd_id=326 which=23 has_next=0
+I (142721) RpcSrv: Handler found, executing...
+141893 [W][FuriThread] Stack for 'BleSpam' (4096 B) in internal RAM (PSRAM full)
+I (142728) BleSpam: Spam thread started (attack=9)
+I (142737) BleSpam: Cycle 1: len=28, ok=1, device='Never Gonna Give You Up'
+I (142772) RpcSrv: Decoded msg: cmd_id=327 which=23 has_next=0
+I (142772) RpcSrv: Handler found, executing...
+I (142846) BleSpam: Cycle 2: len=26, ok=1, device='Rick Astley Bluetooth'
+I (142952) BleSpam: Cycle 3: len=29, ok=1, device='Never Gonna Let You Down'
+I (144082) FuriHalDisplay: commit: avg=59ms max=110ms over 420 frames
+I (147868) RpcSrv: Decoded msg: cmd_id=328 which=20 has_next=0
+I (147868) RpcSrv: Handler found, executing...
+147039 [I][RpcGui] heap[stream-start-pre]: free=22428 largest=12800
+147044 [W][FuriThread] Stack for 'GuiRpcWorker' (4096 B) in internal RAM (PSRAM full)
+147055 [I][RpcGui] heap[stream-started]: free=16152 largest=7680
+I (150843) RpcSrv: Decoded msg: cmd_id=329 which=21 has_next=0
+I (150843) RpcSrv: Handler found, executing...
+150015 [I][RpcGui] heap[stream-stopped]: free=22440 largest=12800
+I (150917) RpcSrv: Decoded msg: cmd_id=330 which=23 has_next=0
+I (150917) RpcSrv: Handler found, executing...
+I (151309) RpcSrv: Decoded msg: cmd_id=331 which=23 has_next=0
+I (151309) RpcSrv: Handler found, executing...
+I (151385) BleSpam: Spam thread stopped, 81 packets
+I (151481) RpcSrv: Decoded msg: cmd_id=332 which=23 has_next=0
+I (151482) RpcSrv: Handler found, executing...
+I (152231) RpcSrv: Decoded msg: cmd_id=333 which=23 has_next=0
+I (152232) RpcSrv: Handler found, executing...
+I (152309) RpcSrv: Decoded msg: cmd_id=334 which=23 has_next=0
+I (152309) RpcSrv: Handler found, executing...
+I (152311) BleSpamHal: Stopping BLE spam HAL...
+W (152314) BT_APPL: bta_dm_disable BTA_DISABLE_DELAY set to 200 ms
+I (152424) RpcSrv: Decoded msg: cmd_id=335 which=23 has_next=0
+I (152425) RpcSrv: Handler found, executing...
+I (152726) BleSpamHal: BLE spam HAL stopped (free=78980)
+I (152972) RpcSrv: Decoded msg: cmd_id=336 which=23 has_next=0
+I (152972) RpcSrv: Handler found, executing...
+I (153050) RpcSrv: Decoded msg: cmd_id=337 which=23 has_next=0
+I (153050) RpcSrv: Handler found, executing...
+I (153097) RpcSrv: Decoded msg: cmd_id=338 which=23 has_next=0
+I (153097) RpcSrv: Handler found, executing...
+I (153645) RpcSrv: Decoded msg: cmd_id=339 which=5 has_next=0
+I (153645) RpcSrv: Handler found, executing...
+I (153652) RpcSrv: Decoded msg: cmd_id=340 which=17 has_next=0
+I (153653) RpcSrv: Handler found, executing...
+I (153660) RpcSrv: Decoded msg: cmd_id=341 which=17 has_next=0
+I (153661) RpcSrv: Handler found, executing...
+I (153670) RpcSrv: Decoded msg: cmd_id=342 which=23 has_next=0
+I (153670) RpcSrv: Handler found, executing...
+I (153750) RpcSrv: Decoded msg: cmd_id=343 which=23 has_next=0
+I (153751) RpcSrv: Handler found, executing...
+I (153800) RpcSrv: Decoded msg: cmd_id=344 which=23 has_next=0
+I (153800) RpcSrv: Handler found, executing...
+153057 [I][Loader] App returned: 0
+153057 [I][Loader] Application stopped. Free heap: 90036, min=14672
+153064 [I][AnimationManager] Select 'L1_Tv_128x47' animation
+153064 [I][AnimationManager] Load animation 'L1_Tv_128x47'
+I (154448) RpcSrv: Decoded msg: cmd_id=345 which=17 has_next=0
+I (154448) RpcSrv: Handler found, executing...
+I (155455) RpcSrv: Decoded msg: cmd_id=346 which=17 has_next=0
+I (155455) RpcSrv: Handler found, executing...
+I (155463) RpcSrv: Decoded msg: cmd_id=347 which=5 has_next=0
+I (155464) RpcSrv: Handler found, executing...
+154640 [I][qFlipperBridge] DTR down — closing RPC session
+154640 [I][qFlipperBridge] RPC session closed
+154645 [I][qFlipperBridge] heap[session-closed]: free=90864 largest=22528

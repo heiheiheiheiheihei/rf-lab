@@ -21,9 +21,14 @@ PT2262 433M 发射被 C3 收到 8 帧、USB-Storage 主机只读挂载、BadUSB 
 Apple Device Popup 空口被 C3 临时扫描器捕获(172 包/164 条/27 device ID)、Flipper BLE 串口
 广播 `Flipper Spark` UUID 0x3080 被捕获、`wlan` STA 连接 C3 AP(WPA2,IP 192.168.4.2);
 修复 no-PSRAM BLE 启动 OOM 崩溃(延迟视图/跳 SD UUID/64 KiB 预检)与 controller `INITED` deinit
-~30 KiB 泄漏(同一启动 2 轮 Spam+Walk 退出 free 82,988 B 稳定);待现场确认 XPT2046/长按 Back/
-蜂鸣器/WS2812 与 IR 空口/BLE 手机配对与串口数据/BLE Spam 其它场景/WiFi 攻击与 WebFS/OTA/
-Sub-GHz 其它协议/TPMS/多键/Jammer 实效等。
+~30 KiB 泄漏(同一启动 2 轮 Spam+Walk 退出 free 82,988 B 稳定);以及 **round 4**(终版固件
+`b8f8dff4…09c7`,3,007,088 B):BLE HID(BadUSB BLE→C3 ESP-HID,自定义 `DIV-HID3`,LE SC NC 配对,
+15 条 HIDIN 报告;限制:RPC/bridge 活跃时堆不足配对超时,需关 RPC)、BLE Spam 10 攻击被 C3
+NimBLE 扫描器捕获、WiFi SSID Spam(C3 149 假 SSID/402 beacon)、定向 Deauth(DIV 1942 帧,
+C3 963+961)、Evil Portal(DHCP 192.168.4.2、DNS hijack、GET 3,843 B、POST 捕获并回 3,814 B;
+修 no-PSRAM DNS cache/RTCRAM 栈/raw-socket HTTP,解决 DMA 堆耗尽导致 DHCP/TCP 无响应);
+待现场确认 XPT2046/长按 Back/蜂鸣器/WS2812 与 IR 空口/BLE 手机/PC 配对与串口数据/BLE Spam
+其它场景/WiFi 其它攻击/WebFS/OTA/Sub-GHz 其它协议/TPMS/多键/Jammer 实效等。
 **其他路线(C3 固定码主线、DIV Arduino/Web `hw/esp32div`)暂时归档**,不新增功能/不发版。
 
 ## 1. 主路线已锁定决策
@@ -37,7 +42,7 @@ Sub-GHz 其它协议/TPMS/多键/Jammer 实效等。
 | SD | IDF SDSPI,**20 MHz**(`BOARD_SD_SPI_FREQ_KHZ 20000`) | SC16G 实测稳定,RPC 大文件读 56→~115 KiB/s |
 | 控制/调试 | 原生 USB(USJ `303a:1001` → 发 `qflipper\n` → composite `0483:5740`)+ `div_rpc.py`;UART0 `/dev/ttyUSB0` 控制台/`SDUP` | 多板时 `--serial 80:45:6B:43:C1:E4`;主机测试 16 OK |
 | 固件构建 | ESP-IDF v5.4.1;沙箱 `/tmp/fzres/f32/f32` + `firmware-flipper/overlay` + `patches/0001-esp32div-board.patch` | 改 overlay/patch 后跑 `apply.sh` + 构建 + host tests + 新证据 |
-| 产物/备份 | `~/DSH/Dev/rf-lab/div-flipper-artifacts/`、`~/DSH/Dev/rf-lab/div-backups/` | 当前固件 `furi_esp32.bin` 3,007,744 B / `0x2DE500`,sha256 `86a01555587420ba0ef41d996318f70d7fb60f7191098f82c5aa4235e42bced4`(2026-12-20 round 3;SHA256SUMS 已更新;上一版 round 2 `9296fd23…21eb`,3,007,904 B;P0 `4fb52f2c…f458`) |
+| 产物/备份 | `~/DSH/Dev/rf-lab/div-flipper-artifacts/`、`~/DSH/Dev/rf-lab/div-backups/` | 当前固件 `furi_esp32.bin` 3,007,088 B / `0x2DE270`,sha256 `b8f8dff457981bc478f40166079dfd2d9a34e0b9f0102dec46d926826ad209c7`(2026-12-20 round 4;SHA256SUMS 已更新;上一版 round 3 `86a01555…ced4`,3,007,744 B;round 2 `9296fd23…21eb`,3,007,904 B;P0 `4fb52f2c…f458`) |
 | 外设范围(2026-12-19) | **暂不外接模块**:无 NFC/125 kHz/iButton/I2S/第二按键/电池检测 | 无硬件应用从菜单移除;不保留假入口/假按钮 |
 | 归档路线 | `master`(C3 固定码主线 + Web/Android/Watch/uConsole/官网)、`hw/esp32div`(DIV Arduino/Web LEGACY) | 保留代码/证据/回滚;不再推进,见 [`archive/README.md`](archive/README.md) |
 
@@ -47,7 +52,7 @@ Sub-GHz 其它协议/TPMS/多键/Jammer 实效等。
 |---|---|---|
 | 1 | 下一批人工在场项:XPT2046 触摸校准/手势、长按 SELECT=Back 手感、PCF 五键/屏幕方向回归、蜂鸣器/WS2812、RF Spectrum 彩色画面目视 | 操作者现场确认证据 |
 | 2 | P0 自动项(已完成 2026-12-20):无电池/死 wlan 入口裁剪;loader 菜单释放~24KB;OOM 预检+弹窗;BLE 关栈释放;21 应用扫测;首轮 30 min soak 发现并修复 JS Runner 退出视图 UAF;80 轮 JS 专项+终版 30 min soak+heap;能力矩阵初稿 | 见 `docs/evidence/2026-12-20-flipper-p0-scope-memory.md`、`2026-12-20-flipper-p0-soak30.md`、`2026-12-20-flipper-capability-matrix.md`(待操作者确认矩阵) |
-| 3 | P1 剩余:Sub-GHz 其它协议/TPMS/多键/Jammer 实效;IR 空口;BLE 手机配对/串口数据交互/BLE HID;BLE Spam 其它场景;`wlan` 攻击/WebFS 传输/OTA 下载/掉线回退;BadUSB 真实桌面注入/BLE HID;U2F REGISTER/AUTHENTICATE;USB-Storage 写入/物理退出(round 2 已完成 wlan 扫描、NRF24 #2↔#3 环路、BruteForce 发射、USB-Storage 只读、BadUSB HID 捕获、U2F INIT/PING;round 3 已完成 BLE Walk 连接 C3 GATT、BLE Spam Apple Popup 空口捕获、Flipper BLE 串口广播捕获、wlan STA 连 C3 AP,并修 BLE OOM 崩溃/泄漏) | 每项 Device/对端证据;无静默 OOM |
+| 3 | P1 剩余:Sub-GHz 其它协议/TPMS/多键/Jammer 实效;IR 空口;BLE 手机/PC 配对与串口数据交互;BLE Spam Walk/Auto Walk/Tracker/Airoha RACE;`wlan` Smart Deauth/Deauth All/SAE Flood/Handshake/ARP/端口扫描/WebFS/OTA/掉线回退/Evil Portal Router verify 与真机 captive portal;BadUSB 真实桌面注入;U2F REGISTER/AUTHENTICATE;USB-Storage 写入/物理退出(round 2 已完成 wlan 扫描、NRF24 #2↔#3 环路、BruteForce 发射、USB-Storage 只读、BadUSB HID 捕获、U2F INIT/PING;round 3 已完成 BLE Walk 连接 C3 GATT、BLE Spam Apple Popup 空口捕获、Flipper BLE 串口广播捕获、wlan STA 连 C3 AP,并修 BLE OOM 崩溃/泄漏;round 4 已完成 BLE HID(C3 ESP-HID)、BLE Spam 10 攻击空口捕获、SSID Spam、定向 Deauth、Evil Portal 全链路(DHCP/DNS/GET/POST),修 Evil Portal DMA 堆/raw HTTP/RPC 低堆 guard/SDUP lazy ring) | 每项 Device/对端证据;无静默 OOM |
 | 4 | P3:更新/回滚、FAP/mJS、资产、72 h 老化、GPL-3.0/Notice/可复现构建 | 发布前满足 GPL 与公开分发门禁 |
 
 **不要**在本页维护状态:版本、测试计数、已关闭项都写在 [`02-plan.md`](02-plan.md) §5.10。
@@ -59,8 +64,8 @@ Sub-GHz 其它协议/TPMS/多键/Jammer 实效等。
 先按顺序读:AGENTS.md → docs/09-ref-flipper-port.md → docs/02-plan.md §5.10 → firmware-flipper/README.md。
 主路线 = Flipper Zero 固件全量移植到 ESP32-DIV V2;其他路线已归档(docs/archive/README.md),不主动推进。
 设备:ESP32-DIV V2,双 USB-C(/dev/ttyUSB0 控制台;原生 USB RPC 用 div_rpc.py --serial 80:45:6B:43:C1:E4)。
-当前固件 86a01555…ced4(3,007,744 B,2026-12-20 round3:C3 对端 BLE/WiFi 互测完成——BLE Walk 连 C3 GATT 3 services、BLE Spam Apple Popup 空口 172 包/C3 捕获 164 条(27 device ID)、Flipper BLE 串口广播 UUID 0x3080 捕获、wlan STA 连 C3 AP WPA2 IP 192.168.4.2;修 no-PSRAM BLE OOM 崩溃与 controller deinit 泄漏,2 轮 Spam+Walk 退出 free 82,988 B 稳定。round2 30 min soak 通过:1808.3 s/196 轮/392 次启动/49 次菜单检查,0 RPC 失败/0 短截屏/0 日志错误,heap 启动最低 83,032 B/停止最低 78,088 B)。
-下一步(需人工/对端):XPT2046 触摸/长按 Back/蜂鸣器/WS2812/RF Spectrum 画面目视;随后 P1 剩余(IR 空口/BLE 手机配对与串口数据/Ble Spam 其它场景/wlan 攻击/WebFS/OTA/BadUSB 桌面注入/U2F REGISTER 等)。
+当前固件 b8f8dff4…09c7(3,007,088 B,2026-12-20 round4:BadUSB BLE HID 经 C3 ESP-HID 验证 15 条 HIDIN 报告需关 RPC 配对;BLE Spam 10 攻击空口捕获;SSID Spam 149 假 SSID/1101 帧;定向 Deauth 1942 帧;Evil Portal 192.168.4.1 DHCP/DNS hijack/GET 3733 B/POST 捕获;修 no-PSRAM Evil Portal DNS cache/RTCRAM 栈/raw HTTP DMA 堆耗尽、RPC 截屏流低堆 guard、SDUP lazy ring;C3 备份恢复 verify OK。round2 30 min soak 通过:1808.3 s/196 轮/392 次启动/49 次菜单检查,0 RPC 失败/0 短截屏/0 日志错误,heap 启动最低 83,032 B/停止最低 78,088 B)。
+下一步(需人工/对端):XPT2046 触摸/长按 Back/蜂鸣器/WS2812/RF Spectrum 画面目视;随后 P1 剩余(IR 空口/BLE 手机/PC 配对与串口数据/Ble Spam Walk/Auto Walk/Tracker/Airoha RACE/wlan Smart Deauth/Deauth All/SAE Flood/Handshake/WebFS/OTA/BadUSB 桌面注入/U2F REGISTER 等)。
 范围:暂不外接模块;无硬件应用从菜单移除。
 不要改 docs/evidence 旧值;Build/Host/Device/Unverified 分别报告;发射频前确认用户在场。
 ```

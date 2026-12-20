@@ -34,7 +34,8 @@
 #define UPLOAD_UART       UART_NUM_0
 #define UPLOAD_LOG_BAUD   115200
 #define UPLOAD_FAST_BAUD  460800
-#define UPLOAD_RX_RING    8192
+#define UPLOAD_IDLE_RX_RING    1024
+#define UPLOAD_SESSION_RX_RING 8192
 #define UPLOAD_READ_CHUNK 1024
 #define UPLOAD_STACK_SIZE 6144
 
@@ -539,6 +540,24 @@ static void session_free(Uploader* u) {
     u->decomp = NULL;
 }
 
+static bool uploader_uart_install(size_t rx_ring) {
+    if(uart_is_driver_installed(UPLOAD_UART)) {
+        esp_err_t derr = uart_driver_delete(UPLOAD_UART);
+        if(derr != ESP_OK) {
+            ESP_LOGE(TAG, "UART0 driver delete failed: %s", esp_err_to_name(derr));
+            return false;
+        }
+    }
+    esp_err_t err = uart_driver_install(UPLOAD_UART, rx_ring, 0, 0, NULL, 0);
+    if(err != ESP_OK) {
+        ESP_LOGE(TAG, "UART0 driver install failed (ring=%u): %s",
+            (unsigned)rx_ring, esp_err_to_name(err));
+        return false;
+    }
+    uart_set_baudrate(UPLOAD_UART, UPLOAD_LOG_BAUD);
+    return true;
+}
+
 static int32_t uploader_task(void* context) {
     UNUSED(context);
     Uploader* u = NULL;
@@ -547,13 +566,12 @@ static int32_t uploader_task(void* context) {
         if(!u) furi_delay_ms(1000);
     }
 
-    while(!uart_is_driver_installed(UPLOAD_UART)) {
-        esp_err_t err = uart_driver_install(UPLOAD_UART, UPLOAD_RX_RING, 0, 0, NULL, 0);
-        if(err == ESP_OK) break;
-        ESP_LOGE(TAG, "UART0 driver install failed: %s", esp_err_to_name(err));
+    /* Keep only a small idle RX ring so the bring-up utility does not hold
+     * ~7 KiB of internal heap while unused (matters for BLE HID on no-PSRAM).
+     * The full 8 KiB ring is installed only for the duration of an upload. */
+    while(!uploader_uart_install(UPLOAD_IDLE_RX_RING)) {
         furi_delay_ms(2000);
     }
-    uart_set_baudrate(UPLOAD_UART, UPLOAD_LOG_BAUD);
 
     while(!furi_record_exists(RECORD_STORAGE)) {
         furi_delay_ms(100);
@@ -571,18 +589,24 @@ static int32_t uploader_task(void* context) {
 
     for(;;) {
         if(!session_begin_handshake()) continue;
+        if(!uploader_uart_install(UPLOAD_SESSION_RX_RING)) {
+            furi_delay_ms(500);
+            continue;
+        }
         if(!session_alloc(u)) {
             ESP_LOGE(
                 TAG,
                 "session buffer allocation failed: free=%u largest=%u",
                 (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
                 (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL));
+            uploader_uart_install(UPLOAD_IDLE_RX_RING);
             furi_delay_ms(500);
             continue;
         }
         Transfer tr = {0};
         run_upload_session(u, &tr);
         session_free(u);
+        uploader_uart_install(UPLOAD_IDLE_RX_RING);
         ESP_LOGI(
             TAG,
             "session finished: free=%u largest=%u",

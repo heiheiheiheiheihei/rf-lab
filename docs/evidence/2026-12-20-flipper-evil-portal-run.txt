@@ -1,0 +1,98 @@
+ping b'ping'
+start wlan 0
+cap evil4_0_main_sel 1024
+cap evil4_1_menu 1024
+C3 sta connect
+C3 GET / via DNS name
+C3 POST creds via DNS name
+C3 GET probe /generate_204
+cap active refused: RpcError('start_stream failed status=1')
+cap evil4_3_after_back 1024
+ping b'ping' locked True
+final locked False ping b'ping'
+--- DIV key ---
+I (16990) EvilPortal: start: free internal heap before init: 56016
+I (16990) EvilPortal: start: largest free internal block: 31744
+I (17050) WlanHal: Worker started
+I (17053) EvilPortal: [worker] start: ssid='Free WiFi' ch=6 html_len=3733
+I (17060) EvilPortal: [worker] esp_netif_init + event loop
+I (17066) EvilPortal: [worker] creating default AP netif
+I (17071) EvilPortal: [worker] esp_wifi_init
+I (17161) EvilPortal: [worker] esp_wifi_set_mode(AP)
+I (17166) EvilPortal: [worker] esp_wifi_set_config: ssid='Free WiFi' ch=6
+I (17173) EvilPortal: [worker] AP/IP event handlers registered
+I (17178) EvilPortal: [worker] esp_wifi_start
+I (17231) EvilPortal: AP_START
+I (17234) EvilPortal: [worker] DHCPS status=1 (get=ESP_OK)
+I (17239) EvilPortal: [worker] pre-DNS heap: free=21820 largest=13824
+I (17245) EvilPortal: [worker] starting DNS task
+I (17249) EvilPortal: [worker] starting HTTP server
+I (17255) EvilPortal: httpd_start OK, raw fd=56 heap_free=12300 largest=10752 dma_free=10952 dma_largest=10752
+I (17263) EvilPortal: [worker] AP IP=192.168.4.1
+I (17268) EvilPortal: [worker] Evil Portal ACTIVE: SSID='Free WiFi' Ch=6
+I (17274) EvilPortal: DNS task entry
+I (17278) EvilPortal: DNS bound, redirecting to 192.168.4.1
+I (20800) EvilPortal: AP_STACONNECTED 50:78:7d:62:1b:58 aid=1 heap=10448 largest=9216 dma_free=9352 dma_largest=9216
+I (20821) EvilPortal: AP_STAIPASSIGNED 192.168.4.2
+I (27987) EvilPortal: DNS q='example.com' type=1 -> A
+I (27996) EvilPortal: TCP open  fd=58 from ?:0 heap_free=10424 largest=8704
+I (27999) EvilPortal: GET /
+I (28039) EvilPortal: TCP close fd=58
+I (32981) EvilPortal: DNS q='example.com' type=1 -> A
+I (32998) EvilPortal: TCP open  fd=58 from ?:0 heap_free=10212 largest=8192
+I (33001) EvilPortal: POST /post content_len=48
+I (33001) EvilPortal: Captured: lab@test.local / ***
+I (33025) EvilPortal: TCP close fd=58
+I (37978) EvilPortal: DNS q='example.com' type=1 -> A
+I (37988) EvilPortal: TCP open  fd=58 from ?:0 heap_free=10000 largest=8192
+I (37991) EvilPortal: probe-redirect /generate_204 -> http://accounts.googl.com/
+I (37995) EvilPortal: TCP close fd=58
+I (43088) EvilPortal: [worker] stopping Evil Portal
+I (43088) EvilPortal: [worker]   stopping DNS task
+I (43198) EvilPortal: [worker]   stopping Karma
+I (43198) EvilPortal: [worker]   stopping HTTP server
+I (43248) EvilPortal: [worker]   esp_wifi_stop + deinit
+I (43260) EvilPortal: AP_STADISCONNECTED 50:78:7d:62:1b:58 reason=2
+I (43265) EvilPortal: AP_STOP
+I (43302) EvilPortal: [worker] Evil Portal STOPPED
+45515 [I][Loader] Application stopped. Free heap: 72568, min=2192
+--- C3 key ---
+CMD_RX sta Free WiFi|
+STA_CONNECTING ssid=Free WiFi
+STA_STATUS t=99 st=6
+STA_STATUS t=699 st=3
+STA_CONNECTED ssid=Free WiFi ip=192.168.4.2 gw=192.168.4.1 rssi=-66 ch=6
+CMD_RX get example.com 80 /
+HTTP_REQ GET host=example.com port=80 path=/ body_len=0
+HTTP_RESP len=3843
+HTTP_RESP_BEGIN
+<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Sign in - Google Accounts</title><style>*{box-sizing:border-box;margin:0;padding:0}body{background:#202124;
+CMD_RX post example.com 80 /post email=lab%40test.local&password=rflab1234&step=2
+HTTP_REQ POST host=example.com port=80 path=/post body_len=48
+HTTP_RESP len=3814
+HTTP_RESP_BEGIN
+<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Sign in - Google Accounts</title><style>*{box-sizing:border-box;margin:0;padding:0}body{background:#202124;
+CMD_RX get example.com 80 /generate_204
+HTTP_REQ GET host=example.com port=80 path=/generate_204 body_len=0
+HTTP_RESP len=123
+HTTP_RESP_BEGIN
+CMD_RX off
+--- C3 HTTP bodies ---
+RESP_HEAD: HTTP/1.1 200 OK
+Content-Type: text/html
+Content-Length: 3733
+Cache-Control: no-store
+Connection: close
+BODY: HTTP/1.1 200 OK Content-Type: text/html Content-Length: 3733 Cache-Control: no-store Connection: close  <!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Sign in - Google Accounts</title><style>*{box-sizing:border-box
+RESP_HEAD: HTTP/1.1 200 OK
+Content-Type: text/html
+Content-Length: 3704
+Cache-Control: no-store
+Connection: close
+BODY: HTTP/1.1 200 OK Content-Type: text/html Content-Length: 3704 Cache-Control: no-store Connection: close  <!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Sign in - Google Accounts</title><style>*{box-sizing:border-box
+RESP_HEAD: HTTP/1.1 302 Found
+Content-Length: 0
+Location: http://accounts.googl.com/
+Cache-Control: no-store
+Connection: close
+BODY: HTTP/1.1 302 Found Content-Length: 0 Location: http://accounts.googl.com/ Cache-Control: no-store Connection: close  

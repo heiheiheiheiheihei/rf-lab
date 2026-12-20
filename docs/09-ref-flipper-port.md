@@ -31,6 +31,9 @@ Sor3nt/Flipper-Zero-ESP32-Port 的活跃续作)
 > 2026-12-20 round 3(C3 对端 BLE/WiFi + no-PSRAM BLE 崩溃/泄漏修复):
 > [`evidence/2026-12-20-flipper-ble-c3.md`](evidence/2026-12-20-flipper-ble-c3.md)、
 > [`evidence/2026-12-20-flipper-capability-matrix-r3.md`](evidence/2026-12-20-flipper-capability-matrix-r3.md);
+> 2026-12-20 round 4(BLE HID / BLE Spam 10 攻击 / WiFi SSID Spam、定向 Deauth、Evil Portal):
+> [`evidence/2026-12-20-flipper-blehid-wifi-spam.md`](evidence/2026-12-20-flipper-blehid-wifi-spam.md)、
+> [`evidence/2026-12-20-flipper-capability-matrix-r4.md`](evidence/2026-12-20-flipper-capability-matrix-r4.md);
 > 代码/工具在 `firmware-flipper/`。
 
 ## 0. 结论
@@ -272,11 +275,40 @@ Sor3nt/Flipper-Zero-ESP32-Port 的活跃续作)
       扫描实际结果/掉线回退。
     - 证据 [`evidence/2026-12-20-flipper-ble-c3.md`](evidence/2026-12-20-flipper-ble-c3.md)、
       [`evidence/2026-12-20-flipper-capability-matrix-r3.md`](evidence/2026-12-20-flipper-capability-matrix-r3.md)。
+  - **2026-12-20 round 4(BLE HID / BLE Spam / WiFi 攻击,终版 `b8f8dff4…09c7`,3,007,088 B / `0x2DE270`,48.30%)**:
+    - BLE HID:BadUSB BLE 模式(自定义 `DIV-HID3`/MAC `50:78:7d:62:1b:5c`)与 C3 ESP-HID 主机
+      LE SC Numeric Comparison 配对(`sec_level=0x4`),收到 15 条 HIDIN 报告(`rflab`+Enter 及
+      Consumer/Mouse 零报告);修 `BT_GATT_MAX_SR_ATTRIBUTES=40`、`ble_hid_ext_profile` 参数应用、
+      BadUSB 延迟视图、退出停 BLE 栈泄漏。限制:RPC/bridge 活跃时堆不足配对超时 `0x66`,需关闭
+      RPC/独立运行;仅 C3 主机未验手机/PC。
+    - BLE Spam:同一次启动跑 10 种 Spam(Apple Popup/Action NotYourDevice、Google FastPair、
+      MS SwiftPair、Samsung Buds/Watch、Xiaomi QuickConnect、Pair Spam、Pair Spam Rickroll),
+      DIV 每项 74–81 包、HAL 停止后 free 78,980 B 稳定、退出 90,036 B/min 14,672;
+      C3 NimBLE 扫描器空口捕获 `apple_device=74,apple_action=75,fastpair=76,swiftpair=75,
+      samsung_buds=73,samsung_watch=76,xiaomi=76,pair_spam_name=346,other=157`。
+    - WiFi:`SSID Spam(Funny)` UI `Frames 1101`,C3 monitor 30 s 捕获 149 个不同假 SSID/402 beacon;
+      定向 `Deauth` 对 C3 AP `DIV-TEST-AP` ch1,长按 OK ~5 s DIV `frames=1942`,C3 `deauth=963/
+      disassoc=961`(reason 0x01/04/06/07/08/0a/0d/0f/12/28);`Evil Portal` AP 192.168.4.1/24、
+      DHCP 分配 192.168.4.2、DNS hijack(example.com→192.168.4.1)、GET `/` 200 3,733 B 完整
+      HTML(C3 收到 3,843 B)、POST `/post` 捕获 `lab@test.local / ***` 并返回 3,704 B(C3 3,814 B)、
+      `/generate_204`→302(C3 123 B),退出 free 72,568 B。
+    - 关键修复:no-PSRAM Evil Portal 跳过 20 KiB DNS cache;**DMA-capable 内部堆耗尽**导致
+      DHCP `udp_sendto -1` / `esp_wifi_internal_tx ESP_ERR_NO_MEM` / HTTP body 发不出 →
+      把 DNS/HTTP 栈放 RTC fast RAM,并将 Evil Portal HTTP 层替换为本地 raw-socket 最小服务器
+      (一次头发送 + Content-Length 体,无 chunked/数十次小 send/httpd_data);AP 使用默认
+      192.168.4.1/24 与默认 DHCPS;TCP WND/SND 2880、OOSEQ off、OVERSIZE QUARTER_MSS;
+      RPC 截屏流低堆 guard(返回 ERROR 不崩溃);SDUP UART RX ring idle 1024/session 8192 回归。
+    - C3 4 MiB 备份恢复 verify OK(fw=0.7.2 build=68b2bf5,BLE adv=yes,STA Mark 192.168.5.159,
+      codebook 29/64,未 `WIFI CLEAR`/未擦 NVS)。
+    - 证据 [`evidence/2026-12-20-flipper-blehid-wifi-spam.md`](evidence/2026-12-20-flipper-blehid-wifi-spam.md)、
+      [`evidence/2026-12-20-flipper-capability-matrix-r4.md`](evidence/2026-12-20-flipper-capability-matrix-r4.md)。
 - **未验**:长按 SELECT=Back 手感、XPT2046 方向/阈值、蜂鸣器/WS2812、
   IR 学习/发射空口、Sub-GHz 其它协议族/TPMS/多键/Jammer 实效、
-  RF Spectrum 实物彩色画面目视、BLE 手机配对/串口数据交互/BLE HID、Ble Spam 其它场景
-  (Pair Spam/Auto Walk/Tracker/Geiger/Airoha RACE)、WiFi 攻击/WebFS 传输/OTA 下载/掉线回退、
-  外部 `.fap`/mJS、BadUSB 真实桌面注入/BLE HID、U2F REGISTER/AUTHENTICATE、
+  RF Spectrum 实物彩色画面目视、BLE 手机/PC 配对与串口数据交互、BLE HID 真机/RPC 活跃配对、
+  Ble Spam Walk/Auto Walk/Tracker/Geiger/Airoha RACE 与手机实际弹窗、WiFi Smart Deauth/
+  Deauth All/SAE Flood/Handshake/ARP/端口扫描/WebFS/OTA/掉线回退、Evil Portal Router verify/
+  Karma/Bridge/DHCP option 114/真机 captive portal、
+  外部 `.fap`/mJS、BadUSB 真实桌面注入、U2F REGISTER/AUTHENTICATE、
   USB-Storage 主机写入/物理退出、NFC/I²S/iButton/RDM6300(硬件缺口)、
   GPL/第三方 Notice 全量清理。
 
@@ -287,7 +319,7 @@ Sor3nt/Flipper-Zero-ESP32-Port 的活跃续作)
 | **M0 脚手架** | 本文 + `firmware-flipper/` 文件 | 文件可被 `apply.sh` 幂等应用到 pin checkout(2026-12-19 沙箱 apply + IDF 5.4.1 构建通过;见 M0/M1 证据) |
 | **M1 能开机** | 装 IDF 5.4.1;编译 `esp32div`;整片备份→重分区→烧录;串口启动日志;ILI9341 出图(**Device PARTIAL 2026-12-19**:已开机到全部服务/BLE/SD 挂载/串口上传,并经原生 USB RPC 截屏确认 Desktop;实物屏幕目视+PCF 手感待验) | build 通过;app < 槽;启动无 panic;屏幕显示 Flipper Desktop;按键移动菜单;SD 挂载成功(现 20 MHz) |
 | **M2 交互完整** | 显示方向/颜色/帧率;Back 映射可用性(长按 SELECT);WS2812;设置持久化(SD);Flipper 内置应用与 `sdcard.zip` 资产 | Flipper 桌面/设置/文件浏览器/SubGHz/IR 可达;PCF 五键+长按返回无卡键;连续 30 min 不崩 | **进行中(2026-12-19)**:原生 USB RPC + 截屏流已验证 Desktop/应用菜单/锁屏菜单/Sub-GHz Read/Infrared/NRF24 启动与返回;内存修复(动画 4 KiB 预算、BLE 默认关);屏幕方向/颜色与 PCF 方向已现场确认;空闲休眠全白改为黑帧休眠(新固件 `c9d6a1bd`,用户现场确认休眠黑屏/按键恢复);SD 时钟 20 MHz 实测稳定(固件 `3e47e475`);2026-12-20:范围裁剪/内存预检/loader 菜单释放/RF Spectrum 内部 RAM/NRF24 去选通/21 应用扫测/JS Runner 退出 UAF 修复/80 轮 JS 专项 + 30 min soak 通过(终版 `4fb52f2c`);XPT2046/蜂鸣器/WS2812 待现场确认 |
-| **M3 射频与网络** | CC1101 收发/`.sub`/频谱/分析仪;IR 学习/通用库;NRF24 #1;BLE;WiFi(无 PSRAM 裁剪);heap soak | 315/433.92 空口闭环(用现有 C3/DIV 台架);BLE 手机连接;heap 最低水位有记录;重应用限制写入证据 | **进行中(2026-12-19)**:Sub-GHz Princeton 315/433.92 与 C3 YS-RF34DL 双向互测通过;修复 RMT TX payload 内部 RAM;补测 GUI Saved 回放、Frequency Analyzer(315/433.92)、Read RAW 抓取/保存/回放(315)通过;RF Spectrum 已改内部 RAM 条带渲染并通过(2026-12-20);NRF24 #1 probe/频谱通过;Playlist(433+315→C3 id1/21)/Jammer 启停/Bruteforce 菜单通过;Read RAW 433.92 捕获/保存/回放通过(5,052 samples,C3 回放 id=1 433M 5555034B);2026-12-20 round2:wlan 扫描(14 AP)/NRF24 #2↔#3 20/20/USB-Storage 只读挂载/BadUSB HID/U2F INIT+PING/BruteForce PT2262 433M 发射(C3 收 8 帧)通过;2026-12-20 round3(C3 对端):BLE Walk 连接 C3 GATT(3 services)/BLE Spam Apple Popup 空口 27 device ID(172 包, C3 捕获 164 条)/Flipper BLE 串口广播 UUID 0x3080 捕获/wlan STA 连 C3 AP(WPA2, IP 192.168.4.2),并修 BLE OOM 崩溃+controller deinit 泄漏;其余协议/IR 空口/BLE 手机配对与串口数据/WiFi 攻击未测 |
+| **M3 射频与网络** | CC1101 收发/`.sub`/频谱/分析仪;IR 学习/通用库;NRF24 #1;BLE;WiFi(无 PSRAM 裁剪);heap soak | 315/433.92 空口闭环(用现有 C3/DIV 台架);BLE 手机连接;heap 最低水位有记录;重应用限制写入证据 | **进行中(2026-12-19)**:Sub-GHz Princeton 315/433.92 与 C3 YS-RF34DL 双向互测通过;修复 RMT TX payload 内部 RAM;补测 GUI Saved 回放、Frequency Analyzer(315/433.92)、Read RAW 抓取/保存/回放(315)通过;RF Spectrum 已改内部 RAM 条带渲染并通过(2026-12-20);NRF24 #1 probe/频谱通过;Playlist(433+315→C3 id1/21)/Jammer 启停/Bruteforce 菜单通过;Read RAW 433.92 捕获/保存/回放通过(5,052 samples,C3 回放 id=1 433M 5555034B);2026-12-20 round2:wlan 扫描(14 AP)/NRF24 #2↔#3 20/20/USB-Storage 只读挂载/BadUSB HID/U2F INIT+PING/BruteForce PT2262 433M 发射(C3 收 8 帧)通过;2026-12-20 round3(C3 对端):BLE Walk 连接 C3 GATT(3 services)/BLE Spam Apple Popup 空口 27 device ID(172 包, C3 捕获 164 条)/Flipper BLE 串口广播 UUID 0x3080 捕获/wlan STA 连 C3 AP(WPA2, IP 192.168.4.2),并修 BLE OOM 崩溃+controller deinit 泄漏;round4:BadUSB BLE HID(C3 ESP-HID 15 条报告,需关 RPC)/BLE Spam 10 攻击空口捕获/SSID Spam 149 假 SSID/定向 Deauth 1942 帧/Evil Portal DHCP+DNS+GET+POST 捕获,并修 no-PSRAM Evil Portal DMA 堆耗尽(RTCRAM 栈+raw HTTP)/RPC 低堆 guard/SDUP lazy ring;其余协议/IR 空口/BLE 手机配对与串口数据/Smart Deauth/Deauth All/SAE/Handshake/WebFS/OTA 未测 |
 | **M4 外设补全** | XPT2046 实机校准/阈值;PN532 I²C 0x24(与 PCF 共 I²C0)/ST25R3916;I²S DAC;1-Wire iButton;RDM6300 UART(只读) | 各模块单独上机证据;未接模块时应用明确不可用,不画假 UI |
 | **M5(可选)硬件改造** | ~~原生 USB(GPIO19/20)改线~~(M2 发现已引出到第二 USB-C,无需改线);第二按键;IP5306 电量驱动 | BadUSB/U2F/USB MSC 上机;回滚原片流程保持可用 |
 
@@ -305,6 +337,10 @@ NVS 位置 0x9000 保持;失败可回原片。
    但运行中用 RPC 截屏流时只剩约 6 KB free,重 WiFi 功能仍受限(loader 40 KiB 预检)。
    BLE Walk/Spam 启动前有 64 KiB 内部 RAM 预检(不足明确报错);BLE 停止必须 deinit
    `INITED` 状态的 controller,否则每轮泄漏 ~30 KiB(2026-12-20 round 3 已修)。
+   **DMA-capable 内部堆**是更紧的资源:RTCRAM(约 7.5 KiB)不被 WiFi 动态 TX 拷贝使用;
+   round 4 将 Evil Portal DNS/HTTP 任务栈放 RTC RAM 并改用 raw-socket HTTP,否则 AP 模式下
+   `esp_wifi_internal_tx` 会 `ESP_ERR_NO_MEM`,表现为 DHCP 无回应/TCP body 发不出。
+   BLE HID 配对还需约 27 KiB 空闲堆(qFlipper RPC/bridge 活跃时只剩 ~4–6 KiB,会 SMP 超时)。
 2. **重分区**:当前 8 MB 表不兼容;写错分区表会变砖(原片备份可救)。
 3. **显示/输入新驱动**:ILI9341 初始化与方向、颜色字节序需上机校准;长按 SELECT=Back
    牺牲 Long-Ok;PCF 只有 5 键。

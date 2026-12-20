@@ -1,0 +1,16 @@
+=== INFO ===
+# RF-Lab fw=0.7.2 (ESP32-C3 + YS-RF34DL)
+# build=68b2bf5 ui=d0824ba5
+# ota slot=0 next=-1 state=idle pct=0 pending=0
+# module UART1 9600 8N1 TX=GPIO3 RX=GPIO4
+# console uart0:on usb:on 115200 8N1
+# oled 72x40 @0x3C i2c400000 sda=5 scl=6 present=yes on=yes flush=2 err=0 last_us=8757 max_us=8757
+# net mode=sta ap_on=0 has_creds=1 ap=RF-Lab-1B59 ap_ip=192.168.4.1 clients=0 sta=Mark sta_ip=192.168.5.159 rssi=-32
+# ble on=on adv=yes conn=no name=RF-Lab-1B59 pin=<redacted>
+# codebook ver=2 count=29/64 migrated=no
+# heap free=45256 min=40000
+OK stored=29/64 rx_bytes=0 frames=0 acks=0 dups=0 bad=0 stray=0 resync=0
+=== BLE STATUS ===
+OK ble=on adv=yes conn=no name=RF-Lab-1B59
+=== WIFI STATUS ===
+OK wifi mode=sta ap_on=0 has_creds=1 ap=RF-Lab-1B59 ap_ip=192.168.4.1 clients=0 sta=Mark sta_ip=192.168.5.159 rssi=-32
