@@ -680,6 +680,7 @@ WiFi AP/STA、HTTP/SSE、内置 Web 控制台。决策与后果见
 |---|---|---|---|
 | **P0 / M2 收尾** | ① XPT2046 实机校准(轴/阈值/手势);② 长按 SELECT=Back、PCF 五键与屏幕方向回归;③ 蜂鸣器/WS2812;④ 桌面/设置/文件浏览器/Sub-GHz 30 min soak + heap 最低水位;⑤ 全量能力矩阵(main 19 + system 6 逐项 works/partial/no-HW/unverified) | 每项 Device 原始证据;矩阵经操作者确认;30 min 无 panic/OOM;记录 heap floor | **自动项完成(2026-12-20)**:④首轮 30 min soak 在 1298 s 发现 JS Runner 退出 UAF 并修复,80 轮 JS 专项 + 终版 30 min soak+heap floor 通过;⑤能力矩阵初稿完成(待操作者确认);另完成无电池/死 wlan 入口裁剪、OOM 预检弹窗、loader 菜单释放 ~24 KB、BLE 关栈释放、21 应用扫测;证据 [`evidence/2026-12-20-flipper-p0-scope-memory.md`](evidence/2026-12-20-flipper-p0-scope-memory.md)、[`evidence/2026-12-20-flipper-p0-soak30.md`](evidence/2026-12-20-flipper-p0-soak30.md)、[`evidence/2026-12-20-flipper-capability-matrix.md`](evidence/2026-12-20-flipper-capability-matrix.md)。人工项:①②③待下一批现场确认 |
 | **P1 / M3 板载闭环** | Sub-GHz 剩余协议/Playlist/Jammer/Bruteforce/TPMS/多键遥控/Read RAW 433.92(已完成);RF Spectrum 改内部 RAM 或明确容量;IR 学习/发送/通用库;NRF24 #1 空口;BLE 配对/串口;WiFi(无 PSRAM 裁剪与 SD 流式);USB BadUSB/U2F/MSC;GPIO/游戏/streaming 内存验证 | 能力矩阵所有“板上具备”行有 Device 证据;分类 30 min soak;无静默 OOM,内存不足有明确提示;对端(C3/手机/PC/NRF)证据 | **进行中(2026-12-20;round3)**:已过 RF Spectrum 内部 RAM、Playlist(433/315→C3 id1/21)、Jammer 启停、Bruteforce 发射(PT2262 433M→C3 8 帧变化码)、Read RAW 433.92、NRF24 #1 probe+频谱与 #2↔#3 空口环路(20/20 双向)、USB-Storage 主机只读挂载、BadUSB HID 键盘报告、U2F 枚举+INIT/PING、`wlan` 无 PSRAM 裁剪+STA 扫描(14 AP,3 轮无泄漏);round3(C3 对端)新增:BLE Walk 扫描/连接 C3 GATT(3 services,MTU 200)、BLE Spam Apple Device Popup 空口被 C3 扫描器捕获(172 包/164 条/27 device ID)、Flipper BLE 串口广播(UUID 0x3080)捕获、`wlan` STA 连接 C3 AP(WPA2,192.168.4.2),并修 BLE OOM 崩溃与 controller deinit 泄漏(2 轮 Spam+Walk 退出 free 82,988 B 稳定);round4(C3 对端)新增:BLE HID(BadUSB BLE→C3 ESP-HID 15 条报告;需关 RPC 配对)、BLE Spam 10 攻击空口捕获、SSID Spam(C3 149 假 SSID)、定向 Deauth(DIV 1942 帧/C3 963+961)、Evil Portal(DHCP/DNS/GET/POST 捕获;修 DMA 堆耗尽);仍待:Sub-GHz 其它协议/TPMS/多键/Jammer 实效、IR 空口、BLE 手机/PC 配对与串口数据交互、Ble Spam Walk/Auto Walk/Tracker/Airoha RACE、`wlan` Smart Deauth/Deauth All/SAE Flood/Handshake/ARP/端口扫描/WebFS 传输/OTA/掉线回退、Evil Portal Router verify/Karma/Bridge/真机 captive portal、BadUSB 真实桌面注入、U2F REGISTER/AUTHENTICATE、USB-Storage 写入;round5 WIP(2026-12-20,当前设备固件仍为 round4 `b8f8dff4…09c7`,候选修复仅入沙箱/补丁未构建):已验 BLE Walk(GATT 读写/MTU200)、Auto Walk(CSV)、Tracker 5 类+Geiger、ARP 网络扫描、端口扫描 80 OPEN;定位 RACE UUID 常量错/Handshake 零抓包/Smart Deauth no-PSRAM wifi_init OOM/WebFS DMA 堆失败;待构建烧录后重测并继续 Deauth All/SAE Flood/Router verify/Karma/Bridge/option114/OTA/STA 回退;证据 [`evidence/2026-12-20-flipper-round5-wip.md`](evidence/2026-12-20-flipper-round5-wip.md) |
+| **P1.5 / M3 硬件反馈(2026-12-20 新增规划)** | 利用 ESP32-DIV V2 板载硬件做状态/信号反馈:① WS2812 RGB(GPIO1)接收/发射/信号强度指示;② GPIO2 无源蜂鸣器提示音(可静音);③ ILI9341 彩屏统一 RSSI/信号强度条与状态提示;④ 设置项(模式/亮度/阈值)持久化 | 物理 LED/蜂鸣器实测;Sub-GHz/NRF24/BLE/WiFi/IR 等主要收发场景有 LED 与屏幕信号反馈;休眠/锁屏自动熄灭;无 PSRAM 下零额外常驻堆、非阻塞、30 min soak 无回退 | **规划(未实现,2026-12-20 用户新增)**;详细拆解见下方「板载硬件反馈利用规划」 |
 | **P2 / M4 外设** | 外接 NFC/125 kHz/iButton/I2S/按键/电池 | — | **2026-12-19 拍板暂不做;不写入当前范围** |
 | **P3 / M5 生态与发布** | FAP 按 Xtensa 重编与 mJS 绑定;固件更新/SD 更新/双槽回滚;资产(.sub/.ir/.nfc/.rfid/.ibtn);UX 缩放/字体/5 键导航;72 h 老化;GPL-3.0/第三方 Notice/可复现构建 | 外部 FAP 示例可跑;更新/回滚实测;72 h 无 panic;发布包有源码/Notice/SHA-256 | 待做 |
 
@@ -696,6 +697,43 @@ round 3 C3 对端 BLE/WiFi 互测与 2 轮 BLE 生命周期回归见
 主路线证据见 `docs/evidence/2026-12-19-flipper-*` 与 `docs/evidence/2026-12-20-flipper-*`。
 
 **2026-12-20 round 5 WIP(进度存档)**:设备仍运行 round 4 固件;仅沙箱/补丁含未构建候选修复(RACE UUID、Handshake 信道重设、Smart Deauth no-PSRAM 内存),详见 [`evidence/2026-12-20-flipper-round5-wip.md`](evidence/2026-12-20-flipper-round5-wip.md)。C3 备份在 `~/DSH/Dev/rf-lab/div-backups/c3-pre-round5-2026-12-20.bin`,探针源码/脚本在 `~/DSH/Dev/rf-lab/div-flipper-artifacts/c3-probes-2026-12-20/`。
+
+#### 板载硬件反馈利用规划（2026-12-20 用户新增，规划，未实现）
+
+**可用硬件（当前板级）**：WS2812 RGB ×1（GPIO1，`BOARD_HAS_RGB_LED=1`，已有 `furi_hal_light`/notification RMT 驱动，物理点亮尚待现场确认）、无源蜂鸣器（GPIO2，`furi_hal_speaker` 蜂鸣器分支）、ILI9341 320×240 彩屏（128×64 UI 等比居中）、PCF8574 五键 + XPT2046、CC1101（Sub-GHz，含 RSSI）、NRF24L01 #1、IR TX/RX。
+
+**目标**：把“收到信号/正在发射/信号强弱/错误/状态”做成不盯屏也能感知的反馈；同时在屏幕上统一显示信号强度条/数值。不增加常驻任务和常驻堆，不影响无 PSRAM 下的应用启动与收发时序。
+
+**拆解与验收**：
+
+1. **统一硬件反馈层（H1）**
+   - 复用现有 `furi_hal_light`（WS2812 单像素）与 `furi_hal_speaker`（蜂鸣器），不新开常驻任务/大缓冲；更新只在应用 tick 或事件回调里限频（建议 LED ≤10–20 Hz、仅变化时刷 RMT），避免阻塞 CC1101/NRF24/IR/WiFi 收发回调。
+   - 尊重现有限制：锁屏/熄屏/浅睡 suspend、关机黑帧、通知服务对 LED 的所有权要协调，不能互相抢写或休眠时误点亮。
+   - 规范状态语义：接收闪绿/按 RSSI 变色、发射闪蓝、错误/低内存闪红、空闲熄灯或低亮呼吸；蜂鸣器默认关闭或仅提示音，可单独静音。
+   - 验收：实机确认 WS2812 红/绿/蓝/灭、亮度档位、休眠熄灭；蜂鸣器响/静音；无额外堆泄漏。
+
+2. **接收/发射活动指示（H2）**
+   - Sub-GHz：`Read`/`Read RAW`/`Frequency Analyzer`/协议接收按帧或按 RSSI 阈值闪烁/点亮；`Saved` 回放与 Bruteforce 发射时闪蓝；信号消失后约 1 s 内衰减/熄灭。
+   - NRF24：扫描/捕获/自检收包时 LED 活动（NRF24 只有 RPD/能量指示，不伪造精确 RSSI）；IR：学习/接收时按包头/边沿闪灯（需外部 IR 源时验证）。
+   - BLE：Walk/Tracker/RACE/Spam 扫描或连接活动闪灯，LED 颜色/亮度跟随选中或最强信号 RSSI；WiFi：扫描/Deauth/SSID Spam/Smart Deauth 监控或发送时活动提示（WiFi RSSI 可用）。
+   - 验收：C3 315/433.92 发射时 DIV Sub-GHz 接收与回放 LED 行为；NRF24 自检双向；BLE 5 类 Tracker 广告和 WiFi AP RSSI 场景；屏幕/串口记录与物理观察一致。
+
+3. **屏幕信号强度显示（H3）**
+   - 统一 RSSI/信号强度条：`wlan` 扫描列表（当前只显示锁图标，补 RSSI 数值/条）、`WiFi Live Scan`/Smart Deauth/Deauth 目标、BLE Walk/Tracker/RACE 列表（已有数字可加条/颜色语义）、NRF24 与 Sub-GHz 视图（现有 RSSI 图保留并补清晰 dBm/强度分级）。
+   - 保留 Flipper 128×64 交互风格，只画小条形/像素，不增加大帧缓冲；读数来自各 radio 现有 RSSI/能量值，不能编造。
+   - 验收：同一信号源近/中/远三档 RSSI 数值与条形/LED 颜色单调对应；无信号时显示空/`--`；5 键导航与既有页面不重叠/不卡顿。
+
+4. **设置与持久化（H4）**
+   - 新增设置（建议在 Settings/Notifications 下，或 Flipper 设置内独立“硬件反馈”页）：LED 模式（Off/Activity/Signal/Both）、亮度（低/中/高）、蜂鸣器模式（Off/提示音/信号音）、信号反馈阈值/衰减时间是否需要暴露；配置存 SD，重启保留。
+   - 默认：LED Activity+Signal 低亮度、蜂鸣器 Off；电池缺失不显示虚假电量。
+   - 验收：切换/重启后生效；Off 时 LED 全灭、蜂鸣器不响；设置页可读、可保存、不引入 OOM。
+
+5. **验证与回归（H5）**
+   - 逐项写 `docs/evidence/YYYY-MM-DD-flipper-hardware-feedback.md`（物理观察照片/视频或用户确认 + 串口/屏幕日志）。
+   - 记录开启/关闭反馈前后 `free heap`、`largest block`、帧时间/吞吐；30 min soak 与旧固件对比，无 panic/OOM/看门狗/误熄灭。
+   - 不修改旧证据数值；未实测项保留在能力矩阵 Unverified。
+
+**约束**：无 PSRAM 优先；不得通过新增 malloc 常驻或提高任务栈来实现；`furi_hal_light` 的 RMT 刷新不应在 radio 高压收发路径中高频调用；任何新设置/状态机需保证休眠与低内存错误路径安全。
 
 ## 7. 验收与证据模板
 
