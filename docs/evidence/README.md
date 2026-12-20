@@ -64,6 +64,12 @@
 | [`2026-12-20-flipper-capability-matrix.md`](2026-12-20-flipper-capability-matrix.md) | 能力矩阵 P0 初稿:main 19 + system 6 + settings/示例,逐项 works/partial/no-HW/unverified 与 Device 证据;待操作者确认 |
 | [`2026-12-20-flipper-readraw-433.md`](2026-12-20-flipper-readraw-433.md) | Read RAW 433.92 MHz 捕获/保存/回放:5,052 samples/7,968.5 ms,`RAW_oh_no_habar.sub` 24,611 B,C3 回放解出 `RX id=1 band=433M code=5555034B`(终版固件) |
 | [`2026-12-20-flipper-p0-soak30.md`](2026-12-20-flipper-p0-soak30.md) | 首轮 30 min soak 在 1298 s 暴露 JS Runner 退出视图 UAF(`js_app_free` 先释放后摘 view)→改为先 remove_view 再释放;80 轮 JS 专项 + 终版 30 min soak(1800.4 s/201 轮/402 次启动)0 panic/OOM/ViewPort lockup,heap 启动最低 95,652 B / 停止最低 90,688 B;含 coredump 解码/Sub-GHz 复测 |
+| [`2026-12-20-flipper-wlan-nopsram.md`](2026-12-20-flipper-wlan-nopsram.md) | 无 PSRAM `wlan` 裁剪(min 视图/数组堆化/表项上限/WiFi 缓冲最小化/`LOADER_MIN_WLAN 40 KiB`):`Select Wifi` 真实 STA 扫描 14 AP(含 Mark/RF-Lab-1B59);3 轮打开/扫描/退出退出堆稳定 65,632 B 无逐轮泄漏;webfs/update 参数入口可进可退;带 RPC 截屏流最低 free ~6 KB |
+| [`2026-12-20-flipper-nrf24-loop.md`](2026-12-20-flipper-nrf24-loop.md) | NRF24 板载空口闭环:`app_start("nrf24","selftest")` 三模块 SPI probe 通过;#3↔#2 ch76/1Mbps/PA_MIN 双向各 20/20 包 TX_DS/RX/payload 匹配(AA+CRC 与 no-AA 均 20/20),PASS |
+| [`2026-12-20-flipper-usb-host.md`](2026-12-20-flipper-usb-host.md) | USB 主机侧:USB-Storage 主机只读挂载 `/dev/sdb1`(14.8 GiB)读回标记文件一致;BadUSB `run:<path>` 自动运行 Duckyscript,`046d:c529` HID 被 `usbhid-dump` 捕获 `rflab` 按键报告;U2F 启用,`0483:5741` HID 枚举 + hidraw INIT(nonce/CID/ver/caps)与 PING(`hello`)通过 |
+| [`2026-12-20-flipper-subghz-bruteforce.md`](2026-12-20-flipper-subghz-bruteforce.md) | Sub-GHz BruteForce 4.0 PT2262 24bit 433MHz 实际发射:UI 0022→0090/6561,对端 C3 收到 8 帧变化码 00000350…01000350(C3 YS 模块标 `bad frame`,仅验发射/码字步进) |
+| [`2026-12-20-flipper-capability-matrix-r2.md`](2026-12-20-flipper-capability-matrix-r2.md) | 能力矩阵 round 2:bad_usb→USB HID 主机捕获、u2f/wlan 编入并验证基础路径、nrf24 新增 #2↔#3 环路、subghz BruteForce 发射、USB-Storage 主机只读;未验项更新;固件 `9296fd23…21eb`(3,007,904 B) |
+| [`2026-12-20-flipper-round2-soak30.md`](2026-12-20-flipper-round2-soak30.md) | round 2 终版固件 30 min soak:1808.3 s/196 轮/392 次启动/49 次菜单检查,RPC 失败 0/短截屏 0/日志错误 0;heap 启动最低 83,032 B/停止最低 78,088 B;16 host tests OK;clean apply.sh 复验 patch/overlay 与沙箱一致 |
 
 本表不追求完整;新增证据按 `YYYY-MM-DD-<topic>.md` 命名,关键结论补一行即可。
 

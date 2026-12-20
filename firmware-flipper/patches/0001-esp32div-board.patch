@@ -1,5 +1,93 @@
+diff --git a/applications/main/bad_usb/bad_usb_app.c b/applications/main/bad_usb/bad_usb_app.c
+index 42aa231..d9c9480 100644
+--- a/applications/main/bad_usb/bad_usb_app.c
++++ b/applications/main/bad_usb/bad_usb_app.c
+@@ -117,11 +117,17 @@ BadUsbApp* bad_usb_app_alloc(char* arg) {
+     BadUsbApp* app = malloc(sizeof(BadUsbApp));
+ 
+     app->bad_usb_script = NULL;
++    app->auto_run = false;
+ 
+     app->file_path = furi_string_alloc();
+     app->keyboard_layout = furi_string_alloc();
+     if(arg && strlen(arg)) {
+-        furi_string_set(app->file_path, arg);
++        if(strncmp(arg, "run:", 4) == 0) {
++            app->auto_run = true;
++            furi_string_set(app->file_path, arg + 4);
++        } else {
++            furi_string_set(app->file_path, arg);
++        }
+     }
+ 
+     bad_usb_load_settings(app);
+diff --git a/applications/main/bad_usb/bad_usb_app_i.h b/applications/main/bad_usb/bad_usb_app_i.h
+index dcf6979..3f57d20 100644
+--- a/applications/main/bad_usb/bad_usb_app_i.h
++++ b/applications/main/bad_usb/bad_usb_app_i.h
+@@ -55,6 +55,9 @@ struct BadUsbApp {
+     BadUsbHidConfig user_hid_cfg;
+     BadUsbHidConfig script_hid_cfg;
+     FuriHalUsbInterface* usb_if_prev;
++    /* Bench test hook: launch arg "run:<path>" auto-starts the script without
++     * a physical OK press (normal menu/args behavior is unchanged). */
++    bool auto_run;
+ };
+ 
+ typedef enum {
+diff --git a/applications/main/bad_usb/scenes/bad_usb_scene_work.c b/applications/main/bad_usb/scenes/bad_usb_scene_work.c
+index 50025ff..3ba6e79 100644
+--- a/applications/main/bad_usb/scenes/bad_usb_scene_work.c
++++ b/applications/main/bad_usb/scenes/bad_usb_scene_work.c
+@@ -89,6 +89,12 @@ void bad_usb_scene_work_on_enter(void* context) {
+ 
+     bad_usb_view_set_button_callback(app->bad_usb_view, bad_usb_scene_work_button_callback, app);
+     view_dispatcher_switch_to_view(app->view_dispatcher, BadUsbAppViewWork);
++
++    if(app->auto_run) {
++        app->auto_run = false;
++        FURI_LOG_I("BadUSB", "auto-run requested by launch arg");
++        bad_usb_script_start_stop(app->bad_usb_script);
++    }
+ }
+ 
+ void bad_usb_scene_work_on_exit(void* context) {
+diff --git a/applications/main/nrf24/nrf24_app.c b/applications/main/nrf24/nrf24_app.c
+index f34a7fa..178e93a 100644
+--- a/applications/main/nrf24/nrf24_app.c
++++ b/applications/main/nrf24/nrf24_app.c
+@@ -1,7 +1,14 @@
+ #include "nrf24_app.h"
++#include "nrf24_hw.h"
+ #include "helpers/nrf24_jam_config.h"
+ #include "helpers/nrf24_channel_source.h"
+ #include <stdlib.h>
++#include <string.h>
++#include <boards/board.h>
++
++#if defined(BOARD_NRF24_EXTRA_DESELECT) && BOARD_NRF24_EXTRA_DESELECT
++int nrf24_selftest_run(void);
++#endif
+ 
+ static bool nrf24_app_custom_event_callback(void* context, uint32_t event) {
+     furi_assert(context);
+@@ -152,6 +159,14 @@ static void nrf24_app_free(Nrf24App* app) {
+ 
+ int32_t nrf24_app(void* args) {
+     UNUSED(args);
++#if defined(BOARD_NRF24_EXTRA_DESELECT) && BOARD_NRF24_EXTRA_DESELECT
++    if(args && strcmp((const char*)args, "selftest") == 0) {
++        nrf24_hw_init();
++        int rc = nrf24_selftest_run();
++        nrf24_hw_deinit();
++        return rc;
++    }
++#endif
+     static const char owner;
+     if(!furi_hal_shared_pins_acquire(&owner)) {
+         FURI_LOG_E("Nrf24", "Shared pins busy (BW16/RFID)");
 diff --git a/applications/main/nrf24/nrf24_hw.c b/applications/main/nrf24/nrf24_hw.c
-index a7d171f..3761e4e 100644
+index a7d171f..5782870 100644
 --- a/applications/main/nrf24/nrf24_hw.c
 +++ b/applications/main/nrf24/nrf24_hw.c
 @@ -60,7 +60,34 @@
@@ -37,11 +125,13 @@ index a7d171f..3761e4e 100644
      /* Match the nRF24_jammer FAP's CE pin setup exactly (PullUp + VeryHigh speed);
       * harmless for a push-pull output but keeps us byte-identical to the FAP. */
      furi_hal_gpio_init(&nrf24_ce, GpioModeOutputPushPull, GpioPullUp, GpioSpeedVeryHigh);
-@@ -93,6 +120,9 @@ void nrf24_hw_deinit(void) {
+@@ -93,6 +120,11 @@ void nrf24_hw_deinit(void) {
  
      /* CE back to high impedance (on T-Embed, GPIO43: the UART save/restore owns it from here). */
      furi_hal_gpio_init_simple(&nrf24_ce, GpioModeAnalog);
 +#if defined(BOARD_NRF24_EXTRA_DESELECT) && BOARD_NRF24_EXTRA_DESELECT
++    furi_hal_spi_bus_handle_deinit(&furi_hal_spi_bus_handle_nrf24_2);
++    furi_hal_spi_bus_handle_deinit(&furi_hal_spi_bus_handle_nrf24_3);
 +    nrf24_hw_park_extra_ir_pins();
 +#endif
  }
@@ -298,6 +388,1874 @@ index 642f33d..fcb9072 100644
      return true;
  }
  
+diff --git a/applications/main/wlan_app/scenes/scene_airprint_hijack_scan.c b/applications/main/wlan_app/scenes/scene_airprint_hijack_scan.c
+index ce21516..603104c 100644
+--- a/applications/main/wlan_app/scenes/scene_airprint_hijack_scan.c
++++ b/applications/main/wlan_app/scenes/scene_airprint_hijack_scan.c
+@@ -10,10 +10,11 @@
+ #include <pthread.h>
+ #include <string.h>
+ #include <stdio.h>
++#include <stdlib.h>
+ 
+ #define PH_SCAN_TIMEOUT_MS 2500
+ 
+-static WlanPrinterEntry s_printers[WLAN_PRINTHIJACK_MAX];
++static WlanPrinterEntry* s_printers = NULL;
+ static volatile int s_count;
+ static volatile bool s_scanning;
+ static volatile bool s_scan_complete;
+@@ -23,7 +24,7 @@ static int s_rendered;
+ 
+ static void* ph_scan_thread(void* arg) {
+     (void)arg;
+-    int n = wlan_printhijack_scan(s_printers, WLAN_PRINTHIJACK_MAX, PH_SCAN_TIMEOUT_MS);
++    int n = s_printers ? wlan_printhijack_scan(s_printers, WLAN_PRINTHIJACK_MAX, PH_SCAN_TIMEOUT_MS) : 0;
+     s_count = n;
+     s_scan_complete = true;
+     s_scanning = false;
+@@ -63,6 +64,8 @@ static void ph_scan_stop_thread(void) {
+ 
+ void wlan_app_scene_airprint_hijack_scan_on_enter(void* context) {
+     WlanApp* app = context;
++    wlan_app_ensure_view(app, WlanAppViewLan);
++    if(!s_printers) s_printers = calloc(WLAN_PRINTHIJACK_MAX, sizeof(WlanPrinterEntry));
+ 
+     s_count = 0;
+     s_scan_complete = false;
+@@ -129,6 +132,9 @@ bool wlan_app_scene_airprint_hijack_scan_on_event(void* context, SceneManagerEve
+ void wlan_app_scene_airprint_hijack_scan_on_exit(void* context) {
+     WlanApp* app = context;
+     ph_scan_stop_thread();
++    free(s_printers);
++    s_printers = NULL;
++    s_count = 0;
+     wlan_lan_view_clear(app->view_lan);
+     wlan_lan_view_set_empty_text(app->view_lan, NULL);
+ }
+diff --git a/applications/main/wlan_app/scenes/scene_androidtv_remote.c b/applications/main/wlan_app/scenes/scene_androidtv_remote.c
+index 7198845..1448e37 100644
+--- a/applications/main/wlan_app/scenes/scene_androidtv_remote.c
++++ b/applications/main/wlan_app/scenes/scene_androidtv_remote.c
+@@ -65,6 +65,7 @@ static void atv_remote_connect(WlanApp* app) {
+ 
+ void wlan_app_scene_androidtv_remote_on_enter(void* context) {
+     WlanApp* app = context;
++    wlan_app_ensure_view(app, WlanAppViewAndroidTvRemote);
+     wlan_androidtv_remote_view_set_key_callback(
+         app->view_androidtv_remote, atv_remote_key_cb, app);
+     atv_remote_connect(app);
+diff --git a/applications/main/wlan_app/scenes/scene_androidtv_scan.c b/applications/main/wlan_app/scenes/scene_androidtv_scan.c
+index 5e82925..9a53aa0 100644
+--- a/applications/main/wlan_app/scenes/scene_androidtv_scan.c
++++ b/applications/main/wlan_app/scenes/scene_androidtv_scan.c
+@@ -15,6 +15,7 @@
+ #include <fcntl.h>
+ #include <errno.h>
+ #include <string.h>
++#include <stdlib.h>
+ #include <stdio.h>
+ #include <esp_log.h>
+ 
+@@ -34,7 +35,7 @@ typedef struct {
+     char name[WLAN_APP_HOSTNAME_MAX];
+ } AtvServer;
+ 
+-static AtvServer s_servers[ATV_SCAN_MAX];
++static AtvServer* s_servers = NULL;
+ static volatile uint8_t s_count;
+ static volatile bool s_scanning;
+ static volatile bool s_scan_complete;
+@@ -128,7 +129,7 @@ static void* atv_scan_thread(void* arg) {
+         atv_probe_batch(ips, n, open);
+ 
+         for(uint8_t i = 0; i < n; ++i) {
+-            if(open[i] && s_count < ATV_SCAN_MAX) {
++            if(open[i] && s_servers && s_count < ATV_SCAN_MAX) {
+                 AtvServer* srv = &s_servers[s_count];
+                 srv->ip = app->devices[base + i].ip;
+                 strncpy(srv->name, app->devices[base + i].hostname, sizeof(srv->name) - 1);
+@@ -182,6 +183,8 @@ static void atv_scan_stop_thread(void) {
+ 
+ void wlan_app_scene_androidtv_scan_on_enter(void* context) {
+     WlanApp* app = context;
++    wlan_app_ensure_view(app, WlanAppViewLan);
++    if(!s_servers) s_servers = calloc(ATV_SCAN_MAX, sizeof(AtvServer));
+ 
+     s_count = 0;
+     s_progress = 0;
+@@ -248,6 +251,9 @@ bool wlan_app_scene_androidtv_scan_on_event(void* context, SceneManagerEvent eve
+ void wlan_app_scene_androidtv_scan_on_exit(void* context) {
+     WlanApp* app = context;
+     atv_scan_stop_thread();
++    free(s_servers);
++    s_servers = NULL;
++    s_count = 0;
+     wlan_lan_view_clear(app->view_lan);
+     wlan_lan_view_set_empty_text(app->view_lan, NULL);
+ }
+diff --git a/applications/main/wlan_app/scenes/scene_client_picker.c b/applications/main/wlan_app/scenes/scene_client_picker.c
+index 041b0fb..165e762 100644
+--- a/applications/main/wlan_app/scenes/scene_client_picker.c
++++ b/applications/main/wlan_app/scenes/scene_client_picker.c
+@@ -130,6 +130,7 @@ static void cp_pick_filter(WlanApp* app, const uint8_t** out_bssid, uint8_t* out
+ 
+ void wlan_app_scene_client_picker_on_enter(void* context) {
+     WlanApp* app = context;
++    wlan_app_ensure_view(app, WlanAppViewLan);
+     cp_tick = 0;
+     // OUI-Tabelle wird deferred im ersten Tick geladen, damit der initiale
+     // "Looking for clients..."-Frame nicht durch ~1 s File-I/O blockiert wird.
+diff --git a/applications/main/wlan_app/scenes/scene_connect.c b/applications/main/wlan_app/scenes/scene_connect.c
+index 710b374..40b6d44 100644
+--- a/applications/main/wlan_app/scenes/scene_connect.c
++++ b/applications/main/wlan_app/scenes/scene_connect.c
+@@ -107,6 +107,11 @@ static bool connect_scan_start(void) {
+     TaskHandle_t worker = NULL;
+     BaseType_t rc = xTaskCreateWithCaps(
+         connect_scan_task, "WlanApScan", 8192, scan, 4, &worker, MALLOC_CAP_SPIRAM);
++    if(rc != pdPASS) {
++        rc = xTaskCreateWithCaps(
++            connect_scan_task, "WlanApScan", 8192, scan, 4, &worker,
++            MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
++    }
+ 
+     if(rc == pdPASS) {
+         s_connect_scan = scan;
+@@ -171,6 +176,7 @@ static void connect_open_menu_for_selected(WlanApp* app) {
+ // ============================================================================
+ void wlan_app_scene_connect_on_enter(void* context) {
+     WlanApp* app = context;
++    wlan_app_ensure_view(app, WlanAppViewConnect);
+ 
+     app->ap_count = 0;
+     s_connect_scan = NULL;
+diff --git a/applications/main/wlan_app/scenes/scene_deauth_all.c b/applications/main/wlan_app/scenes/scene_deauth_all.c
+index 2c7a668..39d03dd 100644
+--- a/applications/main/wlan_app/scenes/scene_deauth_all.c
++++ b/applications/main/wlan_app/scenes/scene_deauth_all.c
+@@ -78,7 +78,8 @@ static volatile bool     s_marauder_task_done   = true;
+ static volatile bool     s_marauder_scanning    = false;
+ static volatile bool     s_marauder_cancel      = false;
+ 
+-static EXT_RAM_BSS_ATTR WlanApRecord s_marauder_ap_records[WLAN_APP_MAX_APS];
++static WlanApRecord* s_marauder_ap_records = NULL;
++#define MARAUDER_AP_BYTES (sizeof(WlanApRecord) * WLAN_APP_MAX_APS)
+ static volatile uint16_t s_marauder_ap_count    = 0;
+ static volatile bool     s_marauder_ap_sync_pending = false;
+ static bool              s_marauder_scene_active = false;
+@@ -297,6 +298,7 @@ static uint16_t count_aps_on_channel(const WlanApRecord* ap_records, uint16_t ap
+ 
+ static uint16_t build_channel_mask(const WlanApRecord* rec, uint16_t count) {
+     uint16_t mask = 0;
++    if(!rec) return 0;
+     for(uint16_t i = 0; i < count; i++) {
+         uint8_t ch = rec[i].channel;
+         if(ch >= WIFI_CHANNEL_MIN && ch <= WIFI_CHANNEL_MAX) mask |= (uint16_t)(1u << ch);
+@@ -305,7 +307,7 @@ static uint16_t build_channel_mask(const WlanApRecord* rec, uint16_t count) {
+ }
+ 
+ static void deauth_copy_ap_records_from_app(WlanApp* app) {
+-    if(!app) { s_marauder_ap_count = 0; return; }
++    if(!app || !s_marauder_ap_records) { s_marauder_ap_count = 0; return; }
+     uint16_t ap_count = app->ap_count;
+     if(ap_count > WLAN_APP_MAX_APS) ap_count = WLAN_APP_MAX_APS;
+     if(app->ap_records && ap_count > 0) {
+@@ -316,7 +318,7 @@ static void deauth_copy_ap_records_from_app(WlanApp* app) {
+ }
+ 
+ static void deauth_copy_ap_records_to_app(WlanApp* app) {
+-    if(!app || !app->ap_records) return;
++    if(!app || !app->ap_records || !s_marauder_ap_records) return;
+     uint16_t ap_count = s_marauder_ap_count;
+     if(ap_count > WLAN_APP_MAX_APS) ap_count = WLAN_APP_MAX_APS;
+     if(ap_count > 0) {
+@@ -584,6 +586,7 @@ static void wlan_marauder_hopping_task_fn(void* arg) {
+ static DeauthStartResult deauth_marauder_worker_start(WlanApp* app) {
+     if(s_marauder_task_run && !s_marauder_task_done) return DEAUTH_START_OK;
+     if(!s_marauder_task_done) return DEAUTH_START_BUSY;
++    if(!s_marauder_ap_records) return DEAUTH_START_TASK_FAIL;
+ 
+     deauth_copy_ap_records_from_app(app);
+     s_marauder_ap_sync_pending = true;
+@@ -610,6 +613,12 @@ static DeauthStartResult deauth_marauder_worker_start(WlanApp* app) {
+     BaseType_t rc = xTaskCreatePinnedToCoreWithCaps(
+         wlan_marauder_hopping_task_fn, "WlanMrdFlood",
+         8192, NULL, 5, &s_marauder_task, FURI_CORE_ID_SECONDARY, MALLOC_CAP_SPIRAM);
++    if(rc != pdPASS) {
++        rc = xTaskCreatePinnedToCoreWithCaps(
++            wlan_marauder_hopping_task_fn, "WlanMrdFlood",
++            8192, NULL, 5, &s_marauder_task, FURI_CORE_ID_SECONDARY,
++            MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
++    }
+ 
+     if(rc != pdPASS) {
+         s_marauder_task_run = false;
+@@ -766,7 +775,9 @@ static void deauth_all_handle_nav(WlanApp* app, int dir) {
+ 
+ void wlan_app_scene_deauth_all_on_enter(void* context) {
+     WlanApp* app = context;
++    wlan_app_ensure_view(app, WlanAppViewDeauthAll);
+     s_marauder_scene_active = true;
++    if(!s_marauder_ap_records) s_marauder_ap_records = malloc(MARAUDER_AP_BYTES);
+ 
+     if(s_marauder_task_done) {
+         s_marauder_task = NULL;
+@@ -923,6 +934,9 @@ void wlan_app_scene_deauth_all_on_exit(void* context) {
+         deauth_copy_ap_records_to_app(app);
+         s_marauder_ap_sync_pending = false;
+     }
++    free(s_marauder_ap_records);
++    s_marauder_ap_records = NULL;
++    s_marauder_ap_count = 0;
+ 
+     // Reihenfolge: Worker ist oben gestoppt/gejoint → jetzt den raw-TX-SoftAP
+     // wieder abbauen (die TX-Helfer schalten beim ersten Deauth auf APSTA;
+diff --git a/applications/main/wlan_app/scenes/scene_evil_portal.c b/applications/main/wlan_app/scenes/scene_evil_portal.c
+index d8794e7..7abdd8d 100644
+--- a/applications/main/wlan_app/scenes/scene_evil_portal.c
++++ b/applications/main/wlan_app/scenes/scene_evil_portal.c
+@@ -214,6 +214,7 @@ static void ep_drain_cred_queue(WlanApp* app) {
+ 
+ void wlan_app_scene_evil_portal_on_enter(void* context) {
+     WlanApp* app = context;
++    wlan_app_ensure_view(app, WlanAppViewEvilPortal);
+ 
+     app->evil_portal_cred_head = 0;
+     app->evil_portal_cred_tail = 0;
+diff --git a/applications/main/wlan_app/scenes/scene_evil_portal_captured.c b/applications/main/wlan_app/scenes/scene_evil_portal_captured.c
+index c58c240..e964d05 100644
+--- a/applications/main/wlan_app/scenes/scene_evil_portal_captured.c
++++ b/applications/main/wlan_app/scenes/scene_evil_portal_captured.c
+@@ -8,6 +8,7 @@ static void ep_captured_back_cb(void* ctx) {
+ 
+ void wlan_app_scene_evil_portal_captured_on_enter(void* context) {
+     WlanApp* app = context;
++    wlan_app_ensure_view(app, WlanAppViewEvilPortalCaptured);
+ 
+     wlan_evil_portal_captured_view_set_data(
+         app->evil_portal_captured_view_obj,
+diff --git a/applications/main/wlan_app/scenes/scene_fw_update.c b/applications/main/wlan_app/scenes/scene_fw_update.c
+index 1a069ef..82c083e 100644
+--- a/applications/main/wlan_app/scenes/scene_fw_update.c
++++ b/applications/main/wlan_app/scenes/scene_fw_update.c
+@@ -216,6 +216,8 @@ static void upd_start_sd(WlanApp* app) {
+ 
+ void wlan_app_scene_fw_update_on_enter(void* context) {
+     WlanApp* app = context;
++    wlan_app_ensure_view(app, WlanAppViewFwUpdate);
++    wlan_app_ensure_view(app, WlanAppViewSdUpdate);
+     app->fw_update_flow = false; // Flow erreicht → Flag konsumiert
+     upd_set_state(app, UpdCheckingFw);
+     wlan_fw_update_check_start(app->fw_update);
+diff --git a/applications/main/wlan_app/scenes/scene_handshake.c b/applications/main/wlan_app/scenes/scene_handshake.c
+index 5af53ad..82ad6b5 100644
+--- a/applications/main/wlan_app/scenes/scene_handshake.c
++++ b/applications/main/wlan_app/scenes/scene_handshake.c
+@@ -677,6 +677,8 @@ static void hs_init_channel(WlanApp* app) {
+ 
+ void wlan_app_scene_handshake_on_enter(void* context) {
+     WlanApp* app = context;
++    wlan_app_ensure_view(app, WlanAppViewHandshake);
++    wlan_app_ensure_view(app, WlanAppViewHandshakeChannel);
+     s_hs_running = false;
+     s_hsc_dialog_open = false;
+     s_hsc_grace_until = 0;
+diff --git a/applications/main/wlan_app/scenes/scene_lan.c b/applications/main/wlan_app/scenes/scene_lan.c
+index 6e83b6f..b554903 100644
+--- a/applications/main/wlan_app/scenes/scene_lan.c
++++ b/applications/main/wlan_app/scenes/scene_lan.c
+@@ -152,6 +152,7 @@ static void lan_toggle_all(WlanApp* app) {
+ 
+ void wlan_app_scene_lan_on_enter(void* context) {
+     WlanApp* app = context;
++    wlan_app_ensure_view(app, WlanAppViewLan);
+     lan_rebuild(app);
+     view_dispatcher_switch_to_view(app->view_dispatcher, WlanAppViewLan);
+ }
+diff --git a/applications/main/wlan_app/scenes/scene_live_creds.c b/applications/main/wlan_app/scenes/scene_live_creds.c
+index 98f910d..352a7ce 100644
+--- a/applications/main/wlan_app/scenes/scene_live_creds.c
++++ b/applications/main/wlan_app/scenes/scene_live_creds.c
+@@ -15,6 +15,7 @@
+ #include <datetime/datetime.h>
+ #include <esp_attr.h>
+ #include <stdio.h>
++#include <stdlib.h>
+ #include <string.h>
+ 
+ // Wie viele Devices maximal automatisch (ohne explizite Vorauswahl) in den
+@@ -26,8 +27,8 @@
+ 
+ static Storage* s_lc_storage = NULL;
+ static File* s_lc_file = NULL;
+-static EXT_RAM_BSS_ATTR WlanCredEntry s_lc_scratch[LC_SCRATCH]; // Drain-Puffer (GUI-Stack ist knapp → static)
+-static EXT_RAM_BSS_ATTR WlanCredEntry s_lc_snap[WLAN_CRED_RING_SIZE];
++static WlanCredEntry* s_lc_scratch = NULL; // Drain-Puffer, lazy auf Heap
++static WlanCredEntry* s_lc_snap = NULL;
+ static bool s_lc_active; // true wenn Monitor läuft (sonst Fehlerbildschirm)
+ static uint16_t s_lc_restoring_ticks; // > 0 während "Restoring..."-Overlay nach Back-Press
+ 
+@@ -207,6 +208,29 @@ static uint16_t lc_count_victims(WlanApp* app) {
+ void wlan_app_scene_live_creds_on_enter(void* context) {
+     WlanApp* app = context;
+     s_lc_active = false;
++    wlan_app_ensure_view(app, WlanAppViewLiveCreds);
++
++    if(!app->cred_sniff) {
++        app->cred_sniff = wlan_cred_sniff_alloc();
++        if(app->cred_sniff) {
++            wlan_netcut_set_cred_sniff(app->netcut, app->cred_sniff);
++            wlan_html_inject_set_cred_sniff(app->cred_sniff);
++        }
++    }
++    if(!app->cred_sniff) {
++        lc_show_error(app, "Not enough memory");
++        return;
++    }
++    if(!s_lc_scratch) s_lc_scratch = malloc(sizeof(WlanCredEntry) * LC_SCRATCH);
++    if(!s_lc_snap) s_lc_snap = malloc(sizeof(WlanCredEntry) * WLAN_CRED_RING_SIZE);
++    if(!s_lc_scratch || !s_lc_snap) {
++        free(s_lc_scratch);
++        free(s_lc_snap);
++        s_lc_scratch = NULL;
++        s_lc_snap = NULL;
++        lc_show_error(app, "Not enough memory");
++        return;
++    }
+ 
+     if(!wlan_netcut_preflight(app->netcut)) {
+         lc_disarm_monitor(app);
+@@ -278,7 +302,7 @@ bool wlan_app_scene_live_creds_on_event(void* context, SceneManagerEvent event)
+             }
+             return false;
+         }
+-        if(s_lc_active) {
++        if(s_lc_active && app->cred_sniff && s_lc_scratch && s_lc_snap) {
+             uint32_t n;
+             do {
+                 n = wlan_cred_sniff_drain(app->cred_sniff, s_lc_scratch, LC_SCRATCH);
+@@ -302,4 +326,8 @@ void wlan_app_scene_live_creds_on_exit(void* context) {
+     lc_disarm_and_restore(app);
+     widget_reset(app->widget);
+     s_lc_restoring_ticks = 0;
++    free(s_lc_scratch);
++    free(s_lc_snap);
++    s_lc_scratch = NULL;
++    s_lc_snap = NULL;
+ }
+diff --git a/applications/main/wlan_app/scenes/scene_live_scan.c b/applications/main/wlan_app/scenes/scene_live_scan.c
+index 3bc75a5..2132151 100644
+--- a/applications/main/wlan_app/scenes/scene_live_scan.c
++++ b/applications/main/wlan_app/scenes/scene_live_scan.c
+@@ -4,10 +4,15 @@
+ #include <wlan_passwords.h>
+ #include <gui/view.h>
+ #include <esp_attr.h>
++#include <stdlib.h>
+ #include <boards/board.h>
+ 
++static LiveApEntry* s_snap = NULL;
++
+ void wlan_app_scene_live_scan_on_enter(void* context) {
+     WlanApp* app = context;
++    wlan_app_ensure_view(app, WlanAppViewLiveScan);
++    if(!s_snap) s_snap = malloc(sizeof(LiveApEntry) * LIVE_SCAN_MAX_APS);
+ 
+     with_view_model(
+         app->view_live_scan, WlanLiveScanModel* m,
+@@ -45,9 +50,8 @@ bool wlan_app_scene_live_scan_on_event(void* context, SceneManagerEvent event) {
+     }
+ 
+     if(event.type == SceneManagerEventTypeTick) {
+-        // static: ~5.8 KB, zu groß für den Task-Stack (vgl. SmartDeauth-Fix).
+-        static EXT_RAM_BSS_ATTR LiveApEntry snap[LIVE_SCAN_MAX_APS];
+-        uint16_t n = wlan_live_scan_snapshot(snap, LIVE_SCAN_MAX_APS);
++        uint16_t n = 0;
++        if(s_snap) n = wlan_live_scan_snapshot(s_snap, LIVE_SCAN_MAX_APS);
+ 
+         with_view_model(
+             app->view_live_scan, WlanLiveScanModel* m,
+@@ -58,7 +62,7 @@ bool wlan_app_scene_live_scan_on_event(void* context, SceneManagerEvent event) {
+                 bool have_sel = (m->count > 0 && m->cursor < m->count);
+                 if(have_sel) memcpy(sel_bssid, m->aps[m->cursor].bssid, 6);
+ 
+-                if(n > 0) memcpy(m->aps, snap, sizeof(LiveApEntry) * n);
++                if(n > 0 && s_snap) memcpy(m->aps, s_snap, sizeof(LiveApEntry) * n);
+                 m->count = n;
+                 m->running = wlan_live_scan_is_running();
+                 m->hopping = wlan_live_scan_is_hopping();
+@@ -170,6 +174,8 @@ void wlan_app_scene_live_scan_on_exit(void* context) {
+ 
+     // Zuerst den Hop-/Sniffer-Worker stoppen & joinen (schaltet Promiscuous ab)…
+     wlan_live_scan_stop();
++    free(s_snap);
++    s_snap = NULL;
+ 
+     // …dann AP-Mode sicherheitshalber zurücksetzen (Live Scan sendet nie, also
+     // i. d. R. no-op) und — Live Scan trennt beim Start die STA — falls vorher eine
+diff --git a/applications/main/wlan_app/scenes/scene_network_deauth.c b/applications/main/wlan_app/scenes/scene_network_deauth.c
+index c967f91..c544efe 100644
+--- a/applications/main/wlan_app/scenes/scene_network_deauth.c
++++ b/applications/main/wlan_app/scenes/scene_network_deauth.c
+@@ -328,6 +328,7 @@ static void deauth_channel_advance(WlanApp* app, int delta) {
+ 
+ void wlan_app_scene_network_deauth_on_enter(void* context) {
+     WlanApp* app = context;
++    wlan_app_ensure_view(app, WlanAppViewDeauther);
+     s_ok_held = false;
+     s_frames_sent = 0;
+     s_ch_scanned_channel = -1;
+diff --git a/applications/main/wlan_app/scenes/scene_package_sniffer.c b/applications/main/wlan_app/scenes/scene_package_sniffer.c
+index e5cec73..c64d751 100644
+--- a/applications/main/wlan_app/scenes/scene_package_sniffer.c
++++ b/applications/main/wlan_app/scenes/scene_package_sniffer.c
+@@ -215,6 +215,7 @@ static void sniffer_view_action_cb(WlanSnifferViewAction action, void* ctx) {
+ 
+ void wlan_app_scene_package_sniffer_on_enter(void* context) {
+     WlanApp* app = context;
++    wlan_app_ensure_view(app, WlanAppViewSniffer);
+     s_sniff_running = false;
+     s_sniff_tick = 0;
+     s_received = 0;
+diff --git a/applications/main/wlan_app/scenes/scene_port_scanner.c b/applications/main/wlan_app/scenes/scene_port_scanner.c
+index 9dd044c..4e63048 100644
+--- a/applications/main/wlan_app/scenes/scene_port_scanner.c
++++ b/applications/main/wlan_app/scenes/scene_port_scanner.c
+@@ -37,7 +37,8 @@ static bool s_thread_running = false;
+ static volatile bool s_scanning = false;
+ static volatile bool s_scan_complete = false;
+ static volatile uint8_t s_progress = 0;
+-static EXT_RAM_BSS_ATTR WlanPortscanEntry s_open_ports[WLAN_PORTSCAN_MAX_OPEN];
++static WlanPortscanEntry* s_open_ports = NULL;
++#define PORTSCAN_PORTS_BYTES (sizeof(WlanPortscanEntry) * WLAN_PORTSCAN_MAX_OPEN)
+ static volatile uint8_t s_open_count = 0;
+ 
+ static const char* port_service_name(uint16_t port) {
+@@ -184,7 +185,7 @@ static void* portscan_thread(void* arg) {
+         char banner[64];
+         if(probe_port(ip, SCAN_PORTS[i], banner, sizeof(banner))) {
+             uint8_t idx = s_open_count;
+-            if(idx < WLAN_PORTSCAN_MAX_OPEN) {
++            if(s_open_ports && idx < WLAN_PORTSCAN_MAX_OPEN) {
+                 WlanPortscanEntry* e = &s_open_ports[idx];
+                 e->port = SCAN_PORTS[i];
+                 strncpy(e->service, port_service_name(SCAN_PORTS[i]),
+@@ -275,7 +276,7 @@ static void portscan_start_scan(WlanApp* app, uint32_t ip) {
+     s_progress = 0;
+     s_open_count = 0;
+     s_scan_complete = false;
+-    memset(s_open_ports, 0, sizeof(s_open_ports));
++    if(s_open_ports) memset(s_open_ports, 0, PORTSCAN_PORTS_BYTES);
+ 
+     WlanPortscanViewModel* model = view_get_model(app->view_portscan);
+     memset(model, 0, sizeof(*model));
+@@ -316,6 +317,9 @@ static void portscan_start_scan(WlanApp* app, uint32_t ip) {
+ 
+ void wlan_app_scene_port_scanner_on_enter(void* context) {
+     WlanApp* app = context;
++    wlan_app_ensure_view(app, WlanAppViewLan);
++    wlan_app_ensure_view(app, WlanAppViewPortscan);
++    if(!s_open_ports) s_open_ports = calloc(1, PORTSCAN_PORTS_BYTES);
+ 
+     uint16_t target_count = 0;
+     uint16_t single_idx = 0;
+@@ -378,7 +382,7 @@ bool wlan_app_scene_port_scanner_on_event(void* context, SceneManagerEvent event
+         model->scanning = !s_scan_complete;
+         model->progress = s_progress;
+         model->count = s_open_count;
+-        for(uint8_t i = 0; i < s_open_count && i < WLAN_PORTSCAN_MAX_OPEN; i++) {
++        for(uint8_t i = 0; s_open_ports && i < s_open_count && i < WLAN_PORTSCAN_MAX_OPEN; i++) {
+             model->ports[i] = s_open_ports[i];
+         }
+         if(s_scan_complete) {
+@@ -427,6 +431,9 @@ bool wlan_app_scene_port_scanner_on_event(void* context, SceneManagerEvent event
+ void wlan_app_scene_port_scanner_on_exit(void* context) {
+     WlanApp* app = context;
+     portscan_worker_stop();
++    free(s_open_ports);
++    s_open_ports = NULL;
++    s_open_count = 0;
+     wlan_lan_view_set_header_title(app->view_lan, "LAN");
+     if(s_fingerprint_active) {
+         popup_reset(app->popup);
+diff --git a/applications/main/wlan_app/scenes/scene_sae_flood.c b/applications/main/wlan_app/scenes/scene_sae_flood.c
+index 81d111d..5d63a4d 100644
+--- a/applications/main/wlan_app/scenes/scene_sae_flood.c
++++ b/applications/main/wlan_app/scenes/scene_sae_flood.c
+@@ -58,7 +58,8 @@ static volatile bool     s_sae_run      = false;
+ static volatile bool     s_sae_done     = true;
+ static volatile bool     s_sae_scanning = false;
+ static volatile bool     s_sae_cancel   = false;
+-static EXT_RAM_BSS_ATTR WlanApRecord s_sae_aps[WLAN_APP_MAX_APS];
++static WlanApRecord* s_sae_aps = NULL;
++#define SAE_AP_BYTES (sizeof(WlanApRecord) * WLAN_APP_MAX_APS)
+ static volatile uint16_t s_sae_count    = 0;
+ static volatile uint32_t s_sae_frames   = 0;
+ static volatile uint8_t  s_sae_channel  = SAE_WIFI_CH_MIN;
+@@ -133,6 +134,7 @@ static void sae_build_commit(uint8_t* buf, const uint8_t* bssid, const uint8_t*
+ 
+ static uint16_t sae_channel_mask(void) {
+     uint16_t mask = 0;
++    if(!s_sae_aps) return 0;
+     for(uint16_t i = 0; i < s_sae_count; i++) {
+         uint8_t ch = s_sae_aps[i].channel;
+         if(ch >= SAE_WIFI_CH_MIN && ch <= SAE_WIFI_CH_MAX) mask |= (uint16_t)(1u << ch);
+@@ -143,6 +145,7 @@ static uint16_t sae_channel_mask(void) {
+ // Scan + Filter auf SAE/WPA3-APs (dedup by BSSID, union über Passes).
+ static void sae_scan(void) {
+     s_sae_count = 0;
++    if(!s_sae_aps) return;
+     if(!wlan_hal_is_started()) {
+         if(!wlan_hal_start()) return;
+     }
+@@ -265,6 +268,7 @@ static void sae_flood_task_fn(void* arg) {
+ static bool sae_worker_start(void) {
+     if(s_sae_run && !s_sae_done) return true;
+     if(!s_sae_done) return false;
++    if(!s_sae_aps) return false;
+ 
+     s_sae_frames = 0;
+     s_sae_count = 0;
+@@ -281,6 +285,11 @@ static bool sae_worker_start(void) {
+     BaseType_t rc = xTaskCreatePinnedToCoreWithCaps(
+         sae_flood_task_fn, "WlanSaeFlood", 8192, NULL, 5, &s_sae_task,
+         FURI_CORE_ID_SECONDARY, MALLOC_CAP_SPIRAM);
++    if(rc != pdPASS) {
++        rc = xTaskCreatePinnedToCoreWithCaps(
++            sae_flood_task_fn, "WlanSaeFlood", 8192, NULL, 5, &s_sae_task,
++            FURI_CORE_ID_SECONDARY, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
++    }
+     if(rc != pdPASS) {
+         s_sae_run = false;
+         s_sae_done = true;
+@@ -320,7 +329,9 @@ static void sae_toggle_run(WlanApp* app) {
+ 
+ void wlan_app_scene_sae_flood_on_enter(void* context) {
+     WlanApp* app = context;
++    wlan_app_ensure_view(app, WlanAppViewSaeFlood);
+     s_sae_scene_active = true;
++    if(!s_sae_aps) s_sae_aps = calloc(1, SAE_AP_BYTES);
+     s_sae_frames = 0;
+     s_sae_channel = SAE_WIFI_CH_MIN;
+ 
+@@ -402,6 +413,9 @@ void wlan_app_scene_sae_flood_on_exit(void* context) {
+     if(!s_sae_done) ESP_LOGW(SAE_TAG, "exit timeout — force clearing handle");
+     s_sae_task = NULL;
+     s_sae_scanning = false;
++    free(s_sae_aps);
++    s_sae_aps = NULL;
++    s_sae_count = 0;
+ 
+     // Raw-TX-SoftAP wieder abbauen (die TX-Helfer schalten beim ersten Frame auf
+     // APSTA; bliebe er an, beaconnt ein verstecktes AP bis zum Reboot) und — falls
+diff --git a/applications/main/wlan_app/scenes/scene_smart_deauth.c b/applications/main/wlan_app/scenes/scene_smart_deauth.c
+index f2ba0a1..85eaf20 100644
+--- a/applications/main/wlan_app/scenes/scene_smart_deauth.c
++++ b/applications/main/wlan_app/scenes/scene_smart_deauth.c
+@@ -5,9 +5,14 @@
+ #include <gui/view.h>
+ #include <esp_attr.h>
+ #include <boards/board.h>
++#include <stdlib.h>
++
++static SdViewModel* s_vm = NULL;
+ 
+ void wlan_app_scene_smart_deauth_on_enter(void* context) {
+     WlanApp* app = context;
++    wlan_app_ensure_view(app, WlanAppViewSmartDeauth);
++    if(!s_vm) s_vm = calloc(1, sizeof(SdViewModel));
+ 
+     with_view_model(
+         app->view_smart_deauth, SdViewModel* m,
+@@ -39,14 +44,14 @@ bool wlan_app_scene_smart_deauth_on_event(void* context, SceneManagerEvent event
+         // SdViewModel kini ~1.1 KB (channels pakai SdChannelView ramping). static
+         // agar tidak membebani stack & tanpa churn; aman karena hanya diakses dari
+         // thread view_dispatcher.
+-        static EXT_RAM_BSS_ATTR SdViewModel vm;
+-        wlan_smart_deauth_get_view_model(&vm);
++        if(!s_vm) return false;
++        wlan_smart_deauth_get_view_model(s_vm);
+ 
+         with_view_model(
+             app->view_smart_deauth, SdViewModel* m,
+             {
+                 uint8_t cursor = m->scan_cursor;
+-                *m = vm;
++                *m = *s_vm;
+                 // Daftar scan kini hanya AP terdeteksi; jaga cursor tetap valid saat
+                 // jumlahnya menyusut setelah rescan.
+                 if(m->detected_count == 0)
+@@ -139,6 +144,8 @@ bool wlan_app_scene_smart_deauth_on_event(void* context, SceneManagerEvent event
+ 
+ void wlan_app_scene_smart_deauth_on_exit(void* context) {
+     WlanApp* app = context;
++    free(s_vm);
++    s_vm = NULL;
+ 
+     // Reihenfolge: zuerst den Attack-/Scan-Worker stoppen & joinen (schaltet
+     // Promiscuous ab, gibt den Channel-Lock frei)…
+diff --git a/applications/main/wlan_app/scenes/scene_smb_browser.c b/applications/main/wlan_app/scenes/scene_smb_browser.c
+index 8695cbf..b29848f 100644
+--- a/applications/main/wlan_app/scenes/scene_smb_browser.c
++++ b/applications/main/wlan_app/scenes/scene_smb_browser.c
+@@ -180,6 +180,7 @@ static void smb_browser_navigate(WlanApp* app) {
+ 
+ void wlan_app_scene_smb_browser_on_enter(void* context) {
+     WlanApp* app = context;
++    wlan_app_ensure_view(app, WlanAppViewLan);
+     smb_browser_load(app);
+ }
+ 
+diff --git a/applications/main/wlan_app/scenes/scene_smb_scan.c b/applications/main/wlan_app/scenes/scene_smb_scan.c
+index 66823a3..cec1638 100644
+--- a/applications/main/wlan_app/scenes/scene_smb_scan.c
++++ b/applications/main/wlan_app/scenes/scene_smb_scan.c
+@@ -15,6 +15,7 @@
+ #include <fcntl.h>
+ #include <errno.h>
+ #include <string.h>
++#include <stdlib.h>
+ #include <stdio.h>
+ #include <esp_log.h>
+ 
+@@ -28,7 +29,7 @@ typedef struct {
+     char name[WLAN_APP_HOSTNAME_MAX];
+ } SmbServer;
+ 
+-static SmbServer s_servers[SMB_SCAN_MAX_SERVERS];
++static SmbServer* s_servers = NULL;
+ static volatile uint8_t s_count;
+ static volatile bool s_scanning;
+ static volatile bool s_scan_complete;
+@@ -82,7 +83,7 @@ static void* smb_scan_thread(void* arg) {
+     for(uint16_t i = 0; i < total && !s_cancel; ++i) {
+         WlanDeviceRecord* d = &app->devices[i];
+         bool open = smb_probe_445(d->ip);
+-        if(open && s_count < SMB_SCAN_MAX_SERVERS) {
++        if(open && s_servers && s_count < SMB_SCAN_MAX_SERVERS) {
+             SmbServer* srv = &s_servers[s_count];
+             srv->ip = d->ip;
+             strncpy(srv->name, d->hostname, sizeof(srv->name) - 1);
+@@ -136,6 +137,8 @@ static void smb_scan_stop_thread(void) {
+ 
+ void wlan_app_scene_smb_scan_on_enter(void* context) {
+     WlanApp* app = context;
++    wlan_app_ensure_view(app, WlanAppViewLan);
++    if(!s_servers) s_servers = calloc(SMB_SCAN_MAX_SERVERS, sizeof(SmbServer));
+ 
+     s_count = 0;
+     s_progress = 0;
+@@ -206,6 +209,9 @@ bool wlan_app_scene_smb_scan_on_event(void* context, SceneManagerEvent event) {
+ void wlan_app_scene_smb_scan_on_exit(void* context) {
+     WlanApp* app = context;
+     smb_scan_stop_thread();
++    free(s_servers);
++    s_servers = NULL;
++    s_count = 0;
+     wlan_lan_view_clear(app->view_lan);
+     wlan_lan_view_set_empty_text(app->view_lan, NULL);
+ }
+diff --git a/applications/main/wlan_app/views/wlan_connect_view.h b/applications/main/wlan_app/views/wlan_connect_view.h
+index 73d07be..c8f9f09 100644
+--- a/applications/main/wlan_app/views/wlan_connect_view.h
++++ b/applications/main/wlan_app/views/wlan_connect_view.h
+@@ -2,8 +2,13 @@
+ 
+ #include <gui/view.h>
+ #include <gui/view_dispatcher.h>
++#include <boards/board.h>
+ 
++#if defined(BOARD_WLAN_NO_PSRAM) && BOARD_WLAN_NO_PSRAM
++#define WLAN_CONNECT_VIEW_MAX_APS 16
++#else
+ #define WLAN_CONNECT_VIEW_MAX_APS 64
++#endif
+ #define WLAN_CONNECT_VIEW_SSID_MAX 33
+ #define WLAN_CONNECT_VIEW_MAX_MENU_ITEMS 6
+ #define WLAN_CONNECT_VIEW_MENU_LABEL_MAX 20
+diff --git a/applications/main/wlan_app/views/wlan_lan_view.h b/applications/main/wlan_app/views/wlan_lan_view.h
+index 621d8a1..e9ad2c5 100644
+--- a/applications/main/wlan_app/views/wlan_lan_view.h
++++ b/applications/main/wlan_app/views/wlan_lan_view.h
+@@ -3,9 +3,14 @@
+ #include <gui/view.h>
+ #include <gui/view_dispatcher.h>
+ #include <gui/icon.h>
++#include <boards/board.h>
+ 
+ #define WLAN_LAN_VIEW_LABEL_MAX 28
++#if defined(BOARD_WLAN_NO_PSRAM) && BOARD_WLAN_NO_PSRAM
++#define WLAN_LAN_VIEW_MAX_ITEMS 24
++#else
+ #define WLAN_LAN_VIEW_MAX_ITEMS 80
++#endif
+ #define WLAN_LAN_VIEW_MAX_MENU_ITEMS 6
+ #define WLAN_LAN_VIEW_MENU_LABEL_MAX 20
+ 
+diff --git a/applications/main/wlan_app/views/wlan_portscan_view.h b/applications/main/wlan_app/views/wlan_portscan_view.h
+index e0e23d1..904160a 100644
+--- a/applications/main/wlan_app/views/wlan_portscan_view.h
++++ b/applications/main/wlan_app/views/wlan_portscan_view.h
+@@ -3,8 +3,13 @@
+ #include <gui/view.h>
+ #include <stdint.h>
+ #include <stdbool.h>
++#include <boards/board.h>
+ 
++#if defined(BOARD_WLAN_NO_PSRAM) && BOARD_WLAN_NO_PSRAM
++#define WLAN_PORTSCAN_MAX_OPEN 8
++#else
+ #define WLAN_PORTSCAN_MAX_OPEN 32
++#endif
+ #define WLAN_PORTSCAN_ITEMS_ON_SCREEN 4
+ 
+ typedef struct {
+diff --git a/applications/main/wlan_app/wlan_airsnitch.c b/applications/main/wlan_app/wlan_airsnitch.c
+index 12da474..76c5bfb 100644
+--- a/applications/main/wlan_app/wlan_airsnitch.c
++++ b/applications/main/wlan_app/wlan_airsnitch.c
+@@ -56,16 +56,16 @@ static volatile bool s_running = false;
+ static volatile bool s_stop = false;
+ static volatile bool s_done = false;
+ static volatile uint8_t s_progress = 0;
+-static EXT_RAM_BSS_ATTR uint32_t s_results[AS_MAX_RESULTS]; // Network-Byte-Order
++static uint32_t* s_results = NULL; // Network-Byte-Order
+ static volatile uint8_t s_count = 0;
+ static EXT_RAM_BSS_ATTR char s_status[24];
+ static TaskHandle_t s_task = NULL;
+ 
+ // Große Arbeitspuffer statisch (nur ein Worker gleichzeitig) → kleiner Stack.
+-static EXT_RAM_BSS_ATTR bool s_found[256];        // index = host-lowbyte 1..254
+-static EXT_RAM_BSS_ATTR AsJob s_jobs[254];
+-static EXT_RAM_BSS_ATTR int s_hostmap[254];
+-static EXT_RAM_BSS_ATTR bool s_res[254];
++static bool* s_found = NULL;        // index = host-lowbyte 1..254
++static AsJob* s_jobs = NULL;
++static int* s_hostmap = NULL;
++static bool* s_res = NULL;
+ 
+ static void as_add_result(uint32_t ip_be) {
+     if(s_count >= AS_MAX_RESULTS) return;
+@@ -245,17 +245,37 @@ void wlan_airsnitch_reset(void) {
+     s_progress = 0;
+     s_count = 0;
+     s_status[0] = '\0';
+-    memset(s_results, 0, sizeof(s_results));
++    if(s_results) memset(s_results, 0, sizeof(uint32_t) * AS_MAX_RESULTS);
++}
++
++static void as_free_buffers(void) {
++    free(s_results); free(s_found); free(s_jobs); free(s_hostmap); free(s_res);
++    s_results = NULL; s_found = NULL; s_jobs = NULL; s_hostmap = NULL; s_res = NULL;
+ }
+ 
+ void wlan_airsnitch_start(void) {
+     if(s_task) return;
++    if(!s_results) {
++        s_results = calloc(AS_MAX_RESULTS, sizeof(uint32_t));
++        s_found = calloc(256, sizeof(bool));
++        s_jobs = calloc(254, sizeof(AsJob));
++        s_hostmap = calloc(254, sizeof(int));
++        s_res = calloc(254, sizeof(bool));
++        if(!s_results || !s_found || !s_jobs || !s_hostmap || !s_res) {
++            as_free_buffers();
++            s_done = true;
++            return;
++        }
++    }
+     s_stop = false;
+     s_done = false;
+     s_progress = 0;
+     s_count = 0;
+     s_status[0] = '\0';
+-    xTaskCreate(as_worker, "AirSnitch", 6144, NULL, 4, &s_task);
++    if(xTaskCreate(as_worker, "AirSnitch", 6144, NULL, 4, &s_task) != pdPASS) {
++        s_task = NULL;
++        s_done = true;
++    }
+ }
+ 
+ bool wlan_airsnitch_is_done(void) {
+@@ -263,11 +283,15 @@ bool wlan_airsnitch_is_done(void) {
+ }
+ 
+ void wlan_airsnitch_stop(void) {
+-    if(!s_task) return;
++    if(!s_task) {
++        as_free_buffers();
++        return;
++    }
+     s_stop = true;
+     while(s_task) {
+         furi_delay_ms(20);
+     }
++    as_free_buffers();
+ }
+ 
+ uint8_t wlan_airsnitch_get_progress(void) {
+@@ -279,7 +303,7 @@ uint8_t wlan_airsnitch_get_count(void) {
+ }
+ 
+ bool wlan_airsnitch_get(uint8_t idx, uint32_t* ip_be_out) {
+-    if(idx >= s_count || !ip_be_out) return false;
++    if(idx >= s_count || !ip_be_out || !s_results) return false;
+     *ip_be_out = s_results[idx];
+     return true;
+ }
+diff --git a/applications/main/wlan_app/wlan_app.c b/applications/main/wlan_app/wlan_app.c
+index 04d128b..51c8a9c 100644
+--- a/applications/main/wlan_app/wlan_app.c
++++ b/applications/main/wlan_app/wlan_app.c
+@@ -27,8 +27,139 @@ static void wlan_app_tick_event_callback(void* context) {
+     scene_manager_handle_tick_event(app->scene_manager);
+ }
+ 
++
++static void wlan_app_add_deferred_view(WlanApp* app, WlanAppView id, View* view) {
++    view_set_context(view, app->view_dispatcher);
++    view_dispatcher_add_view(app->view_dispatcher, id, view);
++}
++
++void wlan_app_ensure_view(WlanApp* app, WlanAppView view) {
++    if(!app) return;
++    switch(view) {
++    case WlanAppViewLan:
++        if(!app->view_lan) {
++            app->view_lan = wlan_lan_view_alloc();
++            wlan_lan_view_set_view_dispatcher(app->view_lan, app->view_dispatcher);
++            view_dispatcher_add_view(app->view_dispatcher, WlanAppViewLan, app->view_lan);
++        }
++        break;
++    case WlanAppViewConnect:
++        if(!app->view_connect) {
++            app->view_connect = wlan_connect_view_alloc();
++            wlan_connect_view_set_view_dispatcher(app->view_connect, app->view_dispatcher);
++            view_dispatcher_add_view(app->view_dispatcher, WlanAppViewConnect, app->view_connect);
++        }
++        break;
++    case WlanAppViewPortscan:
++        if(!app->view_portscan) {
++            app->view_portscan = wlan_portscan_view_alloc();
++            wlan_app_add_deferred_view(app, WlanAppViewPortscan, app->view_portscan);
++        }
++        break;
++    case WlanAppViewHandshake:
++        if(!app->view_handshake) {
++            app->view_handshake = wlan_handshake_view_alloc();
++            wlan_app_add_deferred_view(app, WlanAppViewHandshake, app->view_handshake);
++        }
++        break;
++    case WlanAppViewHandshakeChannel:
++        if(!app->view_handshake_channel) {
++            app->view_handshake_channel = wlan_handshake_channel_view_alloc();
++            wlan_app_add_deferred_view(
++                app, WlanAppViewHandshakeChannel, app->view_handshake_channel);
++        }
++        break;
++    case WlanAppViewDeauther:
++        if(!app->view_deauther) {
++            app->view_deauther = wlan_deauther_view_alloc();
++            wlan_app_add_deferred_view(app, WlanAppViewDeauther, app->view_deauther);
++        }
++        break;
++    case WlanAppViewDeauthAll:
++        if(!app->view_deauth_all) {
++            app->view_deauth_all = wlan_deauth_all_view_alloc();
++            wlan_app_add_deferred_view(app, WlanAppViewDeauthAll, app->view_deauth_all);
++        }
++        break;
++    case WlanAppViewSaeFlood:
++        if(!app->view_sae_flood) {
++            app->view_sae_flood = wlan_sae_flood_view_alloc();
++            wlan_app_add_deferred_view(app, WlanAppViewSaeFlood, app->view_sae_flood);
++        }
++        break;
++    case WlanAppViewSmartDeauth:
++        if(!app->view_smart_deauth) {
++            app->view_smart_deauth = wlan_smart_deauth_view_alloc();
++            wlan_app_add_deferred_view(app, WlanAppViewSmartDeauth, app->view_smart_deauth);
++        }
++        break;
++    case WlanAppViewLiveScan:
++        if(!app->view_live_scan) {
++            app->view_live_scan = wlan_live_scan_view_alloc();
++            wlan_app_add_deferred_view(app, WlanAppViewLiveScan, app->view_live_scan);
++        }
++        break;
++    case WlanAppViewSniffer:
++        if(!app->sniffer_view_obj) {
++            app->sniffer_view_obj = wlan_sniffer_view_alloc();
++            app->view_sniffer = wlan_sniffer_view_get_view(app->sniffer_view_obj);
++            view_dispatcher_add_view(app->view_dispatcher, WlanAppViewSniffer, app->view_sniffer);
++        }
++        break;
++    case WlanAppViewEvilPortal:
++        if(!app->evil_portal_view_obj) {
++            app->evil_portal_view_obj = wlan_evil_portal_view_alloc();
++            app->view_evil_portal = wlan_evil_portal_view_get_view(app->evil_portal_view_obj);
++            view_dispatcher_add_view(
++                app->view_dispatcher, WlanAppViewEvilPortal, app->view_evil_portal);
++        }
++        break;
++    case WlanAppViewEvilPortalCaptured:
++        if(!app->evil_portal_captured_view_obj) {
++            app->evil_portal_captured_view_obj = wlan_evil_portal_captured_view_alloc();
++            app->view_evil_portal_captured =
++                wlan_evil_portal_captured_view_get_view(app->evil_portal_captured_view_obj);
++            view_dispatcher_add_view(
++                app->view_dispatcher,
++                WlanAppViewEvilPortalCaptured,
++                app->view_evil_portal_captured);
++        }
++        break;
++    case WlanAppViewLiveCreds:
++        if(!app->live_creds_view_obj) {
++            app->live_creds_view_obj = wlan_live_creds_view_alloc();
++            app->view_live_creds = wlan_live_creds_view_get_view(app->live_creds_view_obj);
++            view_dispatcher_add_view(
++                app->view_dispatcher, WlanAppViewLiveCreds, app->view_live_creds);
++        }
++        break;
++    case WlanAppViewSdUpdate:
++        if(!app->view_sd_update) {
++            app->view_sd_update = wlan_sd_update_view_alloc();
++            wlan_app_add_deferred_view(app, WlanAppViewSdUpdate, app->view_sd_update);
++        }
++        break;
++    case WlanAppViewFwUpdate:
++        if(!app->view_fw_update) {
++            app->view_fw_update = wlan_fw_update_view_alloc();
++            wlan_app_add_deferred_view(app, WlanAppViewFwUpdate, app->view_fw_update);
++        }
++        break;
++    case WlanAppViewAndroidTvRemote:
++        if(!app->view_androidtv_remote) {
++            app->view_androidtv_remote = wlan_androidtv_remote_view_alloc();
++            view_dispatcher_add_view(
++                app->view_dispatcher, WlanAppViewAndroidTvRemote, app->view_androidtv_remote);
++        }
++        break;
++    default:
++        break;
++    }
++}
++
+ static WlanApp* wlan_app_alloc(void) {
+-    WlanApp* app = malloc(sizeof(WlanApp));
++    WlanApp* app = calloc(1, sizeof(WlanApp));
++    if(!app) return NULL;
+ 
+     app->gui = furi_record_open(RECORD_GUI);
+     app->scene_manager = scene_manager_alloc(&wlan_app_scene_handlers, app);
+@@ -60,80 +191,8 @@ static WlanApp* wlan_app_alloc(void) {
+         WlanAppViewVariableItemList,
+         variable_item_list_get_view(app->variable_item_list));
+ 
+-    app->view_lan = wlan_lan_view_alloc();
+-    wlan_lan_view_set_view_dispatcher(app->view_lan, app->view_dispatcher);
+-    view_dispatcher_add_view(app->view_dispatcher, WlanAppViewLan, app->view_lan);
+-
+-    app->view_connect = wlan_connect_view_alloc();
+-    wlan_connect_view_set_view_dispatcher(app->view_connect, app->view_dispatcher);
+-    view_dispatcher_add_view(app->view_dispatcher, WlanAppViewConnect, app->view_connect);
+-
+-    app->view_portscan = wlan_portscan_view_alloc();
+-    view_set_context(app->view_portscan, app->view_dispatcher);
+-    view_dispatcher_add_view(app->view_dispatcher, WlanAppViewPortscan, app->view_portscan);
+-
+-    app->view_handshake = wlan_handshake_view_alloc();
+-    view_set_context(app->view_handshake, app->view_dispatcher);
+-    view_dispatcher_add_view(app->view_dispatcher, WlanAppViewHandshake, app->view_handshake);
+-
+-    app->view_handshake_channel = wlan_handshake_channel_view_alloc();
+-    view_set_context(app->view_handshake_channel, app->view_dispatcher);
+-    view_dispatcher_add_view(
+-        app->view_dispatcher, WlanAppViewHandshakeChannel, app->view_handshake_channel);
+-
+-    app->view_deauther = wlan_deauther_view_alloc();
+-    view_set_context(app->view_deauther, app->view_dispatcher);
+-    view_dispatcher_add_view(app->view_dispatcher, WlanAppViewDeauther, app->view_deauther);
+-
+-    app->view_deauth_all = wlan_deauth_all_view_alloc();
+-    view_set_context(app->view_deauth_all, app->view_dispatcher);
+-    view_dispatcher_add_view(
+-        app->view_dispatcher, WlanAppViewDeauthAll, app->view_deauth_all);
+-
+-    app->view_sae_flood = wlan_sae_flood_view_alloc();
+-    view_set_context(app->view_sae_flood, app->view_dispatcher);
+-    view_dispatcher_add_view(
+-        app->view_dispatcher, WlanAppViewSaeFlood, app->view_sae_flood);
+-
+-    app->view_smart_deauth = wlan_smart_deauth_view_alloc();
+-    view_set_context(app->view_smart_deauth, app->view_dispatcher);
+-    view_dispatcher_add_view(
+-        app->view_dispatcher, WlanAppViewSmartDeauth, app->view_smart_deauth);
+-
+-    app->view_live_scan = wlan_live_scan_view_alloc();
+-    view_set_context(app->view_live_scan, app->view_dispatcher);
+-    view_dispatcher_add_view(
+-        app->view_dispatcher, WlanAppViewLiveScan, app->view_live_scan);
+-
+-    app->sniffer_view_obj = wlan_sniffer_view_alloc();
+-    app->view_sniffer = wlan_sniffer_view_get_view(app->sniffer_view_obj);
+-    view_dispatcher_add_view(app->view_dispatcher, WlanAppViewSniffer, app->view_sniffer);
+-
+-    app->evil_portal_view_obj = wlan_evil_portal_view_alloc();
+-    app->view_evil_portal = wlan_evil_portal_view_get_view(app->evil_portal_view_obj);
+-    view_dispatcher_add_view(app->view_dispatcher, WlanAppViewEvilPortal, app->view_evil_portal);
+-
+-    app->evil_portal_captured_view_obj = wlan_evil_portal_captured_view_alloc();
+-    app->view_evil_portal_captured =
+-        wlan_evil_portal_captured_view_get_view(app->evil_portal_captured_view_obj);
+-    view_dispatcher_add_view(
+-        app->view_dispatcher, WlanAppViewEvilPortalCaptured, app->view_evil_portal_captured);
+-
+-    app->live_creds_view_obj = wlan_live_creds_view_alloc();
+-    app->view_live_creds = wlan_live_creds_view_get_view(app->live_creds_view_obj);
+-    view_dispatcher_add_view(app->view_dispatcher, WlanAppViewLiveCreds, app->view_live_creds);
+-
+-    app->view_sd_update = wlan_sd_update_view_alloc();
+-    view_set_context(app->view_sd_update, app->view_dispatcher);
+-    view_dispatcher_add_view(app->view_dispatcher, WlanAppViewSdUpdate, app->view_sd_update);
+-
+-    app->view_fw_update = wlan_fw_update_view_alloc();
+-    view_set_context(app->view_fw_update, app->view_dispatcher);
+-    view_dispatcher_add_view(app->view_dispatcher, WlanAppViewFwUpdate, app->view_fw_update);
+-
+-    app->view_androidtv_remote = wlan_androidtv_remote_view_alloc();
+-    view_dispatcher_add_view(
+-        app->view_dispatcher, WlanAppViewAndroidTvRemote, app->view_androidtv_remote);
++    /* Feature views are allocated lazily in wlan_app_ensure_view() to keep
++     * the no-PSRAM startup heap low. */
+ 
+ 
+     app->ap_records = malloc(sizeof(WlanApRecord) * WLAN_APP_MAX_APS);
+@@ -210,15 +269,9 @@ static WlanApp* wlan_app_alloc(void) {
+ 
+     app->text_buf = furi_string_alloc();
+     app->netcut = wlan_netcut_alloc();
+-    /* TEMP: log heap right before the 15KB cred_sniff alloc that OOM-crashed. */
+-    printf(
+-        "[WLAN] heap before cred_sniff: free=%u largest_block=%u\n",
+-        (unsigned)heap_caps_get_free_size(MALLOC_CAP_DEFAULT),
+-        (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_DEFAULT));
+-    app->cred_sniff = wlan_cred_sniff_alloc();
+-    printf("[WLAN] cred_sniff=%p\n", (void*)app->cred_sniff);
+-    wlan_netcut_set_cred_sniff(app->netcut, app->cred_sniff);
+-    wlan_html_inject_set_cred_sniff(app->cred_sniff);
++    app->cred_sniff = NULL;
++    wlan_netcut_set_cred_sniff(app->netcut, NULL);
++    wlan_html_inject_set_cred_sniff(NULL);
+ 
+     app->mitm_inject_enabled = true;
+     app->mitm_store_cred = true;
+@@ -240,6 +293,7 @@ static void wlan_app_free(WlanApp* app) {
+         wlan_netcut_free(app->netcut);
+         app->netcut = NULL;
+     }
++    wlan_html_inject_deinit();
+     if(app->cred_sniff) {
+         wlan_cred_sniff_free(app->cred_sniff);
+         app->cred_sniff = NULL;
+@@ -277,23 +331,42 @@ static void wlan_app_free(WlanApp* app) {
+     view_dispatcher_remove_view(app->view_dispatcher, WlanAppViewPopup);
+     view_dispatcher_remove_view(app->view_dispatcher, WlanAppViewTextInput);
+     view_dispatcher_remove_view(app->view_dispatcher, WlanAppViewVariableItemList);
+-    view_dispatcher_remove_view(app->view_dispatcher, WlanAppViewLan);
+-    view_dispatcher_remove_view(app->view_dispatcher, WlanAppViewConnect);
+-    view_dispatcher_remove_view(app->view_dispatcher, WlanAppViewPortscan);
+-    view_dispatcher_remove_view(app->view_dispatcher, WlanAppViewHandshake);
+-    view_dispatcher_remove_view(app->view_dispatcher, WlanAppViewHandshakeChannel);
+-    view_dispatcher_remove_view(app->view_dispatcher, WlanAppViewDeauther);
+-    view_dispatcher_remove_view(app->view_dispatcher, WlanAppViewDeauthAll);
+-    view_dispatcher_remove_view(app->view_dispatcher, WlanAppViewSaeFlood);
+-    view_dispatcher_remove_view(app->view_dispatcher, WlanAppViewSmartDeauth);
+-    view_dispatcher_remove_view(app->view_dispatcher, WlanAppViewLiveScan);
+-    view_dispatcher_remove_view(app->view_dispatcher, WlanAppViewSniffer);
+-    view_dispatcher_remove_view(app->view_dispatcher, WlanAppViewEvilPortal);
+-    view_dispatcher_remove_view(app->view_dispatcher, WlanAppViewEvilPortalCaptured);
+-    view_dispatcher_remove_view(app->view_dispatcher, WlanAppViewLiveCreds);
+-    view_dispatcher_remove_view(app->view_dispatcher, WlanAppViewSdUpdate);
+-    view_dispatcher_remove_view(app->view_dispatcher, WlanAppViewFwUpdate);
+-    view_dispatcher_remove_view(app->view_dispatcher, WlanAppViewAndroidTvRemote);
++
++#define WLAN_FREE_DEFERRED_VIEW(field, view_id, free_fn)                    \
++    do {                                                                    \
++        if(app->field) {                                                    \
++            view_dispatcher_remove_view(app->view_dispatcher, view_id);     \
++            free_fn(app->field);                                            \
++            app->field = NULL;                                              \
++        }                                                                   \
++    } while(0)
++
++    WLAN_FREE_DEFERRED_VIEW(view_lan, WlanAppViewLan, wlan_lan_view_free);
++    WLAN_FREE_DEFERRED_VIEW(view_connect, WlanAppViewConnect, wlan_connect_view_free);
++    WLAN_FREE_DEFERRED_VIEW(view_portscan, WlanAppViewPortscan, wlan_portscan_view_free);
++    WLAN_FREE_DEFERRED_VIEW(view_handshake, WlanAppViewHandshake, wlan_handshake_view_free);
++    WLAN_FREE_DEFERRED_VIEW(
++        view_handshake_channel, WlanAppViewHandshakeChannel, wlan_handshake_channel_view_free);
++    WLAN_FREE_DEFERRED_VIEW(view_deauther, WlanAppViewDeauther, wlan_deauther_view_free);
++    WLAN_FREE_DEFERRED_VIEW(view_deauth_all, WlanAppViewDeauthAll, wlan_deauth_all_view_free);
++    WLAN_FREE_DEFERRED_VIEW(view_sae_flood, WlanAppViewSaeFlood, wlan_sae_flood_view_free);
++    WLAN_FREE_DEFERRED_VIEW(
++        view_smart_deauth, WlanAppViewSmartDeauth, wlan_smart_deauth_view_free);
++    WLAN_FREE_DEFERRED_VIEW(view_live_scan, WlanAppViewLiveScan, wlan_live_scan_view_free);
++    WLAN_FREE_DEFERRED_VIEW(sniffer_view_obj, WlanAppViewSniffer, wlan_sniffer_view_free);
++    WLAN_FREE_DEFERRED_VIEW(
++        evil_portal_view_obj, WlanAppViewEvilPortal, wlan_evil_portal_view_free);
++    WLAN_FREE_DEFERRED_VIEW(
++        evil_portal_captured_view_obj,
++        WlanAppViewEvilPortalCaptured,
++        wlan_evil_portal_captured_view_free);
++    WLAN_FREE_DEFERRED_VIEW(
++        live_creds_view_obj, WlanAppViewLiveCreds, wlan_live_creds_view_free);
++    WLAN_FREE_DEFERRED_VIEW(view_sd_update, WlanAppViewSdUpdate, wlan_sd_update_view_free);
++    WLAN_FREE_DEFERRED_VIEW(view_fw_update, WlanAppViewFwUpdate, wlan_fw_update_view_free);
++    WLAN_FREE_DEFERRED_VIEW(
++        view_androidtv_remote, WlanAppViewAndroidTvRemote, wlan_androidtv_remote_view_free);
++#undef WLAN_FREE_DEFERRED_VIEW
+ 
+     submenu_free(app->submenu);
+     widget_free(app->widget);
+@@ -301,23 +374,6 @@ static void wlan_app_free(WlanApp* app) {
+     popup_free(app->popup);
+     text_input_free(app->text_input);
+     variable_item_list_free(app->variable_item_list);
+-    wlan_lan_view_free(app->view_lan);
+-    wlan_connect_view_free(app->view_connect);
+-    wlan_portscan_view_free(app->view_portscan);
+-    wlan_handshake_view_free(app->view_handshake);
+-    wlan_handshake_channel_view_free(app->view_handshake_channel);
+-    wlan_deauther_view_free(app->view_deauther);
+-    wlan_deauth_all_view_free(app->view_deauth_all);
+-    wlan_sae_flood_view_free(app->view_sae_flood);
+-    wlan_smart_deauth_view_free(app->view_smart_deauth);
+-    wlan_live_scan_view_free(app->view_live_scan);
+-    wlan_sniffer_view_free(app->sniffer_view_obj);
+-    wlan_evil_portal_view_free(app->evil_portal_view_obj);
+-    wlan_evil_portal_captured_view_free(app->evil_portal_captured_view_obj);
+-    wlan_live_creds_view_free(app->live_creds_view_obj);
+-    wlan_sd_update_view_free(app->view_sd_update);
+-    wlan_fw_update_view_free(app->view_fw_update);
+-    wlan_androidtv_remote_view_free(app->view_androidtv_remote);
+ 
+     scene_manager_free(app->scene_manager);
+     view_dispatcher_free(app->view_dispatcher);
+diff --git a/applications/main/wlan_app/wlan_app.h b/applications/main/wlan_app/wlan_app.h
+index b9f68bc..95b8f96 100644
+--- a/applications/main/wlan_app/wlan_app.h
++++ b/applications/main/wlan_app/wlan_app.h
+@@ -41,13 +41,21 @@
+ #include "views/wlan_sd_update_view.h"
+ #include "views/wlan_fw_update_view.h"
+ 
++#include <boards/board.h>
++
+ #define WLAN_APP_TAG "WlanApp"
++#if defined(BOARD_WLAN_NO_PSRAM) && BOARD_WLAN_NO_PSRAM
++#define WLAN_APP_MAX_APS 16
++#define WLAN_APP_MAX_DEVICES 24
++#define WLAN_AIRSNITCH_MAX_PEERS 8
++#else
+ #define WLAN_APP_MAX_APS 64
+ #define WLAN_APP_MAX_DEVICES 64
++#define WLAN_AIRSNITCH_MAX_PEERS 48
++#endif
+ #define WLAN_APP_SSID_MAX 33
+ #define WLAN_APP_PASSWORD_MAX 65
+ #define WLAN_APP_HOSTNAME_MAX 32
+-#define WLAN_AIRSNITCH_MAX_PEERS 48
+ 
+ typedef enum {
+     WlanAppViewSubmenu,
+@@ -126,7 +134,11 @@ typedef enum {
+ 
+ typedef struct WlanNetcut WlanNetcut;
+ 
++#if defined(BOARD_WLAN_NO_PSRAM) && BOARD_WLAN_NO_PSRAM
++#define WLAN_APP_EVIL_PORTAL_QUEUE_SIZE 4
++#else
+ #define WLAN_APP_EVIL_PORTAL_QUEUE_SIZE 8
++#endif
+ typedef struct {
+     char user[64];
+     char pwd[64];
+@@ -323,6 +335,8 @@ struct WlanApp {
+ 
+ /** Schlüssel der aktuellen Picker-Assoziation: Channel-Key im Channel-Mode,
+  *  sonst SSID des Targets/Connected-AP (oder leerer String). */
++void wlan_app_ensure_view(WlanApp* app, WlanAppView view);
++
+ static inline void wlan_app_picker_current_key(const WlanApp* app, char* out, size_t sz) {
+     if(sz == 0) return;
+     if(app->channel_mode_active) {
+diff --git a/applications/main/wlan_app/wlan_cred_sniff.h b/applications/main/wlan_app/wlan_cred_sniff.h
+index c6e04e8..31ee9b9 100644
+--- a/applications/main/wlan_app/wlan_cred_sniff.h
++++ b/applications/main/wlan_app/wlan_cred_sniff.h
+@@ -2,13 +2,18 @@
+ 
+ #include <stdbool.h>
+ #include <stdint.h>
++#include <boards/board.h>
+ 
+ #ifdef __cplusplus
+ extern "C" {
+ #endif
+ 
+ // Anzahl der Slots im Lock-freien Cred-Ring. Fixed size, intern alloziert.
++#if defined(BOARD_WLAN_NO_PSRAM) && BOARD_WLAN_NO_PSRAM
++#define WLAN_CRED_RING_SIZE 8
++#else
+ #define WLAN_CRED_RING_SIZE 32
++#endif
+ // Maximale Länge der Text-Felder (host / user / secret), inkl. NUL.
+ #define WLAN_CRED_STR_MAX 64
+ #define WLAN_CRED_PROTO_MAX 8
+diff --git a/applications/main/wlan_app/wlan_evil_portal.c b/applications/main/wlan_app/wlan_evil_portal.c
+index 0483a1e..dac5ff8 100644
+--- a/applications/main/wlan_app/wlan_evil_portal.c
++++ b/applications/main/wlan_app/wlan_evil_portal.c
+@@ -43,10 +43,12 @@ typedef struct {
+ } DnsCacheEntry;
+ // Live in PSRAM (~20KB) so we don't eat internal-RAM heap that the DNS task,
+ // httpd sockets, and lwIP buffers compete for.
+-static EXT_RAM_BSS_ATTR DnsCacheEntry s_dns_cache[DNS_CACHE_SIZE];
++static DnsCacheEntry* s_dns_cache = NULL;
+ static int s_dns_cache_next = 0;
++#define DNS_CACHE_BYTES (sizeof(DnsCacheEntry) * DNS_CACHE_SIZE)
+ 
+ static int dns_cache_lookup(const char* domain, uint16_t qtype, uint8_t* out, int out_max) {
++    if(!s_dns_cache) return 0;
+     uint64_t now = esp_timer_get_time() / 1000;
+     for(int i = 0; i < DNS_CACHE_SIZE; i++) {
+         DnsCacheEntry* e = &s_dns_cache[i];
+@@ -62,6 +64,7 @@ static int dns_cache_lookup(const char* domain, uint16_t qtype, uint8_t* out, in
+ }
+ 
+ static void dns_cache_insert(const char* domain, uint16_t qtype, const uint8_t* resp, int resp_len) {
++    if(!s_dns_cache) return;
+     if(resp_len < 12 || resp_len > (int)sizeof(((DnsCacheEntry*)0)->resp)) return;
+     if(!domain || !domain[0]) return;
+     DnsCacheEntry* e = &s_dns_cache[s_dns_cache_next];
+@@ -75,7 +78,7 @@ static void dns_cache_insert(const char* domain, uint16_t qtype, const uint8_t*
+ }
+ 
+ static void dns_cache_clear(void) {
+-    memset(s_dns_cache, 0, sizeof(s_dns_cache));
++    if(s_dns_cache) memset(s_dns_cache, 0, DNS_CACHE_BYTES);
+     s_dns_cache_next = 0;
+ }
+ 
+@@ -1119,8 +1122,12 @@ static void evil_portal_start_worker(void* arg) {
+     // ("wifi:malloc buffer fail" -> ESP_ERR_NO_MEM). Gleiches Trimming wie
+     // im STA-Pfad (wlan_hal.c) — für einen Captive-AP völlig ausreichend.
+     wcfg.static_rx_buf_num = 2;
+-    wcfg.dynamic_rx_buf_num = 4;
+-    wcfg.dynamic_tx_buf_num = 8;
++    wcfg.dynamic_rx_buf_num = 2;
++    wcfg.dynamic_tx_buf_num = 2;
++    wcfg.rx_mgmt_buf_type = 0;
++    wcfg.rx_mgmt_buf_num = 1;
++    wcfg.mgmt_sbuf_num = 6;
++    wcfg.cache_tx_buf_num = 0;
+     esp_err_t err = esp_wifi_init(&wcfg);
+     if(err != ESP_OK) {
+         ESP_LOGE(TAG, "  wifi_init: %s", esp_err_to_name(err));
+@@ -1244,9 +1251,14 @@ static void evil_portal_start_worker(void* arg) {
+     // Task-Stack ins PSRAM legen (CONFIG_SPIRAM_ALLOW_STACK_EXTERNAL_MEMORY=y):
+     // der interne Heap ist nach esp_wifi_init + httpd (13 Sockets) zu knapp fuer
+     // 6 KB Stack. Erfordert vTaskDeleteWithCaps() beim Self-Delete (siehe dns_task).
+-    if(xTaskCreateWithCaps(
+-           dns_task, "EpDns", DNS_TASK_STACK, NULL, 4, &s_dns_task, MALLOC_CAP_SPIRAM) !=
+-       pdPASS) {
++    BaseType_t dns_rc = xTaskCreateWithCaps(
++        dns_task, "EpDns", DNS_TASK_STACK, NULL, 4, &s_dns_task, MALLOC_CAP_SPIRAM);
++    if(dns_rc != pdPASS) {
++        dns_rc = xTaskCreateWithCaps(
++            dns_task, "EpDns", DNS_TASK_STACK, NULL, 4, &s_dns_task,
++            MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
++    }
++    if(dns_rc != pdPASS) {
+         ESP_LOGE(TAG, "  DNS task create FAILED");
+         s_dns_run = false;
+         stop_http();
+@@ -1291,6 +1303,15 @@ bool wlan_hal_evil_portal_start(const WlanHalEvilPortalConfig* cfg) {
+         wlan_hal_stop();
+     }
+ 
++    if(!s_dns_cache) {
++        s_dns_cache = malloc(DNS_CACHE_BYTES);
++        if(!s_dns_cache) {
++            ESP_LOGE(TAG, "start: DNS cache alloc failed (%u B)", (unsigned)DNS_CACHE_BYTES);
++            return false;
++        }
++    }
++    dns_cache_clear();
++
+     Bt* bt = furi_record_open(RECORD_BT);
+     s_bt_was_on = bt_is_enabled(bt);
+     if(s_bt_was_on) {
+@@ -1318,6 +1339,11 @@ bool wlan_hal_evil_portal_start(const WlanHalEvilPortalConfig* cfg) {
+         }
+         return false;
+     }
++    if(!sa.result) {
++        free(s_dns_cache);
++        s_dns_cache = NULL;
++        s_dns_cache_next = 0;
++    }
+     if(!sa.result && s_bt_was_on) {
+         ESP_LOGW(TAG, "start: failed in worker, restoring BLE");
+         Bt* bt2 = furi_record_open(RECORD_BT);
+@@ -1374,6 +1400,9 @@ void wlan_hal_evil_portal_stop(void) {
+         return;
+     }
+     wlan_hal_run_in_worker(evil_portal_stop_worker, NULL);
++    free(s_dns_cache);
++    s_dns_cache = NULL;
++    s_dns_cache_next = 0;
+ 
+     if(s_bt_was_on) {
+         ESP_LOGI(TAG, "stop: restoring BLE stack");
+diff --git a/applications/main/wlan_app/wlan_html_inject.c b/applications/main/wlan_app/wlan_html_inject.c
+index 3df68d8..5d93aed 100644
+--- a/applications/main/wlan_app/wlan_html_inject.c
++++ b/applications/main/wlan_app/wlan_html_inject.c
+@@ -7,6 +7,7 @@
+ #include <stdio.h>
+ #include <stddef.h>
+ #include <string.h>
++#include <stdlib.h>
+ 
+ #define TAG "WlanHtmlInject"
+ 
+@@ -62,7 +63,7 @@ typedef struct {
+     char host[FLOW_URL_MAX];
+     char path[FLOW_URL_MAX];
+ } FlowEntry;
+-static EXT_RAM_BSS_ATTR FlowEntry s_flow_cache[FLOW_CACHE_SIZE];
++static FlowEntry* s_flow_cache = NULL;
+ static uint32_t s_flow_lru_counter = 0;
+ 
+ // Inject-Payload (Loader-Template, konstant). Pro Response per render_template
+@@ -73,17 +74,54 @@ static volatile uint32_t s_my_ip = 0;
+ 
+ // Raw User-Payload für /code-Endpoint. Atomic-store auf len gibt den Buffer
+ // frei; HTTP-Handler im mitm-server liest mit acquire.
+-static EXT_RAM_BSS_ATTR char s_user_payload[USER_PAYLOAD_MAX] = USER_PAYLOAD_DEFAULT;
+-static volatile uint32_t s_user_payload_len = sizeof(USER_PAYLOAD_DEFAULT) - 1;
++static char* s_user_payload = NULL;
++static volatile uint32_t s_user_payload_len = 0;
+ 
+ // Render-Scratch — wird im lwIP-tcpip_thread genutzt (single producer),
+ // daher kein Lock. Vor jedem Inject wird das Template hier aufgelöst.
+ #define INJECT_RENDERED_MAX 512
+-static EXT_RAM_BSS_ATTR char s_rendered[INJECT_RENDERED_MAX];
++static char* s_rendered = NULL;
+ 
+ static struct WlanCredSniff* s_cred_sniff = NULL;
+ 
++static bool wlan_html_inject_ensure_alloc(void) {
++    if(s_flow_cache && s_user_payload && s_rendered) return true;
++    if(!s_flow_cache) s_flow_cache = calloc(FLOW_CACHE_SIZE, sizeof(FlowEntry));
++    if(!s_user_payload) s_user_payload = calloc(1, USER_PAYLOAD_MAX);
++    if(!s_rendered) s_rendered = calloc(1, INJECT_RENDERED_MAX);
++    if(!s_flow_cache || !s_user_payload || !s_rendered) {
++        free(s_flow_cache);
++        free(s_user_payload);
++        free(s_rendered);
++        s_flow_cache = NULL;
++        s_user_payload = NULL;
++        s_rendered = NULL;
++        s_user_payload_len = 0;
++        return false;
++    }
++    if(s_user_payload[0] == '\0') {
++        memcpy(s_user_payload, USER_PAYLOAD_DEFAULT, sizeof(USER_PAYLOAD_DEFAULT));
++        s_user_payload_len = sizeof(USER_PAYLOAD_DEFAULT) - 1;
++    }
++    return true;
++}
++
++void wlan_html_inject_deinit(void) {
++    __atomic_store_n(&s_armed, false, __ATOMIC_RELEASE);
++    free(s_flow_cache);
++    free(s_user_payload);
++    free(s_rendered);
++    s_flow_cache = NULL;
++    s_user_payload = NULL;
++    s_rendered = NULL;
++    s_user_payload_len = 0;
++}
++
+ void wlan_html_inject_set_armed(bool armed) {
++    if(armed && !wlan_html_inject_ensure_alloc()) {
++        ESP_LOGE(TAG, "html inject buffers alloc failed");
++        armed = false;
++    }
+     __atomic_store_n(&s_armed, armed, __ATOMIC_RELEASE);
+     if(armed) {
+         __atomic_store_n(&s_injected, 0u, __ATOMIC_RELAXED);
+@@ -91,7 +129,7 @@ void wlan_html_inject_set_armed(bool armed) {
+         // Stale Per-Flow-Einträge aus voriger Session wegwerfen — sonst
+         // bringt ein wiederverwendeter (sip,sport,dip,dport)-Tuple alte
+         // is_html/URL-Werte zurück und vergiftet neue Connections.
+-        memset(s_flow_cache, 0, sizeof(s_flow_cache));
++        memset(s_flow_cache, 0, sizeof(FlowEntry) * FLOW_CACHE_SIZE);
+         s_flow_lru_counter = 0;
+     }
+ }
+@@ -102,6 +140,7 @@ bool wlan_html_inject_armed(void) {
+ 
+ void wlan_html_inject_set_code(const char* code) {
+     if(!code) return;
++    if(!wlan_html_inject_ensure_alloc()) return;
+     uint32_t code_l = (uint32_t)strlen(code);
+     if(code_l == 0) return;
+     if(code_l >= USER_PAYLOAD_MAX) code_l = USER_PAYLOAD_MAX - 1;
+@@ -111,7 +150,7 @@ void wlan_html_inject_set_code(const char* code) {
+ }
+ 
+ uint32_t wlan_html_inject_get_payload(char* out, uint32_t max_len) {
+-    if(!out || max_len == 0) return 0;
++    if(!out || max_len == 0 || !s_user_payload) return 0;
+     uint32_t l = __atomic_load_n(&s_user_payload_len, __ATOMIC_ACQUIRE);
+     if(l > max_len) l = max_len;
+     memcpy(out, s_user_payload, l);
+@@ -361,6 +400,7 @@ static int render_template(
+ // ---------------------------------------------------------------------------
+ 
+ static FlowEntry* flow_cache_find(uint32_t sip, uint16_t sport, uint32_t dip, uint16_t dport) {
++    if(!s_flow_cache) return NULL;
+     for(int i = 0; i < FLOW_CACHE_SIZE; i++) {
+         FlowEntry* f = &s_flow_cache[i];
+         if(f->valid && f->sip == sip && f->sport == sport &&
+@@ -382,6 +422,7 @@ static FlowEntry* flow_cache_get(
+ static FlowEntry* flow_cache_set(
+     uint32_t sip, uint16_t sport, uint32_t dip, uint16_t dport,
+     bool is_html, const char* host, const char* path) {
++    if(!s_flow_cache) return NULL;
+     FlowEntry* f = flow_cache_find(sip, sport, dip, dport);
+     if(!f) {
+         int target = 0;
+@@ -727,6 +768,7 @@ bool wlan_html_inject_process_eth(uint8_t* eth, uint16_t* len_ptr, uint16_t buf_
+         memcpy(&src_ip, ip + 12, 4);
+         memcpy(&dst_ip, ip + 16, 4);
+ 
++        if(!s_flow_cache || !s_rendered) return false;
+         bool is_response_start = (data_len >= 5 && memcmp(data, "HTTP/", 5) == 0);
+ 
+         // Per-Flow Content-Type- und URL-Tracking: bei Response-Start Header
+diff --git a/applications/main/wlan_app/wlan_html_inject.h b/applications/main/wlan_app/wlan_html_inject.h
+index 63c2c6a..6eed17e 100644
+--- a/applications/main/wlan_app/wlan_html_inject.h
++++ b/applications/main/wlan_app/wlan_html_inject.h
+@@ -70,6 +70,9 @@ bool wlan_html_inject_process_eth(uint8_t* eth, uint16_t* len, uint16_t buf_size
+ uint32_t wlan_html_inject_count_injected(void);
+ uint32_t wlan_html_inject_count_stripped(void);
+ 
++/** Freigibt die lazy Heap-Puffer (beim App-Ende nach dem Entfernen aller Hooks). */
++void wlan_html_inject_deinit(void);
++
+ #ifdef __cplusplus
+ }
+ #endif
+diff --git a/applications/main/wlan_app/wlan_live_scanner.c b/applications/main/wlan_app/wlan_live_scanner.c
+index 0df8e47..38201d6 100644
+--- a/applications/main/wlan_app/wlan_live_scanner.c
++++ b/applications/main/wlan_app/wlan_live_scanner.c
+@@ -22,7 +22,8 @@ static volatile bool       s_stop = false;
+ static volatile bool       s_hopping = true;
+ static volatile uint8_t    s_current_channel = 1;
+ 
+-static EXT_RAM_BSS_ATTR LiveApEntry s_aps[LIVE_SCAN_MAX_APS];
++static LiveApEntry* s_aps = NULL;
++#define LIVE_SCAN_APS_BYTES (sizeof(LiveApEntry) * LIVE_SCAN_MAX_APS)
+ static volatile uint16_t   s_ap_count = 0;
+ 
+ static SemaphoreHandle_t   s_mtx = NULL;
+@@ -100,6 +101,7 @@ static void parse_security(const uint8_t* ies, int len,
+ // AP store (immer unter ls_lock aufgerufen)
+ // ============================================================================
+ static int find_ap_nolock(const uint8_t* bssid) {
++    if(!s_aps) return -1;
+     for(uint16_t i = 0; i < s_ap_count; i++) {
+         if(s_aps[i].valid && memcmp(s_aps[i].bssid, bssid, 6) == 0) return i;
+     }
+@@ -109,6 +111,7 @@ static int find_ap_nolock(const uint8_t* bssid) {
+ static void add_or_update(const uint8_t* bssid, uint8_t ch, int8_t rssi,
+                           const char* ssid, const uint8_t* ies, int ies_len,
+                           uint16_t caps) {
++    if(!s_aps) return;
+     int idx = find_ap_nolock(bssid);
+     uint32_t t = now_ms();
+ 
+@@ -268,8 +271,15 @@ bool wlan_live_scan_start(void) {
+     if(!s_mtx) s_mtx = xSemaphoreCreateMutex();
+     if(!s_mtx) return false;
+ 
++    if(!s_aps) {
++        s_aps = malloc(LIVE_SCAN_APS_BYTES);
++        if(!s_aps) {
++            ESP_LOGE(TAG, "AP store alloc failed (%u B)", (unsigned)LIVE_SCAN_APS_BYTES);
++            return false;
++        }
++    }
+     ls_lock();
+-    memset(s_aps, 0, sizeof(s_aps));
++    memset(s_aps, 0, LIVE_SCAN_APS_BYTES);
+     s_ap_count = 0;
+     ls_unlock();
+ 
+@@ -283,8 +293,14 @@ bool wlan_live_scan_start(void) {
+     // Nur der kleine TCB bleibt intern. Der RX-Callback (sniffer_cb) läuft im
+     // WiFi-Task, nicht auf diesem Stack; set_channel/promiscuous sind cache-sicher
+     // (WiFi IRAM OP). Self-Delete MUSS über vTaskDeleteWithCaps laufen.
+-    if(xTaskCreatePinnedToCoreWithCaps(hop_task, "LiveHop",
+-                                4096, NULL, 8, &s_task, FURI_CORE_ID_SECONDARY, MALLOC_CAP_SPIRAM) != pdPASS) {
++    BaseType_t rc = xTaskCreatePinnedToCoreWithCaps(
++        hop_task, "LiveHop", 4096, NULL, 8, &s_task, FURI_CORE_ID_SECONDARY, MALLOC_CAP_SPIRAM);
++    if(rc != pdPASS) {
++        rc = xTaskCreatePinnedToCoreWithCaps(
++            hop_task, "LiveHop", 4096, NULL, 8, &s_task, FURI_CORE_ID_SECONDARY,
++            MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
++    }
++    if(rc != pdPASS) {
+         s_running = false;
+         s_task = NULL;
+         return false;
+@@ -294,7 +310,13 @@ bool wlan_live_scan_start(void) {
+ }
+ 
+ void wlan_live_scan_stop(void) {
+-    if(!s_running && !s_task) return;
++    if(!s_running && !s_task) {
++        if(s_aps) {
++            free(s_aps);
++            s_aps = NULL;
++        }
++        return;
++    }
+     s_running = false;
+     s_stop = true;
+ 
+@@ -304,6 +326,11 @@ void wlan_live_scan_stop(void) {
+ 
+     // Sicherheitshalber — Task hat das normalerweise schon erledigt.
+     wlan_hal_set_promiscuous(false, NULL);
++    if(!s_task && s_aps) {
++        free(s_aps);
++        s_aps = NULL;
++        s_ap_count = 0;
++    }
+     ESP_LOGI(TAG, "Stopped");
+ }
+ 
+@@ -311,7 +338,7 @@ bool wlan_live_scan_is_running(void) { return s_running; }
+ 
+ void wlan_live_scan_clear(void) {
+     ls_lock();
+-    memset(s_aps, 0, sizeof(s_aps));
++    if(s_aps) memset(s_aps, 0, LIVE_SCAN_APS_BYTES);
+     s_ap_count = 0;
+     ls_unlock();
+ }
+@@ -351,6 +378,10 @@ uint16_t wlan_live_scan_snapshot(LiveApEntry* out, uint16_t max) {
+     if(!out || max == 0) return 0;
+ 
+     ls_lock();
++    if(!s_aps) {
++        ls_unlock();
++        return 0;
++    }
+     uint16_t n = 0;
+     for(uint16_t i = 0; i < s_ap_count && n < max; i++) {
+         if(!s_aps[i].valid) continue;
+diff --git a/applications/main/wlan_app/wlan_live_scanner.h b/applications/main/wlan_app/wlan_live_scanner.h
+index 9ed24ce..4d69192 100644
+--- a/applications/main/wlan_app/wlan_live_scanner.h
++++ b/applications/main/wlan_app/wlan_live_scanner.h
+@@ -2,12 +2,17 @@
+ 
+ #include <stdbool.h>
+ #include <stdint.h>
++#include <boards/board.h>
+ 
+ #ifdef __cplusplus
+ extern "C" {
+ #endif
+ 
++#if defined(BOARD_WLAN_NO_PSRAM) && BOARD_WLAN_NO_PSRAM
++#define LIVE_SCAN_MAX_APS       16
++#else
+ #define LIVE_SCAN_MAX_APS       64
++#endif
+ #define LIVE_SCAN_DWELL_MS      300
+ #define LIVE_SCAN_HOP_MS        300
+ 
+diff --git a/applications/main/wlan_app/wlan_mitm_server.c b/applications/main/wlan_app/wlan_mitm_server.c
+index 5899144..0858ccb 100644
+--- a/applications/main/wlan_app/wlan_mitm_server.c
++++ b/applications/main/wlan_app/wlan_mitm_server.c
+@@ -8,6 +8,7 @@
+ #include <lwip/sockets.h>
+ #include <stdio.h>
+ #include <string.h>
++#include <stdlib.h>
+ 
+ #define TAG "WlanMitmServer"
+ 
+@@ -145,15 +146,17 @@ static esp_err_t handler_code(httpd_req_t* req) {
+         return ESP_OK;
+     }
+     uint32_t my_ip = wlan_hal_get_own_ip();
+-    static char rendered[MITM_PAYLOAD_RENDERED_MAX];
++    char* rendered = malloc(MITM_PAYLOAD_RENDERED_MAX);
++    if(!rendered) return ESP_ERR_NO_MEM;
+     int rendered_len = render_payload(
+-        rendered, (int)sizeof(rendered), raw, (int)raw_len, my_ip, victim_ip);
++        rendered, MITM_PAYLOAD_RENDERED_MAX, raw, (int)raw_len, my_ip, victim_ip);
+ 
+     httpd_resp_set_type(req, "application/javascript");
+     httpd_resp_set_hdr(req, "Access-Control-Allow-Origin", "*");
+     httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+-    httpd_resp_send(req, rendered, rendered_len);
+-    return ESP_OK;
++    esp_err_t res = httpd_resp_send(req, rendered, rendered_len);
++    free(rendered);
++    return res;
+ }
+ 
+ // ---------------------------------------------------------------------------
+diff --git a/applications/main/wlan_app/wlan_netcut.c b/applications/main/wlan_app/wlan_netcut.c
+index 72163f2..dc4bf0e 100644
+--- a/applications/main/wlan_app/wlan_netcut.c
++++ b/applications/main/wlan_app/wlan_netcut.c
+@@ -81,7 +81,7 @@ struct WlanNetcut {
+ static WlanNetcut* s_hook_engine = NULL;
+ static struct netif* s_hooked_netif = NULL;
+ static netif_input_fn s_original_input = NULL;
+-static EXT_RAM_BSS_ATTR uint8_t s_fwd_buf[NETCUT_FWD_BUF_SIZE];
++static uint8_t* s_fwd_buf = NULL;
+ // Optionaler Live-Credential-Dissektor (siehe wlan_netcut_set_cred_sniff).
+ static WlanCredSniff* s_hook_cred = NULL;
+ 
+@@ -304,7 +304,7 @@ static err_t netcut_input_hook(struct pbuf* p, struct netif* inp) {
+     // ---- Live-Credential-Dissektor-Tap (read-only, non-blocking) ----------
+     // Läuft für jeden IPv4-Frame, unabhängig vom Device-Mode. Der per-Frame-
+     // memcpy wird übersprungen, wenn niemand mitliest (Tap nicht gearmt).
+-    if(s_hook_cred && wlan_cred_sniff_armed(s_hook_cred) &&
++    if(s_hook_cred && s_fwd_buf && wlan_cred_sniff_armed(s_hook_cred) &&
+        lwip_ntohs(eth->type) == ETHTYPE_IP && p->tot_len <= NETCUT_FWD_BUF_SIZE) {
+         uint16_t cl = p->tot_len;
+         if(pbuf_copy_partial(p, s_fwd_buf, cl, 0) == cl) {
+@@ -409,7 +409,7 @@ static err_t netcut_input_hook(struct pbuf* p, struct netif* inp) {
+ 
+         // Forward nur IPv4. pbuf_copy_partial linearisiert chains korrekt
+         // (Bug 3).
+-        if(ipv4 && pkt_len <= NETCUT_FWD_BUF_SIZE && bucket >= pkt_len) {
++        if(s_fwd_buf && ipv4 && pkt_len <= NETCUT_FWD_BUF_SIZE && bucket >= pkt_len) {
+             if(pbuf_copy_partial(p, s_fwd_buf, pkt_len, 0) == pkt_len) {
+                 bucket -= pkt_len;
+                 if(inbound) {
+@@ -625,7 +625,9 @@ static int32_t netcut_worker_fn(void* ctx) {
+ // ---------------------------------------------------------------------------
+ WlanNetcut* wlan_netcut_alloc(void) {
+     WlanNetcut* nc = malloc(sizeof(WlanNetcut));
++    if(!nc) return NULL;
+     memset(nc, 0, sizeof(*nc));
++    if(!s_fwd_buf) s_fwd_buf = malloc(NETCUT_FWD_BUF_SIZE);
+     nc->mutex = furi_mutex_alloc(FuriMutexTypeNormal);
+     return nc;
+ }
+@@ -636,6 +638,11 @@ void wlan_netcut_free(WlanNetcut* nc) {
+     s_hook_cred = NULL;
+     if(nc->mutex) furi_mutex_free(nc->mutex);
+     free(nc);
++    /* s_fwd_buf is only used by the L2 hook, removed in wlan_netcut_stop(). */
++    if(!s_hooked_netif) {
++        free(s_fwd_buf);
++        s_fwd_buf = NULL;
++    }
+ }
+ 
+ void wlan_netcut_set_cred_sniff(WlanNetcut* nc, WlanCredSniff* cs) {
+diff --git a/applications/main/wlan_app/wlan_netscan.c b/applications/main/wlan_app/wlan_netscan.c
+index 07b935f..bbbfbdf 100644
+--- a/applications/main/wlan_app/wlan_netscan.c
++++ b/applications/main/wlan_app/wlan_netscan.c
+@@ -13,9 +13,14 @@
+ #include <string.h>
+ #include <furi.h>
+ #include <esp_attr.h>
++#include <boards/board.h>
+ 
+ #define TAG "WlanNetscan"
++#if defined(BOARD_WLAN_NO_PSRAM) && BOARD_WLAN_NO_PSRAM
++#define WLAN_NETSCAN_MAX_HOSTS 16
++#else
+ #define WLAN_NETSCAN_MAX_HOSTS 64
++#endif
+ 
+ static EXT_RAM_BSS_ATTR WlanNetscanHost s_hosts[WLAN_NETSCAN_MAX_HOSTS];
+ static uint8_t s_host_count = 0;
+diff --git a/applications/main/wlan_app/wlan_smart_deauth.c b/applications/main/wlan_app/wlan_smart_deauth.c
+index 54343b5..b227f88 100644
+--- a/applications/main/wlan_app/wlan_smart_deauth.c
++++ b/applications/main/wlan_app/wlan_smart_deauth.c
+@@ -36,8 +36,9 @@ static volatile int8_t     s_pending_select = -1;
+ static volatile bool       s_attack_exited = true;
+ static SemaphoreHandle_t   s_state_mtx = NULL;
+ 
+-static SdChannelInfo       s_channels_live[13];
+-static SdChannelInfo       s_channels_snap[13];
++static SdChannelInfo*      s_channels_live = NULL;
++static SdChannelInfo*      s_channels_snap = NULL;
++#define SD_CHANNEL_COUNT   13
+ static volatile bool       s_scanning = false;
+ static SdRssiFilter        s_rssi_filters[14];
+ 
+@@ -377,7 +378,7 @@ static void sd_do_scan(void) {
+     ESP_LOGI(TAG, "[SCAN] Start");
+     s_scan_request = false;
+ 
+-    memset(s_channels_live, 0, sizeof(s_channels_live));
++    memset(s_channels_live, 0, sizeof(SdChannelInfo) * SD_CHANNEL_COUNT);
+     memset(s_rssi_filters, 0, sizeof(s_rssi_filters));
+ 
+     s_scanning = true;
+@@ -396,7 +397,7 @@ static void sd_do_scan(void) {
+     vTaskDelay(pdMS_TO_TICKS(50));
+ 
+     sd_lock();
+-    memcpy(s_channels_snap, s_channels_live, sizeof(s_channels_live));
++    memcpy(s_channels_snap, s_channels_live, sizeof(SdChannelInfo) * SD_CHANNEL_COUNT);
+     sd_unlock();
+ 
+     ESP_LOGI(TAG, "[SCAN] Done in %lums", (unsigned long)(now_ms() - t0));
+@@ -674,6 +675,27 @@ void wlan_smart_deauth_start(void) {
+     if(!s_state_mtx) s_state_mtx = xSemaphoreCreateMutex();
+     if(!s_state_mtx) return;
+ 
++    if(!s_channels_live || !s_channels_snap) {
++        SdChannelInfo* live = calloc(SD_CHANNEL_COUNT, sizeof(SdChannelInfo));
++        SdChannelInfo* snap = calloc(SD_CHANNEL_COUNT, sizeof(SdChannelInfo));
++        if(!live || !snap) {
++            free(live);
++            free(snap);
++            ESP_LOGE(TAG, "channel buffers OOM — scan aborted");
++            s_running = false;
++            s_task_done = true;
++            s_scanning = false;
++            return;
++        }
++        free(s_channels_live);
++        free(s_channels_snap);
++        s_channels_live = live;
++        s_channels_snap = snap;
++    } else {
++        memset(s_channels_live, 0, sizeof(SdChannelInfo) * SD_CHANNEL_COUNT);
++        memset(s_channels_snap, 0, sizeof(SdChannelInfo) * SD_CHANNEL_COUNT);
++    }
++
+     s_running = true;
+     s_cancel = false;
+     s_task_done = false;
+@@ -685,8 +707,6 @@ void wlan_smart_deauth_start(void) {
+     s_monitor_running = false;
+     s_attack_exited = true;
+     s_scanning = true;   // loading langsung tampil sampai scan pertama selesai
+-    memset(s_channels_live, 0, sizeof(s_channels_live));
+-    memset(s_channels_snap, 0, sizeof(s_channels_snap));
+ 
+     // Alokasi stack sekali lalu reuse: PSRAM dulu (tersedia ~4.5MB, tak kena
+     // fragmentasi internal), internal fallback. TCB (s_task_buf) tetap di BSS
+@@ -704,6 +724,10 @@ void wlan_smart_deauth_start(void) {
+         ESP_LOGE(TAG, "task stack OOM (spiram free=%u internal free=%u) — scan aborted",
+                  (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM),
+                  (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL));
++        free(s_channels_live);
++        free(s_channels_snap);
++        s_channels_live = NULL;
++        s_channels_snap = NULL;
+         s_running = false;
+         s_task_done = true;
+         s_scanning = false;
+@@ -714,6 +738,10 @@ void wlan_smart_deauth_start(void) {
+         sd_task_fn, "SmartDeauth", SD_TASK_STACK, NULL, 10, s_task_stack, &s_task_buf, FURI_CORE_ID_SECONDARY);
+     if(!s_task) {
+         ESP_LOGE(TAG, "task create failed — scan aborted");
++        free(s_channels_live);
++        free(s_channels_snap);
++        s_channels_live = NULL;
++        s_channels_snap = NULL;
+         s_running = false;
+         s_task_done = true;
+         s_scanning = false;
+@@ -721,7 +749,13 @@ void wlan_smart_deauth_start(void) {
+ }
+ 
+ void wlan_smart_deauth_stop(void) {
+-    if(!s_running && s_task_done) return;
++    if(!s_running && s_task_done) {
++        free(s_channels_live);
++        free(s_channels_snap);
++        s_channels_live = NULL;
++        s_channels_snap = NULL;
++        return;
++    }
+     s_cancel = true;
+     s_attack_running = false;
+     s_monitor_running = false;
+@@ -734,6 +768,10 @@ void wlan_smart_deauth_stop(void) {
+     // waktu mereklaim TCB statis sebelum s_task_buf dipakai ulang di start().
+     vTaskDelay(pdMS_TO_TICKS(20));
+     s_task = NULL;
++    free(s_channels_live);
++    free(s_channels_snap);
++    s_channels_live = NULL;
++    s_channels_snap = NULL;
+ }
+ 
+ bool wlan_smart_deauth_is_running(void) { return s_running; }
+@@ -752,6 +790,7 @@ bool wlan_smart_deauth_select_channel(uint8_t idx) {
+         return true;
+     }
+ 
++    if(!s_channels_snap) return false;
+     SdChannelInfo ci;
+     sd_lock();
+     ci = s_channels_snap[idx];
+@@ -821,7 +860,7 @@ void wlan_smart_deauth_get_view_model(SdViewModel* out) {
+ 
+     sd_lock();
+     uint8_t dc = 0;
+-    for(int i = 0; i < 13; i++) {
++    for(int i = 0; s_channels_snap && i < 13; i++) {
+         const SdChannelInfo* src = &s_channels_snap[i];
+         SdChannelView*       dst = &out->channels[i];
+         dst->channel      = src->channel;
+diff --git a/applications/main/wlan_app/wlan_webfs.c b/applications/main/wlan_app/wlan_webfs.c
+index c4f3070..9667b77 100644
+--- a/applications/main/wlan_app/wlan_webfs.c
++++ b/applications/main/wlan_app/wlan_webfs.c
+@@ -482,8 +482,12 @@ static void webfs_ap_worker(void* arg) {
+ 
+     wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
+     cfg.static_rx_buf_num = 2;
+-    cfg.dynamic_rx_buf_num = 4;
+-    cfg.dynamic_tx_buf_num = 6;
++    cfg.dynamic_rx_buf_num = 2;
++    cfg.dynamic_tx_buf_num = 2;
++    cfg.rx_mgmt_buf_type = 0;
++    cfg.rx_mgmt_buf_num = 1;
++    cfg.mgmt_sbuf_num = 6;
++    cfg.cache_tx_buf_num = 0;
+     if(esp_wifi_init(&cfg) != ESP_OK) {
+         FURI_LOG_E(TAG, "wifi_init failed");
+         // Netif wurde oben schon angelegt — ohne Destroy bleibt der
 diff --git a/applications/services/desktop/animations/animation_storage.c b/applications/services/desktop/animations/animation_storage.c
 index ecd5fff..389ba04 100644
 --- a/applications/services/desktop/animations/animation_storage.c
@@ -985,7 +2943,7 @@ index 77c5bb5..da82b92 100644
  /* Paradoxt has a passive buzzer on GPIO10. Keep this implementation isolated
   * from the T-Embed I2S speaker and from boards without the Paradoxt power path. */
 diff --git a/components/furi_hal/furi_hal_spi.c b/components/furi_hal/furi_hal_spi.c
-index 67eb1e5..35055bf 100644
+index 67eb1e5..9fbd95f 100644
 --- a/components/furi_hal/furi_hal_spi.c
 +++ b/components/furi_hal/furi_hal_spi.c
 @@ -34,7 +34,12 @@ FuriHalSpiBus furi_hal_spi_bus_external = {
@@ -1002,6 +2960,64 @@ index 67eb1e5..35055bf 100644
      /* T-Embed: CC1101 shares SPI2_HOST with LCD+SD, CS-muxed */
      .host_id = SPI2_HOST,
      .bitbang = false,
+@@ -89,6 +94,44 @@ FuriHalSpiBusHandle furi_hal_spi_bus_handle_nrf24 = {
+     .mode = 0,
+ };
+ 
++#if defined(BOARD_NRF24_EXTRA_DESELECT) && BOARD_NRF24_EXTRA_DESELECT
++/* NRF24 #2 on the stock 3x shield: same SPI3 bus, separate CSN (GPIO48). */
++static const GpioPin gpio_nrf24_cs2 = {.port = NULL, .pin = BOARD_PIN_NRF24_CSN2};
++FuriHalSpiBusHandle furi_hal_spi_bus_handle_nrf24_2 = {
++    .bus = &furi_hal_spi_bus_subghz,
++    .miso = &gpio_ext_pa6,
++    .mosi = &gpio_ext_pa7,
++    .sck = &gpio_ext_pb3,
++    .cs = &gpio_nrf24_cs2,
++    .device = NULL,
++    .initialized = false,
++    .frequency_hz = 4 * 1000 * 1000,
++    .mode = 0,
++};
++/* NRF24 #3 on the stock 3x shield: same SPI3 bus, CSN GPIO21 (shared with IR RX).
++ * SPI3 has only 3 hardware CS slots (SD, CC1101, NRF24 #1), so #2 and #3 share
++ * one handle whose CS pin is switched while the device is deinitialized. */
++static const GpioPin gpio_nrf24_cs3 = {.port = NULL, .pin = BOARD_PIN_NRF24_CSN3};
++FuriHalSpiBusHandle furi_hal_spi_bus_handle_nrf24_3 = {
++    .bus = &furi_hal_spi_bus_subghz,
++    .miso = &gpio_ext_pa6,
++    .mosi = &gpio_ext_pa7,
++    .sck = &gpio_ext_pb3,
++    .cs = &gpio_nrf24_cs3,
++    .device = NULL,
++    .initialized = false,
++    .frequency_hz = 4 * 1000 * 1000,
++    .mode = 0,
++};
++
++/* Rebind the single extra-NRF24 handle to #2 (csn=CSN2) or #3 (csn=CSN3). */
++void furi_hal_spi_nrf24_extra_bind(int which) {
++    FuriHalSpiBusHandle* h = &furi_hal_spi_bus_handle_nrf24_2;
++    furi_hal_spi_bus_handle_deinit(h);
++    h->cs = (which == 3) ? &gpio_nrf24_cs3 : &gpio_nrf24_cs2;
++}
++#endif
++
+ #ifdef BOARD_PIN_NFC_CS
+ /* ST25R3916 NFC front-end, CS-muxed onto the same shared SPI bus.
+  * SPI mode 1 (CPOL=0, CPHA=1), 4 MHz -- the chip's documented maximum is
+diff --git a/components/furi_hal/furi_hal_spi_types.h b/components/furi_hal/furi_hal_spi_types.h
+index 149e756..5f742a4 100644
+--- a/components/furi_hal/furi_hal_spi_types.h
++++ b/components/furi_hal/furi_hal_spi_types.h
+@@ -42,6 +42,8 @@ extern FuriHalSpiBus furi_hal_spi_bus_subghz;
+ extern FuriHalSpiBusHandle furi_hal_spi_bus_handle_external;
+ extern FuriHalSpiBusHandle furi_hal_spi_bus_handle_subghz;
+ extern FuriHalSpiBusHandle furi_hal_spi_bus_handle_nrf24;
++extern FuriHalSpiBusHandle furi_hal_spi_bus_handle_nrf24_2;
++extern FuriHalSpiBusHandle furi_hal_spi_bus_handle_nrf24_3;
+ extern FuriHalSpiBusHandle furi_hal_spi_bus_handle_nfc;
+ 
+ #ifdef __cplusplus
 diff --git a/components/furi_hal/furi_hal_subghz.c b/components/furi_hal/furi_hal_subghz.c
 index 030335a..f9ac000 100644
 --- a/components/furi_hal/furi_hal_subghz.c
@@ -1030,7 +3046,7 @@ index 03d8954..40050bb 100644
 +    REQUIRES furi furi_hal gui toolbox assets storage archive dialogs flipper_application
  )
 diff --git a/components/loader/loader.c b/components/loader/loader.c
-index 5ba1551..69a88a5 100644
+index 5ba1551..f95f9e5 100644
 --- a/components/loader/loader.c
 +++ b/components/loader/loader.c
 @@ -5,6 +5,8 @@
@@ -1042,7 +3058,7 @@ index 5ba1551..69a88a5 100644
  
  extern const ElfApiInterface* const firmware_api_interface;
  
-@@ -12,6 +14,61 @@ extern const ElfApiInterface* const firmware_api_interface;
+@@ -12,6 +14,65 @@ extern const ElfApiInterface* const firmware_api_interface;
  
  #define LOADER_MAGIC_THREAD_VALUE 0xDEADBEEF
  
@@ -1058,6 +3074,9 @@ index 5ba1551..69a88a5 100644
 +#define LOADER_MIN_BAD_USB    (24U * 1024U)
 +#define LOADER_MIN_JS_APP     (20U * 1024U)
 +#define LOADER_MIN_DESKTOP    (16U * 1024U)
++/* No-PSRAM WiFi app: startup views/scan task + WiFi driver need real headroom;
++ * below this show Out of Memory before loading instead of failing mid-scan. */
++#define LOADER_MIN_WLAN       (40U * 1024U)
 +
 +/* Minimum free internal heap (at launch, measured from loader_do_start_by_name)
 + * before an app may start. Heavy apps use the measured peak usage from the
@@ -1076,6 +3095,7 @@ index 5ba1551..69a88a5 100644
 +    if(strcmp(app->appid, "archive") == 0) return LOADER_MIN_ARCHIVE;
 +    if(strcmp(app->appid, "bad_usb") == 0) return LOADER_MIN_BAD_USB;
 +    if(strcmp(app->appid, "js_app") == 0) return LOADER_MIN_JS_APP;
++    if(strcmp(app->appid, "wlan") == 0) return LOADER_MIN_WLAN;
 +    if(strcmp(app->appid, "desktop_settings") == 0) return LOADER_MIN_DESKTOP;
 +    return base;
 +}
@@ -1104,7 +3124,7 @@ index 5ba1551..69a88a5 100644
  // API
  
  static LoaderMessageLoaderStatusResult loader_start_internal(
-@@ -56,7 +113,7 @@ LoaderStatus
+@@ -56,7 +117,7 @@ LoaderStatus
      LoaderMessageLoaderStatusResult result =
          loader_start_internal(loader, name, args, error_message);
      if(result.value != LoaderStatusOk) {
@@ -1113,7 +3133,7 @@ index 5ba1551..69a88a5 100644
      }
      furi_string_free(error_message);
      return result.value;
-@@ -233,7 +290,13 @@ static void loader_start_internal_app(
+@@ -233,7 +294,13 @@ static void loader_start_internal_app(
      Loader* loader,
      const FlipperInternalApplication* app,
      const char* args) {
@@ -1128,7 +3148,7 @@ index 5ba1551..69a88a5 100644
  
      furi_assert(loader->app.args == NULL);
      if(args && strlen(args) > 0) {
-@@ -441,6 +504,26 @@ static LoaderMessageLoaderStatusResult loader_do_start_by_name(
+@@ -441,6 +508,26 @@ static LoaderMessageLoaderStatusResult loader_do_start_by_name(
          if(app) {
              esp_rom_printf("[LDR] found name='%s' appid='%s' stack=%u\r\n",
                  app->name, app->appid, (unsigned)app->stack_size);
@@ -1155,7 +3175,7 @@ index 5ba1551..69a88a5 100644
              loader_start_internal_app(loader, app, args);
              break;
          }
-@@ -508,7 +591,10 @@ static void loader_do_app_closed(Loader* loader) {
+@@ -508,7 +595,10 @@ static void loader_do_app_closed(Loader* loader) {
      loader->app.thread = NULL;
  
      FURI_LOG_I(
@@ -1167,7 +3187,7 @@ index 5ba1551..69a88a5 100644
  
      LoaderEvent event;
      event.type = LoaderEventTypeApplicationStopped;
-@@ -574,10 +660,8 @@ int32_t loader_srv(void* p) {
+@@ -574,10 +664,8 @@ int32_t loader_srv(void* p) {
                      message.start.args,
                      error_message);
                  if(status.value != LoaderStatusOk) {
@@ -1461,10 +3481,60 @@ index a5592b1..4599534 100644
  
      rpc_send_and_release_empty(session, request->command_id, PB_CommandStatus_OK);
 diff --git a/components/wifi/wlan_hal.c b/components/wifi/wlan_hal.c
-index 589e67c..12e0f13 100644
+index 589e67c..9d00205 100644
 --- a/components/wifi/wlan_hal.c
 +++ b/components/wifi/wlan_hal.c
-@@ -869,6 +869,13 @@ static void survey_radio_stop(void) {
+@@ -15,6 +15,7 @@
+ #include <freertos/queue.h>
+ #include <furi.h>
+ #include <btshim.h>
++#include <boards/board.h>
+ #include <string.h>
+ #include <stdlib.h>
+ 
+@@ -34,7 +35,12 @@
+ #define WLAN_SCAN_NORMAL_MAX_TICKS  500U     // 500 × 10ms = 5 detik
+ 
+ // FIX: queue depth 32 untuk handle burst TX cepat
++#if defined(BOARD_WLAN_NO_PSRAM) && BOARD_WLAN_NO_PSRAM
++/* No PSRAM: WlanCmd is ~130 bytes, a 32-deep queue costs >4 KB of internal RAM. */
++#define WLAN_CMD_QUEUE_DEPTH        8U
++#else
+ #define WLAN_CMD_QUEUE_DEPTH        32U
++#endif
+ 
+ typedef enum {
+     WCMD_INIT_START,
+@@ -396,12 +402,24 @@ static void wlan_worker_fn(void* arg) {
+ 
+             wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
+             cfg.static_rx_buf_num = 2;
+-            cfg.dynamic_rx_buf_num = 4;
+-            cfg.dynamic_tx_buf_num = 8;
+-
++            cfg.dynamic_rx_buf_num = 2;
++            cfg.dynamic_tx_buf_num = 2;
++            cfg.rx_mgmt_buf_type = 0;
++            cfg.rx_mgmt_buf_num = 1;
++            cfg.mgmt_sbuf_num = 6;
++            cfg.cache_tx_buf_num = 0;
++
++            ESP_LOGI(TAG, "pre-init heap: int_free=%u int_largest=%u dma_largest=%u",
++                (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
++                (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
++                (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA));
+             err = esp_wifi_init(&cfg);
+             if(err != ESP_OK) {
+-                ESP_LOGE(TAG, "wifi_init: %s", esp_err_to_name(err));
++                ESP_LOGE(TAG, "wifi_init: %s (int_free=%u int_largest=%u dma_largest=%u)",
++                    esp_err_to_name(err),
++                    (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
++                    (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
++                    (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA));
+                 ok = false;
+                 break;
+             }
+@@ -869,6 +887,13 @@ static void survey_radio_stop(void) {
      s_channel_locked = false;
  }
  
@@ -1479,12 +3549,14 @@ index 589e67c..12e0f13 100644
      if(survey_active() || wlan_hal_beacon_spam_is_running() ||
         wlan_hal_evil_portal_is_running()) {
 diff --git a/fam_config.py b/fam_config.py
-index 030cfb2..859f84d 100644
+index 030cfb2..82d06ab 100644
 --- a/fam_config.py
 +++ b/fam_config.py
-@@ -97,8 +97,13 @@ _boards_with_u2f = {
+@@ -96,9 +96,15 @@ _boards_with_u2f = {
+     "lilygo_t_embed_cc1101",
      "paradoxt",
      "thormini",
++    "esp32div",
  }
 -_boards_without_nfc = {"waveshare_c6", "waveshare_c6_1.9", "waveshare_c6_1.47"}
 +_boards_without_nfc = {"waveshare_c6", "waveshare_c6_1.9", "waveshare_c6_1.47", "esp32div"}
@@ -1497,12 +3569,12 @@ index 030cfb2..859f84d 100644
  
  # Wolf3D shares Doom's requirements (PSRAM, ST7789 320xN, I2S speaker).
  # Doom läuft ebenfalls nur auf T-Embed (PSRAM + 16 MB Flash) — wird aber als
-@@ -108,6 +113,9 @@ _boards_without_wolf3d = {"waveshare_c6", "waveshare_c6_1.9", "waveshare_c6_1.47
+@@ -108,6 +114,9 @@ _boards_without_wolf3d = {"waveshare_c6", "waveshare_c6_1.9", "waveshare_c6_1.47
  if _board in _boards_without_nfc:
      APPS = [a for a in APPS if a != "nfc"]
  
 +if _board in _boards_without_psram:
-+    APPS = [a for a in APPS if a not in ("wlan", "streaming")]
++    APPS = [a for a in APPS if a not in ("streaming",)]
 +
  if _board in _boards_with_u2f:
      APPS.append("u2f")

@@ -1,0 +1,19 @@
+ping b'ping'
+start subghz 0
+locked final False ping b'ping'
+C3 received lines:
+   2.31 RX band=433M code=00000350 (bad frame: addr/button 0 or osc outside 0x30..0xF0)
+   5.82 RX band=433M code=00330350 (bad frame: addr/button 0 or osc outside 0x30..0xF0)
+   7.74 RX band=433M code=00430350 (bad frame: addr/button 0 or osc outside 0x30..0xF0)
+   9.45 RX band=433M code=00530350 (bad frame: addr/button 0 or osc outside 0x30..0xF0)
+  10.45 RX band=433M code=005D0350 (bad frame: addr/button 0 or osc outside 0x30..0xF0)
+  11.55 RX band=433M code=00750350 (bad frame: addr/button 0 or osc outside 0x30..0xF0)
+  15.67 RX band=433M code=00F00350 (bad frame: addr/button 0 or osc outside 0x30..0xF0)
+  17.45 RX band=433M code=01000350 (bad frame: addr/button 0 or osc outside 0x30..0xF0)
+--- UART interesting ---
+1303 [I][Loader] Loader service started
+1302 [I][Loader] Loader service started
+5461 [I][Loader] Starting Sub-GHz (stack=8192, free=95864, largest=32768)
+5833 [W][FuriThread] Stack for 'SubBruteAttackWorker' (4096 B) in internal RAM (PSRAM full)
+51538 [I][Loader] App returned: 0
+51538 [I][Loader] Application stopped. Free heap: 95800, min=12880

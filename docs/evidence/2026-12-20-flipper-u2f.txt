@@ -1,0 +1,63 @@
+ping b'ping'
+app_start u2f: 0
+[0.88] lsusb: Bus 001 Device 063: ID 0483:5741 STMicroelectronics Flipper Zero
+U2F found: True
+lsusb -v (partial): idVendor           0x0483 STMicroelectronics
+  idProduct          0x5741 Flipper Zero
+  iProduct                2 Flipper Zero
+      bInterfaceClass         3 Human Interface Device
+      iInterface              4 U2F
+        HID Device Descriptor:
+          bcdHID               1.11
+U2F hidraw: /dev/hidraw0
+DRIVER=hid-generic
+HID_ID=0003:00000483:00005741
+HID_NAME=Flipper Devices Inc. Flipper Zero
+HID_PHYS=usb-0000:00:14.0-1/input0
+HID_UNIQ=FZESP32
+MODALIAS=hid:b0003g0001v00000483p00005741
+HID descriptor dump:
+ 001:063:000:DESCRIPTOR         1797728478.037300
+ 06 D0 F1 09 01 A1 01 09 20 15 00 26 FF 00 75 08
+ 95 40 81 02 09 21 15 00 26 FF 00 75 08 95 40 91
+ 02 C0
+using hidraw: /dev/hidraw0
+chmod rc/err: 0 
+INIT wrote 64 bytes
+INIT response (64 B): ffffffff8600110102030405060708964f941c020100010100000000000000000000000000000000000000000000000000000000000000000000000000000000
+allocated CID: 0x1c944f96 protocol_ver: 2 device_ver: 1 0 1 caps: 0x1
+PING wrote 64 bytes
+PING response (64 B): 964f941c81000568656c6c6f00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+PING echo ok: True
+INIT fields ok: True
+resetting device via esptool...
+esptool rc 0 LE
+Crystal is 40MHz
+MAC: 80:45:6b:43:c1:e4
+Uploading stub...
+Running stub...
+Stub running...
+Warning: ESP32-S3 has no Chip ID. Reading MAC instead.
+MAC: 80:45:6b:43:c1:e4
+Hard resetting via RTS pin... 
+reconnected ping: b'ping'
+FINAL reconnect ok: True
+--- UART U2F lines ---
+I (1894) Main: service[8]: appid=loader name=LoaderSrv stack=4096
+rst:0x15 (USB_UART_CHIP_RESET),boot:0x28 (SPI_FAST_FLASH_BOOT)
+I (1893) Main: service[8]: appid=loader name=LoaderSrv stack=4096
+1302 [W][FuriThread] Stack for 'LoaderSrv' (4096 B) in internal RAM (PSRAM full)
+1303 [I][Loader] Loader service started
+I (4314) tusb_desc: 
+│  USB Device Descriptor Summary  │
+I (4482) TinyUSB: TinyUSB Driver installed
+3661 [I][FuriHalUsbComp] TinyUSB Composite installed: vid=0483 pid=5740 (HID + CDC)
+[LDR] found name='U2F' appid='u2f' stack=8192
+5325 [I][Loader] Starting U2F (stack=8192, free=83320, largest=31744)
+5332 [W][FuriThread] Stack for 'U2F' (8192 B) in internal RAM (PSRAM full)
+5729 [W][FuriThread] Stack for 'U2fHidWorker' (8192 B) in internal RAM (PSRAM full)
+5746 [I][FuriHalUsbComp] Composite uninstalled, USB-Serial-JTAG restored
+I (6577) tusb_desc: 
+│  USB Device Descriptor Summary  │
+I (6745) TinyUSB: TinyUSB Driver installed
+5924 [I][FuriHalU2F] U2F HID installed (VID:PID 0483:5741)

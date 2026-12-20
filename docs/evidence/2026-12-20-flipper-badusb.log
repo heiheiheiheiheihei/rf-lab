@@ -1,0 +1,422 @@
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x28 (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2810,len:0x159c
+load:0x403c8700,len:0x4
+load:0x403c8704,len:0xcc4
+load:0x403cb700,len:0x2eb0
+entry 0x403c890c
+I (27) boot: ESP-IDF v5.4.1-dirty 2nd stage bootloader
+I (27) boot: compile time Dec 19 2026 10:37:17
+W (27) boot: Unicore bootloader
+I (27) boot: chip revision: v0.2
+I (30) boot: efuse block revision: v1.4
+I (34) boot.esp32s3: Boot SPI Speed : 80MHz
+I (38) boot.esp32s3: SPI Mode       : DIO
+I (41) boot.esp32s3: SPI Flash Size : 16MB
+I (45) boot: Enabling RNG early entropy source...
+I (50) boot: Partition Table:
+I (52) boot: ## Label            Usage          Type ST Offset   Length
+I (59) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (65) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (72) boot:  2 ota_0            OTA app          00 10 00010000 005f0000
+I (78) boot:  3 ota_1            OTA app          00 11 00600000 005f0000
+I (85) boot:  4 otadata          OTA data         01 00 00bf0000 00002000
+I (91) boot:  5 coredump         Unknown data     01 03 00bf2000 00020000
+I (98) boot:  6 u2fkeys          WiFi data        01 02 00c12000 00004000
+I (104) boot: End of partition table
+I (108) esp_image: segment 0: paddr=00010020 vaddr=3c220020 size=a3bcch (670668) map
+I (233) esp_image: segment 1: paddr=000b3bf4 vaddr=3fc9bf00 size=06e34h ( 28212) load
+I (244) esp_image: segment 2: paddr=000baa30 vaddr=40374000 size=055e8h ( 21992) load
+I (249) esp_image: segment 3: paddr=000c0020 vaddr=42000020 size=21bbdch (2210780) map
+I (639) esp_image: segment 4: paddr=002dbc04 vaddr=403795e8 size=12848h ( 75848) load
+I (661) esp_image: segment 5: paddr=002ee454 vaddr=600fe000 size=00120h (   288) load
+I (671) boot: Loaded app from partition at offset 0x10000
+I (671) boot: Disabling RNG early entropy source...
+I (681) cpu_start: Unicore app
+I (681) cpu_start: Single core mode
+I (690) cpu_start: Pro cpu start user code
+I (690) cpu_start: cpu freq: 240000000 Hz
+I (690) app_init: Application information:
+I (690) app_init: Project name:     furi_esp32
+I (694) app_init: App version:      2.3.5
+I (698) app_init: Compile time:     Dec 20 2026 08:30:14
+I (703) app_init: ELF file SHA256:  7cefac560...
+I (707) app_init: ESP-IDF:          v5.4.1-dirty
+I (712) efuse_init: Min chip rev:     v0.0
+I (716) efuse_init: Max chip rev:     v0.99 
+I (720) efuse_init: Chip rev:         v0.2
+I (724) heap_init: Initializing. RAM available for dynamic allocation:
+I (730) heap_init: At 3FCB6190 len 00033580 (205 KiB): RAM
+I (735) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (740) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (745) heap_init: At 600FE120 len 00001EC8 (7 KiB): RTCRAM
+I (751) spi_flash: detected chip: generic
+I (754) spi_flash: flash io: dio
+W (757) spi_flash: Flash suspend feature is enabled
+W (762) i2c: This driver is an old driver, please migrate your application code to adapt `driver/i2c_master.h`
+I (772) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (778) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (784) esp_core_dump_flash: Init core dump to flash
+I (789) esp_core_dump_flash: Found partition 'coredump' @ bf2000 131072 bytes
+I (815) esp_core_dump_flash: Core dump data checksum is correct
+I (815) esp_core_dump_flash: Found core dump 41156 bytes in flash @ 0xbf2000
+I (828) coexist: coex firmware version: e727207
+I (828) coexist: coexist rom version e7ae62f
+I (829) main_task: Started on CPU0
+I (829) main_task: Calling app_main()
+I (831) Main: Starting Furi Core on ESP32...
+I (835) Main: Reset reason=1 (POWERON)
+I (839) FuriHal: PWR_EN GPIO65535 set HIGH
+I (843) gpio: GPIO[4]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (851) FuriHal: NRF24_CSN GPIO4 set HIGH (deselect)
+I (856) gpio: GPIO[15]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (864) FuriHal: NRF24_CE GPIO15 set LOW (standby)
+I (868) FuriHal: Early init complete
+I (877) pm: Frequency switching config: CPU_MAX: 240, APB_MAX: 80, APB_MIN: 80, Light sleep: ENABLED
+I (881) sleep: Code start at 0x42000020, total 2210778, data start at 0x3c220020, total 670668 Bytes
+I (890) FuriHalPower: DFS 80-160 MHz + gated light sleep enabled
+W (946) BQ27220: BQ27220 not found at 0x00 (no ACK)
+W (946) BQ25896: BQ25896 not found at 0x6B
+W (947) INA219: INA219 not found at 0x40 (no ACK)
+I (949) FuriHalSpi: Initialized HW SPI host=2 on MOSI=11 MISO=13 SCK=12
+I (956) FuriHalLight: Backlight PWM initialized on GPIO7
+I (961) FuriHalLight: WS2812 ring (1 LEDs) on GPIO1 initialized (RMT DMA)
+I (966) FuriHalDisplay: Initializing display for ESP32-DIV V2
+I (972) gpio: GPIO[16]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (980) gpio: GPIO[0]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (1318) gpio: GPIO[0]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (1808) FuriHalDisplay: Display initialized (128x64, scaled 312x156, stripe=8 lines, buf=5120 bytes)
+979 [I][FuriHalSpeaker] Buzzer initialized on GPIO2
+982 [I][FuriHalNfc] NFC HAL: no NFC hardware on this board
+I (1817) FuriHal: Init complete
+991 [I][Flipper] 
+	Firmware version:	2.3.5
+	Build date:		Dec 20 2026
+	Git Commit:		esp32-dev (0) (dirty)
+	Git Branch:		main
+1003 [I][Flipper] Boot mode 0, ESP32 port
+1008 [I][Flipper] Startup complete
+I (1841) Main: Registry counts: services=12 startup=8 apps=1 settings=5 extsettings=4 external=7 internal_external=3 system=16 debug=0
+I (1853) Main: service[0]: appid=input name=InputSrv stack=4096
+I (1858) Main: service[1]: appid=cli_vcp name=CliVcpSrv stack=4096
+I (1864) Main: service[2]: appid=notification name=NotificationSrv stack=4096
+I (1871) Main: service[3]: appid=gui name=GuiSrv stack=8192
+I (1877) Main: service[4]: appid=dialogs name=DialogsSrv stack=4096
+I (1883) Main: service[5]: appid=bt name=BtSrv stack=4096
+I (1888) Main: service[6]: appid=wifi name=WifiSrv stack=4096
+I (1893) Main: service[7]: appid=dolphin name=DolphinSrv stack=4096
+I (1899) Main: service[8]: appid=loader name=LoaderSrv stack=4096
+I (1905) Main: service[9]: appid=power name=PowerSrv stack=4096
+I (1911) Main: service[10]: appid=storage name=StorageSrv stack=4096
+I (1917) Main: service[11]: appid=desktop name=DesktopSrv stack=4096
+I (1923) Main: settings[0]: appid=power_settings name=Power stack=4096
+I (1929) Main: settings[1]: appid=storage_settings name=Storage stack=4096
+I (1936) Main: settings[2]: appid=desktop_settings name=Desktop stack=4096
+I (1942) Main: settings[3]: appid=notification_settings name=Sound & Display stack=4096
+I (1950) Main: settings[4]: appid=interface_settings name=Interface stack=4096
+I (1957) Main: extsettings[0]: name=About launch=about
+I (1962) Main: extsettings[1]: name=Bluetooth launch=bt_settings
+I (1967) Main: extsettings[2]: name=Spoofing Options launch=spoofing_settings
+I (1974) Main: extsettings[3]: name=Passport launch=passport
+1151 [W][FuriThread] Stack for 'InputSrv' (4096 B) in internal RAM (�ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x15 (USB_UART_CHIP_RESET),boot:0x28 (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4200a760
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2810,len:0x159c
+load:0x403c8700,len:0x4
+load:0x403c8704,len:0xcc4
+load:0x403cb700,len:0x2eb0
+entry 0x403c890c
+I (26) boot: ESP-IDF v5.4.1-dirty 2nd stage bootloader
+I (27) boot: compile time Dec 19 2026 10:37:17
+W (27) boot: Unicore bootloader
+I (27) boot: chip revision: v0.2
+I (30) boot: efuse block revision: v1.4
+I (34) boot.esp32s3: Boot SPI Speed : 80MHz
+I (38) boot.esp32s3: SPI Mode       : DIO
+I (41) boot.esp32s3: SPI Flash Size : 16MB
+I (45) boot: Enabling RNG early entropy source...
+I (50) boot: Partition Table:
+I (52) boot: ## Label            Usage          Type ST Offset   Length
+I (59) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (65) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (72) boot:  2 ota_0            OTA app          00 10 00010000 005f0000
+I (78) boot:  3 ota_1            OTA app          00 11 00600000 005f0000
+I (85) boot:  4 otadata          OTA data         01 00 00bf0000 00002000
+I (91) boot:  5 coredump         Unknown data     01 03 00bf2000 00020000
+I (98) boot:  6 u2fkeys          WiFi data        01 02 00c12000 00004000
+I (104) boot: End of partition table
+I (108) esp_image: segment 0: paddr=00010020 vaddr=3c220020 size=a3bcch (670668) map
+I (233) esp_image: segment 1: paddr=000b3bf4 vaddr=3fc9bf00 size=06e34h ( 28212) load
+I (244) esp_image: segment 2: paddr=000baa30 vaddr=40374000 size=055e8h ( 21992) load
+I (249) esp_image: segment 3: paddr=000c0020 vaddr=42000020 size=21bbdch (2210780) map
+I (639) esp_image: segment 4: paddr=002dbc04 vaddr=403795e8 size=12848h ( 75848) load
+I (656) esp_image: segment 5: paddr=002ee454 vaddr=600fe000 size=00120h (   288) load
+I (666) boot: Loaded app from partition at offset 0x10000
+I (666) boot: Disabling RNG early entropy source...
+I (676) cpu_start: Unicore app
+I (676) cpu_start: Single core mode
+I (685) cpu_start: Pro cpu start user code
+I (685) cpu_start: cpu freq: 240000000 Hz
+I (685) app_init: Application information:
+I (685) app_init: Project name:     furi_esp32
+I (689) app_init: App version:      2.3.5
+I (693) app_init: Compile time:     Dec 20 2026 08:30:14
+I (698) app_init: ELF file SHA256:  7cefac560...
+I (702) app_init: ESP-IDF:          v5.4.1-dirty
+I (707) efuse_init: Min chip rev:     v0.0
+I (710) efuse_init: Max chip rev:     v0.99 
+I (714) efuse_init: Chip rev:         v0.2
+I (718) heap_init: Initializing. RAM available for dynamic allocation:
+I (725) heap_init: At 3FCB6190 len 00033580 (205 KiB): RAM
+I (730) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (735) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (740) heap_init: At 600FE120 len 00001EC8 (7 KiB): RTCRAM
+I (746) spi_flash: detected chip: generic
+I (749) spi_flash: flash io: dio
+W (752) spi_flash: Flash suspend feature is enabled
+W (757) i2c: This driver is an old driver, please migrate your application code to adapt `driver/i2c_master.h`
+I (767) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (773) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (779) esp_core_dump_flash: Init core dump to flash
+I (784) esp_core_dump_flash: Found partition 'coredump' @ bf2000 131072 bytes
+I (810) esp_core_dump_flash: Core dump data checksum is correct
+I (810) esp_core_dump_flash: Found core dump 41156 bytes in flash @ 0xbf2000
+I (823) coexist: coex firmware version: e727207
+I (823) coexist: coexist rom version e7ae62f
+I (824) main_task: Started on CPU0
+I (824) main_task: Calling app_main()
+I (826) Main: Starting Furi Core on ESP32...
+I (830) Main: Reset reason=11 (?)
+I (834) FuriHal: PWR_EN GPIO65535 set HIGH
+I (837) gpio: GPIO[4]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (846) FuriHal: NRF24_CSN GPIO4 set HIGH (deselect)
+I (850) gpio: GPIO[15]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (859) FuriHal: NRF24_CE GPIO15 set LOW (standby)
+I (863) FuriHal: Early init complete
+I (872) pm: Frequency switching config: CPU_MAX: 240, APB_MAX: 80, APB_MIN: 80, Light sleep: ENABLED
+I (875) sleep: Code start at 0x42000020, total 2210778, data start at 0x3c220020, total 670668 Bytes
+I (884) FuriHalPower: DFS 80-160 MHz + gated light sleep enabled
+W (940) BQ27220: BQ27220 not found at 0x00 (no ACK)
+W (940) BQ25896: BQ25896 not found at 0x6B
+W (941) INA219: INA219 not found at 0x40 (no ACK)
+I (943) FuriHalSpi: Initialized HW SPI host=2 on MOSI=11 MISO=13 SCK=12
+I (950) FuriHalLight: Backlight PWM initialized on GPIO7
+I (955) FuriHalLight: WS2812 ring (1 LEDs) on GPIO1 initialized (RMT DMA)
+I (960) FuriHalDisplay: Initializing display for ESP32-DIV V2
+I (966) gpio: GPIO[16]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (974) gpio: GPIO[0]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (1312) gpio: GPIO[0]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (1802) FuriHalDisplay: Display initialized (128x64, scaled 312x156, stripe=8 lines, buf=5120 bytes)
+978 [I][FuriHalSpeaker] Buzzer initialized on GPIO2
+981 [I][FuriHalNfc] NFC HAL: no NFC hardware on this board
+I (1811) FuriHal: Init complete
+990 [I][Flipper] 
+	Firmware version:	2.3.5
+	Build date:		Dec 20 2026
+	Git Commit:		esp32-dev (0) (dirty)
+	Git Branch:		main
+1002 [I][Flipper] Boot mode 0, ESP32 port
+1007 [I][Flipper] Startup complete
+I (1835) Main: Registry counts: services=12 startup=8 apps=1 settings=5 extsettings=4 external=7 internal_external=3 system=16 debug=0
+I (1847) Main: service[0]: appid=input name=InputSrv stack=4096
+I (1852) Main: service[1]: appid=cli_vcp name=CliVcpSrv stack=4096
+I (1858) Main: service[2]: appid=notification name=NotificationSrv stack=4096
+I (1865) Main: service[3]: appid=gui name=GuiSrv stack=8192
+I (1871) Main: service[4]: appid=dialogs name=DialogsSrv stack=4096
+I (1877) Main: service[5]: appid=bt name=BtSrv stack=4096
+I (1882) Main: service[6]: appid=wifi name=WifiSrv stack=4096
+I (1887) Main: service[7]: appid=dolphin name=DolphinSrv stack=4096
+I (1893) Main: service[8]: appid=loader name=LoaderSrv stack=4096
+I (1899) Main: service[9]: appid=power name=PowerSrv stack=4096
+I (1905) Main: service[10]: appid=storage name=StorageSrv stack=4096
+I (1911) Main: service[11]: appid=desktop name=DesktopSrv stack=4096
+I (1917) Main: settings[0]: appid=power_settings name=Power stack=4096
+I (1923) Main: settings[1]: appid=storage_settings name=Storage stack=4096
+I (1930) Main: settings[2]: appid=desktop_settings name=Desktop stack=4096
+I (1936) Main: settings[3]: appid=notification_settings name=Sound & Display stack=4096
+I (1944) Main: settings[4]: appid=interface_settings name=Interface stack=4096
+I (1951) Main: extsettings[0]: name=About launch=about
+I (1956) Main: extsettings[1]: name=Bluetooth launch=bt_settings
+I (1961) Main: extsettings[2]: name=Spoofing Options launch=spoofing_settings
+I (1968) Main: extsettings[3]: name=Passport launch=passport
+1150 [W][FuriThread] Stack for 'InputSrv' (4096 B) in internal RAM (PSRAM full)
+I (1982) gpio: GPIO[18]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (1990) InputEsp32Div: XPT2046 on SPI1 CS=GPIO18
+E (1995) i2c: i2c driver install error
+I (1998) InputEsp32Div: I2C port 0 already installed, reusing
+I (2004) InputEsp32Div: PCF8574 @0x20 initialized (UP=7 DOWN=5 LEFT=3 RIGHT=4 SELECT=6)
+1187 [I][Input] Input service started
+1192 [W][FuriThread] Stack for 'CliVcpSrv' (4096 B) in internal RAM (PSRAM full)
+1211 [W][FuriThread] Stack for 'NotificationSrv' (4096 B) in internal RAM (PSRAM full)
+1211 [W][FuriThread] Stack for 'LedEffect' (4096 B) in internal RAM (PSRAM full)
+1217 [I][SavedStruct] Loading "/int/.notification.settings"
+1223 [W][NotificationSrv] LOAD failed — using defaults
+1241 [W][FuriThread] Stack for 'GuiSrv' (8192 B) in internal RAM (PSRAM full)
+1253 [W][FuriThread] Stack for 'DialogsSrv' (4096 B) in internal RAM (PSRAM full)
+1265 [W][FuriThread] Stack for 'BtSrv' (4096 B) in internal RAM (PSRAM full)
+1277 [W][FuriThread] Stack for 'WifiSrv' (4096 B) in internal RAM (PSRAM full)
+1289 [W][FuriThread] Stack for 'DolphinSrv' (4096 B) in internal RAM (PSRAM full)
+1302 [W][FuriThread] Stack for 'LoaderSrv' (4096 B) in internal RAM (PSRAM full)
+1303 [I][Loader] Loader service started
+1316 [W][FuriThread] Stack for 'PowerSrv' (4096 B) in internal RAM (PSRAM full)
+1328 [W][FuriThread] Stack for 'StorageSrv' (4096 B) in internal RAM (PSRAM full)
+1329 [I][StorageExt] card detected
+E (2153) spi: spi_bus_initialize(802): SPI bus already initialized.
+I (2159) FuriHalSd: Initializing SD card on SPI2_HOST, CS=10 MISO=13 MOSI=11 CLK=12
+I (2166) FuriHalSd: SDSPI config: host=2 cs=10 cd=-1 wp=-1 int=-1 target_freq_khz=20000
+1361 [W][FuriThread] Stack for 'DesktopSrv' (4096 B) in internal RAM (PSRAM full)
+I (2284) gpio: GPIO[10]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+1461 [I][RpcSrv] RPC service initialized
+W (2326) sdspi_host: idle MISO stayed low, disabling pre-command ready poll
+I (2327) sdspi_transaction: cmd=52, R1 response: command not supported
+I (2370) sdspi_transaction: cmd=5, R1 response: command not supported
+I (2411) FuriHalSd: SD clock: requested=20000 kHz actual=20000 kHz (card max=20000 kHz) err=ESP_OK
+Name: SC16G
+Type: SDHC
+Speed: 20.00 MHz (limit: 20.00 MHz)
+Size: luMB
+CSD: ver=2, sector_size=512, capacity=31116288 read_bl_len=9
+SSR: bus_width=1
+1606 [I][StorageExt] card mounted
+1607 [I][SavedStruct] Loading "/int/.momentum.settings"
+1608 [I][SavedStruct] Loading "/int/.dolphin.state"
+1615 [I][SavedStruct] Loading "/int/.notification.settings"
+1621 [I][SavedStruct] Loading "/int/.bt.settings"
+1626 [I][SavedStruct] Loading "/int/.wifi.settings"
+1631 [I][SavedStruct] Loading "/int/.desktop.settings"
+1641 [I][MomentumSettings] Loaded
+1668 [I][NotificationSrv] LOAD ok: brightness=1.00 vol=1.00 delay_ms=30000
+1674 [I][BtSrv] BT disabled in settings, skipping BLE stack init
+1674 [I][BtSrv] BtSrv ready (enabled=0)
+1677 [I][WifiSrv] WifiSrv ready (enabled=0, last_ssid='')
+W (2622) FuriHalSd: slow read: 1 sect @34816 took ld ms (lock=ld xfer=ld)
+1814 [I][SavedStruct] Loading "/int/.power.settings"
+2182 [W][AnimationStorage] Animation 'Worley' needs 4160 B frames > budget 4096 B, using fallback
+2182 [E][AnimationStorage] Load '/ext/asset_packs/Worley/Worley/frame_9.bm' failed, 128x64, size: lu
+2191 [E][AnimationManager] Can't upload animation described in manifest: 'Worley'
+2199 [I][AnimationManager] Select 'L1_Tv_128x47' animation
+2208 [I][SavedStruct] Loading "/int/.lock.screen"
+W (3095) FuriHalSd: slow read: 1 sect @34816 took ld ms (lock=ld xfer=ld)
+2279 [I][SavedStruct] Loading "/int/.desktop.settings"
+W (3172) FuriHalSd: slow read: 1 sect @34816 took ld ms (lock=ld xfer=ld)
+I (3188) Main: All services started, entering background...
+2364 [W][FuriThread] Stack for 'SdUpload' (6144 B) in internal RAM (PSRAM full)
+I (3191) SdUpload: listening on UART0 (trigger 'SDUP' @115200) free=112116 largest=45056
+3463 [I][Desktop] Starting qFlipper bridge (host request / OTA resume)
+3464 [I][qFlipperBridge] heap[start-before]: free=110684 largest=45056
+3466 [W][FuriThread] Stack for 'QflipperBridge' (8192 B) in internal RAM (PSRAM full)
+3475 [I][FuriHalUsbComp] composite_install entered: vid=0000 pid=0000 s_installed=0
+I (4307) tusb_desc: 
+┌─────────────────────────────────┐
+│  USB Device Descriptor Summary  │
+├───────────────────┬─────────────┤
+│bDeviceClass       │ 239         │
+├───────────────────┼─────────────┤
+│bDeviceSubClass    │ 2           │
+├───────────────────┼─────────────┤
+│bDeviceProtocol    │ 1           │
+├───────────────────┼─────────────┤
+│bMaxPacketSize0    │ 64          │
+├───────────────────┼─────────────┤
+│idVendor           │ 0x483       │
+├───────────────────┼─────────────┤
+│idProduct          │ 0x5740      │
+├───────────────────┼─────────────┤
+│bcdDevice          │ 0x100       │
+├───────────────────┼─────────────┤
+│iManufacturer      │ 0x1         │
+├───────────────────┼─────────────┤
+│iProduct           │ 0x2         │
+├───────────────────┼─────────────┤
+│iSerialNumber      │ 0x3         │
+├───────────────────┼─────────────┤
+│bNumConfigurations │ 0x1         │
+└───────────────────┴─────────────┘
+I (4475) TinyUSB: TinyUSB Driver installed
+3654 [I][FuriHalUsbComp] TinyUSB Composite installed: vid=0483 pid=5740 (HID + CDC)
+3665 [I][qFlipperBridge] heap[after-composite]: free=97344 largest=32768
+3971 [I][qFlipperBridge] heap[bridge-started]: free=97224 largest=32768
+5229 [I][qFlipperBridge] DTR up — entering CLI, sending prompt
+5231 [I][qFlipperBridge] DTR down — closing RPC session
+5281 [I][qFlipperBridge] DTR up — entering CLI, sending prompt
+5302 [W][FuriThread] Stack for 'RpcSessionWorker' (6144 B) in internal RAM (PSRAM full)
+5305 [I][qFlipperBridge] RPC session opened
+5307 [I][qFlipperBridge] heap[session-open]: free=84020 largest=31744
+I (6217) RpcSrv: Decoded msg: cmd_id=1 which=5 has_next=0
+I (6217) RpcSrv: Handler found, executing...
+I (6225) RpcSrv: Decoded msg: cmd_id=2 which=17 has_next=0
+I (6225) RpcSrv: Handler found, executing...
+I (6233) RpcSrv: Decoded msg: cmd_id=3 which=7 has_next=0
+I (6233) RpcSrv: Handler found, executing...
+W (6267) FuriHalSd: slow read: 1 sect @34816 took ld ms (lock=ld xfer=ld)
+I (6292) RpcSrv: Decoded msg: cmd_id=4 which=11 has_next=0
+I (6292) RpcSrv: Handler found, executing...
+I (6306) RpcStorage: write: has_next=0 send_response=1 fs_ok=1 status=0
+I (6306) RpcStorage: write: sending final response cmd_id=4 status=0
+I (6317) RpcStorage: write: response sent OK
+I (6318) RpcSrv: Decoded msg: cmd_id=5 which=9 has_next=0
+I (6318) RpcSrv: Handler found, executing...
+I (6332) RpcSrv: Decoded msg: cmd_id=6 which=20 has_next=0
+I (6332) RpcSrv: Handler found, executing...
+5509 [I][RpcGui] heap[stream-start-pre]: free=84140 largest=31744
+5513 [W][FuriThread] Stack for 'GuiRpcWorker' (4096 B) in internal RAM (PSRAM full)
+5524 [I][RpcGui] heap[stream-started]: free=77732 largest=31744
+5679 [I][FuriHalUsbMsc] Host PREVENT removal
+5738 [I][FuriHalUsbMsc] Host ALLOW removal
+5741 [I][FuriHalUsbMsc] Host PREVENT removal
+5762 [I][FuriHalUsbMsc] Host ALLOW removal
+I (6676) RpcSrv: Decoded msg: cmd_id=7 which=21 has_next=0
+I (6677) RpcSrv: Handler found, executing...
+5855 [I][RpcGui] heap[stream-stopped]: free=84008 largest=31744
+I (6778) RpcSrv: Decoded msg: cmd_id=8 which=16 has_next=0
+I (6778) RpcSrv: Handler found, executing...
+
+[LDR] start_by_name name='bad_usb'
+5956 [I][AnimationManager] Unload animation 'L1_Tv_128x47'
+[LDR] find_app('bad_usb')=0x3c27ae6c
+[LDR] found name='Bad USB' appid='bad_usb' stack=4096
+5970 [I][Loader] Starting Bad USB (stack=4096, free=82956, largest=31744)
+5977 [W][FuriThread] Stack for 'Bad USB' (4096 B) in internal RAM (PSRAM full)
+6000 [I][qFlipperBridge] DTR down — closing RPC session
+6001 [I][qFlipperBridge] RPC session closed
+6003 [I][qFlipperBridge] heap[session-closed]: free=72780 largest=31744
+6009 [W][FuriThread] Stack for 'BadUsbWorker' (4096 B) in internal RAM (PSRAM full)
+6018 [I][BadUsbWorker] Init
+W (6914) FuriHalSd: slow read: 1 sect @180560 took ld ms (lock=ld xfer=ld)
+6100 [I][BadUSB] auto-run requested by launch arg
+6107 [I][qFlipperBridge] heap[bridge-stopped]: free=88488 largest=31744
+6108 [I][FuriHalUsbComp] Composite uninstalled, USB-Serial-JTAG restored
+I (6935) tusb_desc: 
+┌─────────────────────────────────┐
+│  USB Device Descriptor Summary  │
+├───────────────────┬─────────────┤
+│bDeviceClass       │ 0           │
+├───────────────────┼─────────────┤
+│bDeviceSubClass    │ 0           │
+├───────────────────┼─────────────┤
+│bDeviceProtocol    │ 0           │
+├───────────────────┼─────────────┤
+│bMaxPacketSize0    │ 64          │
+├───────────────────┼─────────────┤
+│idVendor           │ 0x46d       │
+├───────────────────┼─────────────┤
+│idProduct          │ 0xc529      │
+├───────────────────┼─────────────┤
+│bcdDevice          │ 0x100       │
+├───────────────────┼─────────────┤
+│iManufacturer      │ 0x1         │
+├───────────────────┼─────────────┤
+│iProduct           │ 0x2         │
+├───────────────────┼─────────────┤
+│iSerialNumber      │ 0x3         │
+├───────────────────┼─────────────┤
+│bNumConfigurations │ 0x1         │
+└───────────────────┴─────────────┘
+I (7102) TinyUSB: TinyUSB Driver installed
+6282 [I][FuriHalUsbHid] TinyUSB HID installed vid=046d pid=c529

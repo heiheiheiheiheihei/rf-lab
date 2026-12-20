@@ -262,7 +262,9 @@
 /* Hardware WiFi exists, but the no-PSRAM build excludes the wlan app
  * (Marauder/WebFS); the desktop lock menu must not offer Web-Filesystem
  * when "wlan" is not compiled in. */
-#define BOARD_HAS_WLAN_APP      0
+#define BOARD_HAS_WLAN_APP      1
+/* No PSRAM: wlan app runs in a trimmed mode (lazy views, smaller buffers). */
+#define BOARD_WLAN_NO_PSRAM     1
 #define BOARD_HAS_BLE           1
 #define BOARD_HAS_SUBGHZ        1
 #define BOARD_HAS_IMU           0

@@ -1,0 +1,194 @@
+before block: ['sda']
+ping b'ping'
+cap usbmsc_desktop 1024
+marker readback ok: True b'RF-LAB-USB-MSC-MARKER-2026-12-20\n'
+cap usbmsc_lockmenu 1024
+cap usbmsc_lockmenu_sel 1024
+[0.00] new block sdb
+NAME SIZE TYPE FSTYPE MOUNTPOINT MODEL
+sdb    0B disk                   ESP32 SD-Card
+rpc dropped during OK: SerialException('write failed: [Errno 19] No such device')
+detected dev: sdb
+lsblk: NAME     SIZE TYPE FSTYPE   MOUNTPOINT                          TRAN   VENDOR   MODEL             LABEL
+loop0      4K loop squashfs /snap/bare/5                                                          
+loop1   32.5M loop squashfs /snap/snapd/28332                                                     
+loop2   66.8M loop squashfs /snap/core24/2124                                                     
+loop3   11.9M loop squashfs /snap/snap-store/1522                                                 
+loop4   14.2M loop squashfs /snap/desktop-security-center/206                                     
+loop5    1.5M loop squashfs /snap/hwctl/146                                                       
+loop6    230M loop squashfs /snap/thunderbird/1359                                                
+loop7    616M loop squashfs /snap/gnome-46-2404/177                                               
+loop8   60.7M loop squashfs /snap/core26/848                                                      
+loop9   11.9M loop squashfs /snap/snap-store/1509                                                 
+loop10  66.8M loop squashfs /snap/core24/2307                                                     
+loop11  91.7M loop squashfs /snap/gtk-common-themes/1535                                          
+loop12   1.5M loop squashfs /snap/hwctl/131                                                       
+loop13   402M loop squashfs /snap/mesa-2404/1839                                                  
+loop14  18.4M loop squashfs /snap/prompting-client/228                                            
+loop16  14.4M loop squashfs /snap/desktop-security-center/252                                     
+loop17  14.5M loop squashfs /snap/prompting-client/286                                            
+loop18  12.8M loop squashfs /snap/firmware-updater/293                                            
+loop19  44.7M loop squashfs /snap/snapd/28254                                                     
+loop20   828K loop squashfs /snap/snapd-desktop-integration/391                                   
+loop21  12.7M loop squashfs /snap/firmware-updater/262                                            
+loop22  60.7M loop squashfs /snap/core26/750                                                      
+loop23   616M loop squashfs /snap/gnome-46-2404/184                                               
+loop24 473.1M loop squashfs /snap/gnome-core26/40                                                 
+loop25    30M loop squashfs /snap/winebar/19                                                      
+loop26 205.2M loop squashfs /snap/mesa-2604/123                                                   
+loop27 473.1M loop squashfs /snap/gnome-core26/35                                                 
+loop28 657.9M loop squashfs                                                                       
+loop29   3.1G loop udf      /tmp/t11mnt                                                           DVD_ROM
+loop30 228.9M loop squashfs /snap/thunderbird/1346                                                
+loop31 286.4M loop squashfs /snap/firefox/9269                                                    
+loop32 287.3M loop squashfs /snap/firefox/9322                                                    
+sda    119.2G disk                                              sata   ATA      FORESEE 128GB SSD 
+├─sda1     1G part vfat     /boot/efi                                                             
+└─sda2 118.2G part ext4     /                                                                     
+sdb     14.8G disk                                              usb    Flipper  ESP32 SD-Card     
+└─sdb1  14.8G part                                                                                
+nbd0       0B disk                                                                                
+nbd1       0B disk                                                                                
+nbd2       0B disk                                                                                
+nbd3       0B disk                                                                                
+nbd4       0B disk                                                                                
+nbd5       0B disk                                                                                
+nbd6       0B disk                                                                                
+nbd7       0B disk                                                                                
+nbd8       0B disk                                                                                
+nbd9       0B disk                                                                                
+nbd10      0B disk                                                                                
+nbd11      0B disk                                                                                
+nbd12      0B disk                                                                                
+nbd13      0B disk                                                                                
+nbd14      0B disk                                                                                
+nbd15      0B disk
+dmesg tail: [日 12月 20 08:59:36 2026] input: Flipper Devices Inc. Spark Keyboard as /devices/pci0000:00/0000:00:14.0/usb1/1-1/1-1:1.0/0003:0483:5740.0090/input/input991
+[日 12月 20 08:59:37 2026] input: Flipper Devices Inc. Spark Mouse as /devices/pci0000:00/0000:00:14.0/usb1/1-1/1-1:1.0/0003:0483:5740.0090/input/input992
+[日 12月 20 08:59:37 2026] hid-generic 0003:0483:5740.0090: input,hidraw0: USB HID v1.11 Keyboard [Flipper Devices Inc. Spark] on usb-0000:00:14.0-1/input0
+[日 12月 20 08:59:37 2026] cdc_acm 1-1:1.1: ttyACM0: USB ACM device
+[日 12月 20 08:59:37 2026] usb-storage 1-1:1.3: USB Mass Storage device detected
+[日 12月 20 08:59:37 2026] scsi host4: usb-storage 1-1:1.3
+[日 12月 20 08:59:38 2026] scsi 4:0:0:0: Direct-Access     Flipper  ESP32 SD-Card    1.0  PQ: 0 ANSI: 2
+[日 12月 20 08:59:38 2026] sd 4:0:0:0: Attached scsi generic sg1 type 0
+[日 12月 20 08:59:38 2026] sd 4:0:0:0: [sdb] 31116288 512-byte logical blocks: (15.9 GB/14.8 GiB)
+[日 12月 20 08:59:38 2026] sd 4:0:0:0: [sdb] Write Protect is off
+[日 12月 20 08:59:38 2026] sd 4:0:0:0: [sdb] Mode Sense: 03 00 00 00
+[日 12月 20 08:59:38 2026] sd 4:0:0:0: [sdb] No Caching mode page found
+[日 12月 20 08:59:38 2026] sd 4:0:0:0: [sdb] Assuming drive cache: write through
+[日 12月 20 08:59:38 2026]  sdb: sdb1
+[日 12月 20 08:59:38 2026] sd 4:0:0:0: [sdb] Attached SCSI removable disk
+lsblk json: {
+   "blockdevices": [
+      {
+         "name": "sdb",
+         "mountpoint": null,
+         "fstype": null,
+         "children": [
+            {
+               "name": "sdb1",
+               "mountpoint": null,
+               "fstype": null
+            }
+         ]
+      }
+   ]
+}
+parts: ['sdb', 'sdb1'] auto mount: None
+mount /dev/sdb1: rc=0 out= err=
+mount contents: total 792
+drwxr-xr-x  23 root root   8192 Jan  1  1970 .
+drwxrwxrwt 956 root root  39740 Dec 20 09:01 ..
+-rwxr-xr-x   1 root root      5 Jan  1  1980 .fw_version
+drwxr-xr-x   2 root root   8192 Jan  1  1980 .int
+-rwxr-xr-x   1 root root  85176 Jan  1  1980 Manifest
+-rwxr-xr-x   1 root root   4365 Jan  1  1980 README.md
+drwxr-xr-x   2 root root   8192 Dec 30  2021 System Volume Information
+drwxr-xr-x   3 root root   8192 Nov  8 17:35 TFR_CODE
+drwxr-xr-x   9 root root   8192 Jan  1  1980 apps
+drwxr-xr-x   7 root root   8192 Jan  1  1980 apps_assets
+drwxr-xr-x   9 root root   8192 Jan  1  1980 apps_data
+drwxr-xr-x  37 root root   8192 Jan  1  1980 asset_packs
+drwxr-xr-x   3 root root   8192 Jan  1  1980 badusb
+drwxr-xr-x   2 root root   8192 Jan  1  1980 ble
+drwxr-xr-x   2 root root   8192 Jan  1  1980 captures
+drwxr-xr-x   2 root root   8192 Jan  1  1980 config
+-rwxr-xr-x   1 root root   2020 Jan  1  1980 crash.log
+drwxr-xr-x  34 root root   8192 Jan  1  1980 dolphin
+drwxr-xr-x   2 root root   8192 Jan  1  1980 ducky
+-rwxr-xr-x   1 root root 445452 Jan  1  1980 files.txt
+drwxr-xr-x   3 root root   8192 Jan  1  1980 infrared
+drwxr-xr-x   3 root root   8192 Jan  1  1980 lfrfid
+drwxr-xr-x   3 root root   8192 Jan  1  1980 nfc
+-rwxr-xr-x   1 root root     10 Jan  1  1980 r1test.txt
+-rwxr-xr-x   1 root root     24 Jan  1  1980 rflab_badusb_test.txt
+-rwxr-xr-x   1 root root  16384 Jan  1  1980 sd_bench.bin
+drwxr-xr-x   3 root root  16384 Jan  1  1980 subghz
+drwxr-xr-x   2 root root   8192 Jan  1  1980 subplaylist
+drwxr-xr-x   3 root root   8192 Jan  1  1980 u2f
+host marker: 0 'RF-LAB-USB-MSC-MARKER-2026-12-20' ''
+host marker sha256: aa3bda7d765fbfa428e977a2ddbdabdcd7a6f4af3a3bd81e1cacc2a951e7e13e  /tmp/usbmsc_mnt/usb_msc_marker.txt
+umount: 
+resetting device via esptool...
+esptool rc 0 esptool.py v4.11.0
+Serial port /dev/ttyUSB0
+Connecting....
+Chip is ESP32-S3 (QFN56) (revision v0.2)
+Features: WiFi, BLE
+Crystal is 40MHz
+MAC: 80:45:6b:43:c1:e4
+Uploading stub...
+Running stub...
+Stub running...
+Warning: ESP32-S3 has no Chip ID. Reading MAC instead.
+MAC: 80:45:6b:43:c1:e4
+Hard resetting via RTS pin... 
+reconnected ping: b'ping'
+marker after reset ok: True b'RF-LAB-USB-MSC-MARKER-2026-12-20\n'
+FINAL reconnect ok: True
+--- UART lines ---
+E (1995) i2c: i2c driver install error
+3462 [I][Desktop] Starting qFlipper bridge (host request / OTA resume)
+3463 [I][qFlipperBridge] heap[start-before]: free=110768 largest=47104
+3664 [I][qFlipperBridge] heap[after-composite]: free=97420 largest=34816
+3970 [I][qFlipperBridge] heap[bridge-started]: free=97296 largest=34816
+5229 [I][qFlipperBridge] DTR up — entering CLI, sending prompt
+5230 [I][qFlipperBridge] DTR down — closing RPC session
+5281 [I][qFlipperBridge] DTR up — entering CLI, sending prompt
+5303 [I][qFlipperBridge] RPC session opened
+5305 [I][qFlipperBridge] heap[session-open]: free=84096 largest=31744
+5786 [I][FuriHalUsbMsc] Host PREVENT removal
+5877 [I][FuriHalUsbMsc] Host ALLOW removal
+5923 [I][FuriHalUsbMsc] Host PREVENT removal
+6014 [I][FuriHalUsbMsc] Host ALLOW removal
+9239 [I][qFlipperBridge] RPC session closed
+9239 [I][qFlipperBridge] heap[session-closed]: free=92820 largest=31744
+9246 [I][qFlipperBridge] heap[bridge-stopped]: free=94148 largest=31744
+9261 [I][FuriHalUsbMsc] MSC started: 31116288 sectors x 512 bytes (arming UNIT_ATTENTION)
+11080 [I][FuriHalUsbMsc] Host PREVENT removal
+--- tail ---
+I (8976) RpcSrv: Decoded msg: cmd_id=18 which=23 has_next=0
+I (8976) RpcSrv: Handler found, executing...
+I (9053) RpcSrv: Decoded msg: cmd_id=19 which=23 has_next=0
+I (9054) RpcSrv: Handler found, executing...
+I (9102) RpcSrv: Decoded msg: cmd_id=20 which=23 has_next=0
+I (9102) RpcSrv: Handler found, executing...
+I (9599) RpcSrv: Decoded msg: cmd_id=21 which=20 has_next=0
+I (9600) RpcSrv: Handler found, executing...
+8776 [I][RpcGui] heap[stream-start-pre]: free=84084 largest=31744
+8781 [W][FuriThread] Stack for 'GuiRpcWorker' (4096 B) in internal RAM (PSRAM full)
+8791 [I][RpcGui] heap[stream-started]: free=77808 largest=31744
+I (9937) RpcSrv: Decoded msg: cmd_id=22 which=21 has_next=0
+I (9937) RpcSrv: Handler found, executing...
+9115 [I][RpcGui] heap[stream-stopped]: free=84084 largest=31744
+I (10010) RpcSrv: Decoded msg: cmd_id=23 which=23 has_next=0
+I (10010) RpcSrv: Handler found, executing...
+I (10059) RpcSrv: Decoded msg: cmd_id=24 which=23 has_next=0
+I (10059) RpcSrv: Handler found, executing...
+9239 [I][qFlipperBridge] RPC session closed
+9239 [I][qFlipperBridge] heap[session-closed]: free=92820 largest=31744
+9246 [I][qFlipperBridge] heap[bridge-stopped]: free=94148 largest=31744
+9257 [I][FuriHalUsbComp] composite_install entered: vid=0000 pid=0000 s_installed=1
+9261 [I][FuriHalUsbMsc] MSC started: 31116288 sectors x 512 bytes (arming UNIT_ATTENTION)
+10256 [I][Storage] SD card unmount
+11080 [I][FuriHalUsbMsc] Host PREVENT removal

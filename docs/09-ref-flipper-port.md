@@ -22,6 +22,12 @@ Sor3nt/Flipper-Zero-ESP32-Port 的活跃续作)
 > [`evidence/2026-12-19-flipper-sd-20mhz.md`](evidence/2026-12-19-flipper-sd-20mhz.md)(SD 20 MHz);
 > 2026-12-20 P0/内存/范围:[`evidence/2026-12-20-flipper-p0-scope-memory.md`](evidence/2026-12-20-flipper-p0-scope-memory.md)、
 > [`evidence/2026-12-20-flipper-capability-matrix.md`](evidence/2026-12-20-flipper-capability-matrix.md);
+> 2026-12-20 round 2(无 PSRAM `wlan` 扫描 / NRF24 #2↔#3 空口 / USB-Storage / BadUSB / U2F /
+> BruteForce 发射):[`evidence/2026-12-20-flipper-wlan-nopsram.md`](evidence/2026-12-20-flipper-wlan-nopsram.md)、
+> [`evidence/2026-12-20-flipper-nrf24-loop.md`](evidence/2026-12-20-flipper-nrf24-loop.md)、
+> [`evidence/2026-12-20-flipper-usb-host.md`](evidence/2026-12-20-flipper-usb-host.md)、
+> [`evidence/2026-12-20-flipper-subghz-bruteforce.md`](evidence/2026-12-20-flipper-subghz-bruteforce.md)、
+> [`evidence/2026-12-20-flipper-capability-matrix-r2.md`](evidence/2026-12-20-flipper-capability-matrix-r2.md);
 > 代码/工具在 `firmware-flipper/`。
 
 ## 0. 结论
@@ -211,10 +217,33 @@ Sor3nt/Flipper-Zero-ESP32-Port 的活跃续作)
     [`evidence/2026-12-20-flipper-readraw-433.md`](evidence/2026-12-20-flipper-readraw-433.md)、
     [`evidence/2026-12-20-flipper-p0-scope-memory.md`](evidence/2026-12-20-flipper-p0-scope-memory.md)、
     [`evidence/2026-12-20-flipper-capability-matrix.md`](evidence/2026-12-20-flipper-capability-matrix.md)。
+  - **2026-12-20 round 2(终版 `9296fd23…21eb`,3,007,904 B / `0x2DE5A0`,48.31%)**:
+    - `wlan` 应用裁剪编入(`BOARD_HAS_WLAN_APP 1` / `BOARD_WLAN_NO_PSRAM 1`):延迟视图、场景大数组
+      堆化、表项上限收紧、WiFi 缓冲最小化(static_rx=2/dynamic_rx=2/dynamic_tx=2/rx_mgmt=1/
+      mgmt_sbuf=6)、WlanHal 队列 8、`LOADER_MIN_WLAN 40 KiB` 预检;实测 `Select Wifi` 真实 STA
+      扫描列出 14 AP(含 `Mark`/`RF-Lab-1B59`),连续 3 轮打开/扫描/退出退出堆稳定 65,632 B;
+      `webfs`/`update` 参数入口可进可退;带 RPC 截屏流最低 free ~6 KB。
+    - NRF24 自检 `app_start("nrf24","selftest")`:三模块 SPI probe 通过;`#3↔#2` 在 ch76/1Mbps/
+      PA_MIN 下双向各 20/20 包 TX_DS/RX/payload 匹配(AA+CRC 与 no-AA 均 20/20),PASS。
+    - USB 主机侧:USB-Storage 主机只读挂载 `/dev/sdb1`(14.8 GiB)读回 RPC 标记文件一致;
+      BadUSB 经 bench `run:<path>` 参数自动运行 SD Duckyscript,`046d:c529` HID 键盘被
+      `usbhid-dump` 捕获到 `rflab` 按下/抬起报告;U2F 应用启用(`_boards_with_u2f` 加 `esp32div`),
+      `0483:5741` HID 枚举通过,hidraw INIT 返回 nonce/CID/version/caps、PING 回显 `hello`。
+    - Sub-GHz BruteForce 4.0 `PT2262 24bit 433MHz` 实际发射:UI `0022→0090/6561`,对端 C3
+      433M 收到 8 帧变化码 `00000350…01000350`(C3 标 `bad frame`,仅验发射/码字步进)。
+    - 30 min soak:1808.3 s / 196 轮 / 392 次启动 / 49 次菜单检查,RPC 失败 0、短截屏 0、
+      日志错误 0,heap 启动最低 83,032 B / 停止最低 78,088 B;见
+      [`evidence/2026-12-20-flipper-round2-soak30.md`](evidence/2026-12-20-flipper-round2-soak30.md)。
+    证据 [`evidence/2026-12-20-flipper-wlan-nopsram.md`](evidence/2026-12-20-flipper-wlan-nopsram.md)、
+    [`evidence/2026-12-20-flipper-nrf24-loop.md`](evidence/2026-12-20-flipper-nrf24-loop.md)、
+    [`evidence/2026-12-20-flipper-usb-host.md`](evidence/2026-12-20-flipper-usb-host.md)、
+    [`evidence/2026-12-20-flipper-subghz-bruteforce.md`](evidence/2026-12-20-flipper-subghz-bruteforce.md)、
+    [`evidence/2026-12-20-flipper-capability-matrix-r2.md`](evidence/2026-12-20-flipper-capability-matrix-r2.md)。
 - **未验**:长按 SELECT=Back 手感、XPT2046 方向/阈值、蜂鸣器/WS2812、
-  IR/NRF24 空口收发、Sub-GHz 其它协议族/TPMS/多键/Jammer 实效/Bruteforce 发射、
-  RF Spectrum 实物彩色画面目视、BLE 主机配对/串口、WiFi `wlan` 应用无 PSRAM 裁剪、
-  外部 `.fap`/mJS、USB HID/MSC 主机侧、U2F、NFC/I²S/iButton/RDM6300(硬件缺口)、
+  IR 学习/发射空口、Sub-GHz 其它协议族/TPMS/多键/Jammer 实效、
+  RF Spectrum 实物彩色画面目视、BLE 广播/主机配对/串口、WiFi STA 连接/攻击/WebFS 传输/OTA 下载、
+  外部 `.fap`/mJS、BadUSB 真实桌面注入/BLE HID、U2F REGISTER/AUTHENTICATE、
+  USB-Storage 主机写入/物理退出、NFC/I²S/iButton/RDM6300(硬件缺口)、
   GPL/第三方 Notice 全量清理。
 
 ## 5. 路线与门禁(按 gate,不以日历)
@@ -224,7 +253,7 @@ Sor3nt/Flipper-Zero-ESP32-Port 的活跃续作)
 | **M0 脚手架** | 本文 + `firmware-flipper/` 文件 | 文件可被 `apply.sh` 幂等应用到 pin checkout(2026-12-19 沙箱 apply + IDF 5.4.1 构建通过;见 M0/M1 证据) |
 | **M1 能开机** | 装 IDF 5.4.1;编译 `esp32div`;整片备份→重分区→烧录;串口启动日志;ILI9341 出图(**Device PARTIAL 2026-12-19**:已开机到全部服务/BLE/SD 挂载/串口上传,并经原生 USB RPC 截屏确认 Desktop;实物屏幕目视+PCF 手感待验) | build 通过;app < 槽;启动无 panic;屏幕显示 Flipper Desktop;按键移动菜单;SD 挂载成功(现 20 MHz) |
 | **M2 交互完整** | 显示方向/颜色/帧率;Back 映射可用性(长按 SELECT);WS2812;设置持久化(SD);Flipper 内置应用与 `sdcard.zip` 资产 | Flipper 桌面/设置/文件浏览器/SubGHz/IR 可达;PCF 五键+长按返回无卡键;连续 30 min 不崩 | **进行中(2026-12-19)**:原生 USB RPC + 截屏流已验证 Desktop/应用菜单/锁屏菜单/Sub-GHz Read/Infrared/NRF24 启动与返回;内存修复(动画 4 KiB 预算、BLE 默认关);屏幕方向/颜色与 PCF 方向已现场确认;空闲休眠全白改为黑帧休眠(新固件 `c9d6a1bd`,用户现场确认休眠黑屏/按键恢复);SD 时钟 20 MHz 实测稳定(固件 `3e47e475`);2026-12-20:范围裁剪/内存预检/loader 菜单释放/RF Spectrum 内部 RAM/NRF24 去选通/21 应用扫测/JS Runner 退出 UAF 修复/80 轮 JS 专项 + 30 min soak 通过(终版 `4fb52f2c`);XPT2046/蜂鸣器/WS2812 待现场确认 |
-| **M3 射频与网络** | CC1101 收发/`.sub`/频谱/分析仪;IR 学习/通用库;NRF24 #1;BLE;WiFi(无 PSRAM 裁剪);heap soak | 315/433.92 空口闭环(用现有 C3/DIV 台架);BLE 手机连接;heap 最低水位有记录;重应用限制写入证据 | **进行中(2026-12-19)**:Sub-GHz Princeton 315/433.92 与 C3 YS-RF34DL 双向互测通过;修复 RMT TX payload 内部 RAM;补测 GUI Saved 回放、Frequency Analyzer(315/433.92)、Read RAW 抓取/保存/回放(315)通过;RF Spectrum 已改内部 RAM 条带渲染并通过(2026-12-20);NRF24 #1 probe/频谱通过;Playlist(433+315→C3 id1/21)/Jammer 启停/Bruteforce 菜单通过;Read RAW 433.92 捕获/保存/回放通过(5,052 samples,C3 回放 id=1 433M 5555034B);其余协议/IR 空口/BLE/WiFi 应用未测 |
+| **M3 射频与网络** | CC1101 收发/`.sub`/频谱/分析仪;IR 学习/通用库;NRF24 #1;BLE;WiFi(无 PSRAM 裁剪);heap soak | 315/433.92 空口闭环(用现有 C3/DIV 台架);BLE 手机连接;heap 最低水位有记录;重应用限制写入证据 | **进行中(2026-12-19)**:Sub-GHz Princeton 315/433.92 与 C3 YS-RF34DL 双向互测通过;修复 RMT TX payload 内部 RAM;补测 GUI Saved 回放、Frequency Analyzer(315/433.92)、Read RAW 抓取/保存/回放(315)通过;RF Spectrum 已改内部 RAM 条带渲染并通过(2026-12-20);NRF24 #1 probe/频谱通过;Playlist(433+315→C3 id1/21)/Jammer 启停/Bruteforce 菜单通过;Read RAW 433.92 捕获/保存/回放通过(5,052 samples,C3 回放 id=1 433M 5555034B);2026-12-20 round2:wlan 扫描(14 AP)/NRF24 #2↔#3 20/20/USB-Storage 只读挂载/BadUSB HID/U2F INIT+PING/BruteForce PT2262 433M 发射(C3 收 8 帧)通过;其余协议/IR 空口/BLE 配对/WiFi 连接与攻击未测 |
 | **M4 外设补全** | XPT2046 实机校准/阈值;PN532 I²C 0x24(与 PCF 共 I²C0)/ST25R3916;I²S DAC;1-Wire iButton;RDM6300 UART(只读) | 各模块单独上机证据;未接模块时应用明确不可用,不画假 UI |
 | **M5(可选)硬件改造** | ~~原生 USB(GPIO19/20)改线~~(M2 发现已引出到第二 USB-C,无需改线);第二按键;IP5306 电量驱动 | BadUSB/U2F/USB MSC 上机;回滚原片流程保持可用 |
 
@@ -238,7 +267,8 @@ NVS 位置 0x9000 保持;失败可回原片。
    Cardputer ADV(且其 SubGHz/NFC/NRF 未硬件验证)、Waveshare C6(内存重应用不可用)。
    M2 实测:BLE 栈占 ~55.8 KiB(默认关、锁屏菜单按需开);SD 动画帧占 1.8–49.5 KiB
    (已限 4 KiB,超出回退内置动画);Sub-GHz 63 个解码器约 17.7 KiB、SubGhzWorker 环形缓冲 16 KiB。
-   BLE 开着时不能同时跑 Sub-GHz 等重应用 + USB RPC;WiFi 工具仍被排除。
+   BLE 开着时不能同时跑 Sub-GHz 等重应用 + USB RPC;`wlan` 已裁剪编入并可做 WiFi 扫描,
+   但运行中用 RPC 截屏流时只剩约 6 KB free,重 WiFi 功能仍受限(loader 40 KiB 预检)。
 2. **重分区**:当前 8 MB 表不兼容;写错分区表会变砖(原片备份可救)。
 3. **显示/输入新驱动**:ILI9341 初始化与方向、颜色字节序需上机校准;长按 SELECT=Back
    牺牲 Long-Ok;PCF 只有 5 键。
