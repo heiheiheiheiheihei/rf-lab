@@ -1,0 +1,17 @@
+ESP-ROM:esp32c3-api1-20210207
+Build:Feb  7 2021
+rst:0x15 (USB_UART_CHIP_RESET),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x42039098
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fcd5830,len:0x1598
+load:0x403cbf10,len:0xcc4
+load:0x403ce710,len:0x305c
+entry 0x403cbf10
+
+=== C3 BLE probe ===
+chip=ESP32-C3 heap=277376
+CMD racevuln
+BLE_PERIPH mode=racevuln adv_ok=1 name=C3-RACE-V svc=5052494d-2dab-0341-6972-6f6861424c45 addr=50:78:7d:62:1b:5a
+BLE_CONNECT
+BLE_DISCONNECT

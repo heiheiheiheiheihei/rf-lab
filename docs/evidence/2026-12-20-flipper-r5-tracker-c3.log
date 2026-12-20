@@ -1,0 +1,33 @@
+ESP-ROM:esp32c3-api1-20210207
+Build:Feb  7 2021
+rst:0x15 (USB_UART_CHIP_RESET),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x42039098
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fcd5830,len:0x1598
+load:0x403cbf10,len:0xcc4
+load:0x403ce710,len:0x305c
+entry 0x403cbf10
+
+=== C3 BLE probe ===
+chip=ESP32-C3 heap=277376
+CMD tag airtag
+BLE_TAG kind=airtag adv_ok=1 len=19 payload=02010607FF4C001219AABB070943332D544147
+CMD status
+BLE_STATUS mode=tag:airtag adv=1 heap=226776
+CMD tag smarttag
+BLE_TAG kind=smarttag adv_ok=1 len=17 payload=02010605FF75000102070943332D544147
+CMD status
+BLE_STATUS mode=tag:smarttag adv=1 heap=226760
+CMD tag tile
+BLE_TAG kind=tile adv_ok=1 len=15 payload=0201060303EDFE070943332D544147
+CMD status
+BLE_STATUS mode=tag:tile adv=1 heap=226764
+CMD tag applepp
+BLE_TAG kind=applepp adv_ok=1 len=17 payload=02010605FF4C000702070943332D544147
+CMD status
+BLE_STATUS mode=tag:applepp adv=1 heap=226760
+CMD tag applenearby
+BLE_TAG kind=applenearby adv_ok=1 len=17 payload=02010605FF4C0010AA070943332D544147
+CMD status
+BLE_STATUS mode=tag:applenearby adv=1 heap=226724

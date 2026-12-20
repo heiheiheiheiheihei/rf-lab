@@ -1,0 +1,60 @@
+ESP-ROM:esp32c3-api1-20210207
+Build:Feb  7 2021
+rst:0x15 (USB_UART_CHIP_RESET),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4203dd60
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fcd5830,len:0x1598
+load:0x403cbf10,len:0xcc4
+load:0x403ce710,len:0x305c
+entry 0x403cbf10
+
+=== C3 WiFi test probe ===
+chip=ESP32-C3 heap=268180
+CMD_RX sta WebFS-Test|
+STA_CONNECTING ssid=WebFS-Test
+STA_STATUS t=100 st=3
+STA_CONNECTED ssid=WebFS-Test ip=192.168.4.2 gw=192.168.4.1 rssi=-52 ch=1
+DHCPWATCH_DONE frames=0
+CMD_RX status
+STATUS mode=1 mon=0 hop=0 ch=1 beacons=0 deauth=0 disassoc=0 ssids=0 sta=3 ip=192.168.4.2
+CMD_RX get 192.168.4.1 80 /
+HTTP_REQ GET host=192.168.4.1 port=80 path=/ body_len=0
+HTTP_RESP len=0
+HTTP_RESP_BEGIN
+
+HTTP_RESP_END
+CMD_RX get 192.168.4.1 80 /api/list?path=/ext
+HTTP_REQ GET host=192.168.4.1 port=80 path=/api/list?path=/ext body_len=0
+HTTP_CONNECT_FAIL
+CMD_RX post 192.168.4.1 80 /api/upload?path=/ext/webfs_test.txt hello-webfs-123
+HTTP_REQ POST host=192.168.4.1 port=80 path=/api/upload?path=/ext/webfs_test.txt body_len=15
+HTTP_CONNECT_FAIL
+CMD_RX get 192.168.4.1 80 /api/download?path=/ext/webfs_test.txt
+HTTP_REQ GET host=192.168.4.1 port=80 path=/api/download?path=/ext/webfs_test.txt body_len=0
+HTTP_CONNECT_FAIL
+CMD_RX post 192.168.4.1 80 /api/rename?old=/ext/webfs_test.txt&new=/ext/webfs_renamed.txt x
+HTTP_REQ POST host=192.168.4.1 port=80 path=/api/rename?old=/ext/webfs_test.txt&new=/ext/webfs_renamed.txt body_len=1
+HTTP_RESP len=100
+HTTP_RESP_BEGIN
+HTTP/1.1 500 Internal Server Error
+Content-Type: text/html
+Content-Length: 17
+
+invalid name/path
+HTTP_RESP_END
+CMD_RX post 192.168.4.1 80 /api/mkdir?path=/ext/webfs_dir x
+HTTP_REQ POST host=192.168.4.1 port=80 path=/api/mkdir?path=/ext/webfs_dir body_len=1
+HTTP_CONNECT_FAIL
+CMD_RX get 192.168.4.1 80 /api/list?path=/ext
+HTTP_REQ GET host=192.168.4.1 port=80 path=/api/list?path=/ext body_len=0
+HTTP_CONNECT_FAIL
+CMD_RX post 192.168.4.1 80 /api/delete?path=/ext/webfs_dir x
+HTTP_REQ POST host=192.168.4.1 port=80 path=/api/delete?path=/ext/webfs_dir body_len=1
+HTTP_CONNECT_FAIL
+CMD_RX get 192.168.4.1 80 /api/list?path=/int
+HTTP_REQ GET host=192.168.4.1 port=80 path=/api/list?path=/int body_len=0
+HTTP_CONNECT_FAIL
+CMD_RX get 192.168.4.1 80 /api/list?path=/ext
+HTTP_REQ GET host=192.168.4.1 port=80 path=/api/list?path=/ext body_len=0
+HTTP_CONNECT_FAIL

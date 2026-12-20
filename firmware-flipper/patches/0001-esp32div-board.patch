@@ -773,9 +773,18 @@ index c8d4a97..d75bfc3 100644
  
      text_input_set_header_text(text_input, "Custom pairable device name");
 diff --git a/applications/main/ble_spam/scenes/scene_race_detector.c b/applications/main/ble_spam/scenes/scene_race_detector.c
-index ecd8bca..c5befe1 100644
+index ecd8bca..c58c42a 100644
 --- a/applications/main/ble_spam/scenes/scene_race_detector.c
 +++ b/applications/main/ble_spam/scenes/scene_race_detector.c
+@@ -15,7 +15,7 @@
+ 
+ // 5052494D-2DAB-0341-6972-6F6861424C45 ("PRIM..-AB..irohaBLE")
+ static const uint8_t RACE_UUID_DEFAULT[16] = {
+-    0x45, 0x4C, 0x42, 0x41, 0x68, 0x6F, 0x72, 0x69,
++    0x45, 0x4C, 0x42, 0x61, 0x68, 0x6F, 0x72, 0x69,
+     0x41, 0x03, 0xAB, 0x2D, 0x4D, 0x49, 0x52, 0x50,
+ };
+ 
 @@ -118,6 +118,7 @@ static RaceStatus probe_device(BleSpamApp* app, RaceDevice* target) {
  
  void ble_spam_scene_race_detector_on_enter(void* context) {
@@ -1742,10 +1751,10 @@ index 81d111d..5d63a4d 100644
      // Raw-TX-SoftAP wieder abbauen (die TX-Helfer schalten beim ersten Frame auf
      // APSTA; bliebe er an, beaconnt ein verstecktes AP bis zum Reboot) und — falls
 diff --git a/applications/main/wlan_app/scenes/scene_smart_deauth.c b/applications/main/wlan_app/scenes/scene_smart_deauth.c
-index f2ba0a1..85eaf20 100644
+index f2ba0a1..ecdcb4d 100644
 --- a/applications/main/wlan_app/scenes/scene_smart_deauth.c
 +++ b/applications/main/wlan_app/scenes/scene_smart_deauth.c
-@@ -5,9 +5,14 @@
+@@ -5,14 +5,24 @@
  #include <gui/view.h>
  #include <esp_attr.h>
  #include <boards/board.h>
@@ -1760,7 +1769,17 @@ index f2ba0a1..85eaf20 100644
  
      with_view_model(
          app->view_smart_deauth, SdViewModel* m,
-@@ -39,14 +44,14 @@ bool wlan_app_scene_smart_deauth_on_event(void* context, SceneManagerEvent event
+         { m->scan_cursor = 0; }, true);
+ 
++    /* Bring Wi-Fi up before allocating the SmartDeauth channel buffers/task
++     * stack: on no-PSRAM boards wifi_init needs a contiguous DMA-capable block
++     * and fails with ESP_ERR_NO_MEM if those allocations fragment the heap
++     * first. The worker reuses the already-started stack. */
++    if(!wlan_hal_is_started()) wlan_hal_start();
+     wlan_smart_deauth_start();
+     view_dispatcher_switch_to_view(app->view_dispatcher, WlanAppViewSmartDeauth);
+ }
+@@ -39,14 +49,14 @@ bool wlan_app_scene_smart_deauth_on_event(void* context, SceneManagerEvent event
          // SdViewModel kini ~1.1 KB (channels pakai SdChannelView ramping). static
          // agar tidak membebani stack & tanpa churn; aman karena hanya diakses dari
          // thread view_dispatcher.
@@ -1778,7 +1797,7 @@ index f2ba0a1..85eaf20 100644
                  // Daftar scan kini hanya AP terdeteksi; jaga cursor tetap valid saat
                  // jumlahnya menyusut setelah rescan.
                  if(m->detected_count == 0)
-@@ -139,6 +144,8 @@ bool wlan_app_scene_smart_deauth_on_event(void* context, SceneManagerEvent event
+@@ -139,6 +149,8 @@ bool wlan_app_scene_smart_deauth_on_event(void* context, SceneManagerEvent event
  
  void wlan_app_scene_smart_deauth_on_exit(void* context) {
      WlanApp* app = context;
@@ -3953,10 +3972,22 @@ index 07b935f..bbbfbdf 100644
  static EXT_RAM_BSS_ATTR WlanNetscanHost s_hosts[WLAN_NETSCAN_MAX_HOSTS];
  static uint8_t s_host_count = 0;
 diff --git a/applications/main/wlan_app/wlan_smart_deauth.c b/applications/main/wlan_app/wlan_smart_deauth.c
-index 54343b5..b227f88 100644
+index 54343b5..d32a179 100644
 --- a/applications/main/wlan_app/wlan_smart_deauth.c
 +++ b/applications/main/wlan_app/wlan_smart_deauth.c
-@@ -36,8 +36,9 @@ static volatile int8_t     s_pending_select = -1;
+@@ -19,7 +19,11 @@
+ // PinnedToCore dinamis dari internal RAM: KADANG gagal diam-diam saat internal
+ // terfragmentasi (setelah cycle WiFi largest block bisa <8KB) → loading
+ // menggantung selamanya tanpa satu baris log pun.
++#if defined(BOARD_WLAN_NO_PSRAM) && BOARD_WLAN_NO_PSRAM
++#define SD_TASK_STACK 8192
++#else
+ #define SD_TASK_STACK 10240
++#endif
+ 
+ // ============================================================================
+ // STATE
+@@ -36,8 +40,9 @@ static volatile int8_t     s_pending_select = -1;
  static volatile bool       s_attack_exited = true;
  static SemaphoreHandle_t   s_state_mtx = NULL;
  
@@ -3968,7 +3999,7 @@ index 54343b5..b227f88 100644
  static volatile bool       s_scanning = false;
  static SdRssiFilter        s_rssi_filters[14];
  
-@@ -377,7 +378,7 @@ static void sd_do_scan(void) {
+@@ -377,7 +382,7 @@ static void sd_do_scan(void) {
      ESP_LOGI(TAG, "[SCAN] Start");
      s_scan_request = false;
  
@@ -3977,7 +4008,7 @@ index 54343b5..b227f88 100644
      memset(s_rssi_filters, 0, sizeof(s_rssi_filters));
  
      s_scanning = true;
-@@ -396,7 +397,7 @@ static void sd_do_scan(void) {
+@@ -396,7 +401,7 @@ static void sd_do_scan(void) {
      vTaskDelay(pdMS_TO_TICKS(50));
  
      sd_lock();
@@ -3986,7 +4017,7 @@ index 54343b5..b227f88 100644
      sd_unlock();
  
      ESP_LOGI(TAG, "[SCAN] Done in %lums", (unsigned long)(now_ms() - t0));
-@@ -674,6 +675,27 @@ void wlan_smart_deauth_start(void) {
+@@ -674,6 +679,27 @@ void wlan_smart_deauth_start(void) {
      if(!s_state_mtx) s_state_mtx = xSemaphoreCreateMutex();
      if(!s_state_mtx) return;
  
@@ -4014,7 +4045,7 @@ index 54343b5..b227f88 100644
      s_running = true;
      s_cancel = false;
      s_task_done = false;
-@@ -685,8 +707,6 @@ void wlan_smart_deauth_start(void) {
+@@ -685,8 +711,6 @@ void wlan_smart_deauth_start(void) {
      s_monitor_running = false;
      s_attack_exited = true;
      s_scanning = true;   // loading langsung tampil sampai scan pertama selesai
@@ -4023,7 +4054,7 @@ index 54343b5..b227f88 100644
  
      // Alokasi stack sekali lalu reuse: PSRAM dulu (tersedia ~4.5MB, tak kena
      // fragmentasi internal), internal fallback. TCB (s_task_buf) tetap di BSS
-@@ -704,6 +724,10 @@ void wlan_smart_deauth_start(void) {
+@@ -704,6 +728,10 @@ void wlan_smart_deauth_start(void) {
          ESP_LOGE(TAG, "task stack OOM (spiram free=%u internal free=%u) — scan aborted",
                   (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM),
                   (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL));
@@ -4034,7 +4065,7 @@ index 54343b5..b227f88 100644
          s_running = false;
          s_task_done = true;
          s_scanning = false;
-@@ -714,6 +738,10 @@ void wlan_smart_deauth_start(void) {
+@@ -714,6 +742,10 @@ void wlan_smart_deauth_start(void) {
          sd_task_fn, "SmartDeauth", SD_TASK_STACK, NULL, 10, s_task_stack, &s_task_buf, FURI_CORE_ID_SECONDARY);
      if(!s_task) {
          ESP_LOGE(TAG, "task create failed — scan aborted");
@@ -4045,7 +4076,7 @@ index 54343b5..b227f88 100644
          s_running = false;
          s_task_done = true;
          s_scanning = false;
-@@ -721,7 +749,13 @@ void wlan_smart_deauth_start(void) {
+@@ -721,7 +753,13 @@ void wlan_smart_deauth_start(void) {
  }
  
  void wlan_smart_deauth_stop(void) {
@@ -4060,7 +4091,7 @@ index 54343b5..b227f88 100644
      s_cancel = true;
      s_attack_running = false;
      s_monitor_running = false;
-@@ -734,6 +768,10 @@ void wlan_smart_deauth_stop(void) {
+@@ -734,6 +772,10 @@ void wlan_smart_deauth_stop(void) {
      // waktu mereklaim TCB statis sebelum s_task_buf dipakai ulang di start().
      vTaskDelay(pdMS_TO_TICKS(20));
      s_task = NULL;
@@ -4071,7 +4102,7 @@ index 54343b5..b227f88 100644
  }
  
  bool wlan_smart_deauth_is_running(void) { return s_running; }
-@@ -752,6 +790,7 @@ bool wlan_smart_deauth_select_channel(uint8_t idx) {
+@@ -752,6 +794,7 @@ bool wlan_smart_deauth_select_channel(uint8_t idx) {
          return true;
      }
  
@@ -4079,7 +4110,7 @@ index 54343b5..b227f88 100644
      SdChannelInfo ci;
      sd_lock();
      ci = s_channels_snap[idx];
-@@ -821,7 +860,7 @@ void wlan_smart_deauth_get_view_model(SdViewModel* out) {
+@@ -821,7 +864,7 @@ void wlan_smart_deauth_get_view_model(SdViewModel* out) {
  
      sd_lock();
      uint8_t dc = 0;
@@ -4088,6 +4119,31 @@ index 54343b5..b227f88 100644
          const SdChannelInfo* src = &s_channels_snap[i];
          SdChannelView*       dst = &out->channels[i];
          dst->channel      = src->channel;
+diff --git a/applications/main/wlan_app/wlan_smart_deauth.h b/applications/main/wlan_app/wlan_smart_deauth.h
+index 9efe724..e858f6c 100644
+--- a/applications/main/wlan_app/wlan_smart_deauth.h
++++ b/applications/main/wlan_app/wlan_smart_deauth.h
+@@ -7,11 +7,20 @@
+ extern "C" {
+ #endif
+ 
++#include <boards/board.h>
++
+ #define SD_CHANNEL_MIN          1
+ #define SD_CHANNEL_MAX          13
+ #define SD_MAX_APS              16
++#if defined(BOARD_WLAN_NO_PSRAM) && BOARD_WLAN_NO_PSRAM
++/* no-PSRAM: two 13-channel snapshots live in internal RAM. Keep the per-channel
++ * client arrays compact so Wi-Fi init still has a contiguous DMA block. */
++#define SD_MAX_CLIENTS          16
++#define SD_MAX_CH_CLIENTS       8
++#else
+ #define SD_MAX_CLIENTS          32
+ #define SD_MAX_CH_CLIENTS       32
++#endif
+ 
+ #define SD_SCAN_DWELL_MS        230
+ #define SD_SCAN_SETTLE_MS       15
 diff --git a/applications/main/wlan_app/wlan_webfs.c b/applications/main/wlan_app/wlan_webfs.c
 index c4f3070..9667b77 100644
 --- a/applications/main/wlan_app/wlan_webfs.c
@@ -5431,7 +5487,7 @@ index a5592b1..36d600a 100644
  
      rpc_send_and_release_empty(session, request->command_id, PB_CommandStatus_OK);
 diff --git a/components/wifi/wlan_hal.c b/components/wifi/wlan_hal.c
-index 589e67c..9d00205 100644
+index 589e67c..185e0bc 100644
 --- a/components/wifi/wlan_hal.c
 +++ b/components/wifi/wlan_hal.c
 @@ -15,6 +15,7 @@
@@ -5455,7 +5511,18 @@ index 589e67c..9d00205 100644
  
  typedef enum {
      WCMD_INIT_START,
-@@ -396,12 +402,24 @@ static void wlan_worker_fn(void* arg) {
+@@ -169,6 +175,10 @@ static bool s_event_handlers_registered = false;
+ // Reset on every start/stop so a missed unlock can never wedge it for the
+ // rest of the session.
+ static volatile bool s_channel_locked = false;
++// Last channel requested via wlan_hal_set_channel(); re-applied after enabling
++// promiscuous because STA-mode channel changes can be ignored while the STA is
++// idle/disconnected, leaving the sniffer on the previous (scan) channel.
++static uint8_t s_channel_target = 0;
+ 
+ // ----- Exclusive radio survey (WIFITE etc.) -----
+ // A survey temporarily owns the whole radio: normal Wi-Fi is suspended and
+@@ -396,12 +406,24 @@ static void wlan_worker_fn(void* arg) {
  
              wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
              cfg.static_rx_buf_num = 2;
@@ -5484,7 +5551,53 @@ index 589e67c..9d00205 100644
                  ok = false;
                  break;
              }
-@@ -869,6 +887,13 @@ static void survey_radio_stop(void) {
+@@ -519,16 +541,40 @@ static void wlan_worker_fn(void* arg) {
+             break;
+         }
+ 
+-        case WCMD_SET_CHANNEL:
+-            esp_wifi_set_channel(cmd.set_channel.channel, WIFI_SECOND_CHAN_NONE);
++        case WCMD_SET_CHANNEL: {
++            s_channel_target = cmd.set_channel.channel;
++            esp_err_t ce = esp_wifi_set_channel(s_channel_target, WIFI_SECOND_CHAN_NONE);
++            uint8_t cur = 0;
++            wifi_second_chan_t sec = WIFI_SECOND_CHAN_NONE;
++            esp_err_t ge = esp_wifi_get_channel(&cur, &sec);
++            ESP_LOGI(TAG, "set_channel(%u): set=%s get=%s cur=%u",
++                     (unsigned)s_channel_target, esp_err_to_name(ce),
++                     esp_err_to_name(ge), (unsigned)cur);
+             break;
++        }
+ 
+-        case WCMD_SET_PROMISC:
++        case WCMD_SET_PROMISC: {
+             // CB immer setzen (auch auf NULL), sonst bleibt ein zuvor
+             // installierter RX-Callback aus einem anderen Subsystem aktiv.
+-            esp_wifi_set_promiscuous_rx_cb(cmd.set_promisc.enable ? cmd.set_promisc.cb : NULL);
+-            esp_wifi_set_promiscuous(cmd.set_promisc.enable);
++            esp_err_t cbe = esp_wifi_set_promiscuous_rx_cb(
++                cmd.set_promisc.enable ? cmd.set_promisc.cb : NULL);
++            esp_err_t pe = esp_wifi_set_promiscuous(cmd.set_promisc.enable);
++            esp_err_t re = ESP_OK;
++            if(cmd.set_promisc.enable && s_channel_target) {
++                // Re-apply after enabling promiscuous: some ESP-IDF STA states
++                // drop the earlier channel request; without this the sniffer
++                // stays on the last scan channel and misses the target AP.
++                re = esp_wifi_set_channel(s_channel_target, WIFI_SECOND_CHAN_NONE);
++            }
++            uint8_t cur = 0;
++            wifi_second_chan_t sec = WIFI_SECOND_CHAN_NONE;
++            esp_err_t ge = esp_wifi_get_channel(&cur, &sec);
++            ESP_LOGI(TAG, "promisc %d: cb=%s set=%s rech=%s cur=%u target=%u",
++                     cmd.set_promisc.enable ? 1 : 0, esp_err_to_name(cbe),
++                     esp_err_to_name(pe), esp_err_to_name(re), (unsigned)cur,
++                     (unsigned)s_channel_target);
+             break;
++        }
+ 
+         case WCMD_SEND_RAW: {
+             // FIX KRITIS: pakai WIFI_IF_AP (bukan STA) + en_sys_seq=false
+@@ -869,6 +915,13 @@ static void survey_radio_stop(void) {
      s_channel_locked = false;
  }
  

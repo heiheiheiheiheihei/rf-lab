@@ -1,0 +1,72 @@
+soc=1
+MON_SUM t=81872 ch=1 hop=0 beacons=1576 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+MON_SUM t=82873 ch=1 hop=0 beacons=1596 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+ESP-ROM:esp32c3-api1-20210207
+Build:Feb  7 2021
+rst:0x15 (USB_UART_CHIP_RESET),boot:0xc (SPI_FAST_FLASH_BOOT)
+Saved PC:0x42009788
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fcd5830,len:0x1598
+load:0x403cbf10,len:0xcc4
+load:0x403ce710,len:0x305c
+entry 0x403cbf10
+
+=== C3 WiFi test probe ===
+chip=ESP32-C3 heap=268180
+CMD_RX ap DIV-NET-AP - 1
+AP_START ok=1 cfg=1 ssid=DIV-NET-AP ch=1 bssid=50:78:7D:62:1B:59 ip=192.168.4.1
+AP_MON promisc_err=0
+MON_SUM t=2754 ch=1 hop=0 beacons=0 unique=0 deauth=0 disassoc=0 auth=0 assoc=0
+MON_BEACON ssid=TP-LINK_ bssid=3c:6a:48:5c:24:bf ch=1 rssi=-84 count=1
+MON_BEACON ssid=<hidden> bssid=46:6a:48:5c:24:bf ch=1 rssi=-85 count=1
+MON_BEACON ssid=Mark bssid=e2:9d:1e:28:50:19 ch=1 rssi=-43 count=1
+MON_BEACON ssid=<hidden> bssid=e2:9d:1e:38:50:19 ch=1 rssi=-43 count=1
+MON_BEACON ssid=<hidden> bssid=e0:9d:1e:28:50:19 ch=1 rssi=-43 count=1
+CMD_RX svr 80
+SVR_START port=80 mode=2 ip=0.0.0.0
+MON_SUM t=3755 ch=1 hop=0 beacons=24 unique=5 deauth=0 disassoc=0 auth=0 assoc=0
+MON_SUM t=4756 ch=1 hop=0 beacons=48 unique=5 deauth=0 disassoc=0 auth=0 assoc=0
+MON_BEACON ssid=yzHOQQDWV9zde1qxL9apm9JzfhwiPl1Q bssid=46:6a:48:5c:24:bf ch=1 rssi=-85 count=1
+MON_SUM t=5758 ch=1 hop=0 beacons=80 unique=6 deauth=0 disassoc=0 auth=0 assoc=0
+MON_SUM t=6759 ch=1 hop=0 beacons=103 unique=6 deauth=0 disassoc=0 auth=0 assoc=0
+MON_SUM t=7761 ch=1 hop=0 beacons=125 unique=6 deauth=0 disassoc=0 auth=0 assoc=0
+MON_SUM t=8762 ch=1 hop=0 beacons=155 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+MON_SUM t=9764 ch=1 hop=0 beacons=179 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+MON_SUM t=10765 ch=1 hop=0 beacons=202 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+MON_SUM t=11767 ch=1 hop=0 beacons=227 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+MON_SUM t=12768 ch=1 hop=0 beacons=246 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+MON_SUM t=13770 ch=1 hop=0 beacons=269 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+MON_SUM t=14771 ch=1 hop=0 beacons=297 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+MON_SUM t=15773 ch=1 hop=0 beacons=320 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+MON_SUM t=16774 ch=1 hop=0 beacons=341 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+MON_SUM t=17776 ch=1 hop=0 beacons=366 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+MON_SUM t=18777 ch=1 hop=0 beacons=388 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+MON_SUM t=19779 ch=1 hop=0 beacons=404 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+MON_SUM t=20780 ch=1 hop=0 beacons=421 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+MON_SUM t=21782 ch=1 hop=0 beacons=444 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+MON_SUM t=22783 ch=1 hop=0 beacons=462 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+MON_SUM t=23785 ch=1 hop=0 beacons=480 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+MON_SUM t=24786 ch=1 hop=0 beacons=498 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+MON_SUM t=25788 ch=1 hop=0 beacons=516 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+MON_SUM t=26789 ch=1 hop=0 beacons=539 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+MON_SUM t=27791 ch=1 hop=0 beacons=556 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+MON_SUM t=28792 ch=1 hop=0 beacons=579 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+MON_SUM t=29794 ch=1 hop=0 beacons=596 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+MON_SUM t=30795 ch=1 hop=0 beacons=613 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+MON_SUM t=31797 ch=1 hop=0 beacons=632 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+SVR_REQ client=192.168.4.2 port=54950 first=
+MON_SUM t=32799 ch=1 hop=0 beacons=652 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+MON_SUM t=33800 ch=1 hop=0 beacons=674 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+MON_SUM t=34801 ch=1 hop=0 beacons=698 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+MON_SUM t=35803 ch=1 hop=0 beacons=720 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+MON_SUM t=36804 ch=1 hop=0 beacons=741 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+MON_SUM t=37806 ch=1 hop=0 beacons=762 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+MON_SUM t=38807 ch=1 hop=0 beacons=785 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+MON_SUM t=39809 ch=1 hop=0 beacons=805 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+MON_SUM t=40810 ch=1 hop=0 beacons=824 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+MON_SUM t=41812 ch=1 hop=0 beacons=850 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+MON_SUM t=42813 ch=1 hop=0 beacons=870 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+MON_SUM t=43815 ch=1 hop=0 beacons=883 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+MON_SUM t=44816 ch=1 hop=0 beacons=902 unique=6 deauth=0 disassoc=0 auth=1 assoc=1
+MON_SUM t=45818 ch=1 hop=0 beacons=919 unique=6 deauth=0 disassoc=0 auth=1 assoc=1

@@ -7,7 +7,7 @@
 
 状态:**M0/M1/M2 已上机,M3 进行中;2026-12-20 round 4 完成 BLE HID、BLE Spam 10 攻击、
 WiFi SSID Spam/定向 Deauth/Evil Portal 与 C3 对端互测,并修复 no-PSRAM Evil Portal
-DMA 堆/DHCP/TCP 缺陷、RPC 低堆截屏保护与 SDUP lazy RX ring**。M1 的整片备份、16 MB 双 OTA 重分区、烧录、
+DMA 堆/DHCP/TCP 缺陷、RPC 低堆截屏保护与 SDUP lazy RX ring**。**2026-12-20 round 5 WIP(未构建/未烧录)**:沙箱与 `patches/0001-esp32div-board.patch` 已含 3 处候选修复(RACE UUID `0x61`、Handshake 信道在 promiscuous 后重设+日志、Smart Deauth no-PSRAM 内存/启动顺序);设备与 `div-flipper-artifacts/furi_esp32.bin` 仍为 round 4 `b8f8dff4…09c7`,进度与未验项见 [`../docs/evidence/2026-12-20-flipper-round5-wip.md`](../docs/evidence/2026-12-20-flipper-round5-wip.md)。M1 的整片备份、16 MB 双 OTA 重分区、烧录、
 启动、SD 1 MHz 挂载与串口 SD 上传已完成;M2 发现 DIV 第二个 USB-C 为 **ESP32-S3 原生 USB**
 (`303a:1001` USJ → 发 `qflipper\n` 切 TinyUSB composite `0483:5740`),已用
 `div_rpc.py` 跑通 protobuf RPC、128×64 截屏流、按键注入、存储读写与内置应用

@@ -29,6 +29,8 @@ C3 963+961)、Evil Portal(DHCP 192.168.4.2、DNS hijack、GET 3,843 B、POST 捕
 修 no-PSRAM DNS cache/RTCRAM 栈/raw-socket HTTP,解决 DMA 堆耗尽导致 DHCP/TCP 无响应);
 待现场确认 XPT2046/长按 Back/蜂鸣器/WS2812 与 IR 空口/BLE 手机/PC 配对与串口数据/BLE Spam
 其它场景/WiFi 其它攻击/WebFS/OTA/Sub-GHz 其它协议/TPMS/多键/Jammer 实效等。
+**2026-12-20 round 5 WIP(进度存档)**:设备仍运行 round 4 固件 `b8f8dff4…09c7`;沙箱/补丁已有 3 处候选修复(RACE UUID 0x61、Handshake 信道在 promiscuous 后重设+日志、Smart Deauth no-PSRAM 内存/启动顺序)但**未构建/未烧录/未验证**。已验证 BLE Walk/Auto Walk/Tracker 5 类/ARP 网络扫描/端口扫描;待构建后重测 RACE/Smart Deauth/Handshake,并继续 WebFS(raw HTTP)/Evil Portal Router verify/Karma/Bridge/option114/OTA/Deauth All/SAE Flood/STA 回退。证据见 [`evidence/2026-12-20-flipper-round5-wip.md`](evidence/2026-12-20-flipper-round5-wip.md);探针在 `~/DSH/Dev/rf-lab/div-flipper-artifacts/c3-probes-2026-12-20/`,C3 备份在 `~/DSH/Dev/rf-lab/div-backups/c3-pre-round5-2026-12-20.bin`。
+
 **其他路线(C3 固定码主线、DIV Arduino/Web `hw/esp32div`)暂时归档**,不新增功能/不发版。
 
 ## 1. 主路线已锁定决策
@@ -65,6 +67,7 @@ C3 963+961)、Evil Portal(DHCP 192.168.4.2、DNS hijack、GET 3,843 B、POST 捕
 主路线 = Flipper Zero 固件全量移植到 ESP32-DIV V2;其他路线已归档(docs/archive/README.md),不主动推进。
 设备:ESP32-DIV V2,双 USB-C(/dev/ttyUSB0 控制台;原生 USB RPC 用 div_rpc.py --serial 80:45:6B:43:C1:E4)。
 当前固件 b8f8dff4…09c7(3,007,088 B,2026-12-20 round4:BadUSB BLE HID 经 C3 ESP-HID 验证 15 条 HIDIN 报告需关 RPC 配对;BLE Spam 10 攻击空口捕获;SSID Spam 149 假 SSID/1101 帧;定向 Deauth 1942 帧;Evil Portal 192.168.4.1 DHCP/DNS hijack/GET 3733 B/POST 捕获;修 no-PSRAM Evil Portal DNS cache/RTCRAM 栈/raw HTTP DMA 堆耗尽、RPC 截屏流低堆 guard、SDUP lazy ring;C3 备份恢复 verify OK。round2 30 min soak 通过:1808.3 s/196 轮/392 次启动/49 次菜单检查,0 RPC 失败/0 短截屏/0 日志错误,heap 启动最低 83,032 B/停止最低 78,088 B)。
+Round 5 WIP(未构建):见 docs/evidence/2026-12-20-flipper-round5-wip.md;先构建烧录候选修复(RACE UUID/Handshake 信道/Smart Deauth 内存),再复测;C3 备份 div-backups/c3-pre-round5-2026-12-20.bin,探针 div-flipper-artifacts/c3-probes-2026-12-20/。
 下一步(需人工/对端):XPT2046 触摸/长按 Back/蜂鸣器/WS2812/RF Spectrum 画面目视;随后 P1 剩余(IR 空口/BLE 手机/PC 配对与串口数据/Ble Spam Walk/Auto Walk/Tracker/Airoha RACE/wlan Smart Deauth/Deauth All/SAE Flood/Handshake/WebFS/OTA/BadUSB 桌面注入/U2F REGISTER 等)。
 范围:暂不外接模块;无硬件应用从菜单移除。
 不要改 docs/evidence 旧值;Build/Host/Device/Unverified 分别报告;发射频前确认用户在场。
