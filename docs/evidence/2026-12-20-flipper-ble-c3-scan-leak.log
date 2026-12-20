@@ -1,0 +1,745 @@
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x28 (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2810,len:0x159c
+load:0x403c8700,len:0x4
+load:0x403c8704,len:0xcc4
+load:0x403cb700,len:0x2eb0
+entry 0x403c890c
+I (27) boot: ESP-IDF v5.4.1-dirty 2nd stage bootloader
+I (27) boot: compile time Dec 19 2026 10:37:17
+W (27) boot: Unicore bootloader
+I (27) boot: chip revision: v0.2
+I (30) boot: efuse block revision: v1.4
+I (34) boot.esp32s3: Boot SPI Speed : 80MHz
+I (38) boot.esp32s3: SPI Mode       : DIO
+I (41) boot.esp32s3: SPI Flash Size : 16MB
+I (45) boot: Enabling RNG early entropy source...
+I (50) boot: Partition Table:
+I (52) boot: ## Label            Usage          Type ST Offset   Length
+I (59) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (65) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (72) boot:  2 ota_0            OTA app          00 10 00010000 005f0000
+I (78) boot:  3 ota_1            OTA app          00 11 00600000 005f0000
+I (85) boot:  4 otadata          OTA data         01 00 00bf0000 00002000
+I (91) boot:  5 coredump         Unknown data     01 03 00bf2000 00020000
+I (98) boot:  6 u2fkeys          WiFi data        01 02 00c12000 00004000
+I (104) boot: End of partition table
+I (108) esp_image: segment 0: paddr=00010020 vaddr=3c220020 size=a3c3ch (670780) map
+I (233) esp_image: segment 1: paddr=000b3c64 vaddr=3fc9bf00 size=06e34h ( 28212) load
+I (239) esp_image: segment 2: paddr=000baaa0 vaddr=40374000 size=05578h ( 21880) load
+I (244) esp_image: segment 3: paddr=000c0020 vaddr=42000020 size=21b9e4h (2210276) map
+I (634) esp_image: segment 4: paddr=002dba0c vaddr=40379578 size=128b8h ( 75960) load
+I (656) esp_image: segment 5: paddr=002ee2cc vaddr=600fe000 size=00120h (   288) load
+I (666) boot: Loaded app from partition at offset 0x10000
+I (666) boot: Disabling RNG early entropy source...
+I (676) cpu_start: Unicore app
+I (677) cpu_start: Single core mode
+I (685) cpu_start: Pro cpu start user code
+I (685) cpu_start: cpu freq: 240000000 Hz
+I (685) app_init: Application information:
+I (685) app_init: Project name:     furi_esp32
+I (689) app_init: App version:      2.3.5
+I (693) app_init: Compile time:     Dec 20 2026 08:30:14
+I (698) app_init: ELF file SHA256:  393a71a67...
+I (703) app_init: ESP-IDF:          v5.4.1-dirty
+I (707) efuse_init: Min chip rev:     v0.0
+I (711) efuse_init: Max chip rev:     v0.99 
+I (715) efuse_init: Chip rev:         v0.2
+I (719) heap_init: Initializing. RAM available for dynamic allocation:
+I (725) heap_init: At 3FCB6190 len 00033580 (205 KiB): RAM
+I (730) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (735) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (740) heap_init: At 600FE120 len 00001EC8 (7 KiB): RTCRAM
+I (746) spi_flash: detected chip: generic
+I (749) spi_flash: flash io: dio
+W (752) spi_flash: Flash suspend feature is enabled
+W (757) i2c: This driver is an old driver, please migrate your application code to adapt `driver/i2c_master.h`
+I (767) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (773) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (779) esp_core_dump_flash: Init core dump to flash
+I (784) esp_core_dump_flash: Found partition 'coredump' @ bf2000 131072 bytes
+I (815) esp_core_dump_flash: Core dump data checksum is correct
+I (815) esp_core_dump_flash: Found core dump 49860 bytes in flash @ 0xbf2000
+I (827) coexist: coex firmware version: e727207
+I (828) coexist: coexist rom version e7ae62f
+I (828) main_task: Started on CPU0
+I (828) main_task: Calling app_main()
+I (830) Main: Starting Furi Core on ESP32...
+I (834) Main: Reset reason=1 (POWERON)
+I (838) FuriHal: PWR_EN GPIO65535 set HIGH
+I (842) gpio: GPIO[4]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (850) FuriHal: NRF24_CSN GPIO4 set HIGH (deselect)
+I (855) gpio: GPIO[15]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (863) FuriHal: NRF24_CE GPIO15 set LOW (standby)
+I (867) FuriHal: Early init complete
+I (876) pm: Frequency switching config: CPU_MAX: 240, APB_MAX: 80, APB_MIN: 80, Light sleep: ENABLED
+I (880) sleep: Code start at 0x42000020, total 2210274, data start at 0x3c220020, total 670780 Bytes
+I (889) FuriHalPower: DFS 80-160 MHz + gated light sleep enabled
+W (945) BQ27220: BQ27220 not found at 0x00 (no ACK)
+W (945) BQ25896: BQ25896 not found at 0x6B
+W (946) INA219: INA219 not found at 0x40 (no ACK)
+I (947) FuriHalSpi: Initialized HW SPI host=2 on MOSI=11 MISO=13 SCK=12
+I (955) FuriHalLight: Backlight PWM initialized on GPIO7
+I (960) FuriHalLight: WS2812 ring (1 LEDs) on GPIO1 initialized (RMT DMA)
+I (965) FuriHalDisplay: Initializing display for ESP32-DIV V2
+I (971) gpio: GPIO[16]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (979) gpio: GPIO[0]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (1317) gpio: GPIO[0]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (1807) FuriHalDisplay: Display initialized (128x64, scaled 312x156, stripe=8 lines, buf=5120 bytes)
+979 [I][FuriHalSpeaker] Buzzer initialized on GPIO2
+982 [I][FuriHalNfc] NFC HAL: no NFC hardware on this board
+I (1816) FuriHal: Init complete
+991 [I][Flipper] 
+	Firmware version:	2.3.5
+	Build date:		Dec 20 2026
+	Git Commit:		esp32-dev (0) (dirty)
+	Git Branch:		main
+1003 [I][Flipper] Boot mode 0, ESP32 port
+1008 [I][Flipper] Startup complete
+I (1840) Main: Registry counts: services=12 startup=8 apps=1 settings=5 extsettings=4 external=7 internal_external=3 system=16 debug=0
+I (1852) Main: service[0]: appid=input name=InputSrv stack=4096
+I (1858) Main: service[1]: appid=cli_vcp name=CliVcpSrv stack=4096
+I (1863) Main: service[2]: appid=notification name=NotificationSrv stack=4096
+I (1870) Main: service[3]: appid=gui name=GuiSrv stack=8192
+I (1876) Main: service[4]: appid=dialogs name=DialogsSrv stack=4096
+I (1882) Main: service[5]: appid=bt name=BtSrv stack=4096
+I (1887) Main: service[6]: appid=wifi name=WifiSrv stack=4096
+I (1892) Main: service[7]: appid=dolphin name=DolphinSrv stack=4096
+I (1898) Main: service[8]: appid=loader name=LoaderSrv stack=4096
+I (1904) Main: service[9]: appid=power name=PowerSrv stack=4096
+I (1910) Main: service[10]: appid=storage name=StorageSrv stack=4096
+I (1916) Main: service[11]: appid=desktop name=DesktopSrv stack=4096
+I (1922) Main: settings[0]: appid=power_settings name=Power stack=4096
+I (1928) Main: settings[1]: appid=storage_settings name=Storage stack=4096
+I (1935) Main: settings[2]: appid=desktop_settings name=Desktop stack=4096
+I (1941) Main: settings[3]: appid=notification_settings name=Sound & Display stack=4096
+I (1949) Main: settings[4]: appid=interface_settings name=Interface stack=4096
+I (1956) Main: extsettings[0]: name=About launch=about
+I (1961) Main: extsettings[1]: name=Bluetooth launch=bt_settings
+I (1966) Main: extsettings[2]: name=Spoofing Options launch=spoofing_settings
+I (1973) Main: extsettings[3]: name=Passport launch=passport
+1151 [W][FuriThread] Stack for 'InputSrv' (4096 B) in internal RAM (PSRAM full)
+I (1987) gpio: GPIO[18]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (1995) InputEsp32Div: XPT2046 on SPI1 CS=GPIO18
+E (2000) i2c: i2c driver install error
+I (2003) InputEsp32Div: I2C port 0 already installed, reusing
+I (2009) InputEsp32Div: PCF8574 @0x20 initialized (UP=7 DOWN=5 LEFT=3 RIGHT=4 SELECT=6)
+1188 [I][Input] Input service started
+1193 [W][FuriThread] Stack for 'CliVcpSrv' (4096 B) in internal RAM (PSRAM full)
+1212 [W][FuriThread] Stack for 'NotificationSrv' (4096 B) in internal RAM (PSRAM full)
+1212 [W][FuriThread] Stack for 'LedEffect' (4096 B) in internal RAM (PSRAM full)
+1218 [I][SavedStruct] Loading "/int/.notification.settings"
+1224 [W][NotificationSrv] LOAD failed — using defaults
+1242 [W][FuriThread] Stack for 'GuiSrv' (8192 B) in internal RAM (PSRAM full)
+1254 [W][FuriThread] Stack for 'DialogsSrv' (4096 B) in internal RAM (PSRAM full)
+1266 [W][FuriThread] Stack for 'BtSrv' (4096 B) in internal RAM (PSRAM full)
+1278 [W][FuriThread] Stack for 'WifiSrv' (4096 B) in internal RAM (PSRAM full)
+1290 [W][FuriThread] Stack for 'DolphinSrv' (4096 B) in internal RAM (PSRAM full)
+1303 [W][FuriThread] Stack for 'LoaderSrv' (4096 B) in internal RAM (PSRAM full)
+1304 [I][Loader] Loader service started
+1316 [W][FuriThread] Stack for 'PowerSrv' (4096 B) in internal RAM (PSRAM full)
+1328 [W][FuriThread] Stack for 'StorageSrv' (4096 B) in internal RAM (PSRAM full)
+1329 [I][StorageExt] card detected
+E (2157) spi: spi_bus_initialize(802): SPI bus already initialized.
+I (2163) FuriHalSd: Initializing SD card on SPI2_HOST, CS=10 MISO=13 MOSI=11 CLK=12
+I (2170) FuriHalSd: SDSPI config: host=2 cs=10 cd=-1 wp=-1 int=-1 target_freq_khz=20000
+1361 [W][FuriThread] Stack for 'DesktopSrv' (4096 B) in internal RAM (PSRAM full)
+I (2284) gpio: GPIO[10]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+1457 [I][RpcSrv] RPC service initialized
+W (2326) sdspi_host: idle MISO stayed low, disabling pre-command ready poll
+I (2326) sdspi_transaction: cmd=52, R1 response: command not supported
+I (2369) sdspi_transaction: cmd=5, R1 response: command not supported
+I (2410) FuriHalSd: SD clock: requested=20000 kHz actual=20000 kHz (card max=20000 kHz) err=ESP_OK
+Name: SC16G
+Type: SDHC
+Speed: 20.00 MHz (limit: 20.00 MHz)
+Size: luMB
+CSD: ver=2, sector_size=512, capacity=31116288 read_bl_len=9
+SSR: bus_width=1
+1601 [I][StorageExt] card mounted
+1602 [I][SavedStruct] Loading "/int/.momentum.settings"
+1604 [I][SavedStruct] Loading "/int/.dolphin.state"
+1610 [I][SavedStruct] Loading "/int/.notification.settings"
+1616 [I][SavedStruct] Loading "/int/.bt.settings"
+1620 [I][SavedStruct] Loading "/int/.wifi.settings"
+1627 [I][SavedStruct] Loading "/int/.desktop.settings"
+1637 [I][MomentumSettings] Loaded
+1664 [I][NotificationSrv] LOAD ok: brightness=1.00 vol=1.00 delay_ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x15 (USB_UART_CHIP_RESET),boot:0x28 (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4221aa1b
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2810,len:0x159c
+load:0x403c8700,len:0x4
+load:0x403c8704,len:0xcc4
+load:0x403cb700,len:0x2eb0
+entry 0x403c890c
+I (26) boot: ESP-IDF v5.4.1-dirty 2nd stage bootloader
+I (27) boot: compile time Dec 19 2026 10:37:17
+W (27) boot: Unicore bootloader
+I (27) boot: chip revision: v0.2
+I (30) boot: efuse block revision: v1.4
+I (34) boot.esp32s3: Boot SPI Speed : 80MHz
+I (38) boot.esp32s3: SPI Mode       : DIO
+I (41) boot.esp32s3: SPI Flash Size : 16MB
+I (45) boot: Enabling RNG early entropy source...
+I (50) boot: Partition Table:
+I (52) boot: ## Label            Usage          Type ST Offset   Length
+I (59) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (65) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (72) boot:  2 ota_0            OTA app          00 10 00010000 005f0000
+I (78) boot:  3 ota_1            OTA app          00 11 00600000 005f0000
+I (85) boot:  4 otadata          OTA data         01 00 00bf0000 00002000
+I (91) boot:  5 coredump         Unknown data     01 03 00bf2000 00020000
+I (98) boot:  6 u2fkeys          WiFi data        01 02 00c12000 00004000
+I (104) boot: End of partition table
+I (108) esp_image: segment 0: paddr=00010020 vaddr=3c220020 size=a3c3ch (670780) map
+I (233) esp_image: segment 1: paddr=000b3c64 vaddr=3fc9bf00 size=06e34h ( 28212) load
+I (244) esp_image: segment 2: paddr=000baaa0 vaddr=40374000 size=05578h ( 21880) load
+I (249) esp_image: segment 3: paddr=000c0020 vaddr=42000020 size=21b9e4h (2210276) map
+I (639) esp_image: segment 4: paddr=002dba0c vaddr=40379578 size=128b8h ( 75960) load
+I (656) esp_image: segment 5: paddr=002ee2cc vaddr=600fe000 size=00120h (   288) load
+I (666) boot: Loaded app from partition at offset 0x10000
+I (666) boot: Disabling RNG early entropy source...
+I (676) cpu_start: Unicore app
+I (676) cpu_start: Single core mode
+I (685) cpu_start: Pro cpu start user code
+I (685) cpu_start: cpu freq: 240000000 Hz
+I (685) app_init: Application information:
+I (685) app_init: Project name:     furi_esp32
+I (689) app_init: App version:      2.3.5
+I (693) app_init: Compile time:     Dec 20 2026 08:30:14
+I (698) app_init: ELF file SHA256:  393a71a67...
+I (702) app_init: ESP-IDF:          v5.4.1-dirty
+I (707) efuse_init: Min chip rev:     v0.0
+I (710) efuse_init: Max chip rev:     v0.99 
+I (714) efuse_init: Chip rev:         v0.2
+I (718) heap_init: Initializing. RAM available for dynamic allocation:
+I (724) heap_init: At 3FCB6190 len 00033580 (205 KiB): RAM
+I (730) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (735) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (740) heap_init: At 600FE120 len 00001EC8 (7 KiB): RTCRAM
+I (746) spi_flash: detected chip: generic
+I (749) spi_flash: flash io: dio
+W (752) spi_flash: Flash suspend feature is enabled
+W (757) i2c: This driver is an old driver, please migrate your application code to adapt `driver/i2c_master.h`
+I (767) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (773) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (779) esp_core_dump_flash: Init core dump to flash
+I (784) esp_core_dump_flash: Found partition 'coredump' @ bf2000 131072 bytes
+I (814) esp_core_dump_flash: Core dump data checksum is correct
+I (814) esp_core_dump_flash: Found core dump 49860 bytes in flash @ 0xbf2000
+I (827) coexist: coex firmware version: e727207
+I (827) coexist: coexist rom version e7ae62f
+I (828) main_task: Started on CPU0
+I (828) main_task: Calling app_main()
+I (830) Main: Starting Furi Core on ESP32...
+I (834) Main: Reset reason=11 (?)
+I (838) FuriHal: PWR_EN GPIO65535 set HIGH
+I (841) gpio: GPIO[4]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (850) FuriHal: NRF24_CSN GPIO4 set HIGH (deselect)
+I (854) gpio: GPIO[15]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (863) FuriHal: NRF24_CE GPIO15 set LOW (standby)
+I (867) FuriHal: Early init complete
+I (876) pm: Frequency switching config: CPU_MAX: 240, APB_MAX: 80, APB_MIN: 80, Light sleep: ENABLED
+I (879) sleep: Code start at 0x42000020, total 2210274, data start at 0x3c220020, total 670780 Bytes
+I (888) FuriHalPower: DFS 80-160 MHz + gated light sleep enabled
+W (944) BQ27220: BQ27220 not found at 0x00 (no ACK)
+W (944) BQ25896: BQ25896 not found at 0x6B
+W (945) INA219: INA219 not found at 0x40 (no ACK)
+I (946) FuriHalSpi: Initialized HW SPI host=2 on MOSI=11 MISO=13 SCK=12
+I (954) FuriHalLight: Backlight PWM initialized on GPIO7
+I (959) FuriHalLight: WS2812 ring (1 LEDs) on GPIO1 initialized (RMT DMA)
+I (964) FuriHalDisplay: Initializing display for ESP32-DIV V2
+I (970) gpio: GPIO[16]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (978) gpio: GPIO[0]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (1316) gpio: GPIO[0]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (1806) FuriHalDisplay: Display initialized (128x64, scaled 312x156, stripe=8 lines, buf=5120 bytes)
+978 [I][FuriHalSpeaker] Buzzer initialized on GPIO2
+981 [I][FuriHalNfc] NFC HAL: no NFC hardware on this board
+I (1815) FuriHal: Init complete
+990 [I][Flipper] 
+	Firmware version:	2.3.5
+	Build date:		Dec 20 2026
+	Git Commit:		esp32-dev (0) (dirty)
+	Git Branch:		main
+1002 [I][Flipper] Boot mode 0, ESP32 port
+1007 [I][Flipper] Startup complete
+I (1839) Main: Registry counts: services=12 startup=8 apps=1 settings=5 extsettings=4 external=7 internal_external=3 system=16 debug=0
+I (1851) Main: service[0]: appid=input name=InputSrv stack=4096
+I (1857) Main: service[1]: appid=cli_vcp name=CliVcpSrv stack=4096
+I (1862) Main: service[2]: appid=notification name=NotificationSrv stack=4096
+I (1869) Main: service[3]: appid=gui name=GuiSrv stack=8192
+I (1875) Main: service[4]: appid=dialogs name=DialogsSrv stack=4096
+I (1881) Main: service[5]: appid=bt name=BtSrv stack=4096
+I (1886) Main: service[6]: appid=wifi name=WifiSrv stack=4096
+I (1891) Main: service[7]: appid=dolphin name=DolphinSrv stack=4096
+I (1897) Main: service[8]: appid=loader name=LoaderSrv stack=4096
+I (1903) Main: service[9]: appid=power name=PowerSrv stack=4096
+I (1909) Main: service[10]: appid=storage name=StorageSrv stack=4096
+I (1915) Main: service[11]: appid=desktop name=DesktopSrv stack=4096
+I (1921) Main: settings[0]: appid=power_settings name=Power stack=4096
+I (1927) Main: settings[1]: appid=storage_settings name=Storage stack=4096
+I (1934) Main: settings[2]: appid=desktop_settings name=Desktop stack=4096
+I (1940) Main: settings[3]: appid=notification_settings name=Sound & Display stack=4096
+I (1948) Main: settings[4]: appid=interface_settings name=Interface stack=4096
+I (1955) Main: extsettings[0]: name=About launch=about
+I (1960) Main: extsettings[1]: name=Bluetooth launch=bt_settings
+I (1965) Main: extsettings[2]: name=Spoofing Options launch=spoofing_settings
+I (1972) Main: extsettings[3]: name=Passport launch=passport
+1150 [W][FuriThread] Stack for 'InputSrv' (4096 B) in internal RAM (PSRAM full)
+I (1986) gpio: GPIO[18]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (1994) InputEsp32Div: XPT2046 on SPI1 CS=GPIO18
+E (1999) i2c: i2c driver install error
+I (2002) InputEsp32Div: I2C port 0 already installed, reusing
+I (2008) InputEsp32Div: PCF8574 @0x20 initialized (UP=7 DOWN=5 LEFT=3 RIGHT=4 SELECT=6)
+1187 [I][Input] Input service started
+1192 [W][FuriThread] Stack for 'CliVcpSrv' (4096 B) in internal RAM (PSRAM full)
+1211 [W][FuriThread] Stack for 'NotificationSrv' (4096 B) in internal RAM (PSRAM full)
+1211 [W][FuriThread] Stack for 'LedEffect' (4096 B) in internal RAM (PSRAM full)
+1217 [I][SavedStruct] Loading "/int/.notification.settings"
+1223 [W][NotificationSrv] LOAD failed — using defaults
+1241 [W][FuriThread] Stack for 'GuiSrv' (8192 B) in internal RAM (PSRAM full)
+1253 [W][FuriThread] Stack for 'DialogsSrv' (4096 B) in internal RAM (PSRAM full)
+1265 [W][FuriThread] Stack for 'BtSrv' (4096 B) in internal RAM (PSRAM full)
+1277 [W][FuriThread] Stack for 'WifiSrv' (4096 B) in internal RAM (PSRAM full)
+1289 [W][FuriThread] Stack for 'DolphinSrv' (4096 B) in internal RAM (PSRAM full)
+1302 [W][FuriThread] Stack for 'LoaderSrv' (4096 B) in internal RAM (PSRAM full)
+1303 [I][Loader] Loader service started
+1315 [W][FuriThread] Stack for 'PowerSrv' (4096 B) in internal RAM (PSRAM full)
+1327 [W][FuriThread] Stack for 'StorageSrv' (4096 B) in internal RAM (PSRAM full)
+1328 [I][StorageExt] card detected
+E (2156) spi: spi_bus_initialize(802): SPI bus already initialized.
+I (2162) FuriHalSd: Initializing SD card on SPI2_HOST, CS=10 MISO=13 MOSI=11 CLK=12
+I (2169) FuriHalSd: SDSPI config: host=2 cs=10 cd=-1 wp=-1 int=-1 target_freq_khz=20000
+1360 [W][FuriThread] Stack for 'DesktopSrv' (4096 B) in internal RAM (PSRAM full)
+1457 [I][RpcSrv] RPC service initialized
+I (2284) gpio: GPIO[10]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+W (2327) sdspi_host: idle MISO stayed low, disabling pre-command ready poll
+I (2328) sdspi_transaction: cmd=52, R1 response: command not supported
+I (2371) sdspi_transaction: cmd=5, R1 response: command not supported
+I (2412) FuriHalSd: SD clock: requested=20000 kHz actual=20000 kHz (card max=20000 kHz) err=ESP_OK
+Name: SC16G
+Type: SDHC
+Speed: 20.00 MHz (limit: 20.00 MHz)
+Size: luMB
+CSD: ver=2, sector_size=512, capacity=31116288 read_bl_len=9
+SSR: bus_width=1
+1603 [I][StorageExt] card mounted
+1604 [I][SavedStruct] Loading "/int/.momentum.settings"
+1605 [I][SavedStruct] Loading "/int/.dolphin.state"
+1612 [I][SavedStruct] Loading "/int/.notification.settings"
+1618 [I][SavedStruct] Loading "/int/.bt.settings"
+1623 [I][SavedStruct] Loading "/int/.wifi.settings"
+1629 [I][SavedStruct] Loading "/int/.desktop.settings"
+1634 [I][MomentumSettings] Loaded
+1651 [I][NotificationSrv] LOAD ok: brightness=1.00 vol=1.00 delay_ms=30000
+1674 [I][BtSrv] BT disabled in settings, skipping BLE stack init
+1674 [I][BtSrv] BtSrv ready (enabled=0)
+1683 [I][WifiSrv] WifiSrv ready (enabled=0, last_ssid='RF-Lab-1B59')
+W (2627) FuriHalSd: slow read: 1 sect @34816 took ld ms (lock=ld xfer=ld)
+1810 [I][SavedStruct] Loading "/int/.power.settings"
+2152 [W][AnimationStorage] Animation 'Worley' needs 4160 B frames > budget 4096 B, using fallback
+2153 [E][AnimationStorage] Load '/ext/asset_packs/Worley/Worley/frame_9.bm' failed, 128x64, size: lu
+2161 [E][AnimationManager] Can't upload animation described in manifest: 'Worley'
+2169 [I][AnimationManager] Select 'L1_Tv_128x47' animation
+2178 [I][SavedStruct] Loading "/int/.lock.screen"
+W (3069) FuriHalSd: slow read: 1 sect @34816 took ld ms (lock=ld xfer=ld)
+2249 [I][SavedStruct] Loading "/int/.desktop.settings"
+W (3146) FuriHalSd: slow read: 1 sect @34816 took ld ms (lock=ld xfer=ld)
+I (3161) Main: All services started, entering background...
+2334 [W][FuriThread] Stack for 'SdUpload' (6144 B) in internal RAM (PSRAM full)
+I (3165) SdUpload: listening on UART0 (trigger 'SDUP' @115200) free=112212 largest=45056
+3434 [I][Desktop] Starting qFlipper bridge (host request / OTA resume)
+3435 [I][qFlipperBridge] heap[start-before]: free=110780 largest=45056
+3437 [W][FuriThread] Stack for 'QflipperBridge' (8192 B) in internal RAM (PSRAM full)
+3446 [I][FuriHalUsbComp] composite_install entered: vid=0000 pid=0000 s_installed=0
+I (4282) tusb_desc: 
+┌─────────────────────────────────┐
+│  USB Device Descriptor Summary  │
+├───────────────────┬─────────────┤
+│bDeviceClass       │ 239         │
+├───────────────────┼─────────────┤
+│bDeviceSubClass    │ 2           │
+├───────────────────┼─────────────┤
+│bDeviceProtocol    │ 1           │
+├───────────────────┼─────────────┤
+│bMaxPacketSize0    │ 64          │
+├───────────────────┼─────────────┤
+│idVendor           │ 0x483       │
+├───────────────────┼─────────────┤
+│idProduct          │ 0x5740      │
+├───────────────────┼─────────────┤
+│bcdDevice          │ 0x100       │
+├───────────────────┼─────────────┤
+│iManufacturer      │ 0x1         │
+├───────────────────┼─────────────┤
+│iProduct           │ 0x2         │
+├───────────────────┼─────────────┤
+│iSerialNumber      │ 0x3         │
+├───────────────────┼─────────────┤
+│bNumConfigurations │ 0x1         │
+└───────────────────┴─────────────┘
+I (4450) TinyUSB: TinyUSB Driver installed
+3625 [I][FuriHalUsbComp] TinyUSB Composite installed: vid=0483 pid=5740 (HID + CDC)
+3636 [I][qFlipperBridge] heap[after-composite]: free=97444 largest=32768
+3942 [I][qFlipperBridge] heap[bridge-started]: free=97444 largest=32768
+5422 [I][qFlipperBridge] DTR up — entering CLI, sending prompt
+5425 [I][qFlipperBridge] DTR down — closing RPC session
+5476 [I][qFlipperBridge] DTR up — entering CLI, sending prompt
+5499 [W][FuriThread] Stack for 'RpcSessionWorker' (6144 B) in internal RAM (PSRAM full)
+5500 [I][qFlipperBridge] RPC session opened
+5502 [I][qFlipperBridge] heap[session-open]: free=84120 largest=31744
+I (6416) RpcSrv: Decoded msg: cmd_id=1 which=5 has_next=0
+I (6416) RpcSrv: Handler found, executing...
+I (6426) RpcSrv: Decoded msg: cmd_id=2 which=17 has_next=0
+I (6426) RpcSrv: Handler found, executing...
+I (6434) RpcSrv: Decoded msg: cmd_id=3 which=16 has_next=0
+I (6434) RpcSrv: Handler found, executing...
+
+[LDR] start_by_name name='ble_spam'
+5609 [I][AnimationManager] Unload animation 'L1_Tv_128x47'
+[LDR] find_app('ble_spam')=0x3c27aea8
+[LDR] found name='Bluetooth' appid='ble_spam' stack=8192
+5624 [I][Loader] Starting Bluetooth (stack=8192, free=83344, largest=31744)
+5631 [W][FuriThread] Stack for 'Bluetooth' (8192 B) in internal RAM (PSRAM full)
+I (6467) BleSpam: Skipping SD UUID maps on no-PSRAM board
+5687 [I][FuriHalUsbMsc] Host PREVENT removal
+5714 [I][FuriHalUsbMsc] Host ALLOW removal
+5798 [I][FuriHalUsbMsc] Host PREVENT removal
+5894 [I][FuriHalUsbMsc] Host ALLOW removal
+I (8493) RpcSrv: Decoded msg: cmd_id=4 which=23 has_next=0
+I (8493) RpcSrv: Handler found, executing...
+I (8571) RpcSrv: Decoded msg: cmd_id=5 which=23 has_next=0
+I (8572) RpcSrv: Handler found, executing...
+I (8619) RpcSrv: Decoded msg: cmd_id=6 which=23 has_next=0
+I (8619) RpcSrv: Handler found, executing...
+I (8969) RpcSrv: Decoded msg: cmd_id=7 which=23 has_next=0
+I (8970) RpcSrv: Handler found, executing...
+I (9052) RpcSrv: Decoded msg: cmd_id=8 which=23 has_next=0
+I (9053) RpcSrv: Handler found, executing...
+I (9101) RpcSrv: Decoded msg: cmd_id=9 which=23 has_next=0
+I (9101) RpcSrv: Handler found, executing...
+I (9113) BleWalkHal: Starting BLE Walk HAL...
+8286 [I][BtSrv] Starting BLE stack...
+8286 [I][BtSrv] bt_start_application: current_profile=0
+8288 [I][BtSrv] Starting ble_profile_serial...
+I (9121) BLE_INIT: BT controller compile version [d74042a]
+W (9127) BLE_INIT: light sleep mode will not be able to apply when bluetooth is enabled.
+I (9136) BLE_INIT: Bluetooth MAC: 80:45:6b:43:c1:e6
+I (9140) phy_init: phy_version 700,8582a7fd,Feb 10 2025,20:13:11
+I (9197) ble_serial: alloc name=Flipper Spark bonding=1 pairing=0
+I (9197) ble_serial: alloc: registering GAP callback
+I (9197) ble_serial: alloc: registering GATTS callback
+I (9201) ble_serial: alloc: applying security config
+I (9206) ble_serial: alloc: configuring advertising, has_custom_mac=0
+I (9212) ble_serial: adv_config name_len=13 adv_name_len=13 raw_len=22
+I (9219) ble_serial: gap: adv data set complete
+I (9222) ble_serial: try_start_adv: requested=0 adv_pending=0 rand_pending=0 advertising=0 active=0x3fcf1a54 connected=0 svc_started=0
+W (9234) ble_serial:   blocked: not requested
+I (9239) ble_serial: alloc: adv configured, adv_data_pending=0
+I (9244) ble_serial: alloc: registering GATTS app (async)
+I (9249) ble_serial: gatts: app registered, gatts_if=3
+I (9255) ble_serial: gatts: serial attr table created, starting service
+I (9261) ble_serial: gatts: service started, status=0
+I (9265) ble_serial: gatts: creating DIS attribute table...
+I (9271) ble_serial: gatts: DIS attr table created, starting service
+I (9277) ble_serial: gatts: service started, status=0
+I (9281) ble_serial: gatts: creating BAS attribute table...
+I (9287) ble_serial: gatts: BAS attr table created, starting service
+I (9293) ble_serial: gatts: service started, status=0
+I (9297) ble_serial: gatts: BAS started, all services ready
+I (9303) ble_serial: alloc: waiting for GATT service start...
+I (9308) ble_serial: Serial service ready, adv_data_pending=0 rand_addr_pending=0
+I (9315) FuriHalBt: BLE profile started
+8491 [I][BtSrv] BLE App started OK, profile=0x3fce797c
+8496 [I][BtSrv] BLE stack started
+8501 [I][BtSrv] Stopping BLE stack...
+W (9336) BT_APPL: bta_dm_disable BTA_DISABLE_DELAY set to 200 ms
+8919 [I][BtSrv] BLE stack stopped
+I (9848) BleWalkHal: BLE Walk HAL heap: free=68376 largest=21504
+I (9848) BLE_INIT: BT controller compile version [d74042a]
+W (9848) BLE_INIT: light sleep mode will not be able to apply when bluetooth is enabled.
+I (9856) BLE_INIT: Bluetooth MAC: 80:45:6b:43:c1:e6
+I (9879) BleWalkHal: GATTC registered, if=3
+I (9879) BleWalkHal: BLE Walk HAL ready (gattc_if=3)
+I (15148) RpcSrv: Decoded msg: cmd_id=10 which=20 has_next=0
+I (15149) RpcSrv: Handler found, executing...
+14321 [I][RpcGui] heap[stream-start-pre]: free=16524 largest=7168
+14326 [W][FuriThread] Stack for 'GuiRpcWorker' (4096 B) in internal RAM (PSRAM full)
+14336 [I][RpcGui] heap[stream-started]: free=10104 largest=7168
+I (15793) RpcSrv: Decoded msg: cmd_id=11 which=21 has_next=0
+I (15793) RpcSrv: Handler found, executing...
+14967 [I][RpcGui] heap[stream-stopped]: free=16256 largest=7168
+I (15900) RpcSrv: Decoded msg: cmd_id=12 which=23 has_next=0
+I (15901) RpcSrv: Handler found, executing...
+I (15979) RpcSrv: Decoded msg: cmd_id=13 which=23 has_next=0
+I (15979) RpcSrv: Handler found, executing...
+I (16027) RpcSrv: Decoded msg: cmd_id=14 which=23 has_next=0
+I (16027) RpcSrv: Handler found, executing...
+I (16117) RpcSrv: Decoded msg: cmd_id=15 which=23 has_next=0
+I (16118) RpcSrv: Handler found, executing...
+I (16197) RpcSrv: Decoded msg: cmd_id=16 which=23 has_next=0
+I (16198) RpcSrv: Handler found, executing...
+I (16245) RpcSrv: Decoded msg: cmd_id=17 which=23 has_next=0
+I (16245) RpcSrv: Handler found, executing...
+I (16334) RpcSrv: Decoded msg: cmd_id=18 which=23 has_next=0
+I (16335) RpcSrv: Handler found, executing...
+I (16413) RpcSrv: Decoded msg: cmd_id=19 which=23 has_next=0
+I (16413) RpcSrv: Handler found, executing...
+I (16462) RpcSrv: Decoded msg: cmd_id=20 which=23 has_next=0
+I (16462) RpcSrv: Handler found, executing...
+I (16553) RpcSrv: Decoded msg: cmd_id=21 which=23 has_next=0
+I (16554) RpcSrv: Handler found, executing...
+I (16634) RpcSrv: Decoded msg: cmd_id=22 which=23 has_next=0
+I (16635) RpcSrv: Handler found, executing...
+I (16682) RpcSrv: Decoded msg: cmd_id=23 which=23 has_next=0
+I (16683) RpcSrv: Handler found, executing...
+I (16772) RpcSrv: Decoded msg: cmd_id=24 which=23 has_next=0
+I (16773) RpcSrv: Handler found, executing...
+I (16851) RpcSrv: Decoded msg: cmd_id=25 which=23 has_next=0
+I (16851) RpcSrv: Handler found, executing...
+I (16898) RpcSrv: Decoded msg: cmd_id=26 which=23 has_next=0
+I (16898) RpcSrv: Handler found, executing...
+I (16988) RpcSrv: Decoded msg: cmd_id=27 which=23 has_next=0
+I (16989) RpcSrv: Handler found, executing...
+I (17066) RpcSrv: Decoded msg: cmd_id=28 which=23 has_next=0
+I (17066) RpcSrv: Handler found, executing...
+I (17116) RpcSrv: Decoded msg: cmd_id=29 which=23 has_next=0
+I (17116) RpcSrv: Handler found, executing...
+I (17204) RpcSrv: Decoded msg: cmd_id=30 which=23 has_next=0
+I (17205) RpcSrv: Handler found, executing...
+I (17285) RpcSrv: Decoded msg: cmd_id=31 which=23 has_next=0
+I (17285) RpcSrv: Handler found, executing...
+I (17334) RpcSrv: Decoded msg: cmd_id=32 which=23 has_next=0
+I (17335) RpcSrv: Handler found, executing...
+I (17723) RpcSrv: Decoded msg: cmd_id=33 which=20 has_next=0
+I (17723) RpcSrv: Handler found, executing...
+16895 [I][RpcGui] heap[stream-start-pre]: free=16388 largest=7168
+16901 [W][FuriThread] Stack for 'GuiRpcWorker' (4096 B) in internal RAM (PSRAM full)
+16910 [I][RpcGui] heap[stream-started]: free=10112 largest=7168
+I (18293) RpcSrv: Decoded msg: cmd_id=34 which=21 has_next=0
+I (18293) RpcSrv: Handler found, executing...
+17468 [I][RpcGui] heap[stream-stopped]: free=16388 largest=7168
+I (18365) RpcSrv: Decoded msg: cmd_id=35 which=23 has_next=0
+I (18366) RpcSrv: Handler found, executing...
+I (18443) RpcSrv: Decoded msg: cmd_id=36 which=23 has_next=0
+I (18443) RpcSrv: Handler found, executing...
+I (18490) RpcSrv: Decoded msg: cmd_id=37 which=23 has_next=0
+I (18490) RpcSrv: Handler found, executing...
+I (18578) RpcSrv: Decoded msg: cmd_id=38 which=23 has_next=0
+I (18578) RpcSrv: Handler found, executing...
+I (18658) RpcSrv: Decoded msg: cmd_id=39 which=23 has_next=0
+I (18659) RpcSrv: Handler found, executing...
+I (18705) RpcSrv: Decoded msg: cmd_id=40 which=23 has_next=0
+I (18706) RpcSrv: Handler found, executing...
+I (18796) RpcSrv: Decoded msg: cmd_id=41 which=23 has_next=0
+I (18797) RpcSrv: Handler found, executing...
+I (18875) RpcSrv: Decoded msg: cmd_id=42 which=23 has_next=0
+I (18876) RpcSrv: Handler found, executing...
+I (18926) RpcSrv: Decoded msg: cmd_id=43 which=23 has_next=0
+I (18926) RpcSrv: Handler found, executing...
+I (19013) RpcSrv: Decoded msg: cmd_id=44 which=23 has_next=0
+I (19013) RpcSrv: Handler found, executing...
+I (19091) RpcSrv: Decoded msg: cmd_id=45 which=23 has_next=0
+I (19091) RpcSrv: Handler found, executing...
+I (19138) RpcSrv: Decoded msg: cmd_id=46 which=23 has_next=0
+I (19138) RpcSrv: Handler found, executing...
+I (19528) RpcSrv: Decoded msg: cmd_id=47 which=20 has_next=0
+I (19528) RpcSrv: Handler found, executing...
+18700 [I][RpcGui] heap[stream-start-pre]: free=16388 largest=7168
+18705 [W][FuriThread] Stack for 'GuiRpcWorker' (4096 B) in internal RAM (PSRAM full)
+18720 [I][RpcGui] heap[stream-started]: free=10104 largest=7168
+I (21541) RpcSrv: Decoded msg: cmd_id=48 which=21 has_next=0
+I (21542) RpcSrv: Handler found, executing...
+20716 [I][RpcGui] heap[stream-stopped]: free=16388 largest=7168
+I (21614) RpcSrv: Decoded msg: cmd_id=49 which=23 has_next=0
+I (21615) RpcSrv: Handler found, executing...
+I (21692) RpcSrv: Decoded msg: cmd_id=50 which=23 has_next=0
+I (21692) RpcSrv: Handler found, executing...
+I (21739) RpcSrv: Decoded msg: cmd_id=51 which=23 has_next=0
+I (21739) RpcSrv: Handler found, executing...
+I (21756) FuriHalDisplay: commit: avg=58ms max=104ms over 60 frames
+I (21826) RpcSrv: Decoded msg: cmd_id=52 which=23 has_next=0
+I (21827) RpcSrv: Handler found, executing...
+I (21904) RpcSrv: Decoded msg: cmd_id=53 which=23 has_next=0
+I (21904) RpcSrv: Handler found, executing...
+I (21952) RpcSrv: Decoded msg: cmd_id=54 which=23 has_next=0
+I (21952) RpcSrv: Handler found, executing...
+I (22039) RpcSrv: Decoded msg: cmd_id=55 which=23 has_next=0
+I (22040) RpcSrv: Handler found, executing...
+I (22116) RpcSrv: Decoded msg: cmd_id=56 which=23 has_next=0
+I (22117) RpcSrv: Handler found, executing...
+I (22164) RpcSrv: Decoded msg: cmd_id=57 which=23 has_next=0
+I (22164) RpcSrv: Handler found, executing...
+I (22252) RpcSrv: Decoded msg: cmd_id=58 which=23 has_next=0
+I (22252) RpcSrv: Handler found, executing...
+I (22329) RpcSrv: Decoded msg: cmd_id=59 which=23 has_next=0
+I (22330) RpcSrv: Handler found, executing...
+I (22377) RpcSrv: Decoded msg: cmd_id=60 which=23 has_next=0
+I (22377) RpcSrv: Handler found, executing...
+I (22765) RpcSrv: Decoded msg: cmd_id=61 which=20 has_next=0
+I (22765) RpcSrv: Handler found, executing...
+21938 [I][RpcGui] heap[stream-start-pre]: free=16388 largest=7168
+21942 [W][FuriThread] Stack for 'GuiRpcWorker' (4096 B) in internal RAM (PSRAM full)
+21952 [I][RpcGui] heap[stream-started]: free=10104 largest=7168
+I (23791) RpcSrv: Decoded msg: cmd_id=62 which=21 has_next=0
+I (23792) RpcSrv: Handler found, executing...
+22967 [I][RpcGui] heap[stream-stopped]: free=16388 largest=7168
+I (23865) RpcSrv: Decoded msg: cmd_id=63 which=23 has_next=0
+I (23865) RpcSrv: Handler found, executing...
+I (23943) RpcSrv: Decoded msg: cmd_id=64 which=23 has_next=0
+I (23944) RpcSrv: Handler found, executing...
+I (23991) RpcSrv: Decoded msg: cmd_id=65 which=23 has_next=0
+I (23992) RpcSrv: Handler found, executing...
+I (24079) RpcSrv: Decoded msg: cmd_id=66 which=23 has_next=0
+I (24079) RpcSrv: Handler found, executing...
+I (24156) RpcSrv: Decoded msg: cmd_id=67 which=23 has_next=0
+I (24157) RpcSrv: Handler found, executing...
+I (24204) RpcSrv: Decoded msg: cmd_id=68 which=23 has_next=0
+I (24204) RpcSrv: Handler found, executing...
+I (24292) RpcSrv: Decoded msg: cmd_id=69 which=23 has_next=0
+I (24292) RpcSrv: Handler found, executing...
+I (24373) RpcSrv: Decoded msg: cmd_id=70 which=23 has_next=0
+I (24374) RpcSrv: Handler found, executing...
+I (24424) RpcSrv: Decoded msg: cmd_id=71 which=23 has_next=0
+I (24424) RpcSrv: Handler found, executing...
+I (24512) RpcSrv: Decoded msg: cmd_id=72 which=23 has_next=0
+I (24512) RpcSrv: Handler found, executing...
+I (24605) RpcSrv: Decoded msg: cmd_id=73 which=23 has_next=0
+I (24606) RpcSrv: Handler found, executing...
+I (24657) RpcSrv: Decoded msg: cmd_id=74 which=23 has_next=0
+I (24657) RpcSrv: Handler found, executing...
+I (25047) RpcSrv: Decoded msg: cmd_id=75 which=20 has_next=0
+I (25048) RpcSrv: Handler found, executing...
+24220 [I][RpcGui] heap[stream-start-pre]: free=16388 largest=7168
+24225 [W][FuriThread] Stack for 'GuiRpcWorker' (4096 B) in internal RAM (PSRAM full)
+24237 [I][RpcGui] heap[stream-started]: free=10104 largest=7168
+I (26290) RpcSrv: Decoded msg: cmd_id=76 which=21 has_next=0
+I (26290) RpcSrv: Handler found, executing...
+25464 [I][RpcGui] heap[stream-stopped]: free=16388 largest=7168
+I (26366) RpcSrv: Decoded msg: cmd_id=77 which=23 has_next=0
+I (26366) RpcSrv: Handler found, executing...
+I (26444) RpcSrv: Decoded msg: cmd_id=78 which=23 has_next=0
+I (26444) RpcSrv: Handler found, executing...
+I (26491) RpcSrv: Decoded msg: cmd_id=79 which=23 has_next=0
+I (26492) RpcSrv: Handler found, executing...
+I (26579) RpcSrv: Decoded msg: cmd_id=80 which=23 has_next=0
+I (26579) RpcSrv: Handler found, executing...
+I (26657) RpcSrv: Decoded msg: cmd_id=81 which=23 has_next=0
+I (26657) RpcSrv: Handler found, executing...
+I (26705) RpcSrv: Decoded msg: cmd_id=82 which=23 has_next=0
+I (26705) RpcSrv: Handler found, executing...
+I (26793) RpcSrv: Decoded msg: cmd_id=83 which=23 has_next=0
+I (26793) RpcSrv: Handler found, executing...
+I (26870) RpcSrv: Decoded msg: cmd_id=84 which=23 has_next=0
+I (26870) RpcSrv: Handler found, executing...
+I (26919) RpcSrv: Decoded msg: cmd_id=85 which=23 has_next=0
+I (26919) RpcSrv: Handler found, executing...
+I (27010) RpcSrv: Decoded msg: cmd_id=86 which=23 has_next=0
+I (27010) RpcSrv: Handler found, executing...
+I (27089) RpcSrv: Decoded msg: cmd_id=87 which=23 has_next=0
+I (27089) RpcSrv: Handler found, executing...
+I (27136) RpcSrv: Decoded msg: cmd_id=88 which=23 has_next=0
+I (27136) RpcSrv: Handler found, executing...
+I (27528) RpcSrv: Decoded msg: cmd_id=89 which=20 has_next=0
+I (27528) RpcSrv: Handler found, executing...
+26701 [I][RpcGui] heap[stream-start-pre]: free=16388 largest=7168
+26705 [W][FuriThread] Stack for 'GuiRpcWorker' (4096 B) in internal RAM (PSRAM full)
+26716 [I][RpcGui] heap[stream-started]: free=9972 largest=7168
+I (28544) RpcSrv: Decoded msg: cmd_id=90 which=21 has_next=0
+I (28544) RpcSrv: Handler found, executing...
+27718 [I][RpcGui] heap[stream-stopped]: free=16256 largest=7168
+I (28630) RpcSrv: Decoded msg: cmd_id=91 which=23 has_next=0
+I (28631) RpcSrv: Handler found, executing...
+I (28708) RpcSrv: Decoded msg: cmd_id=92 which=23 has_next=0
+I (28708) RpcSrv: Handler found, executing...
+I (28756) RpcSrv: Decoded msg: cmd_id=93 which=23 has_next=0
+I (28756) RpcSrv: Handler found, executing...
+I (28844) RpcSrv: Decoded msg: cmd_id=94 which=23 has_next=0
+I (28844) RpcSrv: Handler found, executing...
+I (28923) RpcSrv: Decoded msg: cmd_id=95 which=23 has_next=0
+I (28923) RpcSrv: Handler found, executing...
+I (28972) RpcSrv: Decoded msg: cmd_id=96 which=23 has_next=0
+I (28973) RpcSrv: Handler found, executing...
+I (29062) RpcSrv: Decoded msg: cmd_id=97 which=23 has_next=0
+I (29062) RpcSrv: Handler found, executing...
+I (29140) RpcSrv: Decoded msg: cmd_id=98 which=23 has_next=0
+I (29140) RpcSrv: Handler found, executing...
+I (29189) RpcSrv: Decoded msg: cmd_id=99 which=23 has_next=0
+I (29190) RpcSrv: Handler found, executing...
+I (29278) RpcSrv: Decoded msg: cmd_id=100 which=23 has_next=0
+I (29278) RpcSrv: Handler found, executing...
+I (29355) RpcSrv: Decoded msg: cmd_id=101 which=23 has_next=0
+I (29356) RpcSrv: Handler found, executing...
+I (29403) RpcSrv: Decoded msg: cmd_id=102 which=23 has_next=0
+I (29403) RpcSrv: Handler found, executing...
+I (29793) RpcSrv: Decoded msg: cmd_id=103 which=20 has_next=0
+I (29794) RpcSrv: Handler found, executing...
+28966 [I][RpcGui] heap[stream-start-pre]: free=16388 largest=7168
+28972 [W][FuriThread] Stack for 'GuiRpcWorker' (4096 B) in internal RAM (PSRAM full)
+28983 [I][RpcGui] heap[stream-started]: free=10104 largest=7168
+I (30791) RpcSrv: Decoded msg: cmd_id=104 which=21 has_next=0
+I (30791) RpcSrv: Handler found, executing...
+29967 [I][RpcGui] heap[stream-stopped]: free=16388 largest=7168
+I (30865) RpcSrv: Decoded msg: cmd_id=105 which=23 has_next=0
+I (30866) RpcSrv: Handler found, executing...
+I (30944) RpcSrv: Decoded msg: cmd_id=106 which=23 has_next=0
+I (30944) RpcSrv: Handler found, executing...
+I (30991) RpcSrv: Decoded msg: cmd_id=107 which=23 has_next=0
+I (30991) RpcSrv: Handler found, executing...
+I (31079) RpcSrv: Decoded msg: cmd_id=108 which=23 has_next=0
+I (31079) RpcSrv: Handler found, executing...
+I (31157) RpcSrv: Decoded msg: cmd_id=109 which=23 has_next=0
+I (31157) RpcSrv: Handler found, executing...
+I (31205) RpcSrv: Decoded msg: cmd_id=110 which=23 has_next=0
+I (31205) RpcSrv: Handler found, executing...
+I (31295) RpcSrv: Decoded msg: cmd_id=111 which=23 has_next=0
+I (31296) RpcSrv: Handler found, executing...
+I (31377) RpcSrv: Decoded msg: cmd_id=112 which=23 has_next=0
+I (31377) RpcSrv: Handler found, executing...
+I (31425) RpcSrv: Decoded msg: cmd_id=113 which=23 has_next=0
+I (31425) RpcSrv: Handler found, executing...
+I (31513) RpcSrv: Decoded msg: cmd_id=114 which=23 has_next=0
+I (31513) RpcSrv: Handler found, executing...
+I (31593) RpcSrv: Decoded msg: cmd_id=115 which=23 has_next=0
+I (31593) RpcSrv: Handler found, executing...
+I (31644) RpcSrv: Decoded msg: cmd_id=116 which=23 has_next=0
+I (31645) RpcSrv: Handler found, executing...
+I (32037) RpcSrv: Decoded msg: cmd_id=117 which=20 has_next=0
+I (32038) RpcSrv: Handler found, executing...
+31210 [I][RpcGui] heap[stream-start-pre]: free=16388 largest=7168
+31215 [W][FuriThread] Stack for 'GuiRpcWorker' (4096 B) in internal RAM (PSRAM full)
+31227 [I][RpcGui] heap[stream-started]: free=9984 largest=7168
+I (32541) RpcSrv: Decoded msg: cmd_id=118 which=21 has_next=0
+I (32541) RpcSrv: Handler found, executing...
+31715 [I][RpcGui] heap[stream-stopped]: free=16388 largest=7168
+I (32613) RpcSrv: Decoded msg: cmd_id=119 which=17 has_next=0
+I (32614) RpcSrv: Handler found, executing...
+I (32621) RpcSrv: Decoded msg: cmd_id=120 which=23 has_next=0
+I (32621) RpcSrv: Handler found, executing...
+I (32699) RpcSrv: Decoded msg: cmd_id=121 which=23 has_next=0
+I (32699) RpcSrv: Handler found, executing...
+I (32702) BleWalkHal: Stopping BLE Walk HAL...
+I (32746) RpcSrv: Decoded msg: cmd_id=122 which=23 has_next=0
+I (32747) RpcSrv: Handler found, executing...
+W (32755) BT_APPL: bta_dm_disable BTA_DISABLE_DELAY set to 200 ms
+32284 [I][BtSrv] Starting BLE stack...
+E (33112) BtSrv: not enough memory to start BLE stack: free=38428 < 65536
+I (33113) BleWalkHal: BLE Walk HAL stopped
+I (33294) RpcSrv: Decoded msg: cmd_id=123 which=17 has_next=0
+I (33294) RpcSrv: Handler found, executing...
+I (33301) RpcSrv: Decoded msg: cmd_id=124 which=23 has_next=0
+I (33301) RpcSrv: Handler found, executing...
+I (33379) RpcSrv: Decoded msg: cmd_id=125 which=23 has_next=0
+I (33379) RpcSrv: Handler found, executing...
+I (33426) RpcSrv: Decoded msg: cmd_id=126 which=23 has_next=0
+I (33427) RpcSrv: Handler found, executing...
+32684 [I][Loader] App returned: 0
+32685 [I][Loader] Application stopped. Free heap: 53160, min=8700
+32691 [I][AnimationManager] Select 'L1_Tv_128x47' animation
+32693 [I][AnimationManager] Load animation 'L1_Tv_128x47'

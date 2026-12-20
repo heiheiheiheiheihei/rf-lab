@@ -5,8 +5,8 @@
 > [`../docs/archive/README.md`](../docs/archive/README.md)。
 > 计划/优先级在 [`../docs/02-plan.md`](../docs/02-plan.md) §5.10。
 
-状态:**M0/M1/M2 已上机,M3 进行中;2026-12-20 round 2 完成 wlan 无 PSRAM 裁剪扫描、
-NRF24 #2↔#3 空口环路、USB-Storage/BadUSB/U2F 主机侧与 BruteForce 发射验证**。M1 的整片备份、16 MB 双 OTA 重分区、烧录、
+状态:**M0/M1/M2 已上机,M3 进行中;2026-12-20 round 3 完成 C3 对端 BLE/WiFi 互测与
+no-PSRAM BLE 崩溃/泄漏修复**。M1 的整片备份、16 MB 双 OTA 重分区、烧录、
 启动、SD 1 MHz 挂载与串口 SD 上传已完成;M2 发现 DIV 第二个 USB-C 为 **ESP32-S3 原生 USB**
 (`303a:1001` USJ → 发 `qflipper\n` 切 TinyUSB composite `0483:5740`),已用
 `div_rpc.py` 跑通 protobuf RPC、128×64 截屏流、按键注入、存储读写与内置应用
@@ -43,8 +43,18 @@ USB-Storage 主机只读挂载读回标记文件;BadUSB `run:<path>` 自动运�
 [`subghz-bruteforce`](../docs/evidence/2026-12-20-flipper-subghz-bruteforce.md)、
 [`round2-soak30`](../docs/evidence/2026-12-20-flipper-round2-soak30.md)、
 [`capability-matrix-r2`](../docs/evidence/2026-12-20-flipper-capability-matrix-r2.md)。
-XPT2046 触摸、长按 Back、蜂鸣器/WS2812、IR 空口、BLE 配对、WPA 连接/攻击场景、BadUSB 真实
-桌面注入、U2F REGISTER/AUTHENTICATE 等仍待验。
+2026-12-20 round 3(固件 `86a01555…ced4`,3,007,744 B):用 RF-Lab C3 做 BLE 外设/扫描器与
+AP 对端——BLE Walk 扫描并连接 C3 GATT(`3 services`,MTU 200,Generic Access/Generic
+Attribute/`5A3D0001-7C1F…`);BLE Spam Apple Device Popup 172 包被 C3 临时 BLE 扫描器空口
+捕获 164 条(`1EFF4C00071907…`,27/27 Apple device ID,RSSI -46~-57);Flipper BLE 串口广播
+`Flipper Spark`(UUID `0x3080`)被 C3 捕获 3 次;`wlan` STA 通过 SD 保存密码连接 C3 AP
+(WPA2,IP 192.168.4.2,gw 192.168.4.1)。同时修复 no-PSRAM BLE 启动 OOM 崩溃(延迟视图/跳过
+SD UUID 表/64 KiB 预检/loader 阈值 64 KiB)与 controller `INITED` deinit ~30 KiB 泄漏(同
+一启动 2 轮 Spam+Walk 退出 free 82,988 B 稳定);C3 4 MiB 备份写回并 verify OK。证据
+[`ble-c3`](../docs/evidence/2026-12-20-flipper-ble-c3.md)、
+[`capability-matrix-r3`](../docs/evidence/2026-12-20-flipper-capability-matrix-r3.md)。
+XPT2046 触摸、长按 Back、蜂鸣器/WS2812、IR 空口、BLE 手机配对/串口数据/BLE HID、BLE Spam
+其它场景、WiFi 攻击/WebFS/OTA、BadUSB 真实桌面注入、U2F REGISTER/AUTHENTICATE 等仍待验。
 目标:按“全量吸收 Flipper Zero 功能与交互”方向,以社区移植
 [Bacondude117/Flipper32](https://github.com/Bacondude117/Flipper32)
 (Sor3nt/Flipper-Zero-ESP32-Port 的活跃续作,**GPL-3.0**)为基座,
@@ -74,7 +84,7 @@ XPT2046 触摸、长按 Back、蜂鸣器/WS2812、IR 空口、BLE 配对、WPA �
 | `overlay/components/furi_hal/esp_lcd_panel_ili9341.{c,h}` | ILI9341 面板驱动(IDF `esp_lcd` 无内置 ILI9341) |
 | `overlay/targets/esp32div/target_input.c` | PCF8574 五键输入(长按 SELECT = Back)+ XPT2046 手势触摸(滑动=方向键、点击=OK、长按=Back;原始轴映射待上机校准) |
 | `overlay/components/furi_hal/esp32div_sd_upload.{c,h}` | DIV 专用串口 SD 文件接收任务(补偿无原生 USB OTG);开发/bring-up 工具,任务名 `SdUpload` |
-| `patches/0001-esp32div-board.patch` | 显示/SPI/蜂鸣器/构建脚本/`fam_config.py`(无 PSRAM 板排除 `streaming`;round 2 重新编入 `wlan` 与 `u2f`)/wifi HAL 弱桩/`main/app_main.c` 启动上传任务;M2 加动画帧预算(`animation_storage.c`)、BLE 默认关(`btshim/bt_settings.c`)、bridge/stream 堆日志与截屏流 OOM 防护(`qflipper_bridge.c`、`rpc_gui.c`);后续加 `furi_hal_display.c` 休眠黑帧、`furi_hal_subghz.c`(RMT TX `tx_marker` flash const→DRAM);2026-12-20 加 loader 菜单启动前释放+启动前 OOM 预检/弹窗/堆日志(`components/loader`)、BLE 禁用停栈(`components/btshim/btshim.c`)、无电池视图隐藏(`power.c`/`loader_menu.c`/`interface_settings`/`power_settings`)、RF Spectrum 内部 RAM 条带渲染(`subghz_spectrum.c`)、NRF24 额外两颗 CSN 去选通(`nrf24_hw.c`)、JS Runner 退出顺序修复(`js_app.c`:先 `view_dispatcher_remove_view` 再释放 view,消除 GUI 并发重绘 UAF);2026-12-20 round 2:重新编入 `wlan`/`u2f`(`fam_config.py`)、`wlan` 延迟视图/大数组堆化/表项上限/WiFi 缓冲最小化(`wlan_app.c`/`wlan_hal.c`/各 scene/`sdkconfig.defaults.esp32div`)、`LOADER_MIN_WLAN 40 KiB` 预检(`loader.c`)、NRF24 #3 SPI 句柄与自检(`furi_hal_spi.c`/`furi_hal_spi_types.h`/`nrf24_hw.c`,`nrf24_selftest.c` 在 overlay)、BadUSB `run:<path>` bench 自动开始参数(`bad_usb_app.c`/`bad_usb_scene_work.c`) |
+| `patches/0001-esp32div-board.patch` | 显示/SPI/蜂鸣器/构建脚本/`fam_config.py`(无 PSRAM 板排除 `streaming`;round 2 重新编入 `wlan` 与 `u2f`)/wifi HAL 弱桩/`main/app_main.c` 启动上传任务;M2 加动画帧预算(`animation_storage.c`)、BLE 默认关(`btshim/bt_settings.c`)、bridge/stream 堆日志与截屏流 OOM 防护(`qflipper_bridge.c`、`rpc_gui.c`);后续加 `furi_hal_display.c` 休眠黑帧、`furi_hal_subghz.c`(RMT TX `tx_marker` flash const→DRAM);2026-12-20 加 loader 菜单启动前释放+启动前 OOM 预检/弹窗/堆日志(`components/loader`)、BLE 禁用停栈(`components/btshim/btshim.c`)、无电池视图隐藏(`power.c`/`loader_menu.c`/`interface_settings`/`power_settings`)、RF Spectrum 内部 RAM 条带渲染(`subghz_spectrum.c`)、NRF24 额外两颗 CSN 去选通(`nrf24_hw.c`)、JS Runner 退出顺序修复(`js_app.c`:先 `view_dispatcher_remove_view` 再释放 view,消除 GUI 并发重绘 UAF);2026-12-20 round 2:重新编入 `wlan`/`u2f`(`fam_config.py`)、`wlan` 延迟视图/大数组堆化/表项上限/WiFi 缓冲最小化(`wlan_app.c`/`wlan_hal.c`/各 scene/`sdkconfig.defaults.esp32div`)、`LOADER_MIN_WLAN 40 KiB` 预检(`loader.c`)、NRF24 #3 SPI 句柄与自检(`furi_hal_spi.c`/`furi_hal_spi_types.h`/`nrf24_hw.c`,`nrf24_selftest.c` 在 overlay)、BadUSB `run:<path>` bench 自动开始参数(`bad_usb_app.c`/`bad_usb_scene_work.c`);2026-12-20 round 3:BLE Spam 视图延迟分配/条件释放与 no-PSRAM 跳过 SD UUID 表(`ble_spam_app.{c,h}` + 8 scenes)、BLE Walk/Spam HAL 64 KiB 堆预检与 controller `INITED` deinit 泄漏修复、`btshim.c` 64 KiB 堆预检、`LOADER_MIN_BLE_SPAM 64 KiB`(`loader.c`) |
 
 ## 用法(需 ESP-IDF v5.4.1 + 硬件)
 
@@ -136,7 +146,11 @@ python3 firmware-flipper/div_rpc.py reboot
 
 ## 当前覆盖 / 未完成(2026-12-19 M2 上机后)
 
-- **Build PASS(2026-12-20 round 2 最终)**:ESP-IDF v5.4.1;`furi_esp32.bin` **3,007,904 B(0x2DE5A0,48.31% / 0x5F0000 槽)**,
+- **Build PASS(2026-12-20 round 3 最终)**:ESP-IDF v5.4.1;`furi_esp32.bin` **3,007,744 B(0x2DE500,48.31% / 0x5F0000 槽)**,
+  sha256 `86a01555587420ba0ef41d996318f70d7fb60f7191098f82c5aa4235e42bced4`
+  (相对 round 2 `9296fd23…21eb`,3,007,904 B,增加 no-PSRAM BLE 延迟视图/跳过 SD UUID/64 KiB
+  预检与 controller deinit 修复;`~/DSH/Dev/rf-lab/div-flipper-artifacts/SHA256SUMS` 已更新)。
+- **Build 历史(2026-12-20 round 2)**:ESP-IDF v5.4.1;`furi_esp32.bin` **3,007,904 B(0x2DE5A0,48.31% / 0x5F0000 槽)**,
   sha256 `9296fd235526d963434570f1562b40b3a22c4607eddf8f24fa7cee2925c921eb`
   (相对 P0 终版 `4fb52f2ce6ef401a1ffe4b0fd8219b3e07afe73a0bcbdfadeec121f64fd2f458`,2,610,944 B,
   增加裁剪版 `wlan` 应用、U2F 应用、NRF24 自检、BadUSB `run:` bench 参数、`LOADER_MIN_WLAN`
@@ -199,12 +213,13 @@ python3 firmware-flipper/div_rpc.py reboot
   [`../docs/evidence/2026-12-20-flipper-readraw-433.md`](../docs/evidence/2026-12-20-flipper-readraw-433.md)、
   [`../docs/evidence/2026-12-20-flipper-capability-matrix.md`](../docs/evidence/2026-12-20-flipper-capability-matrix.md)。
 - **未验(下一批/人工)**:长按 SELECT=Back 手感、XPT2046 手势/阈值、蜂鸣器/WS2812、
-  RF Spectrum 实物彩色画面目视、IR 学习/发射空口、BLE 广播/主机配对/串口、
-  Sub-GHz 其它协议族/TPMS/多键/Jammer 实效、
-  `wlan` STA 连接(需密码)/攻击场景/WebFS 传输/OTA 下载、外部 `.fap`/mJS、
-  BadUSB 向真实桌面注入/BLE HID、U2F REGISTER/AUTHENTICATE/浏览器、
+  RF Spectrum 实物彩色画面目视、IR 学习/发射空口、BLE 手机配对/串口数据交互/BLE HID、
+  BLE Spam 其它场景(Pair Spam/Auto Walk/Tracker/Geiger/Airoha RACE)、
+  Sub-GHz 其它协议族/TPMS/多键/Jammer 实效、`wlan` 攻击场景/WebFS 传输/OTA 下载/掉线回退、
+  外部 `.fap`/mJS、BadUSB 向真实桌面注入/BLE HID、U2F REGISTER/AUTHENTICATE/浏览器、
   USB-Storage 主机写入/物理退出、NFC/I²S/iButton/RDM6300(硬件缺口)、GPL/第三方 Notice 全量清理。
-  调试留下 `/ext/uptest.bin`(4,096 B 测试片段,可在文件浏览器删除)。
+  调试留下 `/ext/uptest.bin`(4,096 B 测试片段)与 `/ext/wifi/RF-Lab-1B59.txt`(round 3 保存的
+  C3 AP 密码),均可在文件浏览器删除。
 - 详细证据:[`../docs/evidence/2026-12-19-flipper-port-m2-usb-rpc.md`](../docs/evidence/2026-12-19-flipper-port-m2-usb-rpc.md)
   (M1:[`2026-12-19-flipper-port-m1-bringup.md`](../docs/evidence/2026-12-19-flipper-port-m1-bringup.md))。
 

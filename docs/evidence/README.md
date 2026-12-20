@@ -70,6 +70,8 @@
 | [`2026-12-20-flipper-subghz-bruteforce.md`](2026-12-20-flipper-subghz-bruteforce.md) | Sub-GHz BruteForce 4.0 PT2262 24bit 433MHz 实际发射:UI 0022→0090/6561,对端 C3 收到 8 帧变化码 00000350…01000350(C3 YS 模块标 `bad frame`,仅验发射/码字步进) |
 | [`2026-12-20-flipper-capability-matrix-r2.md`](2026-12-20-flipper-capability-matrix-r2.md) | 能力矩阵 round 2:bad_usb→USB HID 主机捕获、u2f/wlan 编入并验证基础路径、nrf24 新增 #2↔#3 环路、subghz BruteForce 发射、USB-Storage 主机只读;未验项更新;固件 `9296fd23…21eb`(3,007,904 B) |
 | [`2026-12-20-flipper-round2-soak30.md`](2026-12-20-flipper-round2-soak30.md) | round 2 终版固件 30 min soak:1808.3 s/196 轮/392 次启动/49 次菜单检查,RPC 失败 0/短截屏 0/日志错误 0;heap 启动最低 83,032 B/停止最低 78,088 B;16 host tests OK;clean apply.sh 复验 patch/overlay 与沙箱一致 |
+| [`2026-12-20-flipper-ble-c3.md`](2026-12-20-flipper-ble-c3.md) | C3 对端 BLE/WiFi 互测 + no-PSRAM BLE 内存修复(固件 `86a01555…ced4`,3,007,744 B):BLE Walk 扫到并连接 C3 GATT 3 services/MTU200;Spam Apple Popup 172 包被 C3 临时 BLE 扫描器捕获 164 条/27 device ID;Flipper BLE 串口广播 `Flipper Spark`/UUID `0x3080` 被捕获;`wlan` STA 连 C3 AP(WPA2,IP 192.168.4.2);修 OOM 崩溃(延迟视图/跳 SD UUID/64 KiB 预检)与 controller `INITED` deinit 泄漏(2 轮退出 free 82,988 B 稳定);C3 4 MiB 备份恢复 verify OK |
+| [`2026-12-20-flipper-capability-matrix-r3.md`](2026-12-20-flipper-capability-matrix-r3.md) | 能力矩阵 round 3:BLE Walk/Spam/串口广播与 `wlan` STA 连接更新为已验;固件 `86a01555…ced4`(3,007,744 B);其它未验项更新 |
 
 本表不追求完整;新增证据按 `YYYY-MM-DD-<topic>.md` 命名,关键结论补一行即可。
 

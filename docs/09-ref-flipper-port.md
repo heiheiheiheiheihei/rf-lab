@@ -28,6 +28,9 @@ Sor3nt/Flipper-Zero-ESP32-Port 的活跃续作)
 > [`evidence/2026-12-20-flipper-usb-host.md`](evidence/2026-12-20-flipper-usb-host.md)、
 > [`evidence/2026-12-20-flipper-subghz-bruteforce.md`](evidence/2026-12-20-flipper-subghz-bruteforce.md)、
 > [`evidence/2026-12-20-flipper-capability-matrix-r2.md`](evidence/2026-12-20-flipper-capability-matrix-r2.md);
+> 2026-12-20 round 3(C3 对端 BLE/WiFi + no-PSRAM BLE 崩溃/泄漏修复):
+> [`evidence/2026-12-20-flipper-ble-c3.md`](evidence/2026-12-20-flipper-ble-c3.md)、
+> [`evidence/2026-12-20-flipper-capability-matrix-r3.md`](evidence/2026-12-20-flipper-capability-matrix-r3.md);
 > 代码/工具在 `firmware-flipper/`。
 
 ## 0. 结论
@@ -239,9 +242,40 @@ Sor3nt/Flipper-Zero-ESP32-Port 的活跃续作)
     [`evidence/2026-12-20-flipper-usb-host.md`](evidence/2026-12-20-flipper-usb-host.md)、
     [`evidence/2026-12-20-flipper-subghz-bruteforce.md`](evidence/2026-12-20-flipper-subghz-bruteforce.md)、
     [`evidence/2026-12-20-flipper-capability-matrix-r2.md`](evidence/2026-12-20-flipper-capability-matrix-r2.md)。
+  - **2026-12-20 round 3(C3 对端 BLE/WiFi,终版 `86a01555…ced4`,3,007,744 B / `0x2DE500`,48.31%)**:
+    - 用 RF-Lab C3(`fw=0.7.2 build=68b2bf5`)做 BLE 外设/扫描器与 AP 对端;测试后 C3 4 MiB 整片备份
+      (`f29b6d66…5455`)已写回并 `verify_flash` digest matched,RF-Lab 0.7.2 恢复、BLE adv=yes、
+      STA Mark 192.168.5.159、码库 29/64、保存凭据未擦(未执行 `WIFI CLEAR`;恢复后按 STA 优先为
+      `ap_on=0`)。
+    - 修复 no-PSRAM BLE 两处真实缺陷:① `ble_spam` 启动全部分配 9 view + 加载 SD UUID 表(~16.4 KiB)
+      导致 RPC 活跃时 free ~47.5 KiB,Bluedroid 需要 ~51.8 KiB → `BT_OSI calloc failed` /
+      `assert failed: list_begin`,coredump 0xbf2000;改为场景延迟视图(`ble_spam_ensure_view`)、
+      no-PSRAM 跳过 SD UUID 表、BLE HAL/btshim 64 KiB 可用堆预检、loader `LOADER_MIN_BLE_SPAM`
+      42→64 KiB(不足则明确 OOM 提示)。② `esp_bt_controller_disable()` 后状态为 `INITED` 而非
+      `IDLE`,旧 deinit 条件永不执行 → 每次停止泄漏 ~30 KiB(Walk 停止后 free 38,388、退出 53,120 B,
+      下次启动被预检拒绝);改为 `INITED` 时 `esp_bt_controller_deinit()` 并记录启动前
+      `s_bt_was_enabled` 仅必要时恢复串口栈。修复后 Walk stop free 68,180 / 退出 82,860 B,
+      Spam stop free 71,820 / 退出 82,876 B;同一启动 2 轮 Spam(40 包)+Walk+退出后 free 均
+      82,988 B,无泄漏/panic。
+    - 实测:DIV BLE Walk 扫描(`BLE Scan (32)`)列出 C3 `RF-Lab-1B59`(-66 dBm),连接 BLE MAC
+      `50:78:7D:62:1B:5A` 成功,`Service discovery complete: 3 services`(Generic Access/Generic
+      Attribute/C3 `5A3D0001-7C1F…`)、MTU 200;期间 C3 `adv=no`,退出后 `adv=yes`。
+    - DIV BLE Spam `Apple Device Popup`:DIV 计数 172 包(UI `Apple Device / Beats Studio 3 /
+      Packets 102`),C3 临时 NimBLE BLE 扫描器空口捕获 164 条 `1EFF4C00071907…` Apple 广播
+      (type=1 随机地址,RSSI -46~-57),覆盖 27/27 Apple device ID。
+    - DIV 锁屏 `Enable Bluetooth`:Flipper BLE 串口广播 `Flipper Spark`(MAC `80:45:6b:43:c1:e6`,
+      ADV `020106030380300E09…` = Flags + UUID 0x3080 + Complete Local Name)被 C3 扫描器捕获 3 次;
+      `Disable Bluetooth` 后 `advertising stopped`/`BLE stack stopped`。
+    - DIV `wlan` STA(中间固件 `45661096…7460`,wlan 代码同终版)通过 SD 保存密码连接 C3 AP:
+      WPA2-PSK、bssid `50:78:7D:62:1B:59`、ch2、IP `192.168.4.2`、gw `192.168.4.1`;
+      UI 进入 `Network Scan / ARP Scan` 界面;C3 侧 `clients=0→1`。未验:攻击场景/WebFS/OTA/
+      扫描实际结果/掉线回退。
+    - 证据 [`evidence/2026-12-20-flipper-ble-c3.md`](evidence/2026-12-20-flipper-ble-c3.md)、
+      [`evidence/2026-12-20-flipper-capability-matrix-r3.md`](evidence/2026-12-20-flipper-capability-matrix-r3.md)。
 - **未验**:长按 SELECT=Back 手感、XPT2046 方向/阈值、蜂鸣器/WS2812、
   IR 学习/发射空口、Sub-GHz 其它协议族/TPMS/多键/Jammer 实效、
-  RF Spectrum 实物彩色画面目视、BLE 广播/主机配对/串口、WiFi STA 连接/攻击/WebFS 传输/OTA 下载、
+  RF Spectrum 实物彩色画面目视、BLE 手机配对/串口数据交互/BLE HID、Ble Spam 其它场景
+  (Pair Spam/Auto Walk/Tracker/Geiger/Airoha RACE)、WiFi 攻击/WebFS 传输/OTA 下载/掉线回退、
   外部 `.fap`/mJS、BadUSB 真实桌面注入/BLE HID、U2F REGISTER/AUTHENTICATE、
   USB-Storage 主机写入/物理退出、NFC/I²S/iButton/RDM6300(硬件缺口)、
   GPL/第三方 Notice 全量清理。
@@ -253,7 +287,7 @@ Sor3nt/Flipper-Zero-ESP32-Port 的活跃续作)
 | **M0 脚手架** | 本文 + `firmware-flipper/` 文件 | 文件可被 `apply.sh` 幂等应用到 pin checkout(2026-12-19 沙箱 apply + IDF 5.4.1 构建通过;见 M0/M1 证据) |
 | **M1 能开机** | 装 IDF 5.4.1;编译 `esp32div`;整片备份→重分区→烧录;串口启动日志;ILI9341 出图(**Device PARTIAL 2026-12-19**:已开机到全部服务/BLE/SD 挂载/串口上传,并经原生 USB RPC 截屏确认 Desktop;实物屏幕目视+PCF 手感待验) | build 通过;app < 槽;启动无 panic;屏幕显示 Flipper Desktop;按键移动菜单;SD 挂载成功(现 20 MHz) |
 | **M2 交互完整** | 显示方向/颜色/帧率;Back 映射可用性(长按 SELECT);WS2812;设置持久化(SD);Flipper 内置应用与 `sdcard.zip` 资产 | Flipper 桌面/设置/文件浏览器/SubGHz/IR 可达;PCF 五键+长按返回无卡键;连续 30 min 不崩 | **进行中(2026-12-19)**:原生 USB RPC + 截屏流已验证 Desktop/应用菜单/锁屏菜单/Sub-GHz Read/Infrared/NRF24 启动与返回;内存修复(动画 4 KiB 预算、BLE 默认关);屏幕方向/颜色与 PCF 方向已现场确认;空闲休眠全白改为黑帧休眠(新固件 `c9d6a1bd`,用户现场确认休眠黑屏/按键恢复);SD 时钟 20 MHz 实测稳定(固件 `3e47e475`);2026-12-20:范围裁剪/内存预检/loader 菜单释放/RF Spectrum 内部 RAM/NRF24 去选通/21 应用扫测/JS Runner 退出 UAF 修复/80 轮 JS 专项 + 30 min soak 通过(终版 `4fb52f2c`);XPT2046/蜂鸣器/WS2812 待现场确认 |
-| **M3 射频与网络** | CC1101 收发/`.sub`/频谱/分析仪;IR 学习/通用库;NRF24 #1;BLE;WiFi(无 PSRAM 裁剪);heap soak | 315/433.92 空口闭环(用现有 C3/DIV 台架);BLE 手机连接;heap 最低水位有记录;重应用限制写入证据 | **进行中(2026-12-19)**:Sub-GHz Princeton 315/433.92 与 C3 YS-RF34DL 双向互测通过;修复 RMT TX payload 内部 RAM;补测 GUI Saved 回放、Frequency Analyzer(315/433.92)、Read RAW 抓取/保存/回放(315)通过;RF Spectrum 已改内部 RAM 条带渲染并通过(2026-12-20);NRF24 #1 probe/频谱通过;Playlist(433+315→C3 id1/21)/Jammer 启停/Bruteforce 菜单通过;Read RAW 433.92 捕获/保存/回放通过(5,052 samples,C3 回放 id=1 433M 5555034B);2026-12-20 round2:wlan 扫描(14 AP)/NRF24 #2↔#3 20/20/USB-Storage 只读挂载/BadUSB HID/U2F INIT+PING/BruteForce PT2262 433M 发射(C3 收 8 帧)通过;其余协议/IR 空口/BLE 配对/WiFi 连接与攻击未测 |
+| **M3 射频与网络** | CC1101 收发/`.sub`/频谱/分析仪;IR 学习/通用库;NRF24 #1;BLE;WiFi(无 PSRAM 裁剪);heap soak | 315/433.92 空口闭环(用现有 C3/DIV 台架);BLE 手机连接;heap 最低水位有记录;重应用限制写入证据 | **进行中(2026-12-19)**:Sub-GHz Princeton 315/433.92 与 C3 YS-RF34DL 双向互测通过;修复 RMT TX payload 内部 RAM;补测 GUI Saved 回放、Frequency Analyzer(315/433.92)、Read RAW 抓取/保存/回放(315)通过;RF Spectrum 已改内部 RAM 条带渲染并通过(2026-12-20);NRF24 #1 probe/频谱通过;Playlist(433+315→C3 id1/21)/Jammer 启停/Bruteforce 菜单通过;Read RAW 433.92 捕获/保存/回放通过(5,052 samples,C3 回放 id=1 433M 5555034B);2026-12-20 round2:wlan 扫描(14 AP)/NRF24 #2↔#3 20/20/USB-Storage 只读挂载/BadUSB HID/U2F INIT+PING/BruteForce PT2262 433M 发射(C3 收 8 帧)通过;2026-12-20 round3(C3 对端):BLE Walk 连接 C3 GATT(3 services)/BLE Spam Apple Popup 空口 27 device ID(172 包, C3 捕获 164 条)/Flipper BLE 串口广播 UUID 0x3080 捕获/wlan STA 连 C3 AP(WPA2, IP 192.168.4.2),并修 BLE OOM 崩溃+controller deinit 泄漏;其余协议/IR 空口/BLE 手机配对与串口数据/WiFi 攻击未测 |
 | **M4 外设补全** | XPT2046 实机校准/阈值;PN532 I²C 0x24(与 PCF 共 I²C0)/ST25R3916;I²S DAC;1-Wire iButton;RDM6300 UART(只读) | 各模块单独上机证据;未接模块时应用明确不可用,不画假 UI |
 | **M5(可选)硬件改造** | ~~原生 USB(GPIO19/20)改线~~(M2 发现已引出到第二 USB-C,无需改线);第二按键;IP5306 电量驱动 | BadUSB/U2F/USB MSC 上机;回滚原片流程保持可用 |
 
@@ -269,6 +303,8 @@ NVS 位置 0x9000 保持;失败可回原片。
    (已限 4 KiB,超出回退内置动画);Sub-GHz 63 个解码器约 17.7 KiB、SubGhzWorker 环形缓冲 16 KiB。
    BLE 开着时不能同时跑 Sub-GHz 等重应用 + USB RPC;`wlan` 已裁剪编入并可做 WiFi 扫描,
    但运行中用 RPC 截屏流时只剩约 6 KB free,重 WiFi 功能仍受限(loader 40 KiB 预检)。
+   BLE Walk/Spam 启动前有 64 KiB 内部 RAM 预检(不足明确报错);BLE 停止必须 deinit
+   `INITED` 状态的 controller,否则每轮泄漏 ~30 KiB(2026-12-20 round 3 已修)。
 2. **重分区**:当前 8 MB 表不兼容;写错分区表会变砖(原片备份可救)。
 3. **显示/输入新驱动**:ILI9341 初始化与方向、颜色字节序需上机校准;长按 SELECT=Back
    牺牲 Long-Ok;PCF 只有 5 键。

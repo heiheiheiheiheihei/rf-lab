@@ -52,6 +52,512 @@ index 50025ff..3ba6e79 100644
  }
  
  void bad_usb_scene_work_on_exit(void* context) {
+diff --git a/applications/main/ble_spam/ble_spam_app.c b/applications/main/ble_spam/ble_spam_app.c
+index aa4f382..343d024 100644
+--- a/applications/main/ble_spam/ble_spam_app.c
++++ b/applications/main/ble_spam/ble_spam_app.c
+@@ -1,5 +1,7 @@
+ #include "ble_spam_app.h"
+ #include "ble_uuid_db.h"
++#include <boards/board.h>
++#include <esp_log.h>
+ #include "views/ble_spam_view.h"
+ #include "views/ble_walk_scan_view.h"
+ #include "views/ble_walk_detail_view.h"
+@@ -9,6 +11,80 @@
+ #include "views/race_detector_view.h"
+ #include <gui/modules/text_input.h>
+ 
++/* Feature views are allocated lazily: on the no-PSRAM ESP32-DIV the BLE stack
++ * needs ~56 KiB, and allocating all 9 views up front leaves too little heap
++ * for esp_bt_controller_init/esp_bluedroid_init (which assert on OOM). */
++void ble_spam_ensure_view(BleSpamApp* app, BleSpamViewId view) {
++    if(!app) return;
++    switch(view) {
++    case BleSpamViewSubmenu:
++        break;
++    case BleSpamViewRunning:
++        if(!app->view_running) {
++            app->view_running = ble_spam_view_alloc();
++            view_set_context(app->view_running, app->view_dispatcher);
++            view_dispatcher_add_view(
++                app->view_dispatcher, BleSpamViewRunning, app->view_running);
++        }
++        break;
++    case BleSpamViewTextInput:
++        if(!app->text_input) {
++            app->text_input = text_input_alloc();
++            view_dispatcher_add_view(
++                app->view_dispatcher, BleSpamViewTextInput, text_input_get_view(app->text_input));
++        }
++        break;
++    case BleSpamViewWalkScan:
++        if(!app->view_walk_scan) {
++            app->view_walk_scan = ble_walk_scan_view_alloc();
++            view_set_context(app->view_walk_scan, app->view_dispatcher);
++            view_dispatcher_add_view(
++                app->view_dispatcher, BleSpamViewWalkScan, app->view_walk_scan);
++        }
++        break;
++    case BleSpamViewWalkDetail:
++        if(!app->view_walk_detail) {
++            app->view_walk_detail = ble_walk_detail_view_alloc();
++            view_set_context(app->view_walk_detail, app->view_dispatcher);
++            view_dispatcher_add_view(
++                app->view_dispatcher, BleSpamViewWalkDetail, app->view_walk_detail);
++        }
++        break;
++    case BleSpamViewAutoWalk:
++        if(!app->view_auto_walk) {
++            app->view_auto_walk = ble_auto_walk_view_alloc();
++            view_set_context(app->view_auto_walk, app->view_dispatcher);
++            view_dispatcher_add_view(
++                app->view_dispatcher, BleSpamViewAutoWalk, app->view_auto_walk);
++        }
++        break;
++    case BleSpamViewTrackerScan:
++        if(!app->view_tracker_scan) {
++            app->view_tracker_scan = tracker_list_view_alloc();
++            view_set_context(app->view_tracker_scan, app->view_dispatcher);
++            view_dispatcher_add_view(
++                app->view_dispatcher, BleSpamViewTrackerScan, app->view_tracker_scan);
++        }
++        break;
++    case BleSpamViewTrackerGeiger:
++        if(!app->view_tracker_geiger) {
++            app->view_tracker_geiger = tracker_geiger_view_alloc();
++            view_set_context(app->view_tracker_geiger, app->view_dispatcher);
++            view_dispatcher_add_view(
++                app->view_dispatcher, BleSpamViewTrackerGeiger, app->view_tracker_geiger);
++        }
++        break;
++    case BleSpamViewRaceDetector:
++        if(!app->view_race_detector) {
++            app->view_race_detector = race_detector_view_alloc();
++            view_set_context(app->view_race_detector, app->view_dispatcher);
++            view_dispatcher_add_view(
++                app->view_dispatcher, BleSpamViewRaceDetector, app->view_race_detector);
++        }
++        break;
++    }
++}
++
+ static bool ble_spam_custom_event_callback(void* context, uint32_t event) {
+     furi_assert(context);
+     BleSpamApp* app = context;
+@@ -49,52 +125,16 @@ static BleSpamApp* ble_spam_app_alloc(void) {
+     view_dispatcher_add_view(
+         app->view_dispatcher, BleSpamViewSubmenu, submenu_get_view(app->submenu));
+ 
+-    // Running view
+-    app->view_running = ble_spam_view_alloc();
+-    view_set_context(app->view_running, app->view_dispatcher);
+-    view_dispatcher_add_view(
+-        app->view_dispatcher, BleSpamViewRunning, app->view_running);
+-
+-    // BLE Walk views
+-    app->view_walk_scan = ble_walk_scan_view_alloc();
+-    view_set_context(app->view_walk_scan, app->view_dispatcher);
+-    view_dispatcher_add_view(
+-        app->view_dispatcher, BleSpamViewWalkScan, app->view_walk_scan);
+-
+-    app->view_walk_detail = ble_walk_detail_view_alloc();
+-    view_set_context(app->view_walk_detail, app->view_dispatcher);
+-    view_dispatcher_add_view(
+-        app->view_dispatcher, BleSpamViewWalkDetail, app->view_walk_detail);
+-
+-    // BLE Auto-Walk view
+-    app->view_auto_walk = ble_auto_walk_view_alloc();
+-    view_set_context(app->view_auto_walk, app->view_dispatcher);
+-    view_dispatcher_add_view(
+-        app->view_dispatcher, BleSpamViewAutoWalk, app->view_auto_walk);
+-
+-    // BLE Tracker views
+-    app->view_tracker_scan = tracker_list_view_alloc();
+-    view_set_context(app->view_tracker_scan, app->view_dispatcher);
+-    view_dispatcher_add_view(
+-        app->view_dispatcher, BleSpamViewTrackerScan, app->view_tracker_scan);
+-
+-    app->view_tracker_geiger = tracker_geiger_view_alloc();
+-    view_set_context(app->view_tracker_geiger, app->view_dispatcher);
+-    view_dispatcher_add_view(
+-        app->view_dispatcher, BleSpamViewTrackerGeiger, app->view_tracker_geiger);
+-
++    // Feature views are created on demand by ble_spam_ensure_view().
++    app->view_running = NULL;
++    app->text_input = NULL;
++    app->view_walk_scan = NULL;
++    app->view_walk_detail = NULL;
++    app->view_auto_walk = NULL;
++    app->view_tracker_scan = NULL;
++    app->view_tracker_geiger = NULL;
++    app->view_race_detector = NULL;
+     app->tracker_geiger_timer = NULL;
+-
+-    // Text input view for custom pair names
+-    app->text_input = text_input_alloc();
+-    view_dispatcher_add_view(
+-        app->view_dispatcher, BleSpamViewTextInput, text_input_get_view(app->text_input));
+-
+-    // BLE RACE Detector view (CVE-2025-20700)
+-    app->view_race_detector = race_detector_view_alloc();
+-    view_set_context(app->view_race_detector, app->view_dispatcher);
+-    view_dispatcher_add_view(
+-        app->view_dispatcher, BleSpamViewRaceDetector, app->view_race_detector);
+     app->race_probe_abort = false;
+ 
+     // State
+@@ -111,24 +151,31 @@ static BleSpamApp* ble_spam_app_alloc(void) {
+ 
+ static void ble_spam_app_free(BleSpamApp* app) {
+     view_dispatcher_remove_view(app->view_dispatcher, BleSpamViewSubmenu);
+-    view_dispatcher_remove_view(app->view_dispatcher, BleSpamViewRunning);
+-    view_dispatcher_remove_view(app->view_dispatcher, BleSpamViewTextInput);
+-    view_dispatcher_remove_view(app->view_dispatcher, BleSpamViewWalkScan);
+-    view_dispatcher_remove_view(app->view_dispatcher, BleSpamViewWalkDetail);
+-    view_dispatcher_remove_view(app->view_dispatcher, BleSpamViewAutoWalk);
+-    view_dispatcher_remove_view(app->view_dispatcher, BleSpamViewTrackerScan);
+-    view_dispatcher_remove_view(app->view_dispatcher, BleSpamViewTrackerGeiger);
+-    view_dispatcher_remove_view(app->view_dispatcher, BleSpamViewRaceDetector);
+-
+     submenu_free(app->submenu);
+-    ble_spam_view_free(app->view_running);
+-    ble_walk_scan_view_free(app->view_walk_scan);
+-    ble_walk_detail_view_free(app->view_walk_detail);
+-    ble_auto_walk_view_free(app->view_auto_walk);
+-    tracker_list_view_free(app->view_tracker_scan);
+-    tracker_geiger_view_free(app->view_tracker_geiger);
+-    race_detector_view_free(app->view_race_detector);
+-    text_input_free(app->text_input);
++    app->submenu = NULL;
++
++#define BLE_SPAM_FREE_VIEW(field, view_id, free_fn)            \
++    do {                                                       \
++        if(app->field) {                                       \
++            view_dispatcher_remove_view(app->view_dispatcher, view_id); \
++            free_fn(app->field);                               \
++            app->field = NULL;                                 \
++        }                                                      \
++    } while(0)
++
++    BLE_SPAM_FREE_VIEW(view_running, BleSpamViewRunning, ble_spam_view_free);
++    BLE_SPAM_FREE_VIEW(view_walk_scan, BleSpamViewWalkScan, ble_walk_scan_view_free);
++    BLE_SPAM_FREE_VIEW(view_walk_detail, BleSpamViewWalkDetail, ble_walk_detail_view_free);
++    BLE_SPAM_FREE_VIEW(view_auto_walk, BleSpamViewAutoWalk, ble_auto_walk_view_free);
++    BLE_SPAM_FREE_VIEW(view_tracker_scan, BleSpamViewTrackerScan, tracker_list_view_free);
++    BLE_SPAM_FREE_VIEW(view_tracker_geiger, BleSpamViewTrackerGeiger, tracker_geiger_view_free);
++    BLE_SPAM_FREE_VIEW(view_race_detector, BleSpamViewRaceDetector, race_detector_view_free);
++    if(app->text_input) {
++        view_dispatcher_remove_view(app->view_dispatcher, BleSpamViewTextInput);
++        text_input_free(app->text_input);
++        app->text_input = NULL;
++    }
++#undef BLE_SPAM_FREE_VIEW
+ 
+     scene_manager_free(app->scene_manager);
+     view_dispatcher_free(app->view_dispatcher);
+@@ -141,7 +188,13 @@ static void ble_spam_app_free(BleSpamApp* app) {
+ 
+ int32_t ble_spam_app(void* args) {
+     UNUSED(args);
++#if defined(BOARD_WLAN_NO_PSRAM) && BOARD_WLAN_NO_PSRAM
++    /* The ~16 KiB parsed SD UUID maps compete with the ~56 KiB BLE stack on
++     * this no-PSRAM board; keep only the built-in SIG tables. */
++    ESP_LOGI(BLE_SPAM_LOG_TAG, "Skipping SD UUID maps on no-PSRAM board");
++#else
+     ble_uuid_db_init();
++#endif
+     BleSpamApp* app = ble_spam_app_alloc();
+ 
+     scene_manager_next_scene(app->scene_manager, BleSpamSceneMain);
+diff --git a/applications/main/ble_spam/ble_spam_app.h b/applications/main/ble_spam/ble_spam_app.h
+index fbd877c..85dff8f 100644
+--- a/applications/main/ble_spam/ble_spam_app.h
++++ b/applications/main/ble_spam/ble_spam_app.h
+@@ -98,3 +98,5 @@ typedef struct {
+     View* view_race_detector;
+     volatile bool race_probe_abort;
+ } BleSpamApp;
++
++void ble_spam_ensure_view(BleSpamApp* app, BleSpamViewId view);
+diff --git a/applications/main/ble_spam/ble_spam_hal.c b/applications/main/ble_spam/ble_spam_hal.c
+index 87f15bc..62ee625 100644
+--- a/applications/main/ble_spam/ble_spam_hal.c
++++ b/applications/main/ble_spam/ble_spam_hal.c
+@@ -3,6 +3,7 @@
+ #include <esp_bt.h>
+ #include <esp_bt_main.h>
+ #include <esp_gap_ble_api.h>
++#include <esp_heap_caps.h>
+ #include <esp_log.h>
+ #include <furi.h>
+ #include <furi_hal_random.h>
+@@ -10,9 +11,11 @@
+ #include <string.h>
+ 
+ #define TAG "BleSpamHal"
++#define BLE_STACK_MIN_FREE (64U * 1024U)
+ 
+ /* bt_radio_claim() held between start and stop. */
+ static bool s_radio_claimed = false;
++static bool s_bt_was_enabled = false;
+ 
+ static volatile bool s_adv_configured = false;
+ static volatile bool s_advertising = false;
+@@ -59,6 +62,7 @@ bool ble_spam_hal_start(void) {
+ 
+     // Stop btshim BLE stack
+     Bt* bt = furi_record_open(RECORD_BT);
++    s_bt_was_enabled = bt_is_enabled(bt);
+     /* Pause Wi-Fi if it holds the radio; given back in the stop function. */
+     if(!s_radio_claimed) {
+         bt_radio_claim(bt);
+@@ -68,6 +72,22 @@ bool ble_spam_hal_start(void) {
+     furi_record_close(RECORD_BT);
+     furi_delay_ms(100);
+ 
++    size_t free_int = heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
++    ESP_LOGI(TAG, "BLE spam HAL heap: free=%u largest=%u", (unsigned)free_int,
++        (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT));
++    if(free_int < BLE_STACK_MIN_FREE) {
++        ESP_LOGE(TAG, "not enough memory for BLE stack: free=%u < %u",
++            (unsigned)free_int, (unsigned)BLE_STACK_MIN_FREE);
++        s_bt_was_enabled = false;
++        if(s_radio_claimed) {
++            s_radio_claimed = false;
++            Bt* bt2 = furi_record_open(RECORD_BT);
++            bt_radio_release(bt2);
++            furi_record_close(RECORD_BT);
++        }
++        return false;
++    }
++
+     // Init BLE controller
+     esp_bt_controller_config_t bt_cfg = BT_CONTROLLER_INIT_CONFIG_DEFAULT();
+     esp_err_t err = esp_bt_controller_init(&bt_cfg);
+@@ -143,25 +163,29 @@ void ble_spam_hal_stop(void) {
+     }
+ 
+     // Teardown controller
+-    if(esp_bt_controller_get_status() != ESP_BT_CONTROLLER_STATUS_IDLE) {
++    if(esp_bt_controller_get_status() == ESP_BT_CONTROLLER_STATUS_ENABLED) {
+         esp_bt_controller_disable();
+         furi_delay_ms(50);
+     }
+-    if(esp_bt_controller_get_status() == ESP_BT_CONTROLLER_STATUS_IDLE) {
+-        esp_bt_controller_deinit();
++    // disable() leaves the controller INITED; deinit frees its RAM.
++    if(esp_bt_controller_get_status() == ESP_BT_CONTROLLER_STATUS_INITED) {
++        esp_err_t de = esp_bt_controller_deinit();
++        if(de != ESP_OK) ESP_LOGW(TAG, "controller deinit: %s", esp_err_to_name(de));
+         furi_delay_ms(50);
+     }
+ 
+-    // Restart btshim
++    // Restore btshim only if Bluetooth was enabled before the attack.
+     Bt* bt = furi_record_open(RECORD_BT);
+-    bt_start_stack(bt);
++    if(s_bt_was_enabled) bt_start_stack(bt);
++    s_bt_was_enabled = false;
+     if(s_radio_claimed) {
+         s_radio_claimed = false;
+         bt_radio_release(bt);
+     }
+     furi_record_close(RECORD_BT);
+ 
+-    ESP_LOGI(TAG, "BLE spam HAL stopped, btshim restored");
++    ESP_LOGI(TAG, "BLE spam HAL stopped (free=%u)",
++        (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT));
+ }
+ 
+ bool ble_spam_hal_set_adv_data(const uint8_t* data, uint8_t len) {
+diff --git a/applications/main/ble_spam/ble_walk_hal.c b/applications/main/ble_spam/ble_walk_hal.c
+index 6689f41..bfa60fc 100644
+--- a/applications/main/ble_spam/ble_walk_hal.c
++++ b/applications/main/ble_spam/ble_walk_hal.c
+@@ -5,15 +5,20 @@
+ #include <esp_gap_ble_api.h>
+ #include <esp_gattc_api.h>
+ #include <esp_gatt_common_api.h>
++#include <esp_heap_caps.h>
+ #include <esp_log.h>
+ #include <furi.h>
+ #include <btshim.h>
+ #include <string.h>
+ 
+ #define TAG "BleWalkHal"
++/* Bluedroid asserts inside list_begin() if its allocations fail (seen at ~48 KiB
++ * free); refuse to start the stack below this safe headroom instead of crashing. */
++#define BLE_STACK_MIN_FREE (64U * 1024U)
+ 
+ /* bt_radio_claim() held between start and stop. */
+ static bool s_radio_claimed = false;
++static bool s_bt_was_enabled = false;
+ #define WALK_GATTC_APP_ID 0
+ 
+ static BleWalkDevice s_devices[BLE_WALK_MAX_DEVICES];
+@@ -237,6 +242,7 @@ bool ble_walk_hal_start(void) {
+     ESP_LOGI(TAG, "Starting BLE Walk HAL...");
+ 
+     Bt* bt = furi_record_open(RECORD_BT);
++    s_bt_was_enabled = bt_is_enabled(bt);
+     /* Pause Wi-Fi if it holds the radio; given back in the stop function. */
+     if(!s_radio_claimed) {
+         bt_radio_claim(bt);
+@@ -246,6 +252,22 @@ bool ble_walk_hal_start(void) {
+     furi_record_close(RECORD_BT);
+     furi_delay_ms(100);
+ 
++    size_t free_int = heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
++    ESP_LOGI(TAG, "BLE Walk HAL heap: free=%u largest=%u", (unsigned)free_int,
++        (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT));
++    if(free_int < BLE_STACK_MIN_FREE) {
++        ESP_LOGE(TAG, "not enough memory for BLE stack: free=%u < %u",
++            (unsigned)free_int, (unsigned)BLE_STACK_MIN_FREE);
++        s_bt_was_enabled = false;
++        if(s_radio_claimed) {
++            s_radio_claimed = false;
++            Bt* bt2 = furi_record_open(RECORD_BT);
++            bt_radio_release(bt2);
++            furi_record_close(RECORD_BT);
++        }
++        return false;
++    }
++
+     esp_bt_controller_config_t bt_cfg = BT_CONTROLLER_INIT_CONFIG_DEFAULT();
+     esp_err_t err = esp_bt_controller_init(&bt_cfg);
+     if(err != ESP_OK && err != ESP_ERR_INVALID_STATE) {
+@@ -327,17 +349,20 @@ void ble_walk_hal_stop(void) {
+         esp_bluedroid_deinit();
+         furi_delay_ms(50);
+     }
+-    if(esp_bt_controller_get_status() != ESP_BT_CONTROLLER_STATUS_IDLE) {
++    if(esp_bt_controller_get_status() == ESP_BT_CONTROLLER_STATUS_ENABLED) {
+         esp_bt_controller_disable();
+         furi_delay_ms(50);
+     }
+-    if(esp_bt_controller_get_status() == ESP_BT_CONTROLLER_STATUS_IDLE) {
+-        esp_bt_controller_deinit();
++    // disable() leaves the controller INITED; deinit frees its RAM.
++    if(esp_bt_controller_get_status() == ESP_BT_CONTROLLER_STATUS_INITED) {
++        esp_err_t de = esp_bt_controller_deinit();
++        if(de != ESP_OK) ESP_LOGW(TAG, "controller deinit: %s", esp_err_to_name(de));
+         furi_delay_ms(50);
+     }
+ 
+     Bt* bt = furi_record_open(RECORD_BT);
+-    bt_start_stack(bt);
++    if(s_bt_was_enabled) bt_start_stack(bt);
++    s_bt_was_enabled = false;
+     if(s_radio_claimed) {
+         s_radio_claimed = false;
+         bt_radio_release(bt);
+@@ -345,7 +370,8 @@ void ble_walk_hal_stop(void) {
+     furi_record_close(RECORD_BT);
+ 
+     s_hal_started = false;
+-    ESP_LOGI(TAG, "BLE Walk HAL stopped");
++    ESP_LOGI(TAG, "BLE Walk HAL stopped (free=%u)",
++        (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT));
+ }
+ 
+ // ---------------------------------------------------------------------------
+diff --git a/applications/main/ble_spam/scenes/scene_auto_walk.c b/applications/main/ble_spam/scenes/scene_auto_walk.c
+index a686dd0..c73b5bc 100644
+--- a/applications/main/ble_spam/scenes/scene_auto_walk.c
++++ b/applications/main/ble_spam/scenes/scene_auto_walk.c
+@@ -240,6 +240,7 @@ static int32_t auto_walk_worker(void* ctx) {
+ 
+ void ble_spam_scene_auto_walk_on_enter(void* context) {
+     BleSpamApp* app = context;
++    ble_spam_ensure_view(app, BleSpamViewAutoWalk);
+ 
+     BleAutoWalkModel* model = view_get_model(app->view_auto_walk);
+     memset(model, 0, sizeof(*model));
+diff --git a/applications/main/ble_spam/scenes/scene_pair_spam_custom.c b/applications/main/ble_spam/scenes/scene_pair_spam_custom.c
+index c8d4a97..d75bfc3 100644
+--- a/applications/main/ble_spam/scenes/scene_pair_spam_custom.c
++++ b/applications/main/ble_spam/scenes/scene_pair_spam_custom.c
+@@ -11,6 +11,7 @@ static void ble_spam_scene_pair_spam_custom_text_input_callback(void* context) {
+ 
+ void ble_spam_scene_pair_spam_custom_on_enter(void* context) {
+     BleSpamApp* app = context;
++    ble_spam_ensure_view(app, BleSpamViewTextInput);
+     TextInput* text_input = app->text_input;
+ 
+     text_input_set_header_text(text_input, "Custom pairable device name");
+diff --git a/applications/main/ble_spam/scenes/scene_race_detector.c b/applications/main/ble_spam/scenes/scene_race_detector.c
+index ecd8bca..c5befe1 100644
+--- a/applications/main/ble_spam/scenes/scene_race_detector.c
++++ b/applications/main/ble_spam/scenes/scene_race_detector.c
+@@ -118,6 +118,7 @@ static RaceStatus probe_device(BleSpamApp* app, RaceDevice* target) {
+ 
+ void ble_spam_scene_race_detector_on_enter(void* context) {
+     BleSpamApp* app = context;
++    ble_spam_ensure_view(app, BleSpamViewRaceDetector);
+ 
+     RaceDetectorModel* model = view_get_model(app->view_race_detector);
+     memset(model, 0, sizeof(RaceDetectorModel));
+diff --git a/applications/main/ble_spam/scenes/scene_running.c b/applications/main/ble_spam/scenes/scene_running.c
+index 8be76e8..04d6f37 100644
+--- a/applications/main/ble_spam/scenes/scene_running.c
++++ b/applications/main/ble_spam/scenes/scene_running.c
+@@ -154,6 +154,7 @@ static int32_t spam_thread_fn(void* arg) {
+ 
+ void ble_spam_scene_running_on_enter(void* context) {
+     BleSpamApp* app = context;
++    ble_spam_ensure_view(app, BleSpamViewRunning);
+ 
+     app->running = false;
+     app->packet_count = 0;
+diff --git a/applications/main/ble_spam/scenes/scene_tracker_geiger.c b/applications/main/ble_spam/scenes/scene_tracker_geiger.c
+index a02bf0e..e9fbfbb 100644
+--- a/applications/main/ble_spam/scenes/scene_tracker_geiger.c
++++ b/applications/main/ble_spam/scenes/scene_tracker_geiger.c
+@@ -52,6 +52,7 @@ static void tracker_geiger_timer_callback(void* context) {
+ 
+ void ble_spam_scene_tracker_geiger_on_enter(void* context) {
+     BleSpamApp* app = context;
++    ble_spam_ensure_view(app, BleSpamViewTrackerGeiger);
+ 
+     TrackerGeigerModel* model = view_get_model(app->view_tracker_geiger);
+     memset(model, 0, sizeof(TrackerGeigerModel));
+diff --git a/applications/main/ble_spam/scenes/scene_tracker_scan.c b/applications/main/ble_spam/scenes/scene_tracker_scan.c
+index cd085c9..7ce16f8 100644
+--- a/applications/main/ble_spam/scenes/scene_tracker_scan.c
++++ b/applications/main/ble_spam/scenes/scene_tracker_scan.c
+@@ -10,6 +10,7 @@
+ 
+ void ble_spam_scene_tracker_scan_on_enter(void* context) {
+     BleSpamApp* app = context;
++    ble_spam_ensure_view(app, BleSpamViewTrackerScan);
+ 
+     TrackerListModel* model = view_get_model(app->view_tracker_scan);
+     memset(model, 0, sizeof(TrackerListModel));
+diff --git a/applications/main/ble_spam/scenes/scene_walk_char_detail.c b/applications/main/ble_spam/scenes/scene_walk_char_detail.c
+index f770c69..695d149 100644
+--- a/applications/main/ble_spam/scenes/scene_walk_char_detail.c
++++ b/applications/main/ble_spam/scenes/scene_walk_char_detail.c
+@@ -27,6 +27,7 @@ static void uuid_to_str(esp_bt_uuid_t* uuid, char* buf, size_t buf_len) {
+ 
+ void ble_spam_scene_walk_char_detail_on_enter(void* context) {
+     BleSpamApp* app = context;
++    ble_spam_ensure_view(app, BleSpamViewWalkDetail);
+ 
+     uint16_t count;
+     BleWalkChar* chars = ble_walk_hal_get_chars(&count);
+diff --git a/applications/main/ble_spam/scenes/scene_walk_scan.c b/applications/main/ble_spam/scenes/scene_walk_scan.c
+index 08233f8..e3ef83e 100644
+--- a/applications/main/ble_spam/scenes/scene_walk_scan.c
++++ b/applications/main/ble_spam/scenes/scene_walk_scan.c
+@@ -9,6 +9,7 @@
+ 
+ void ble_spam_scene_walk_scan_on_enter(void* context) {
+     BleSpamApp* app = context;
++    ble_spam_ensure_view(app, BleSpamViewWalkScan);
+ 
+     BleWalkScanModel* model = view_get_model(app->view_walk_scan);
+     memset(model, 0, sizeof(BleWalkScanModel));
 diff --git a/applications/main/nrf24/nrf24_app.c b/applications/main/nrf24/nrf24_app.c
 index f34a7fa..178e93a 100644
 --- a/applications/main/nrf24/nrf24_app.c
@@ -2713,10 +3219,20 @@ index 1476d52..76043a2 100644
      }
  }
 diff --git a/components/btshim/btshim.c b/components/btshim/btshim.c
-index 1bff925..ce8959e 100644
+index 1bff925..2e690b7 100644
 --- a/components/btshim/btshim.c
 +++ b/components/btshim/btshim.c
-@@ -43,6 +43,8 @@
+@@ -34,6 +34,9 @@
+ #define BT_RX_EVENT_ALL       (BT_RX_EVENT_DATA | BT_RX_EVENT_STOP)
+ 
+ #define BT_RX_STREAM_SIZE     (8192)
++/* esp_bt_controller_init/esp_bluedroid_init need ~56 KiB and assert on OOM;
++ * do not attempt to start the stack below this free internal heap headroom. */
++#define BT_STACK_MIN_FREE     (64U * 1024U)
+ 
+ /* Use ESP_LOG for BLE/RPC debug since FURI_LOG may not work in BTC task context */
+ #define BT_LOG_I(fmt, ...) ESP_LOGI("BtSrv", fmt, ##__VA_ARGS__)
+@@ -43,6 +46,8 @@
  
  #define TAG "BtSrv"
  
@@ -2725,7 +3241,24 @@ index 1bff925..ce8959e 100644
  #define ICON_SPACER          2
  #define BT_DEFAULT_MTU       BLE_PROFILE_SERIAL_PACKET_SIZE_MAX
  
-@@ -571,7 +573,13 @@ static void bt_handle_get_settings(Bt* bt, BtMessage* message) {
+@@ -473,6 +478,16 @@ void bt_statusbar_refresh(void) {
+ 
+ static void bt_change_profile(Bt* bt, BtMessage* message) {
+     if(furi_hal_bt_is_gatt_gap_supported()) {
++        if(esp_bt_controller_get_status() != ESP_BT_CONTROLLER_STATUS_ENABLED) {
++            size_t free_int = heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
++            if(free_int < BT_STACK_MIN_FREE) {
++                BT_LOG_E("not enough memory for BLE profile: free=%u < %u",
++                    (unsigned)free_int, (unsigned)BT_STACK_MIN_FREE);
++                if(message->profile_instance) *message->profile_instance = NULL;
++                if(message->result) *message->result = false;
++                return;
++            }
++        }
+         bt_settings_load(&bt->bt_settings);
+ 
+         bt_keys_storage_load(bt->keys_storage);
+@@ -571,7 +586,13 @@ static void bt_handle_get_settings(Bt* bt, BtMessage* message) {
  
  static void bt_handle_set_settings(Bt* bt, BtMessage* message) {
      bt->bt_settings = *message->data.csettings;
@@ -2740,6 +3273,30 @@ index 1bff925..ce8959e 100644
      bt_settings_save(&bt->bt_settings);
  }
  
+@@ -615,6 +636,8 @@ static void bt_handle_stop_stack(Bt* bt) {
+         esp_bt_controller_disable();
+         furi_delay_ms(50);
+     }
++    // esp_bt_controller_disable() leaves the controller INITED (not IDLE);
++    // deinit is required to release the controller's RAM.
+     if(esp_bt_controller_get_status() == ESP_BT_CONTROLLER_STATUS_INITED) {
+         esp_bt_controller_deinit();
+         furi_delay_ms(50);
+@@ -642,6 +665,14 @@ static void bt_handle_start_stack(Bt* bt) {
+         return;
+     }
+ 
++    size_t free_int = heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
++    if(free_int < BT_STACK_MIN_FREE) {
++        BT_LOG_E("not enough memory to start BLE stack: free=%u < %u",
++            (unsigned)free_int, (unsigned)BT_STACK_MIN_FREE);
++        bt->status = BtStatusUnavailable;
++        return;
++    }
++
+     if(furi_hal_bt_start_radio_stack()) {
+         bt_start_application(bt);
+         if(bt->bt_settings.enabled) {
 diff --git a/components/furi_hal/CMakeLists.txt b/components/furi_hal/CMakeLists.txt
 index 24025d8..f6e0eb2 100644
 --- a/components/furi_hal/CMakeLists.txt
@@ -3046,7 +3603,7 @@ index 03d8954..40050bb 100644
 +    REQUIRES furi furi_hal gui toolbox assets storage archive dialogs flipper_application
  )
 diff --git a/components/loader/loader.c b/components/loader/loader.c
-index 5ba1551..f95f9e5 100644
+index 5ba1551..d4fc252 100644
 --- a/components/loader/loader.c
 +++ b/components/loader/loader.c
 @@ -5,6 +5,8 @@
@@ -3069,7 +3626,7 @@ index 5ba1551..f95f9e5 100644
 +#define LOADER_MIN_FREE_HEAP  (8U * 1024U)
 +#define LOADER_MIN_SUBGHZ     (68U * 1024U)
 +#define LOADER_MIN_INFRARED   (48U * 1024U)
-+#define LOADER_MIN_BLE_SPAM   (42U * 1024U)
++#define LOADER_MIN_BLE_SPAM   (64U * 1024U)
 +#define LOADER_MIN_ARCHIVE    (26U * 1024U)
 +#define LOADER_MIN_BAD_USB    (24U * 1024U)
 +#define LOADER_MIN_JS_APP     (20U * 1024U)
