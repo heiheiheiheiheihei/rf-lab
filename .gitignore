@@ -67,3 +67,6 @@ firmware-div/src/*.ino.cpp
 
 # 外发打印用的落地版 STL(仅平移,由 tools/case_check.py --normalize-out 生成)
 hardware/print/
+
+# 本地 Flipper32 构建沙箱(上游源码/构建产物,不入库)
+.sandbox/

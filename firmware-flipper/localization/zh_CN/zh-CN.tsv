@@ -1,0 +1,750 @@
+# Simplified Chinese UI strings for the ESP32-DIV Flipper32 port.
+# Format: <English source string><TAB><Chinese translation>
+# Escapes: \n newline, \t tab, \r CR, \e ESC (Flipper text formatting), \\ backslash
+# Keys must match the exact string drawn through the Flipper canvas API.
+#
+# --- generic labels / buttons ---
+Back	返回
+Cancel	取消
+Ok	确定
+Save	保存
+Delete	删除
+Yes	是
+No	否
+Done	完成
+Start	开始
+Stop	停止
+Continue	继续
+Retry	重试
+Error	错误
+Warning	警告
+Empty	空
+Unknown	未知
+Unknown error	未知错误
+No info	无信息
+No info\n	无信息\n
+On	开
+Off	关
+Enable	启用
+Disable	禁用
+All	全部
+Default	默认
+Custom	自定义
+None	无
+None (disable)	无（禁用）
+Settings	设置
+Apps	应用
+Favorites	收藏
+Browser	浏览
+Archive	文件
+Internal	内部
+Info	信息
+Show	显示
+Run	运行
+Manage	管理
+Actions	操作
+Copy	复制
+Paste	粘贴
+Cut	剪切
+Move	移动
+Rename	重命名
+Rename/Move	重命名/移动
+NewDir	新建目录
+Pin	固定
+Unpin	取消固定
+Keep pinned	保持固定
+Go back	返回
+Next	下一个
+Prev.	上一个
+Loading...	加载中...
+Wait...	请稍候...
+Ready	就绪
+Finish	完成
+Format	格式化
+Erase	擦除
+Mount	挂载
+Unmount	卸载
+Unpair	取消配对
+Disconnect	断开连接
+Identify	识别
+Capture	捕获
+Idle	空闲
+Wait for Accept	等待接受
+Passport	护照
+Passport (Default)	护照（默认）
+Clock	时钟
+Infrared	红外
+JS Runner	JS 运行器
+Streaming	串流
+Spoofing Options	伪装选项
+Sound & Display	声音与显示
+Power	电源
+Storage	存储
+Desktop	桌面
+Interface	界面
+About	关于
+Bluetooth	蓝牙
+Update Firmware	更新固件
+Firmware Upgrade	固件升级
+Asset Pack	资源包
+Status Bar	状态栏
+Lock Screen	锁屏
+Lock screen	锁屏
+Lock Screen:	锁屏：
+Main Menu	主菜单
+Main Menu:	主菜单：
+Interface:	界面：
+Graphics:	图形：
+Status Bar:	状态栏：
+Menu style	菜单样式
+Style	样式
+Compact	紧凑
+CoverFlow	封面流
+List	列表
+Vertical	垂直
+Retro 3	复古 3
+Retro 5	复古 5
+Graphics	图形
+Anim Speed	动画速度
+Cycle Anims	循环动画
+Unlock Anims	解锁动画
+Unlock Prompt	解锁提示
+Show Clock	显示时钟
+Show Time	显示时间
+Show Date	显示日期
+Show Seconds	显示秒
+Show Statusbar	显示状态栏
+Skip Sliding Animation	跳过滑屏动画
+Transparent (see anim)	透明（见动画）
+Battery Icon	电池图标
+SD Card Icon	SD 卡图标
+Bluetooth Icon	蓝牙图标
+WiFi Icon	WiFi 图标
+BLE Beacon Icon	BLE 信标图标
+RPC Session Icon	RPC 会话图标
+Allow BLE RPC While Locked	锁定时允许 BLE RPC
+Allow USB RPC While Locked	锁定时允许 USB RPC
+Allow Poweroff	允许关机
+Format on 10 Bad PINs	输错 10 次 PIN 后格式化
+Lock on Boot if PIN set	设置 PIN 后开机锁定
+Unlocked	已解锁
+Locked	已锁定
+Wrong PIN!	PIN 错误！
+Wrong PIN try again:	PIN 错误，请重试：
+Enter PIN:	输入 PIN：
+Enter your current PIN:	输入当前 PIN：
+Confirm your PIN:	确认 PIN：
+Enter from 4 to 10 arrows:	输入 4 到 10 个方向键：
+PIN Setup	PIN 设置
+PIN Code Settings	PIN 码设置
+Set PIN	设置 PIN
+Change PIN	更改 PIN
+Remove PIN	移除 PIN
+PIN Activated!	PIN 已激活！
+PIN not saved!	PIN 未保存！
+PIN mismatch!	PIN 不匹配！
+PIN is still active	PIN 仍然有效
+Remove failed	移除失败
+Removed	已移除
+Remember or write it down	请记住或记下来
+Internal storage error	内部存储错误
+Internal Storage Error	内部存储错误
+Pin This Setting?	固定此设置？
+Unpin This Setting?	取消固定此设置？
+It will be accessible from the\nFavorites menu	将可从\n收藏菜单访问
+It will no longer be\naccessible from the\nFavorites menu	将不再\n出现在\n收藏菜单中
+Happy Mode	快乐模式
+Keep enabled	保持启用
+Dummy Mode App	演示模式应用
+Favorite App	收藏应用
+Favorite App - Left Short	收藏应用 - 左短按
+Favorite App - Left Long	收藏应用 - 左长按
+Favorite App - Right Short	收藏应用 - 右短按
+Favorite App - Right Long	收藏应用 - 右长按
+Favorite App - Ok Long	收藏应用 - 确定长按
+DummyMode - Left	演示模式 - 左
+DummyMode - Left Long	演示模式 - 左长按
+DummyMode - Right	演示模式 - 右
+DummyMode - Right Long	演示模式 - 右长按
+DummyMode - Up Long	演示模式 - 上长按
+DummyMode - Down	演示模式 - 下
+DummyMode - Down Long	演示模式 - 下长按
+DummyMode - Ok	演示模式 - 确定
+DummyMode - Ok Long	演示模式 - 确定长按
+Apps Menu (Default)	应用菜单（默认）
+Auto Lock Time	自动锁定时间
+Auto Lock disarm by active USB session	活动 USB 会话时不自动锁定
+Name (max 8 chars)	名称（最多 8 字符）
+Name is set!	名称已设置！
+Leave empty for default	留空使用默认值
+Please only\nenter letters\nand numbers!	只能输入\n字母\n和数字！
+Your Flipper will be\nrestarted on exit.	退出后\nFlipper 将重启。
+Device will be\nrestarted on exit.	退出后\n设备将重启。
+Flipper Name	Flipper 名称
+Shell Color	外壳颜色
+Real Default	真实默认
+Transparent	透明
+Enable Bluetooth	启用蓝牙
+Disable Bluetooth	关闭蓝牙
+Enable WiFi	启用 WiFi
+Disable WiFi	关闭 WiFi
+Enable qFlipper	启用 qFlipper
+Disable qFlipper	关闭 qFlipper
+Power Off	关机
+Power OFF	关机
+Turn Off Device?	关闭设备？
+Back to cancel	按返回取消
+Unplug the USB cable\nto power off	拔掉 USB 线\n以关机
+Reboot	重启
+Reboot Flipper	重启 Flipper
+Reboot Flipper?	重启 Flipper？
+Reboot to DFU Mode?	重启到 DFU 模式？
+Reboot Type	重启类型
+Needed for device maintenance\nor firmware upgrades	用于设备维护\n或固件升级
+May help with some firmware\n issues	可能有助于\n解决部分固件问题
+USB-Storage	USB 存储
+Web-Filesystem	网页文件系统
+Mounting on PC ...	正在挂载到 PC ...
+SD visible as USB drive	SD 卡已作为 USB 盘可见
+PC ejected the drive	PC 已弹出驱动器
+PC still uses the drive	PC 仍在使用驱动器
+Eject from PC first,	请先在 PC 上弹出，
+Eject it on the PC first.	请先在 PC 上弹出。
+Safe to disconnect.	可安全断开连接。
+Hold Back to force exit.	按住返回键强制退出。
+then press Disconnect.	然后按断开连接。
+eject first	请先弹出
+quick removal	快速移除
+leave -> flash	保留在闪存
+SD is busy or cannot unmount	SD 卡忙或无法卸载
+# --- storage / SD ---
+All data will be lost!	所有数据将丢失！
+All data will be lost! Are you sure (y/n)?\r\n	所有数据将丢失！确定吗 (y/n)?\r\n
+Confirm Factory Reset?	确认恢复出厂设置？
+Factory Reset	恢复出厂设置
+Benchmark	速度测试
+Benchmark SD Card	测试 SD 卡速度
+Benchmark SD Card?	测试 SD 卡速度？
+Benchmarking...	正在测试...
+Preparing Data...	正在准备数据...
+About SD Card	关于 SD 卡
+About Internal Storage	关于内部存储
+Format SD Card	格式化 SD 卡
+Format SD Card?	格式化 SD 卡？
+Formatting...	正在格式化...
+Formatting, please wait...\r\n	正在格式化，请稍候...\r\n
+Cannot Format SD Card	无法格式化 SD 卡
+Cannot Mount SD Card	无法挂载 SD 卡
+Cannot Unmount SD Card	无法卸载 SD 卡
+Unmount SD Card	卸载 SD 卡
+Mount SD Card	挂载 SD 卡
+Unmount SD Card?	卸载 SD 卡？
+Mount SD Card?	挂载 SD 卡？
+SD Card Mounted	SD 卡已挂载
+SD Card Not Mounted	SD 卡未挂载
+SD Card Unmounted	SD 卡已卸载
+SD card will be\nunavailable	SD 卡将\n不可用
+This may turn off power\nfor external modules	这可能会切断\n外部模块的电源
+Flipper can use\nSD card now.	Flipper 现在可以\n使用 SD 卡了。
+You can remove\nSD card now.	现在可以\n取出 SD 卡了。
+Try to reinsert\nor format SD\ncard.	请重新插入\n或格式化\nSD 卡。
+SD will be tested in SPI\nmode. Learn more:\nr.flipper.net/sd_test	SD 卡将在 SPI 模式下测试\n了解详情：\nr.flipper.net/sd_test
+Load SD-Card files?	加载 SD 卡文件？
+Fetch firmware and\napp files now?	立即下载固件和\n应用文件？
+Flash: X KiB free	闪存：X KiB 可用
+0 B free	0 B 可用
+Internal storage will be erased\ndata and settings will be lost!	内部存储将被擦除\n数据和设置将丢失！
+Storage error: %s\r\n	存储错误：%s\r\n
+SD card was successfully formatted.\r\n	SD 卡格式化成功。\r\n
+# --- archive / file browser ---
+Cannot mkdir:\n%s	无法创建目录：\n%s
+Cannot rename\nCode: %d	无法重命名\n代码：%d
+New directory:	新目录：
+Rename file:	重命名文件：
+Rename directory:	重命名目录：
+Rename unknown file:	重命名未知文件：
+\e#Error:\nFile is empty\e#	\e#错误：\n文件为空\e#
+\e#Error:\nFile system error\e#	\e#错误：\n文件系统错误\e#
+\e#Error:\nStorage file open error\e#	\e#错误：\n无法打开存储文件\e#
+Delete?	删除？
+Sub-GHz Remote	Sub-GHz 遥控器
+UpdaterApp	更新器
+# --- loader errors ---
+Out of Memory	内存不足
+Not enough free RAM\nto start this app.	内存不足\n无法启动此应用
+Error: Out of Memory	错误：内存不足
+Not enough RAM to run the\napp. Please reboot the device	内存不足，无法运行此应用。\n请重启设备。
+Loader is locked	加载器已锁定
+Already in menu	已在菜单中
+Add Item	添加项目
+Add Menu Item:	添加菜单项：
+Remove Item	移除项目
+Remove Item:	移除项目：
+Main App	主应用
+External App	外部应用
+App error	应用错误
+App Not Found	找不到应用
+App not supported	不支持此应用
+App Too New	应用版本过新
+App Too Old	应用版本过旧
+Outdated App	应用已过时
+Outdated\nFirmware	固件\n已过时
+Update the app	请更新应用
+Update firmware	请更新固件
+Update firmware\nto run this app	请更新固件\n以运行此应用
+SD card needed	需要 SD 卡
+Plugin %s is not runnable	插件 %s 无法运行
+No application is running\r\n	没有正在运行的应用\r\n
+JS not supported	不支持 JS
+JS apps are visible,\nbut cannot run yet.	JS 应用可见，\n但暂时无法运行。
+This name\nexists!\nChoose\nanother one.	此名称\n已存在！\n请另选\n一个。
+# --- desktop / lockscreen / crash ---
+Flipper crashed\n and was rebooted	Flipper 崩溃后\n已重启
+No Factory Keys Found	未找到工厂密钥
+Secure Enclave is damaged.\n	安全区域已损坏。\n
+Some apps will not work.	部分应用将无法工作。
+Handshake received	已收到握手
+Mesh Clients	Mesh 客户端
+Mesh Pair	Mesh 配对
+Pair with\n%s?	与 %s\n配对？
+Press 3x      \n  to unlock!	按三次\n  解锁！
+To unlock\npress:	解锁请\n按：
+\n  to unlock!	\n  解锁！
+Please press OK	请按确定
+# --- dialogs / animations / misc ---
+Flipper Animation	Flipper 动画
+Flipper Animation Manifest	Flipper 动画清单
+Manifest	清单
+New Mail	新邮件
+File Naming	文件命名
+Slot	槽位
+Bubble slots	气泡槽位
+Frames order	帧顺序
+Frame rate	帧率
+Duration	时长
+Name	名称
+Width	宽度
+Height	高度
+Weight	权重
+Text	文本
+Max level	最大等级
+Min level	最小等级
+Max butthurt	最大挫败值
+Min butthurt	最小挫败值
+Active cycles	活跃周期
+Active frames	活跃帧
+Passive frames	被动帧
+Active cooldown	活跃冷却
+Top	顶部
+Bottom	底部
+Left	左
+Right	右
+Center	居中
+AlignH	水平对齐
+AlignV	垂直对齐
+StartFrame	起始帧
+EndFrame	结束帧
+Up	上
+Down	下
+Long	长按
+Short	短按
+Repeat	重复
+Press	按下
+Release	松开
+Click	点击
+Hold	按住
+# --- power settings ---
+Auto Light Sleep	自动浅睡眠
+Auto Off LED USB	USB 自动关灯
+Auto PowerOff	自动关机
+Off Mode	关断模式
+Deep Sleep	深度睡眠
+Battery Info	电池信息
+Limit Charge	充电限制
+Charged!	已充满！
+Charging at	充电电流
+Consumption is	当前消耗
+Limited to	限制为
+Napping...	小憩中...
+Oh no!	哎呀！
+Om-nom-nom!	真好吃！
+Yummy!	好吃！
+# --- sound & display ---
+Backlight Time	背光时间
+LCD Backlight	LCD 背光
+LED Brightness	LED 亮度
+LED Color	LED 颜色
+LED Effect	LED 效果
+LED Speed	LED 速度
+LED Timeout	LED 超时
+Volume	音量
+Stealth	隐身
+Custom Color	自定义颜色
+Night Shift	夜间模式
+Night Shift\nOFF!	夜间模式\n关闭！
+Night Shift \nOFF!	夜间模式\n关闭！
+UI Background	界面背景
+UI Background → Custom	界面背景 → 自定义
+UI Foreground	界面前景
+Spectrum	频谱
+Solid	常亮
+Breathing	呼吸
+Chase	追逐
+Rainbow	彩虹
+Sparkle	闪烁
+Strobe	频闪
+Wipe	擦除
+Always ON	常亮
+Rotate to change this channel	旋转以更改此通道
+rotate to change this channel	旋转以更改此通道
+Red	红
+Green	绿
+Blue	蓝
+White	白
+Black	黑
+Yellow	黄
+Orange	橙
+Purple	紫
+Cyan	青
+Magenta	品红
+# --- interface settings ---
+Color	颜色
+# --- about ---
+FW Version Info:	固件版本信息：
+HW Version Info:	硬件版本信息：
+Serial Number:\n	序列号：\n
+FCC ID: %s\n	FCC ID：%s\n
+Product: %s\n	产品：%s\n
+Please visit:\n	请访问：\n
+# --- boot / error screens ---
+No SD card	无 SD 卡
+SD card error	SD 卡错误
+Low battery	电量低
+# --- status / notifications ---
+USB connected	USB 已连接
+Charging	充电中
+Full	已充满
+Not charging	未充电
+Favorites menu	收藏菜单
+
+# --- main apps batch (Sub-GHz / Infrared / NRF24 / Bad USB / WiFi / BLE Spam / JS / U2F / Clock) ---
+ to Deauth	 发起 Deauth
+(disabled)	（已禁用）
+(no banner)	（无横幅）
+(no characteristics)	（无特征）
+(no data)	（无数据）
+(no services)	（无服务）
+(no target)	（无目标）
+(none)	（无）
+(open)	（开放）
+(set)	（已设置）
+ACs	空调
+Activity Scan	活动扫描
+Add Button	添加按键
+Add Manually	手动添加
+Add Manually [Advanced]	手动添加 [高级]
+AirPrint Spam	AirPrint 泛洪
+AirSnitch: Target	AirSnitch：目标
+All unsaved data\nwill be lost!	所有未保存的数据\n都将丢失！
+Already up-to-date	已是最新版本
+Attack	攻击
+Audio	音频
+Authentication successful!	认证成功！
+Auto	自动
+Auto Walk	自动扫描
+Back to retry	返回重试
+Base SSID:	基础 SSID：
+Batt: --	电池：--
+Batt: low	电池：低
+Batt: ok	电池：正常
+Bin RAW	二进制 RAW
+Block Internet	阻止联网
+Bridge	桥接
+Bridge Pwd	桥接密码
+Bridge SSID	桥接 SSID
+Bridge WiFi Password:	桥接 WiFi 密码：
+Bridge WiFi SSID:	桥接 WiFi SSID：
+Burst Pkts	突发包数
+by Target	按目标
+Capture Handshake	捕获握手
+Channel	信道
+Channel sniffer	信道嗅探
+Clients	客户端
+Close other USB mode	关闭其他 USB 模式
+Code	代码
+Config	配置
+Connect	连接
+Connect me to computer	将我连接到电脑
+Connected!	已连接！
+Connecting...	正在连接...
+Connection	连接
+Connection\nIs Active!	连接\n已激活！
+Counter Incr.	计数器递增
+Counter Mode	计数器模式
+Custom pairable device name	自定义可配对设备名称
+Custom SSIDs	自定义 SSID
+Data Rate	数据速率
+Deauth All	全部 Deauth
+Debug Pin	调试引脚
+Debug RX	调试接收
+Decode	解码
+Decoding...	正在解码...
+Dedicated AP	专用 AP
+Delete Button	删除按键
+Delete Button?	删除按键？
+Delete old signals when memory is full	内存满时删除旧信号
+Delete Remote	删除遥控器
+Delete Remote?	删除遥控器？
+Deleted	已删除
+Do not power off	请勿断电
+Done!	完成！
+Download done	下载完成
+Downloading...	正在下载...
+Dwell	驻留时间
+Edit	编辑
+Edit Button	编辑按键
+Edit Counter	编辑计数器
+Edit ID (hex)	编辑 ID（十六进制）
+Emulate	模拟
+End	结束
+Enter BUTTON in hex	输入十六进制按键码
+Enter COUNTER in hex	输入十六进制计数器
+Enter KEY in hex	输入十六进制 KEY
+Enter PIN from TV	输入电视上的 PIN
+Enter SEED in hex	输入十六进制 SEED
+Enter SERIAL in hex	输入十六进制序列号
+Error history parse.	历史记录解析错误。
+ERROR:	错误：
+ESP-Now Sniffer	ESP-Now 嗅探
+Evil Portal	邪恶门户
+Exit	退出
+Exit to Infrared Menu?	退出到红外菜单？
+Exit to Remote Menu?	退出到遥控器菜单？
+Exit to Sub-GHz Menu?	退出到 Sub-GHz 菜单？
+Export to USB	导出到 USB
+Ext Amp & LEDs	外部功放与 LED
+Failed	失败
+Fake SSID:	伪造 SSID：
+Fans	风扇
+File	文件
+Firmware	固件
+Firmware update	固件更新
+FIRMWARE UPDATE	固件更新
+Fixed scan...	固定扫描...
+Freq Offset	频率偏移
+Frequency	频率
+Frequency Analyzer	频率分析仪
+Function requires\nSD card with fresh\ndatabases.	此功能需要\n含最新数据库的\nSD 卡。
+Funny SSIDs	搞笑 SSID
+FW UPDATE	固件更新
+Generate	生成
+GPIO Settings	GPIO 设置
+Handshakes	握手包
+Hardware fault?	硬件故障？
+Hijack Printer	劫持打印机
+Hold OK	按住确定
+Hold to repeat	按住重复
+Hop Order	跳频顺序
+Hopper scan...	跳频扫描...
+Hopping	跳频
+Hopping RSSI	跳频 RSSI
+Ignore Alarms	忽略告警
+Ignore Nice Flor-S / Nice One	忽略 Nice Flor-S / Nice One
+Ignore Princeton	忽略 Princeton
+Ignore ReversRB2	忽略 ReversRB2
+Ignore Sensors	忽略传感器
+Infrared Settings	红外设置
+Inject	注入
+Inject Code:	注入代码：
+Install with Launcher	通过 Launcher 安装
+Installed!\nRebooting...	已安装！\n正在重启...
+Int	内部
+Jammer	干扰器
+Keyboard Layout (global)	键盘布局（全局）
+Last:	上次：
+Learn New Remote	学习新遥控器
+Learn New Remote RAW	学习新遥控器 RAW
+Listening…	监听中…
+Lock Keyboard	锁定键盘
+Login failed	登录失败
+MiTM	中间人
+Modulation	调制方式
+Mon	监视
+More	更多
+MouseJacker Scan	MouseJacker 扫描
+Move Button	移动按键
+Name of file	文件名
+Name signal	信号名称
+Name the button	按键名称
+Name the remote	遥控器名称
+Network Actions	网络操作
+Network Scan	网络扫描
+New	新建
+No AP	无 AP
+no channels	无信道
+No Devices found	未找到设备
+No names / WiFi?	没有名称 / WiFi？
+No networks	无网络
+No networks found	未找到网络
+No peers reachable	无可达对端
+No targets	无目标
+No targets found	未找到目标
+No U2F key installed	未安装 U2F 密钥
+Not available\nfor this\nprotocol !	此协议\n不提供\n该功能！
+NRF24 not found	未找到 NRF24
+NRF24 Spectrum	NRF24 频谱
+OK: Start	确定：开始
+OK:Connect	确定：连接
+OK:Hunt	确定：搜索
+OK:Pause  ^v:Speed	确定：暂停  ^v：速度
+OK:Probe	确定：探测
+on connect	连接时
+One byte	一字节
+Out of memory	内存不足
+PA Level	PA 功率
+Package Sniffer	数据包嗅探
+Pairing failed	配对失败
+Pairing Mode	配对模式
+Pass:	密码：
+Password	密码
+Password (>=8 / empty=open)	密码（≥8 位 / 留空=开放）
+Password (empty = none)	密码（留空=无）
+Pause	暂停
+Paused	已暂停
+Payload	载荷
+Persist Pairing	保持配对
+Pick target	选择目标
+Pick Target	选择目标
+Pick WiFi network	选择 WiFi 网络
+Playlist	播放列表
+Please select values to calc:	请选择要计算的数值：
+please wait	请稍候
+PMF!	PMF！
+Point the remote at IR port\nand push the button	将遥控器对准红外口\n并按下按键
+Port Scanner	端口扫描
+Press Back to exit	按返回退出
+Press OK to authenticate	按确定进行认证
+Press OK to register	按确定进行注册
+Press Scan	按扫描
+Press to continue	按键继续
+Pressure	气压
+Pressure x10 (bar)	气压 ×10 (bar)
+Print to Flipper	打印到 Flipper
+Printer Hijack	打印机劫持
+Printer Name	打印机名称
+Printer Scan	打印机扫描
+Probing ...	探测中 ...
+Probing...	探测中...
+Projectors	投影仪
+Protocol Names	协议名称
+Protocol: BLE Adv	协议：BLE 广播
+PT2262Code	PT2262 码
+Radio Settings	射频设置
+Random SSIDs	随机 SSID
+Randomize MAC Address	随机化 MAC 地址
+Randomize VID and PID	随机化 VID 和 PID
+Range	范围
+RAW signal	RAW 信号
+Read	读取
+Read RAW	读取 RAW
+Reading...	读取中...
+Received	已接收
+Received signals\nwill appear here	接收到的信号\n将显示在这里
+Reconnect Wifi...	重新连接 WiFi...
+Registration successful!	注册成功！
+Remove BLE Pairing	移除 BLE 配对
+Rename Button	重命名按键
+Rename Remote	重命名遥控器
+Repeats	重复次数
+Rescan	重新扫描
+Resend	重发
+Reset	重置
+Reset to default	恢复默认
+Restore BLE Defaults	恢复 BLE 默认值
+Restore USB Defaults	恢复 USB 默认值
+Restoring device...	正在恢复设备...
+Resume	继续
+Retry Reading?	重试读取？
+Retry?	重试？
+RF Spectrum	射频频谱
+RPC mode	RPC 模式
+RSSI Threshold:	RSSI 阈值：
+SAE Flood	SAE 泛洪
+SAE Flood (WPA3)	SAE 泛洪 (WPA3)
+Save folder:	保存目录：
+Save to	保存到
+Saved	已保存
+Saved Remotes	已保存的遥控器
+Saved to SD	已保存到 SD 卡
+Saved!	已保存！
+Scan	扫描
+Scan failed	扫描失败
+Scanning...	扫描中...
+SD UPDATE	SD 更新
+See U2F README	查看 U2F 说明
+Sel	选择
+Select	选择
+Select a Button to Move	选择要移动的按键
+Select Wifi	选择 WiFi
+Send	发送
+Sending	发送中
+Set BLE device name	设置 BLE 设备名称
+Set BLE MAC address	设置 BLE MAC 地址
+Set Device Name	设置设备名称
+Set MAC Address	设置 MAC 地址
+Set Manufacturer Name	设置制造商名称
+Set Product Name	设置产品名称
+Set USB manufacturer name	设置 USB 制造商名称
+Set USB product name	设置 USB 产品名称
+Set USB VID:PID	设置 USB VID:PID
+Set VID and PID	设置 VID 和 PID
+Show Extra	显示更多
+Signal Output	信号输出
+Signal Settings	信号设置
+Smart Deauth	智能 Deauth
+SMB Browser	SMB 浏览器
+SMB Scan	SMB 扫描
+Sniff	嗅探
+Sniffer	嗅探器
+Sniffing 2.4 GHz...	正在嗅探 2.4 GHz...
+Spam	泛洪
+Spam Printers	泛洪打印机
+Spectrum Analyzer	频谱分析仪
+SSID Spam	SSID 泛洪
+SSID:	SSID：
+Start failed	启动失败
+Start failed (RAM/WiFi?)	启动失败（内存/WiFi？）
+Start failed (WiFi?)	启动失败（WiFi？）
+Start Filesystem	启动文件系统
+Stay	留下
+Store Cred	保存凭据
+Strategy	策略
+SubGhz Jammer	Sub-GHz 干扰器
+Success!	成功！
+Switch to	切换到
+Switch Wifi	切换 WiFi
+Targets	目标
+Temperature (C)	温度 (℃)
+Template	模板
+This script may not\nwork as expected	此脚本可能\n无法按预期运行
+Throttle	限制
+TimeDelay	延迟时间
+to device	到设备
+Tracker	追踪器
+TVs	电视
+Two bytes	两字节
+TX Pin	TX 引脚
+TX Power	发射功率
+U2F error	U2F 错误
+Universal Remotes	通用遥控器
+Update	更新
+Update failed	更新失败
+User (empty = guest)	用户（留空=访客）
+Waiting for devices...	正在等待设备...
+Walk	漫游
+WiFi Live Scan	WiFi 实时扫描
+WiFi Password:	WiFi 密码：
+Will run	将运行
+Wrong user or password	用户名或密码错误
+\e#Unpair the Device?\e#\n	\e#解除设备配对？\e#\n
+\e#WiFi Scan\e#	\e#WiFi 扫描\e#

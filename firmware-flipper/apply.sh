@@ -8,7 +8,6 @@ set -euo pipefail
 PIN="e420310605410aa951ab03d65a410cc7aedb7277"
 HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 DEST="${1:-$HOME/DSH/Dev/flipper32-div}"
-PATCH="$HERE/patches/0001-esp32div-board.patch"
 
 if [ ! -d "$DEST/.git" ]; then
     echo "error: $DEST is not a git checkout; run ./fetch_upstream.sh first" >&2
@@ -25,14 +24,17 @@ fi
 # 1) New files (overlay) -- copy only if missing or changed.
 cp -a "$HERE/overlay/." "$DEST/"
 
-# 2) Patch upstream files, idempotently.
-if git -C "$DEST" apply --reverse --check "$PATCH" >/dev/null 2>&1; then
-    echo "patch already applied"
-else
-    git -C "$DEST" apply --check "$PATCH"
-    git -C "$DEST" apply "$PATCH"
-    echo "applied $(basename "$PATCH")"
-fi
+# 2) Patch upstream files, idempotently, in filename order.
+shopt -s nullglob
+for PATCH in "$HERE"/patches/*.patch; do
+    if git -C "$DEST" apply --reverse --check "$PATCH" >/dev/null 2>&1; then
+        echo "patch already applied: $(basename "$PATCH")"
+    else
+        git -C "$DEST" apply --check "$PATCH"
+        git -C "$DEST" apply "$PATCH"
+        echo "applied $(basename "$PATCH")"
+    fi
+done
 
 echo "Overlay ready in $DEST (board: esp32div)"
 echo "Next: build with ESP-IDF v5.4.1:"

@@ -91,7 +91,7 @@ captive portal、BadUSB 真实桌面注入、U2F REGISTER/AUTHENTICATE 等仍待
 | 路径 | 作用 |
 |---|---|
 | `fetch_upstream.sh` | 按 pin 拉取 Flipper32 到 `~/DSH/Dev/flipper32-div`(仓库外构建沙箱) |
-| `apply.sh` | 把 `overlay/` + `patches/0001-esp32div-board.patch` 应用到沙箱 |
+| `apply.sh` | 把 `overlay/` + `patches/*.patch`(按文件名顺序)应用到沙箱,幂等 |
 | `build_div.sh` | 检查 IDF v5.4.1 → fetch/apply → `idf.py -B <build_dir> -DFLIPPER_BOARD=esp32div ... build` → 校验产物与 app 槽上限并打印 sha256 |
 | `flash_div.py` | 备份/校验/恢复/全量烧录工具:先 16 MiB 备份+sha256,再写 bootloader/分区表/app 并擦 otadata;`tests/test_flash_div.py` 为主机测试 |
 | `upload_sd.py` | 主机端串口 SD 上传工具(CP2102 UART0,触发 `SDUP`,460800 8N1,raw-DEFLATE 4 KiB 块,CRC16 帧 + ACK/NACK;可按 zip 前缀/排除项/断点跳过) |
@@ -105,6 +105,9 @@ captive portal、BadUSB 真实桌面注入、U2F REGISTER/AUTHENTICATE 等仍待
 | `overlay/targets/esp32div/target_input.c` | PCF8574 五键输入(长按 SELECT = Back)+ XPT2046 手势触摸(滑动=方向键、点击=OK、长按=Back;原始轴映射待上机校准) |
 | `overlay/components/furi_hal/esp32div_sd_upload.{c,h}` | DIV 专用串口 SD 文件接收任务(补偿无原生 USB OTG);开发/bring-up 工具,任务名 `SdUpload` |
 | `patches/0001-esp32div-board.patch` | 显示/SPI/蜂鸣器/构建脚本/(`fam_config.py`(无 PSRAM 板排除 `streaming`;round 2 重新编入 `wlan` 与 `u2f`)/wifi HAL 弱桩/`main/app_main.c` 启动上传任务;M2 加动画帧预算(`animation_storage.c`)、BLE 默认关(`btshim/bt_settings.c`)、bridge/stream 堆日志与截屏流 OOM 防护(`qflipper_bridge.c`、`rpc_gui.c`);后续加 `furi_hal_display.c` 休眠黑帧、`furi_hal_subghz.c`(RMT TX `tx_marker` flash const→DRAM);2026-12-20 加 loader 菜单启动前释放+启动前 OOM 预检/弹窗/堆日志(`components/loader`)、BLE 禁用停栈(`components/btshim/btshim.c`)、无电池视图隐藏(`power.c`/`loader_menu.c`/`interface_settings`/`power_settings`)、RF Spectrum 内部 RAM 条带渲染(`subghz_spectrum.c`)、NRF24 额外两颗 CSN 去选通(`nrf24_hw.c`)、JS Runner 退出顺序修复(`js_app.c`:先 `view_dispatcher_remove_view` 再释放 view,消除 GUI 并发重绘 UAF);2026-12-20 round 2:重新编入 `wlan`/`u2f`(`fam_config.py`)、`wlan` 延迟视图/大数组堆化/表项上限/WiFi 缓冲最小化(`wlan_app.c`/`wlan_hal.c`/各 scene/`sdkconfig.defaults.esp32div`)、`LOADER_MIN_WLAN 40 KiB` 预检(`loader.c`)、NRF24 #3 SPI 句柄与自检(`furi_hal_spi.c`/`furi_hal_spi_types.h`/`nrf24_hw.c`,`nrf24_selftest.c` 在 overlay)、BadUSB `run:<path>` bench 自动开始参数(`bad_usb_app.c`/`bad_usb_scene_work.c`);2026-12-20 round 3:BLE Spam 视图延迟分配/条件释放与 no-PSRAM 跳过 SD UUID 表(`ble_spam_app.{c,h}` + 8 scenes)、BLE Walk/Spam HAL 64 KiB 堆预检与 controller `INITED` deinit 泄漏修复、`btshim.c` 64 KiB 堆预检、`LOADER_MIN_BLE_SPAM 64 KiB`(`loader.c`);round 4:BLE HID GATT 属性表 40/`ble_hid_ext_profile` 参数/BadUSB 延迟视图与 BLE 停栈(`bad_usb_*`、`btshim.c`)、Evil Portal 跳过 DNS cache/RTCRAM 栈/raw-socket HTTP/默认 192.168.4.1(`wlan_evil_portal.c`)、RPC 截屏流低堆 guard(`rpc_gui.c`) |
+| `patches/0002-zh-localization.patch` | 简体中文显示层:`components/gui/canvas.c` 在绘制/量宽前查表并临时切 `primary_zh`,命中非 ASCII 时生效;`components/gui/CMakeLists.txt` 加 `zh_i18n.c`/`zh_strings.c`/`zh_font.c` |
+| `localization/zh_CN/zh-CN.tsv` | 唯一译文源(英文原文→简体中文);`tools/zh_l10n_gen.py` 生成 `overlay/components/gui/zh_strings.c` 与 `zh_font.c` |
+| `tools/zh_l10n_gen.py` / `localization/zh_CN/README.md` | 生成/校验字典与 Fusion Pixel 子集字库;方案、边界、增改流程见 README;规格见 [`../docs/10-zh-localization.md`](../docs/10-zh-localization.md) |
 
 ## 用法(需 ESP-IDF v5.4.1 + 硬件)
 
