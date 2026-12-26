@@ -339,18 +339,19 @@ index 50025ff..8468d3e 100644
  
  void bad_usb_scene_work_on_exit(void* context) {
 diff --git a/applications/main/ble_spam/ble_spam_app.c b/applications/main/ble_spam/ble_spam_app.c
-index aa4f382..343d024 100644
+index aa4f382..078345d 100644
 --- a/applications/main/ble_spam/ble_spam_app.c
 +++ b/applications/main/ble_spam/ble_spam_app.c
-@@ -1,5 +1,7 @@
+@@ -1,5 +1,8 @@
  #include "ble_spam_app.h"
  #include "ble_uuid_db.h"
 +#include <boards/board.h>
 +#include <esp_log.h>
++#include <notification/hw_feedback.h>
  #include "views/ble_spam_view.h"
  #include "views/ble_walk_scan_view.h"
  #include "views/ble_walk_detail_view.h"
-@@ -9,6 +11,80 @@
+@@ -9,6 +12,80 @@
  #include "views/race_detector_view.h"
  #include <gui/modules/text_input.h>
  
@@ -431,7 +432,7 @@ index aa4f382..343d024 100644
  static bool ble_spam_custom_event_callback(void* context, uint32_t event) {
      furi_assert(context);
      BleSpamApp* app = context;
-@@ -49,52 +125,16 @@ static BleSpamApp* ble_spam_app_alloc(void) {
+@@ -49,52 +126,16 @@ static BleSpamApp* ble_spam_app_alloc(void) {
      view_dispatcher_add_view(
          app->view_dispatcher, BleSpamViewSubmenu, submenu_get_view(app->submenu));
  
@@ -493,7 +494,7 @@ index aa4f382..343d024 100644
      app->race_probe_abort = false;
  
      // State
-@@ -111,24 +151,31 @@ static BleSpamApp* ble_spam_app_alloc(void) {
+@@ -111,24 +152,31 @@ static BleSpamApp* ble_spam_app_alloc(void) {
  
  static void ble_spam_app_free(BleSpamApp* app) {
      view_dispatcher_remove_view(app->view_dispatcher, BleSpamViewSubmenu);
@@ -542,7 +543,7 @@ index aa4f382..343d024 100644
  
      scene_manager_free(app->scene_manager);
      view_dispatcher_free(app->view_dispatcher);
-@@ -141,7 +188,13 @@ static void ble_spam_app_free(BleSpamApp* app) {
+@@ -141,12 +189,19 @@ static void ble_spam_app_free(BleSpamApp* app) {
  
  int32_t ble_spam_app(void* args) {
      UNUSED(args);
@@ -556,6 +557,12 @@ index aa4f382..343d024 100644
      BleSpamApp* app = ble_spam_app_alloc();
  
      scene_manager_next_scene(app->scene_manager, BleSpamSceneMain);
+     view_dispatcher_run(app->view_dispatcher);
+ 
++    hw_feedback_clear();
+     ble_spam_app_free(app);
+     ble_uuid_db_deinit();
+     return 0;
 diff --git a/applications/main/ble_spam/ble_spam_app.h b/applications/main/ble_spam/ble_spam_app.h
 index fbd877c..85dff8f 100644
 --- a/applications/main/ble_spam/ble_spam_app.h
@@ -657,11 +664,39 @@ index 87f15bc..62ee625 100644
  }
  
  bool ble_spam_hal_set_adv_data(const uint8_t* data, uint8_t len) {
+diff --git a/applications/main/ble_spam/ble_tracker_hal.c b/applications/main/ble_spam/ble_tracker_hal.c
+index 792ffa9..e2d70bb 100644
+--- a/applications/main/ble_spam/ble_tracker_hal.c
++++ b/applications/main/ble_spam/ble_tracker_hal.c
+@@ -5,6 +5,7 @@
+ #include <esp_gap_ble_api.h>
+ #include <esp_log.h>
+ #include <furi.h>
++#include <notification/hw_feedback.h>
+ #include <string.h>
+ 
+ #define TAG "BleTracker"
+@@ -200,6 +201,7 @@ static void tracker_gap_event_handler(
+                 d->name[sizeof(d->name) - 1] = '\0';
+                 s_device_count++;
+             }
++            hw_feedback_event(HwFeedbackEventRx, param->scan_rst.rssi);
+         }
+         break;
+ 
+@@ -250,6 +252,7 @@ void ble_tracker_hal_stop_scan(void) {
+             furi_delay_ms(5);
+         }
+     }
++    hw_feedback_clear();
+ }
+ 
+ TrackerDevice* ble_tracker_hal_get_devices(uint16_t* count) {
 diff --git a/applications/main/ble_spam/ble_walk_hal.c b/applications/main/ble_spam/ble_walk_hal.c
-index 6689f41..bfa60fc 100644
+index 6689f41..2d2dfe5 100644
 --- a/applications/main/ble_spam/ble_walk_hal.c
 +++ b/applications/main/ble_spam/ble_walk_hal.c
-@@ -5,15 +5,20 @@
+@@ -5,15 +5,21 @@
  #include <esp_gap_ble_api.h>
  #include <esp_gattc_api.h>
  #include <esp_gatt_common_api.h>
@@ -669,6 +704,7 @@ index 6689f41..bfa60fc 100644
  #include <esp_log.h>
  #include <furi.h>
  #include <btshim.h>
++#include <notification/hw_feedback.h>
  #include <string.h>
  
  #define TAG "BleWalkHal"
@@ -682,7 +718,15 @@ index 6689f41..bfa60fc 100644
  #define WALK_GATTC_APP_ID 0
  
  static BleWalkDevice s_devices[BLE_WALK_MAX_DEVICES];
-@@ -237,6 +242,7 @@ bool ble_walk_hal_start(void) {
+@@ -128,6 +134,7 @@ static void walk_gap_event_handler(esp_gap_ble_cb_event_t event, esp_ble_gap_cb_
+ 
+                 s_device_count++;
+             }
++            hw_feedback_event(HwFeedbackEventRx, param->scan_rst.rssi);
+         }
+         break;
+ 
+@@ -237,6 +244,7 @@ bool ble_walk_hal_start(void) {
      ESP_LOGI(TAG, "Starting BLE Walk HAL...");
  
      Bt* bt = furi_record_open(RECORD_BT);
@@ -690,7 +734,7 @@ index 6689f41..bfa60fc 100644
      /* Pause Wi-Fi if it holds the radio; given back in the stop function. */
      if(!s_radio_claimed) {
          bt_radio_claim(bt);
-@@ -246,6 +252,22 @@ bool ble_walk_hal_start(void) {
+@@ -246,6 +254,22 @@ bool ble_walk_hal_start(void) {
      furi_record_close(RECORD_BT);
      furi_delay_ms(100);
  
@@ -713,7 +757,7 @@ index 6689f41..bfa60fc 100644
      esp_bt_controller_config_t bt_cfg = BT_CONTROLLER_INIT_CONFIG_DEFAULT();
      esp_err_t err = esp_bt_controller_init(&bt_cfg);
      if(err != ESP_OK && err != ESP_ERR_INVALID_STATE) {
-@@ -327,17 +349,20 @@ void ble_walk_hal_stop(void) {
+@@ -327,25 +351,30 @@ void ble_walk_hal_stop(void) {
          esp_bluedroid_deinit();
          furi_delay_ms(50);
      }
@@ -738,9 +782,10 @@ index 6689f41..bfa60fc 100644
      if(s_radio_claimed) {
          s_radio_claimed = false;
          bt_radio_release(bt);
-@@ -345,7 +370,8 @@ void ble_walk_hal_stop(void) {
+     }
      furi_record_close(RECORD_BT);
  
++    hw_feedback_clear();
      s_hal_started = false;
 -    ESP_LOGI(TAG, "BLE Walk HAL stopped");
 +    ESP_LOGI(TAG, "BLE Walk HAL stopped (free=%u)",
@@ -749,10 +794,18 @@ index 6689f41..bfa60fc 100644
  
  // ---------------------------------------------------------------------------
 diff --git a/applications/main/ble_spam/scenes/scene_auto_walk.c b/applications/main/ble_spam/scenes/scene_auto_walk.c
-index a686dd0..c73b5bc 100644
+index a686dd0..0bea13f 100644
 --- a/applications/main/ble_spam/scenes/scene_auto_walk.c
 +++ b/applications/main/ble_spam/scenes/scene_auto_walk.c
-@@ -240,6 +240,7 @@ static int32_t auto_walk_worker(void* ctx) {
+@@ -5,6 +5,7 @@
+ 
+ #include <esp_log.h>
+ #include <furi.h>
++#include <notification/hw_feedback.h>
+ #include <string.h>
+ #include <stdio.h>
+ 
+@@ -240,6 +241,7 @@ static int32_t auto_walk_worker(void* ctx) {
  
  void ble_spam_scene_auto_walk_on_enter(void* context) {
      BleSpamApp* app = context;
@@ -760,6 +813,13 @@ index a686dd0..c73b5bc 100644
  
      BleAutoWalkModel* model = view_get_model(app->view_auto_walk);
      memset(model, 0, sizeof(*model));
+@@ -294,5 +296,6 @@ void ble_spam_scene_auto_walk_on_exit(void* context) {
+         furi_thread_free(s_thread);
+         s_thread = NULL;
+     }
++    hw_feedback_clear();
+     // Worker closes the log + stops HAL itself; nothing else to do here.
+ }
 diff --git a/applications/main/ble_spam/scenes/scene_pair_spam_custom.c b/applications/main/ble_spam/scenes/scene_pair_spam_custom.c
 index c8d4a97..d75bfc3 100644
 --- a/applications/main/ble_spam/scenes/scene_pair_spam_custom.c
@@ -773,10 +833,18 @@ index c8d4a97..d75bfc3 100644
  
      text_input_set_header_text(text_input, "Custom pairable device name");
 diff --git a/applications/main/ble_spam/scenes/scene_race_detector.c b/applications/main/ble_spam/scenes/scene_race_detector.c
-index ecd8bca..c58c42a 100644
+index ecd8bca..2497eca 100644
 --- a/applications/main/ble_spam/scenes/scene_race_detector.c
 +++ b/applications/main/ble_spam/scenes/scene_race_detector.c
-@@ -15,7 +15,7 @@
+@@ -5,6 +5,7 @@
+ #include "../views/race_detector_view.h"
+ 
+ #include <esp_log.h>
++#include <notification/hw_feedback.h>
+ #include <string.h>
+ 
+ #define TAG "RaceDetect"
+@@ -15,7 +16,7 @@
  
  // 5052494D-2DAB-0341-6972-6F6861424C45 ("PRIM..-AB..irohaBLE")
  static const uint8_t RACE_UUID_DEFAULT[16] = {
@@ -785,7 +853,7 @@ index ecd8bca..c58c42a 100644
      0x41, 0x03, 0xAB, 0x2D, 0x4D, 0x49, 0x52, 0x50,
  };
  
-@@ -118,6 +118,7 @@ static RaceStatus probe_device(BleSpamApp* app, RaceDevice* target) {
+@@ -118,6 +119,7 @@ static RaceStatus probe_device(BleSpamApp* app, RaceDevice* target) {
  
  void ble_spam_scene_race_detector_on_enter(void* context) {
      BleSpamApp* app = context;
@@ -793,11 +861,33 @@ index ecd8bca..c58c42a 100644
  
      RaceDetectorModel* model = view_get_model(app->view_race_detector);
      memset(model, 0, sizeof(RaceDetectorModel));
+@@ -215,4 +217,5 @@ void ble_spam_scene_race_detector_on_exit(void* context) {
+     ble_walk_hal_disconnect();
+     ble_walk_hal_stop_scan();
+     ble_walk_hal_stop();
++    hw_feedback_clear();
+ }
 diff --git a/applications/main/ble_spam/scenes/scene_running.c b/applications/main/ble_spam/scenes/scene_running.c
-index 8be76e8..04d6f37 100644
+index 8be76e8..b6b8c4a 100644
 --- a/applications/main/ble_spam/scenes/scene_running.c
 +++ b/applications/main/ble_spam/scenes/scene_running.c
-@@ -154,6 +154,7 @@ static int32_t spam_thread_fn(void* arg) {
+@@ -4,6 +4,7 @@
+ #include "../views/ble_spam_view.h"
+ 
+ #include <esp_log.h>
++#include <notification/hw_feedback.h>
+ #include <string.h>
+ 
+ #define TAG BLE_SPAM_LOG_TAG
+@@ -136,6 +137,7 @@ static int32_t spam_thread_fn(void* arg) {
+         if(len > 0) {
+             bool ok = ble_spam_hal_set_adv_data(payload, len);
+             app->packet_count++;
++            hw_feedback_event(HwFeedbackEventTx, HW_FEEDBACK_RSSI_INVALID);
+             if(app->packet_count <= 3) {
+                 ESP_LOGI(TAG, "Cycle %lu: len=%d, ok=%d, device='%s'",
+                          (unsigned long)app->packet_count, len, ok, app->current_device);
+@@ -154,6 +156,7 @@ static int32_t spam_thread_fn(void* arg) {
  
  void ble_spam_scene_running_on_enter(void* context) {
      BleSpamApp* app = context;
@@ -805,11 +895,25 @@ index 8be76e8..04d6f37 100644
  
      app->running = false;
      app->packet_count = 0;
+@@ -245,4 +248,5 @@ void ble_spam_scene_running_on_exit(void* context) {
+     }
+ 
+     ble_spam_hal_stop();
++    hw_feedback_clear();
+ }
 diff --git a/applications/main/ble_spam/scenes/scene_tracker_geiger.c b/applications/main/ble_spam/scenes/scene_tracker_geiger.c
-index a02bf0e..e9fbfbb 100644
+index a02bf0e..e4a966a 100644
 --- a/applications/main/ble_spam/scenes/scene_tracker_geiger.c
 +++ b/applications/main/ble_spam/scenes/scene_tracker_geiger.c
-@@ -52,6 +52,7 @@ static void tracker_geiger_timer_callback(void* context) {
+@@ -3,6 +3,7 @@
+ #include "../views/tracker_geiger_view.h"
+ 
+ #include <esp_log.h>
++#include <notification/hw_feedback.h>
+ #include <furi_hal_speaker.h>
+ #include <string.h>
+ 
+@@ -52,6 +53,7 @@ static void tracker_geiger_timer_callback(void* context) {
  
  void ble_spam_scene_tracker_geiger_on_enter(void* context) {
      BleSpamApp* app = context;
@@ -817,11 +921,32 @@ index a02bf0e..e9fbfbb 100644
  
      TrackerGeigerModel* model = view_get_model(app->view_tracker_geiger);
      memset(model, 0, sizeof(TrackerGeigerModel));
+@@ -111,6 +113,7 @@ bool ble_spam_scene_tracker_geiger_on_event(void* context, SceneManagerEvent eve
+         bool stale = (now - model->last_seen_ms) > STALE_TIMEOUT_MS;
+         model->stale = stale;
+         view_commit_model(app->view_tracker_geiger, true);
++        hw_feedback_rssi(stale ? HW_FEEDBACK_RSSI_INVALID : model->rssi);
+ 
+         // Mirror to app state for timer-thread access
+         app->tracker_current_rssi = model->rssi;
+@@ -135,4 +138,5 @@ void ble_spam_scene_tracker_geiger_on_exit(void* context) {
+     }
+ 
+     ble_tracker_hal_stop_scan();
++    hw_feedback_clear();
+ }
 diff --git a/applications/main/ble_spam/scenes/scene_tracker_scan.c b/applications/main/ble_spam/scenes/scene_tracker_scan.c
-index cd085c9..7ce16f8 100644
+index cd085c9..a05a6f2 100644
 --- a/applications/main/ble_spam/scenes/scene_tracker_scan.c
 +++ b/applications/main/ble_spam/scenes/scene_tracker_scan.c
-@@ -10,6 +10,7 @@
+@@ -4,12 +4,14 @@
+ #include "../views/tracker_list_view.h"
+ 
+ #include <esp_log.h>
++#include <notification/hw_feedback.h>
+ #include <string.h>
+ 
+ #define TAG "BleTrackerScan"
  
  void ble_spam_scene_tracker_scan_on_enter(void* context) {
      BleSpamApp* app = context;
@@ -829,6 +954,12 @@ index cd085c9..7ce16f8 100644
  
      TrackerListModel* model = view_get_model(app->view_tracker_scan);
      memset(model, 0, sizeof(TrackerListModel));
+@@ -86,4 +88,5 @@ bool ble_spam_scene_tracker_scan_on_event(void* context, SceneManagerEvent event
+ void ble_spam_scene_tracker_scan_on_exit(void* context) {
+     UNUSED(context);
+     ble_tracker_hal_stop_scan();
++    hw_feedback_clear();
+ }
 diff --git a/applications/main/ble_spam/scenes/scene_walk_char_detail.c b/applications/main/ble_spam/scenes/scene_walk_char_detail.c
 index f770c69..695d149 100644
 --- a/applications/main/ble_spam/scenes/scene_walk_char_detail.c
@@ -842,10 +973,17 @@ index f770c69..695d149 100644
      uint16_t count;
      BleWalkChar* chars = ble_walk_hal_get_chars(&count);
 diff --git a/applications/main/ble_spam/scenes/scene_walk_scan.c b/applications/main/ble_spam/scenes/scene_walk_scan.c
-index 08233f8..e3ef83e 100644
+index 08233f8..1f64250 100644
 --- a/applications/main/ble_spam/scenes/scene_walk_scan.c
 +++ b/applications/main/ble_spam/scenes/scene_walk_scan.c
-@@ -9,6 +9,7 @@
+@@ -3,12 +3,14 @@
+ #include "../views/ble_walk_scan_view.h"
+ 
+ #include <esp_log.h>
++#include <notification/hw_feedback.h>
+ #include <string.h>
+ 
+ #define TAG "BleWalk"
  
  void ble_spam_scene_walk_scan_on_enter(void* context) {
      BleSpamApp* app = context;
@@ -853,8 +991,163 @@ index 08233f8..e3ef83e 100644
  
      BleWalkScanModel* model = view_get_model(app->view_walk_scan);
      memset(model, 0, sizeof(BleWalkScanModel));
+@@ -116,4 +118,5 @@ bool ble_spam_scene_walk_scan_on_event(void* context, SceneManagerEvent event) {
+ void ble_spam_scene_walk_scan_on_exit(void* context) {
+     UNUSED(context);
+     ble_walk_hal_stop_scan();
++    hw_feedback_clear();
+ }
+diff --git a/applications/main/ble_spam/views/ble_walk_scan_view.c b/applications/main/ble_spam/views/ble_walk_scan_view.c
+index 5cb97b8..765e6a7 100644
+--- a/applications/main/ble_spam/views/ble_walk_scan_view.c
++++ b/applications/main/ble_spam/views/ble_walk_scan_view.c
+@@ -2,6 +2,7 @@
+ #include "../ble_spam_app.h"
+ #include <gui/canvas.h>
+ #include <gui/elements.h>
++#include <gui/hw_feedback_ui.h>
+ #include <gui/view_dispatcher.h>
+ #include <input/input.h>
+ #include <stdio.h>
+@@ -29,12 +30,11 @@ static void walk_scan_draw_callback(Canvas* canvas, void* _model) {
+ 
+         char line[40];
+         if(dev->name[0]) {
+-            snprintf(line, sizeof(line), "%d %.18s", dev->rssi, dev->name);
++            snprintf(line, sizeof(line), "%d %.13s", dev->rssi, dev->name);
+         } else {
+-            snprintf(line, sizeof(line), "%d %02X:%02X:%02X:%02X:%02X:%02X",
++            snprintf(line, sizeof(line), "%d %02X:%02X:%02X:%02X",
+                      dev->rssi,
+-                     dev->addr[0], dev->addr[1], dev->addr[2],
+-                     dev->addr[3], dev->addr[4], dev->addr[5]);
++                     dev->addr[0], dev->addr[1], dev->addr[2], dev->addr[3]);
+         }
+ 
+         uint8_t y = 22 + i * 11;
+@@ -44,6 +44,7 @@ static void walk_scan_draw_callback(Canvas* canvas, void* _model) {
+             canvas_set_color(canvas, ColorWhite);
+         }
+         canvas_draw_str(canvas, 2, y, line);
++        hw_feedback_ui_draw_signal_bars(canvas, 115, y, dev->rssi);
+         if(idx == model->selected) {
+             canvas_set_color(canvas, ColorBlack);
+         }
+diff --git a/applications/main/ble_spam/views/race_detector_view.c b/applications/main/ble_spam/views/race_detector_view.c
+index d3adb64..aa6e0b3 100644
+--- a/applications/main/ble_spam/views/race_detector_view.c
++++ b/applications/main/ble_spam/views/race_detector_view.c
+@@ -1,6 +1,7 @@
+ #include "race_detector_view.h"
+ #include "../ble_spam_app.h"
+ #include <gui/canvas.h>
++#include <gui/hw_feedback_ui.h>
+ #include <gui/view_dispatcher.h>
+ #include <input/input.h>
+ #include <stdio.h>
+@@ -44,7 +45,7 @@ static void race_detector_draw_callback(Canvas* canvas, void* _model) {
+         snprintf(
+             line,
+             sizeof(line),
+-            "%c %-11.11s %02X:%02X %d",
++            "%c %-5.5s %02X:%02X %d",
+             race_status_glyph(d->status),
+             label,
+             d->addr[4],
+@@ -58,6 +59,7 @@ static void race_detector_draw_callback(Canvas* canvas, void* _model) {
+             canvas_set_color(canvas, ColorWhite);
+         }
+         canvas_draw_str(canvas, 2, y, line);
++        hw_feedback_ui_draw_signal_bars(canvas, 115, y, d->rssi);
+         if(idx == model->selected) {
+             canvas_set_color(canvas, ColorBlack);
+         }
+diff --git a/applications/main/ble_spam/views/tracker_list_view.c b/applications/main/ble_spam/views/tracker_list_view.c
+index 76e3546..c5b22a1 100644
+--- a/applications/main/ble_spam/views/tracker_list_view.c
++++ b/applications/main/ble_spam/views/tracker_list_view.c
+@@ -2,6 +2,7 @@
+ #include "../ble_spam_app.h"
+ #include <gui/canvas.h>
+ #include <gui/elements.h>
++#include <gui/hw_feedback_ui.h>
+ #include <gui/view_dispatcher.h>
+ #include <input/input.h>
+ #include <stdio.h>
+@@ -31,16 +32,15 @@ static void tracker_list_draw_callback(Canvas* canvas, void* _model) {
+         const char* label = d->name[0] ? d->name : ble_tracker_kind_label(d->kind);
+ 
+         char line[40];
+-        // Format: "<label> XX:XX  -45/-43"  (last 2 MAC bytes, current/best RSSI)
++        // Format: "<label> XX:XX -45" + signal bars (best RSSI stays in the model)
+         snprintf(
+             line,
+             sizeof(line),
+-            "%-12.12s %02X:%02X %d/%d",
++            "%-7.7s %02X:%02X %d",
+             label,
+             d->addr[4],
+             d->addr[5],
+-            d->rssi,
+-            d->best_rssi);
++            d->rssi);
+ 
+         uint8_t y = 22 + i * 11;
+         if(idx == model->selected) {
+@@ -49,6 +49,7 @@ static void tracker_list_draw_callback(Canvas* canvas, void* _model) {
+             canvas_set_color(canvas, ColorWhite);
+         }
+         canvas_draw_str(canvas, 2, y, line);
++        hw_feedback_ui_draw_signal_bars(canvas, 115, y, d->rssi);
+         if(idx == model->selected) {
+             canvas_set_color(canvas, ColorBlack);
+         }
+diff --git a/applications/main/infrared/infrared_app.c b/applications/main/infrared/infrared_app.c
+index 3eae7ab..eb5a7c3 100644
+--- a/applications/main/infrared/infrared_app.c
++++ b/applications/main/infrared/infrared_app.c
+@@ -5,6 +5,7 @@
+ #include <string.h>
+ #include <toolbox/path.h>
+ #include <toolbox/saved_struct.h>
++#include <notification/hw_feedback.h>
+ #include <dolphin/dolphin.h>
+ 
+ #define TAG "InfraredApp"
+@@ -397,6 +398,7 @@ void infrared_tx_start(InfraredApp* infrared) {
+     infrared_worker_tx_start(infrared->worker);
+ 
+     infrared->app_state.is_transmitting = true;
++    hw_feedback_event(HwFeedbackEventTx, HW_FEEDBACK_RSSI_INVALID);
+ }
+ 
+ InfraredErrorCode infrared_tx_start_button_index(InfraredApp* infrared, size_t button_index) {
+@@ -432,6 +434,7 @@ void infrared_tx_send_once(InfraredApp* infrared) {
+ 
+     dolphin_deed(DolphinDeedIrSend);
+     infrared_signal_transmit(infrared->current_signal);
++    hw_feedback_event(HwFeedbackEventTx, HW_FEEDBACK_RSSI_INVALID);
+ }
+ 
+ InfraredErrorCode infrared_tx_send_once_button_index(InfraredApp* infrared, size_t button_index) {
+@@ -601,6 +604,7 @@ void infrared_signal_received_callback(void* context, InfraredWorkerSignal* rece
+ 
+     view_dispatcher_send_custom_event(
+         infrared->view_dispatcher, InfraredCustomEventTypeSignalReceived);
++    hw_feedback_event(HwFeedbackEventRx, HW_FEEDBACK_RSSI_INVALID);
+ }
+ 
+ void infrared_text_input_callback(void* context) {
+@@ -680,6 +684,7 @@ int32_t infrared_app(void* p) {
+     /* Preserve the existing app-scoped OTG behavior on non-S3 boards. */
+     infrared_enable_otg(infrared, false);
+ #endif
++    hw_feedback_clear();
+     infrared_free(infrared);
+ 
+     return 0;
 diff --git a/applications/main/nrf24/nrf24_app.c b/applications/main/nrf24/nrf24_app.c
-index f34a7fa..178e93a 100644
+index f34a7fa..b54aa21 100644
 --- a/applications/main/nrf24/nrf24_app.c
 +++ b/applications/main/nrf24/nrf24_app.c
 @@ -1,7 +1,14 @@
@@ -872,7 +1165,11 @@ index f34a7fa..178e93a 100644
  
  static bool nrf24_app_custom_event_callback(void* context, uint32_t event) {
      furi_assert(context);
-@@ -152,6 +159,14 @@ static void nrf24_app_free(Nrf24App* app) {
+@@ -149,9 +156,19 @@ static void nrf24_app_free(Nrf24App* app) {
+ }
+ 
+ #include <furi_hal_shared_pins.h>
++#include <notification/hw_feedback.h>
  
  int32_t nrf24_app(void* args) {
      UNUSED(args);
@@ -881,12 +1178,21 @@ index f34a7fa..178e93a 100644
 +        nrf24_hw_init();
 +        int rc = nrf24_selftest_run();
 +        nrf24_hw_deinit();
++        hw_feedback_clear();
 +        return rc;
 +    }
 +#endif
      static const char owner;
      if(!furi_hal_shared_pins_acquire(&owner)) {
          FURI_LOG_E("Nrf24", "Shared pins busy (BW16/RFID)");
+@@ -163,6 +180,7 @@ int32_t nrf24_app(void* args) {
+     scene_manager_next_scene(app->scene_manager, Nrf24AppSceneMenu);
+     view_dispatcher_run(app->view_dispatcher);
+ 
++    hw_feedback_clear();
+     nrf24_app_free(app);
+     furi_hal_shared_pins_release(&owner);
+     return 0;
 diff --git a/applications/main/nrf24/nrf24_hw.c b/applications/main/nrf24/nrf24_hw.c
 index a7d171f..5782870 100644
 --- a/applications/main/nrf24/nrf24_hw.c
@@ -938,6 +1244,391 @@ index a7d171f..5782870 100644
  }
  
  void nrf24_hw_acquire(void) {
+diff --git a/applications/main/nrf24/scenes/scene_jam_activity_scan.c b/applications/main/nrf24/scenes/scene_jam_activity_scan.c
+index 998d57b..e849598 100644
+--- a/applications/main/nrf24/scenes/scene_jam_activity_scan.c
++++ b/applications/main/nrf24/scenes/scene_jam_activity_scan.c
+@@ -4,6 +4,7 @@
+ 
+ #include <furi.h>
+ #include <freertos/FreeRTOS.h>
++#include <notification/hw_feedback.h>
+ #include <string.h>
+ 
+ #define TAG "Nrf24ActScan"
+@@ -69,12 +70,19 @@ static int32_t act_scan_worker(void* context) {
+     uint32_t sweeps = 0;
+ 
+     while(!ctx->stop && furi_get_tick() < scan_end) {
++        bool saw_energy = false;
+         nrf24_hw_acquire();
+         for(uint8_t ch = 0; ch < ACT_CH_COUNT && !ctx->stop; ch++) {
+             uint8_t rpd = nrf24_hw_listen_rpd((uint8_t)(NRF24_ACTIVITY_CH_MIN + ch));
+-            if(rpd) ctx->hits[ch]++;
++            if(rpd) {
++                ctx->hits[ch]++;
++                saw_energy = true;
++            }
+         }
+         nrf24_hw_release();
++        if(saw_energy) {
++            hw_feedback_event(HwFeedbackEventRx, HW_FEEDBACK_RSSI_INVALID);
++        }
+         sweeps++;
+ 
+         uint32_t elapsed = furi_get_tick() - scan_start;
+@@ -154,4 +162,5 @@ void nrf24_app_scene_jam_activity_scan_on_exit(void* context) {
+     furi_thread_free(g_ctx->worker);
+     free(g_ctx);
+     g_ctx = NULL;
++    hw_feedback_clear();
+ }
+diff --git a/applications/main/nrf24/scenes/scene_spectrum.c b/applications/main/nrf24/scenes/scene_spectrum.c
+index 3bc2c3b..9e27eb3 100644
+--- a/applications/main/nrf24/scenes/scene_spectrum.c
++++ b/applications/main/nrf24/scenes/scene_spectrum.c
+@@ -2,6 +2,7 @@
+ #include "../nrf24_hw.h"
+ 
+ #include <furi.h>
++#include <notification/hw_feedback.h>
+ 
+ #define TAG "Nrf24Spectrum"
+ 
+@@ -52,6 +53,14 @@ static int32_t nrf24_spectrum_worker(void* context) {
+ 
+         nrf24_hw_release();
+ 
++        uint8_t peak = 0;
++        for(uint8_t ch = 0; ch < NRF24_SPECTRUM_CHANNELS; ch++) {
++            if(local_levels[ch] > peak) peak = local_levels[ch];
++        }
++        if(peak >= 40) {
++            hw_feedback_event(HwFeedbackEventRx, HW_FEEDBACK_RSSI_INVALID);
++        }
++
+         with_view_model(
+             app->spectrum_view,
+             Nrf24SpectrumModel * model,
+@@ -112,4 +121,5 @@ void nrf24_app_scene_spectrum_on_exit(void* context) {
+     furi_thread_free(g_ctx->worker);
+     free(g_ctx);
+     g_ctx = NULL;
++    hw_feedback_clear();
+ }
+diff --git a/applications/main/nrf24/views/nrf24_spectrum_view.c b/applications/main/nrf24/views/nrf24_spectrum_view.c
+index 45b033f..de07a9e 100644
+--- a/applications/main/nrf24/views/nrf24_spectrum_view.c
++++ b/applications/main/nrf24/views/nrf24_spectrum_view.c
+@@ -2,6 +2,7 @@
+ 
+ #include <gui/canvas.h>
+ #include <gui/elements.h>
++#include <gui/hw_feedback_ui.h>
+ #include <gui/view_dispatcher.h>
+ #include <input/input.h>
+ #include <assets_icons.h>
+@@ -22,7 +23,15 @@ static void nrf24_spectrum_draw_callback(Canvas* canvas, void* _model) {
+ 
+     canvas_set_color(canvas, ColorBlack);
+     canvas_set_font(canvas, FontSecondary);
+-    canvas_draw_str_aligned(canvas, 64, 0, AlignCenter, AlignTop, "NRF24 Spectrum");
++    uint8_t peak = 0;
++    for(int i = 0; i < NRF24_SPECTRUM_CHANNELS; i++) {
++        if(model->levels[i] > peak) peak = model->levels[i];
++    }
++    canvas_draw_str(canvas, 2, 8, "NRF24 Spec");
++    hw_feedback_ui_draw_level_bars(canvas, 70, 8, hw_feedback_ui_energy_level(peak));
++    char peak_text[16];
++    snprintf(peak_text, sizeof(peak_text), "Pk %3u", peak);
++    canvas_draw_str_aligned(canvas, 126, 8, AlignRight, AlignBottom, peak_text);
+ 
+     if(!model->hardware_ok) {
+         canvas_draw_icon(canvas, 60, 22, &I_Quest_7x8);
+diff --git a/applications/main/subghz/helpers/subbrute_worker.c b/applications/main/subghz/helpers/subbrute_worker.c
+index 70fcea2..e6ae148 100644
+--- a/applications/main/subghz/helpers/subbrute_worker.c
++++ b/applications/main/subghz/helpers/subbrute_worker.c
+@@ -5,6 +5,7 @@
+ #include <flipper_format.h>
+ #include <flipper_format_i.h>
+ #include <lib/subghz/subghz_protocol_registry.h>
++#include <notification/hw_feedback.h>
+ // use to clear custom_btn
+ #include <lib/subghz/blocks/custom_btn.h>
+ 
+@@ -385,6 +386,7 @@ void subbrute_worker_subghz_transmit(SubBruteWorker* instance, FlipperFormat* fl
+     bool tx_started = subghz_devices_start_async_tx(
+         instance->radio_device, subghz_transmitter_yield, instance->transmitter);
+     if(tx_started) {
++        hw_feedback_event(HwFeedbackEventTx, HW_FEEDBACK_RSSI_INVALID);
+         while(!subghz_devices_is_async_complete_tx(instance->radio_device)) {
+             furi_delay_ms(timeout);
+         }
+diff --git a/applications/main/subghz/scenes/subghz_scene_bf_run_attack.c b/applications/main/subghz/scenes/subghz_scene_bf_run_attack.c
+index 5df8c9c..d249458 100644
+--- a/applications/main/subghz/scenes/subghz_scene_bf_run_attack.c
++++ b/applications/main/subghz/scenes/subghz_scene_bf_run_attack.c
+@@ -1,5 +1,6 @@
+ #include "../subghz_i.h"
+ #include "../helpers/subbrute_custom_event.h"
++#include <notification/hw_feedback.h>
+ 
+ #define TAG "SubGhzSceneBfRunAttack"
+ 
+@@ -30,6 +31,7 @@ void subghz_scene_bf_run_attack_on_exit(void* context) {
+     SubGhz* subghz = (SubGhz*)context;
+     notification_message(subghz->notifications, &sequence_blink_stop);
+     subbrute_worker_stop(subghz->subbrute_worker);
++    hw_feedback_clear();
+ }
+ 
+ void subghz_scene_bf_run_attack_on_enter(void* context) {
+diff --git a/applications/main/subghz/scenes/subghz_scene_frequency_analyzer.c b/applications/main/subghz/scenes/subghz_scene_frequency_analyzer.c
+index 2fb3e08..165b23d 100644
+--- a/applications/main/subghz/scenes/subghz_scene_frequency_analyzer.c
++++ b/applications/main/subghz/scenes/subghz_scene_frequency_analyzer.c
+@@ -1,5 +1,6 @@
+ #include "../subghz_i.h" // IWYU pragma: keep
+ #include "../views/subghz_frequency_analyzer.h"
++#include <notification/hw_feedback.h>
+ 
+ #define TAG "SubGhzSceneFrequencyAnalyzer"
+ 
+@@ -86,6 +87,7 @@ bool subghz_scene_frequency_analyzer_on_event(void* context, SceneManagerEvent e
+ void subghz_scene_frequency_analyzer_on_exit(void* context) {
+     SubGhz* subghz = context;
+     notification_message(subghz->notifications, &sequence_reset_rgb);
++    hw_feedback_clear();
+ 
+     subghz->last_settings->frequency_analyzer_feedback_level =
+         subghz_frequency_analyzer_feedback_level(subghz->subghz_frequency_analyzer, 0, false);
+diff --git a/applications/main/subghz/scenes/subghz_scene_read_raw.c b/applications/main/subghz/scenes/subghz_scene_read_raw.c
+index e0716b5..46a3d84 100644
+--- a/applications/main/subghz/scenes/subghz_scene_read_raw.c
++++ b/applications/main/subghz/scenes/subghz_scene_read_raw.c
+@@ -5,6 +5,7 @@
+ #include <lib/subghz/protocols/raw.h>
+ #include <lib/subghz/blocks/generic.h>
+ #include <toolbox/path.h>
++#include <notification/hw_feedback.h>
+ 
+ #define RAW_FILE_NAME "RAW_"
+ #define TAG           "SubGhzSceneReadRAW"
+@@ -372,10 +373,14 @@ bool subghz_scene_read_raw_on_event(void* context, SceneManagerEvent event) {
+                 subghz->threshold_rssi, subghz_txrx_radio_device_get_rssi(subghz->txrx));
+             subghz_read_raw_add_data_rssi(
+                 subghz->subghz_read_raw, ret_rssi.rssi, ret_rssi.is_above);
++            if(ret_rssi.is_above) {
++                hw_feedback_event(HwFeedbackEventRx, (int8_t)ret_rssi.rssi);
++            }
+             subghz_protocol_raw_save_to_file_pause(decoder_raw, !ret_rssi.is_above);
+             break;
+         case SubGhzNotificationStateTx:
+             notification_message(subghz->notifications, &sequence_blink_magenta_10);
++            hw_feedback_event(HwFeedbackEventTx, HW_FEEDBACK_RSSI_INVALID);
+             subghz_read_raw_update_sin(subghz->subghz_read_raw);
+             break;
+         default:
+@@ -392,6 +397,7 @@ void subghz_scene_read_raw_on_exit(void* context) {
+     subghz_txrx_stop(subghz->txrx);
+     subghz->state_notifications = SubGhzNotificationStateIDLE;
+     notification_message(subghz->notifications, &sequence_reset_rgb);
++    hw_feedback_clear();
+ 
+     //filter restoration
+     subghz_txrx_receiver_set_filter(subghz->txrx, subghz->filter);
+diff --git a/applications/main/subghz/scenes/subghz_scene_receiver.c b/applications/main/subghz/scenes/subghz_scene_receiver.c
+index b525a28..da642e8 100644
+--- a/applications/main/subghz/scenes/subghz_scene_receiver.c
++++ b/applications/main/subghz/scenes/subghz_scene_receiver.c
+@@ -1,5 +1,6 @@
+ #include "../subghz_i.h"
+ #include <dolphin/dolphin.h>
++#include <notification/hw_feedback.h>
+ #include <lib/subghz/protocols/bin_raw.h>
+ 
+ #define TAG "SubGhzSceneReceiver"
+@@ -309,11 +310,18 @@ bool subghz_scene_receiver_on_event(void* context, SceneManagerEvent event) {
+         subghz_protocol_decoder_bin_raw_data_input_rssi(
+             (SubGhzProtocolDecoderBinRAW*)subghz_txrx_get_decoder(subghz->txrx), ret_rssi.rssi);
+ 
++        if(ret_rssi.is_above) {
++            hw_feedback_rssi((int8_t)ret_rssi.rssi);
++        }
++
+         switch(subghz->state_notifications) {
+         case SubGhzNotificationStateRx:
+             notification_message(subghz->notifications, &sequence_blink_cyan_10);
+             break;
+         case SubGhzNotificationStateRxDone:
++            hw_feedback_event(
++                HwFeedbackEventRx,
++                ret_rssi.is_above ? (int8_t)ret_rssi.rssi : HW_FEEDBACK_RSSI_INVALID);
+             if(!subghz_is_locked(subghz)) {
+                 notification_message(subghz->notifications, &subghz_sequence_rx);
+             } else {
+@@ -330,4 +338,5 @@ bool subghz_scene_receiver_on_event(void* context, SceneManagerEvent event) {
+ 
+ void subghz_scene_receiver_on_exit(void* context) {
+     UNUSED(context);
++    hw_feedback_clear();
+ }
+diff --git a/applications/main/subghz/scenes/subghz_scene_transmitter.c b/applications/main/subghz/scenes/subghz_scene_transmitter.c
+index 273e72a..8f664a6 100644
+--- a/applications/main/subghz/scenes/subghz_scene_transmitter.c
++++ b/applications/main/subghz/scenes/subghz_scene_transmitter.c
+@@ -1,5 +1,6 @@
+ #include "../subghz_i.h"
+ #include "../views/transmitter.h"
++#include <notification/hw_feedback.h>
+ #include <dolphin/dolphin.h>
+ 
+ #include <lib/subghz/blocks/custom_btn.h>
+@@ -131,6 +132,7 @@ bool subghz_scene_transmitter_on_event(void* context, SceneManagerEvent event) {
+ void subghz_scene_transmitter_on_exit(void* context) {
+     SubGhz* subghz = context;
+     subghz->state_notifications = SubGhzNotificationStateIDLE;
++    hw_feedback_clear();
+ 
+     subghz_txrx_reset_dynamic_and_custom_btns(subghz->txrx);
+ }
+diff --git a/applications/main/subghz/subghz.c b/applications/main/subghz/subghz.c
+index 09d72ff..c5f6bc3 100644
+--- a/applications/main/subghz/subghz.c
++++ b/applications/main/subghz/subghz.c
+@@ -4,6 +4,7 @@
+ #include <subghz/types.h>
+ #include <lib/toolbox/path.h>
+ #include <float_tools.h>
++#include <notification/hw_feedback.h>
+ #include <esp_heap_caps.h>
+ #include "subghz_i.h"
+ 
+@@ -518,6 +519,7 @@ int32_t subghz_app(void* p) {
+     view_dispatcher_run(subghz->view_dispatcher);
+ 
+     furi_hal_power_suppress_charge_exit();
++    hw_feedback_clear();
+ 
+     subghz_free(subghz, alloc_for_tx);
+ 
+diff --git a/applications/main/subghz/subghz_i.c b/applications/main/subghz/subghz_i.c
+index 078fa1f..ce61778 100644
+--- a/applications/main/subghz/subghz_i.c
++++ b/applications/main/subghz/subghz_i.c
+@@ -5,6 +5,7 @@
+ #include <furi.h>
+ #include <notification/notification.h>
+ #include <notification/notification_messages.h>
++#include <notification/hw_feedback.h>
+ #include <flipper_format/flipper_format.h>
+ #include <flipper_format/flipper_format_i.h>
+ 
+@@ -24,14 +25,17 @@ void subghz_blink_stop(SubGhz* subghz) {
+ bool subghz_tx_start(SubGhz* subghz, FlipperFormat* flipper_format) {
+     switch(subghz_txrx_tx_start(subghz->txrx, flipper_format)) {
+     case SubGhzTxRxStartTxStateErrorParserOthers:
++        hw_feedback_event(HwFeedbackEventError, HW_FEEDBACK_RSSI_INVALID);
+         dialog_message_show_storage_error(
+             subghz->dialogs, "Error in protocol\nparameters\ndescription");
+         break;
+     case SubGhzTxRxStartTxStateErrorOnlyRx:
++        hw_feedback_event(HwFeedbackEventError, HW_FEEDBACK_RSSI_INVALID);
+         subghz_dialog_message_freq_error(subghz, true);
+         break;
+ 
+     default:
++        hw_feedback_event(HwFeedbackEventTx, HW_FEEDBACK_RSSI_INVALID);
+         return true;
+         break;
+     }
+diff --git a/applications/main/subghz/views/subghz_frequency_analyzer.c b/applications/main/subghz/views/subghz_frequency_analyzer.c
+index a30722c..898ad43 100644
+--- a/applications/main/subghz/views/subghz_frequency_analyzer.c
++++ b/applications/main/subghz/views/subghz_frequency_analyzer.c
+@@ -3,6 +3,7 @@
+ #include <furi.h>
+ #include <input/input.h>
+ #include <notification/notification_messages.h>
++#include <notification/hw_feedback.h>
+ #include <gui/elements.h>
+ #include "../helpers/subghz_frequency_analyzer_worker.h"
+ 
+@@ -164,8 +165,16 @@ void subghz_frequency_analyzer_draw(Canvas* canvas, SubGhzFrequencyAnalyzerModel
+     //canvas_draw_str(canvas, 0, 7, model->is_ext_radio ? "Ext" : "Int");
+     canvas_draw_str(canvas, 20, 7, "Frequency Analyzer");
+ 
+-    // RSSI
+-    canvas_draw_str(canvas, 33, 62, "RSSI");
++    // RSSI value (dBm) replaces the label while a level is present
++    char rssi_label[20];
++    int rssi_round = (int)model->rssi;
++    if(!float_is_equal(model->rssi, 0.f)) {
++        if(rssi_round > 0) rssi_round = 0;
++        snprintf(rssi_label, sizeof(rssi_label), "%ddB", rssi_round);
++        canvas_draw_str(canvas, 25, 62, rssi_label);
++    } else {
++        canvas_draw_str(canvas, 33, 62, "RSSI");
++    }
+     subghz_frequency_analyzer_draw_rssi(
+         canvas, model->rssi, model->rssi_last, model->trigger, 56, 57);
+ 
+@@ -444,6 +453,10 @@ void subghz_frequency_analyzer_pair_callback(
+         }
+     }
+ 
++    if(!float_is_equal(rssi, 0.f)) {
++        hw_feedback_event(HwFeedbackEventRx, (int8_t)rssi);
++    }
++
+     // Update values
+     furi_mutex_acquire(instance->state_mutex, FuriWaitForever);
+     if(rssi >= instance->rssi_last && frequency != 0) {
+diff --git a/applications/main/subghz/views/subghz_read_raw.c b/applications/main/subghz/views/subghz_read_raw.c
+index 47cb67f..420bdd5 100644
+--- a/applications/main/subghz/views/subghz_read_raw.c
++++ b/applications/main/subghz/views/subghz_read_raw.c
+@@ -5,6 +5,7 @@
+ #include <furi_hal.h>
+ #include <input/input.h>
+ #include <gui/elements.h>
++#include <stdio.h>
+ #include <string.h>
+ 
+ #include <assets_icons.h>
+@@ -24,6 +25,7 @@ typedef struct {
+     FuriString* file_name;
+     uint8_t rssi_history[SUBGHZ_READ_RAW_RSSI_HISTORY_SIZE];
+     uint8_t rssi_current;
++    float rssi_dbm;
+     bool rssi_history_end;
+     uint8_t ind_write;
+     uint8_t ind_sin;
+@@ -82,6 +84,7 @@ void subghz_read_raw_add_data_rssi(SubGhzReadRAW* instance, float rssi, bool tra
+         SubGhzReadRAWModel * model,
+         {
+             model->rssi_current = u_rssi;
++            model->rssi_dbm = rssi;
+             if(trace) {
+                 model->rssi_history[model->ind_write++] = u_rssi;
+             } else {
+@@ -354,7 +357,14 @@ void subghz_read_raw_draw(Canvas* canvas, SubGhzReadRAWModel* model) {
+         subghz_read_raw_draw_scale(canvas, model);
+         subghz_read_raw_draw_threshold_rssi(canvas, model);
+         canvas_set_font_direction(canvas, CanvasDirectionBottomToTop);
+-        canvas_draw_str(canvas, 128, 40, "RSSI");
++        char rssi_label[24];
++        if(model->rssi_dbm < -0.5f) {
++            int rssi_int = (int)(model->rssi_dbm - 0.5f);
++            snprintf(rssi_label, sizeof(rssi_label), "%ddBm", rssi_int);
++        } else {
++            snprintf(rssi_label, sizeof(rssi_label), "RSSI");
++        }
++        canvas_draw_str(canvas, 128, 40, rssi_label);
+         canvas_set_font_direction(canvas, CanvasDirectionLeftToRight);
+     }
+ }
 diff --git a/applications/main/subghz/views/subghz_spectrum.c b/applications/main/subghz/views/subghz_spectrum.c
 index 642f33d..fcb9072 100644
 --- a/applications/main/subghz/views/subghz_spectrum.c
@@ -1308,10 +1999,18 @@ index 041b0fb..165e762 100644
      // OUI-Tabelle wird deferred im ersten Tick geladen, damit der initiale
      // "Looking for clients..."-Frame nicht durch ~1 s File-I/O blockiert wird.
 diff --git a/applications/main/wlan_app/scenes/scene_connect.c b/applications/main/wlan_app/scenes/scene_connect.c
-index 710b374..40b6d44 100644
+index 710b374..21d598d 100644
 --- a/applications/main/wlan_app/scenes/scene_connect.c
 +++ b/applications/main/wlan_app/scenes/scene_connect.c
-@@ -107,6 +107,11 @@ static bool connect_scan_start(void) {
+@@ -1,6 +1,7 @@
+ #include "../wlan_app.h"
+ #include <wlan_hal.h>
+ #include <wlan_passwords.h>
++#include <notification/hw_feedback.h>
+ 
+ #include <freertos/FreeRTOS.h>
+ #include <freertos/task.h>
+@@ -107,6 +108,11 @@ static bool connect_scan_start(void) {
      TaskHandle_t worker = NULL;
      BaseType_t rc = xTaskCreateWithCaps(
          connect_scan_task, "WlanApScan", 8192, scan, 4, &worker, MALLOC_CAP_SPIRAM);
@@ -1323,7 +2022,27 @@ index 710b374..40b6d44 100644
  
      if(rc == pdPASS) {
          s_connect_scan = scan;
-@@ -171,6 +176,7 @@ static void connect_open_menu_for_selected(WlanApp* app) {
+@@ -142,11 +148,18 @@ static void connect_scan_show_results(WlanApp* app, WlanConnectScan* scan) {
+     for(uint16_t i = 0; i < app->ap_count; ++i) {
+         WlanApRecord* record = &app->ap_records[i];
+         wlan_connect_view_add_ap(
+-            app->view_connect, record->ssid, record->is_open || record->has_password, i);
++            app->view_connect,
++            record->ssid,
++            record->is_open || record->has_password,
++            i,
++            record->rssi);
+     }
+ 
+     uint8_t restore = scene_manager_get_scene_state(app->scene_manager, WlanAppSceneConnect);
+     wlan_connect_view_set_selected(app->view_connect, restore);
++    if(app->ap_count > 0 && restore < app->ap_count) {
++        hw_feedback_rssi(app->ap_records[restore].rssi);
++    }
+     view_dispatcher_switch_to_view(app->view_dispatcher, WlanAppViewConnect);
+ }
+ 
+@@ -171,6 +184,7 @@ static void connect_open_menu_for_selected(WlanApp* app) {
  // ============================================================================
  void wlan_app_scene_connect_on_enter(void* context) {
      WlanApp* app = context;
@@ -1331,11 +2050,39 @@ index 710b374..40b6d44 100644
  
      app->ap_count = 0;
      s_connect_scan = NULL;
+@@ -198,6 +212,13 @@ bool wlan_app_scene_connect_on_event(void* context, SceneManagerEvent event) {
+         connect_scan_show_results(app, scan);
+         connect_scan_release(scan);
+         consumed = true;
++    } else if(event.type == SceneManagerEventTypeTick) {
++        if(app->ap_count > 0) {
++            uint8_t sel = wlan_connect_view_get_selected(app->view_connect);
++            if(sel < app->ap_count) hw_feedback_rssi(app->ap_records[sel].rssi);
++        } else {
++            hw_feedback_rssi(HW_FEEDBACK_RSSI_INVALID);
++        }
+     } else if(event.type == SceneManagerEventTypeCustom &&
+               event.event == WlanAppCustomEventApSelected) {
+         uint8_t sel = wlan_connect_view_get_selected(app->view_connect);
+@@ -279,4 +300,5 @@ void wlan_app_scene_connect_on_exit(void* context) {
+     }
+ 
+     wlan_connect_view_clear(app->view_connect);
++    hw_feedback_clear();
+ }
 diff --git a/applications/main/wlan_app/scenes/scene_deauth_all.c b/applications/main/wlan_app/scenes/scene_deauth_all.c
-index 2c7a668..39d03dd 100644
+index 2c7a668..6a902e8 100644
 --- a/applications/main/wlan_app/scenes/scene_deauth_all.c
 +++ b/applications/main/wlan_app/scenes/scene_deauth_all.c
-@@ -78,7 +78,8 @@ static volatile bool     s_marauder_task_done   = true;
+@@ -1,6 +1,7 @@
+ #include "../wlan_app.h"
+ #include <wlan_hal.h>
+ #include <wlan_passwords.h>
++#include <notification/hw_feedback.h>
+ #include <esp_log.h>
+ #include <esp_err.h>
+ #include <esp_wifi.h>
+@@ -78,7 +79,8 @@ static volatile bool     s_marauder_task_done   = true;
  static volatile bool     s_marauder_scanning    = false;
  static volatile bool     s_marauder_cancel      = false;
  
@@ -1345,7 +2092,7 @@ index 2c7a668..39d03dd 100644
  static volatile uint16_t s_marauder_ap_count    = 0;
  static volatile bool     s_marauder_ap_sync_pending = false;
  static bool              s_marauder_scene_active = false;
-@@ -297,6 +298,7 @@ static uint16_t count_aps_on_channel(const WlanApRecord* ap_records, uint16_t ap
+@@ -297,6 +299,7 @@ static uint16_t count_aps_on_channel(const WlanApRecord* ap_records, uint16_t ap
  
  static uint16_t build_channel_mask(const WlanApRecord* rec, uint16_t count) {
      uint16_t mask = 0;
@@ -1353,7 +2100,7 @@ index 2c7a668..39d03dd 100644
      for(uint16_t i = 0; i < count; i++) {
          uint8_t ch = rec[i].channel;
          if(ch >= WIFI_CHANNEL_MIN && ch <= WIFI_CHANNEL_MAX) mask |= (uint16_t)(1u << ch);
-@@ -305,7 +307,7 @@ static uint16_t build_channel_mask(const WlanApRecord* rec, uint16_t count) {
+@@ -305,7 +308,7 @@ static uint16_t build_channel_mask(const WlanApRecord* rec, uint16_t count) {
  }
  
  static void deauth_copy_ap_records_from_app(WlanApp* app) {
@@ -1362,7 +2109,7 @@ index 2c7a668..39d03dd 100644
      uint16_t ap_count = app->ap_count;
      if(ap_count > WLAN_APP_MAX_APS) ap_count = WLAN_APP_MAX_APS;
      if(app->ap_records && ap_count > 0) {
-@@ -316,7 +318,7 @@ static void deauth_copy_ap_records_from_app(WlanApp* app) {
+@@ -316,7 +319,7 @@ static void deauth_copy_ap_records_from_app(WlanApp* app) {
  }
  
  static void deauth_copy_ap_records_to_app(WlanApp* app) {
@@ -1371,7 +2118,15 @@ index 2c7a668..39d03dd 100644
      uint16_t ap_count = s_marauder_ap_count;
      if(ap_count > WLAN_APP_MAX_APS) ap_count = WLAN_APP_MAX_APS;
      if(ap_count > 0) {
-@@ -584,6 +586,7 @@ static void wlan_marauder_hopping_task_fn(void* arg) {
+@@ -531,6 +534,7 @@ static void wlan_marauder_hopping_task_fn(void* arg) {
+                         (cycle_counter * burst_per_ap + wave) % sizeof(marauder_reasons)];
+ 
+                     send_deauth_burst_for_ap(s_marauder_ap_records[i].bssid, wave_reason);
++                    hw_feedback_event(HwFeedbackEventTx, HW_FEEDBACK_RSSI_INVALID);
+ 
+                     if(wave < burst_per_ap - 1) {
+                         vTaskDelay(pdMS_TO_TICKS(WAVE_GAP_MS));
+@@ -584,6 +588,7 @@ static void wlan_marauder_hopping_task_fn(void* arg) {
  static DeauthStartResult deauth_marauder_worker_start(WlanApp* app) {
      if(s_marauder_task_run && !s_marauder_task_done) return DEAUTH_START_OK;
      if(!s_marauder_task_done) return DEAUTH_START_BUSY;
@@ -1379,7 +2134,7 @@ index 2c7a668..39d03dd 100644
  
      deauth_copy_ap_records_from_app(app);
      s_marauder_ap_sync_pending = true;
-@@ -610,6 +613,12 @@ static DeauthStartResult deauth_marauder_worker_start(WlanApp* app) {
+@@ -610,6 +615,12 @@ static DeauthStartResult deauth_marauder_worker_start(WlanApp* app) {
      BaseType_t rc = xTaskCreatePinnedToCoreWithCaps(
          wlan_marauder_hopping_task_fn, "WlanMrdFlood",
          8192, NULL, 5, &s_marauder_task, FURI_CORE_ID_SECONDARY, MALLOC_CAP_SPIRAM);
@@ -1392,7 +2147,7 @@ index 2c7a668..39d03dd 100644
  
      if(rc != pdPASS) {
          s_marauder_task_run = false;
-@@ -766,7 +775,9 @@ static void deauth_all_handle_nav(WlanApp* app, int dir) {
+@@ -766,7 +777,9 @@ static void deauth_all_handle_nav(WlanApp* app, int dir) {
  
  void wlan_app_scene_deauth_all_on_enter(void* context) {
      WlanApp* app = context;
@@ -1402,7 +2157,15 @@ index 2c7a668..39d03dd 100644
  
      if(s_marauder_task_done) {
          s_marauder_task = NULL;
-@@ -923,6 +934,9 @@ void wlan_app_scene_deauth_all_on_exit(void* context) {
+@@ -903,6 +916,7 @@ bool wlan_app_scene_deauth_all_on_event(void* context, SceneManagerEvent event)
+ void wlan_app_scene_deauth_all_on_exit(void* context) {
+     WlanApp* app = (WlanApp*)context;
+     s_marauder_scene_active = false;
++    hw_feedback_clear();
+ 
+     deauth_marauder_worker_stop(app);
+ 
+@@ -923,6 +937,9 @@ void wlan_app_scene_deauth_all_on_exit(void* context) {
          deauth_copy_ap_records_to_app(app);
          s_marauder_ap_sync_pending = false;
      }
@@ -1546,12 +2309,14 @@ index 98f910d..352a7ce 100644
 +    s_lc_snap = NULL;
  }
 diff --git a/applications/main/wlan_app/scenes/scene_live_scan.c b/applications/main/wlan_app/scenes/scene_live_scan.c
-index 3bc75a5..2132151 100644
+index 3bc75a5..89b007e 100644
 --- a/applications/main/wlan_app/scenes/scene_live_scan.c
 +++ b/applications/main/wlan_app/scenes/scene_live_scan.c
-@@ -4,10 +4,15 @@
+@@ -3,11 +3,17 @@
+ #include <wlan_hal.h>
  #include <wlan_passwords.h>
  #include <gui/view.h>
++#include <notification/hw_feedback.h>
  #include <esp_attr.h>
 +#include <stdlib.h>
  #include <boards/board.h>
@@ -1565,7 +2330,7 @@ index 3bc75a5..2132151 100644
  
      with_view_model(
          app->view_live_scan, WlanLiveScanModel* m,
-@@ -45,9 +50,8 @@ bool wlan_app_scene_live_scan_on_event(void* context, SceneManagerEvent event) {
+@@ -45,9 +51,9 @@ bool wlan_app_scene_live_scan_on_event(void* context, SceneManagerEvent event) {
      }
  
      if(event.type == SceneManagerEventTypeTick) {
@@ -1574,10 +2339,11 @@ index 3bc75a5..2132151 100644
 -        uint16_t n = wlan_live_scan_snapshot(snap, LIVE_SCAN_MAX_APS);
 +        uint16_t n = 0;
 +        if(s_snap) n = wlan_live_scan_snapshot(s_snap, LIVE_SCAN_MAX_APS);
++        int8_t selected_rssi = HW_FEEDBACK_RSSI_INVALID;
  
          with_view_model(
              app->view_live_scan, WlanLiveScanModel* m,
-@@ -58,7 +62,7 @@ bool wlan_app_scene_live_scan_on_event(void* context, SceneManagerEvent event) {
+@@ -58,7 +64,7 @@ bool wlan_app_scene_live_scan_on_event(void* context, SceneManagerEvent event) {
                  bool have_sel = (m->count > 0 && m->cursor < m->count);
                  if(have_sel) memcpy(sel_bssid, m->aps[m->cursor].bssid, 6);
  
@@ -1586,9 +2352,22 @@ index 3bc75a5..2132151 100644
                  m->count = n;
                  m->running = wlan_live_scan_is_running();
                  m->hopping = wlan_live_scan_is_hopping();
-@@ -170,6 +174,8 @@ void wlan_app_scene_live_scan_on_exit(void* context) {
+@@ -78,8 +84,10 @@ bool wlan_app_scene_live_scan_on_event(void* context, SceneManagerEvent event) {
+                         }
+                     }
+                     if(m->cursor >= n) m->cursor = n - 1;
++                    selected_rssi = m->aps[m->cursor].rssi;
+                 }
+             }, true);
++        hw_feedback_rssi(selected_rssi);
+         consumed = true;
+ 
+     } else if(event.type == SceneManagerEventTypeCustom) {
+@@ -169,7 +177,10 @@ void wlan_app_scene_live_scan_on_exit(void* context) {
+     WlanApp* app = context;
  
      // Zuerst den Hop-/Sniffer-Worker stoppen & joinen (schaltet Promiscuous ab)…
++    hw_feedback_clear();
      wlan_live_scan_stop();
 +    free(s_snap);
 +    s_snap = NULL;
@@ -1596,10 +2375,25 @@ index 3bc75a5..2132151 100644
      // …dann AP-Mode sicherheitshalber zurücksetzen (Live Scan sendet nie, also
      // i. d. R. no-op) und — Live Scan trennt beim Start die STA — falls vorher eine
 diff --git a/applications/main/wlan_app/scenes/scene_network_deauth.c b/applications/main/wlan_app/scenes/scene_network_deauth.c
-index c967f91..c544efe 100644
+index c967f91..3ed602e 100644
 --- a/applications/main/wlan_app/scenes/scene_network_deauth.c
 +++ b/applications/main/wlan_app/scenes/scene_network_deauth.c
-@@ -328,6 +328,7 @@ static void deauth_channel_advance(WlanApp* app, int delta) {
+@@ -1,5 +1,6 @@
+ #include "../wlan_app.h"
+ #include <wlan_hal.h>
++#include <notification/hw_feedback.h>
+ #include <esp_log.h>
+ #include <esp_wifi.h>
+ #include <freertos/FreeRTOS.h>
+@@ -151,6 +152,7 @@ static void deauth_task_fn(void* arg) {
+             deauth_tx_pair(broadcast_mac, s_target_bssid, reason);
+         }
+ 
++        hw_feedback_event(HwFeedbackEventTx, HW_FEEDBACK_RSSI_INVALID);
+         cycle++;
+         vTaskDelay(pdMS_TO_TICKS(DEAUTH_TX_PERIOD_MS));
+     }
+@@ -328,6 +330,7 @@ static void deauth_channel_advance(WlanApp* app, int delta) {
  
  void wlan_app_scene_network_deauth_on_enter(void* context) {
      WlanApp* app = context;
@@ -1607,6 +2401,14 @@ index c967f91..c544efe 100644
      s_ok_held = false;
      s_frames_sent = 0;
      s_ch_scanned_channel = -1;
+@@ -462,6 +465,7 @@ bool wlan_app_scene_network_deauth_on_event(void* context, SceneManagerEvent eve
+ void wlan_app_scene_network_deauth_on_exit(void* context) {
+     UNUSED(context);
+     deauth_worker_stop();
++    hw_feedback_clear();
+     wlan_hal_set_promiscuous(false, NULL);
+     s_ok_held = false;
+     s_frames_sent = 0;
 diff --git a/applications/main/wlan_app/scenes/scene_package_sniffer.c b/applications/main/wlan_app/scenes/scene_package_sniffer.c
 index e5cec73..c64d751 100644
 --- a/applications/main/wlan_app/scenes/scene_package_sniffer.c
@@ -1681,10 +2483,18 @@ index 9dd044c..4e63048 100644
      if(s_fingerprint_active) {
          popup_reset(app->popup);
 diff --git a/applications/main/wlan_app/scenes/scene_sae_flood.c b/applications/main/wlan_app/scenes/scene_sae_flood.c
-index 81d111d..5d63a4d 100644
+index 81d111d..b2bb7dd 100644
 --- a/applications/main/wlan_app/scenes/scene_sae_flood.c
 +++ b/applications/main/wlan_app/scenes/scene_sae_flood.c
-@@ -58,7 +58,8 @@ static volatile bool     s_sae_run      = false;
+@@ -2,6 +2,7 @@
+ #include "../views/wlan_sae_flood_view.h"
+ #include <wlan_hal.h>
+ #include <wlan_passwords.h>
++#include <notification/hw_feedback.h>
+ #include <esp_log.h>
+ #include <esp_wifi.h>
+ #include <string.h>
+@@ -58,7 +59,8 @@ static volatile bool     s_sae_run      = false;
  static volatile bool     s_sae_done     = true;
  static volatile bool     s_sae_scanning = false;
  static volatile bool     s_sae_cancel   = false;
@@ -1694,7 +2504,7 @@ index 81d111d..5d63a4d 100644
  static volatile uint16_t s_sae_count    = 0;
  static volatile uint32_t s_sae_frames   = 0;
  static volatile uint8_t  s_sae_channel  = SAE_WIFI_CH_MIN;
-@@ -133,6 +134,7 @@ static void sae_build_commit(uint8_t* buf, const uint8_t* bssid, const uint8_t*
+@@ -133,6 +135,7 @@ static void sae_build_commit(uint8_t* buf, const uint8_t* bssid, const uint8_t*
  
  static uint16_t sae_channel_mask(void) {
      uint16_t mask = 0;
@@ -1702,7 +2512,7 @@ index 81d111d..5d63a4d 100644
      for(uint16_t i = 0; i < s_sae_count; i++) {
          uint8_t ch = s_sae_aps[i].channel;
          if(ch >= SAE_WIFI_CH_MIN && ch <= SAE_WIFI_CH_MAX) mask |= (uint16_t)(1u << ch);
-@@ -143,6 +145,7 @@ static uint16_t sae_channel_mask(void) {
+@@ -143,6 +146,7 @@ static uint16_t sae_channel_mask(void) {
  // Scan + Filter auf SAE/WPA3-APs (dedup by BSSID, union über Passes).
  static void sae_scan(void) {
      s_sae_count = 0;
@@ -1710,7 +2520,15 @@ index 81d111d..5d63a4d 100644
      if(!wlan_hal_is_started()) {
          if(!wlan_hal_start()) return;
      }
-@@ -265,6 +268,7 @@ static void sae_flood_task_fn(void* arg) {
+@@ -228,6 +232,7 @@ static void sae_flood_task_fn(void* arg) {
+                 sae_random_mac(src);
+                 sae_build_commit(frame, s_sae_aps[i].bssid, src);
+                 if(wlan_hal_raw_tx_retry(frame, SAE_FRAME_LEN)) s_sae_frames++;
++                hw_feedback_event(HwFeedbackEventTx, HW_FEEDBACK_RSSI_INVALID);
+                 vTaskDelay(pdMS_TO_TICKS(SAE_FRAME_GAP_MS));
+             }
+             vTaskDelay(pdMS_TO_TICKS(SAE_POST_AP_DWELL_MS));
+@@ -265,6 +270,7 @@ static void sae_flood_task_fn(void* arg) {
  static bool sae_worker_start(void) {
      if(s_sae_run && !s_sae_done) return true;
      if(!s_sae_done) return false;
@@ -1718,7 +2536,7 @@ index 81d111d..5d63a4d 100644
  
      s_sae_frames = 0;
      s_sae_count = 0;
-@@ -281,6 +285,11 @@ static bool sae_worker_start(void) {
+@@ -281,6 +287,11 @@ static bool sae_worker_start(void) {
      BaseType_t rc = xTaskCreatePinnedToCoreWithCaps(
          sae_flood_task_fn, "WlanSaeFlood", 8192, NULL, 5, &s_sae_task,
          FURI_CORE_ID_SECONDARY, MALLOC_CAP_SPIRAM);
@@ -1730,7 +2548,7 @@ index 81d111d..5d63a4d 100644
      if(rc != pdPASS) {
          s_sae_run = false;
          s_sae_done = true;
-@@ -320,7 +329,9 @@ static void sae_toggle_run(WlanApp* app) {
+@@ -320,7 +331,9 @@ static void sae_toggle_run(WlanApp* app) {
  
  void wlan_app_scene_sae_flood_on_enter(void* context) {
      WlanApp* app = context;
@@ -1740,7 +2558,15 @@ index 81d111d..5d63a4d 100644
      s_sae_frames = 0;
      s_sae_channel = SAE_WIFI_CH_MIN;
  
-@@ -402,6 +413,9 @@ void wlan_app_scene_sae_flood_on_exit(void* context) {
+@@ -392,6 +405,7 @@ bool wlan_app_scene_sae_flood_on_event(void* context, SceneManagerEvent event) {
+ void wlan_app_scene_sae_flood_on_exit(void* context) {
+     WlanApp* app = (WlanApp*)context;
+     s_sae_scene_active = false;
++    hw_feedback_clear();
+ 
+     sae_worker_stop();
+     uint32_t timeout = SAE_EXIT_WAIT_MAX_MS / 10;
+@@ -402,6 +416,9 @@ void wlan_app_scene_sae_flood_on_exit(void* context) {
      if(!s_sae_done) ESP_LOGW(SAE_TAG, "exit timeout — force clearing handle");
      s_sae_task = NULL;
      s_sae_scanning = false;
@@ -1751,11 +2577,14 @@ index 81d111d..5d63a4d 100644
      // Raw-TX-SoftAP wieder abbauen (die TX-Helfer schalten beim ersten Frame auf
      // APSTA; bliebe er an, beaconnt ein verstecktes AP bis zum Reboot) und — falls
 diff --git a/applications/main/wlan_app/scenes/scene_smart_deauth.c b/applications/main/wlan_app/scenes/scene_smart_deauth.c
-index f2ba0a1..ecdcb4d 100644
+index f2ba0a1..b824fe6 100644
 --- a/applications/main/wlan_app/scenes/scene_smart_deauth.c
 +++ b/applications/main/wlan_app/scenes/scene_smart_deauth.c
-@@ -5,14 +5,24 @@
+@@ -3,16 +3,27 @@
+ #include <wlan_hal.h>
+ #include <wlan_passwords.h>
  #include <gui/view.h>
++#include <notification/hw_feedback.h>
  #include <esp_attr.h>
  #include <boards/board.h>
 +#include <stdlib.h>
@@ -1779,7 +2608,7 @@ index f2ba0a1..ecdcb4d 100644
      wlan_smart_deauth_start();
      view_dispatcher_switch_to_view(app->view_dispatcher, WlanAppViewSmartDeauth);
  }
-@@ -39,14 +49,14 @@ bool wlan_app_scene_smart_deauth_on_event(void* context, SceneManagerEvent event
+@@ -39,14 +50,14 @@ bool wlan_app_scene_smart_deauth_on_event(void* context, SceneManagerEvent event
          // SdViewModel kini ~1.1 KB (channels pakai SdChannelView ramping). static
          // agar tidak membebani stack & tanpa churn; aman karena hanya diakses dari
          // thread view_dispatcher.
@@ -1797,7 +2626,28 @@ index f2ba0a1..ecdcb4d 100644
                  // Daftar scan kini hanya AP terdeteksi; jaga cursor tetap valid saat
                  // jumlahnya menyusut setelah rescan.
                  if(m->detected_count == 0)
-@@ -139,6 +149,8 @@ bool wlan_app_scene_smart_deauth_on_event(void* context, SceneManagerEvent event
+@@ -55,6 +66,20 @@ bool wlan_app_scene_smart_deauth_on_event(void* context, SceneManagerEvent event
+                     cursor = m->detected_count - 1;
+                 m->scan_cursor = cursor;
+             }, true);
++
++        if(s_vm->mode == SdViewModeScan) {
++            int8_t rssi = HW_FEEDBACK_RSSI_INVALID;
++            if(s_vm->detected_count > 0 && s_vm->scan_cursor < s_vm->detected_count) {
++                uint8_t ch = s_vm->detected_map[s_vm->scan_cursor];
++                if(s_vm->channels[ch].has_ap) rssi = s_vm->channels[ch].rssi;
++            }
++            hw_feedback_rssi(rssi);
++        } else if(s_vm->mode == SdViewModeMonitor) {
++            hw_feedback_rssi(s_vm->monitor_rssi < 0 ? s_vm->monitor_rssi : HW_FEEDBACK_RSSI_INVALID);
++        } else {
++            /* Attack TX is reported from sd_attack_loop. */
++            hw_feedback_rssi(HW_FEEDBACK_RSSI_INVALID);
++        }
+         consumed = true;
+ 
+     } else if(event.type == SceneManagerEventTypeCustom) {
+@@ -139,10 +164,13 @@ bool wlan_app_scene_smart_deauth_on_event(void* context, SceneManagerEvent event
  
  void wlan_app_scene_smart_deauth_on_exit(void* context) {
      WlanApp* app = context;
@@ -1806,6 +2656,11 @@ index f2ba0a1..ecdcb4d 100644
  
      // Reihenfolge: zuerst den Attack-/Scan-Worker stoppen & joinen (schaltet
      // Promiscuous ab, gibt den Channel-Lock frei)…
+     wlan_smart_deauth_stop();
++    hw_feedback_clear();
+ 
+     // …dann den raw-TX-SoftAP abbauen (der Deauth-Pfad schaltet auf APSTA; sonst
+     // beaconnt ein verstecktes AP bis zum Reboot) und — falls vor dem Feature eine
 diff --git a/applications/main/wlan_app/scenes/scene_smb_browser.c b/applications/main/wlan_app/scenes/scene_smb_browser.c
 index 8695cbf..b29848f 100644
 --- a/applications/main/wlan_app/scenes/scene_smb_browser.c
@@ -1867,8 +2722,112 @@ index 66823a3..cec1638 100644
      wlan_lan_view_clear(app->view_lan);
      wlan_lan_view_set_empty_text(app->view_lan, NULL);
  }
+diff --git a/applications/main/wlan_app/scenes/scene_ssid_spam_run.c b/applications/main/wlan_app/scenes/scene_ssid_spam_run.c
+index f290d73..9dff991 100644
+--- a/applications/main/wlan_app/scenes/scene_ssid_spam_run.c
++++ b/applications/main/wlan_app/scenes/scene_ssid_spam_run.c
+@@ -1,5 +1,6 @@
+ #include "../wlan_app.h"
+ #include <wlan_hal.h>
++#include <notification/hw_feedback.h>
+ 
+ static const char* mode_label(uint8_t mode) {
+     switch(mode) {
+@@ -48,6 +49,9 @@ bool wlan_app_scene_ssid_spam_run_on_event(void* context, SceneManagerEvent even
+     if(event.type == SceneManagerEventTypeTick) {
+         // Widget alle ~250 ms mit aktuellem Frame-Counter neu zeichnen.
+         ssid_spam_run_rebuild(app, wlan_hal_beacon_spam_get_frame_count());
++        if(wlan_hal_beacon_spam_is_running()) {
++            hw_feedback_event(HwFeedbackEventTx, HW_FEEDBACK_RSSI_INVALID);
++        }
+     }
+     return consumed;
+ }
+@@ -55,5 +59,6 @@ bool wlan_app_scene_ssid_spam_run_on_event(void* context, SceneManagerEvent even
+ void wlan_app_scene_ssid_spam_run_on_exit(void* context) {
+     WlanApp* app = context;
+     wlan_hal_beacon_spam_stop();
++    hw_feedback_clear();
+     widget_reset(app->widget);
+ }
+diff --git a/applications/main/wlan_app/views/wlan_connect_view.c b/applications/main/wlan_app/views/wlan_connect_view.c
+index 6556804..a493ec6 100644
+--- a/applications/main/wlan_app/views/wlan_connect_view.c
++++ b/applications/main/wlan_app/views/wlan_connect_view.c
+@@ -4,11 +4,39 @@
+ #include <gui/canvas.h>
+ #include <gui/elements.h>
+ #include <gui/icon.h>
++#include <gui/hw_feedback_ui.h>
+ #include <input/input.h>
+ #include <assets_icons.h>
+ #include <stdio.h>
+ #include <string.h>
+ 
++static void draw_ssid_clipped(Canvas* canvas, int x, int y, const char* ssid, int max_width) {
++    char buf[WLAN_CONNECT_VIEW_SSID_MAX];
++    size_t len = strlen(ssid);
++    if(len >= sizeof(buf)) len = sizeof(buf) - 1;
++    buf[0] = '\0';
++    size_t n = 0;
++    while(n < len) {
++        /* Keep whole UTF-8 code points: u8g2_GetUTF8Width() returns a bogus
++         * width for a truncated multi-byte prefix, which used to hide non-ASCII
++         * SSIDs completely. */
++        const unsigned char c = (unsigned char)ssid[n];
++        size_t step = 1;
++        if((c & 0xF8) == 0xF0) step = 4;
++        else if((c & 0xF0) == 0xE0) step = 3;
++        else if((c & 0xE0) == 0xC0) step = 2;
++        if(n + step > len) step = len - n;
++        memcpy(buf + n, ssid + n, step);
++        buf[n + step] = '\0';
++        if(canvas_string_width(canvas, buf) > max_width) {
++            buf[n] = '\0';
++            break;
++        }
++        n += step;
++    }
++    canvas_draw_str(canvas, x, y, buf);
++}
++
+ static void wlan_connect_view_draw_menu(Canvas* canvas, const WlanConnectViewModel* model) {
+     if(!model->menu_open || model->menu_count == 0) return;
+ 
+@@ -91,7 +119,8 @@ static void wlan_connect_view_draw_callback(Canvas* canvas, void* _model) {
+             canvas_set_color(canvas, ColorWhite);
+         }
+ 
+-        canvas_draw_str(canvas, 3, y + 9, ap->ssid);
++        draw_ssid_clipped(canvas, 3, y + 9, ap->ssid, 90);
++        hw_feedback_ui_draw_signal_bars(canvas, 96, y + 9, ap->rssi);
+ 
+         const Icon* icon = ap->unlocked ? &I_Unlock_7x8 : &I_Lock_7x8;
+         uint16_t iw = icon_get_width(icon);
+@@ -231,7 +260,12 @@ void wlan_connect_view_clear(View* view) {
+     view_commit_model(view, true);
+ }
+ 
+-void wlan_connect_view_add_ap(View* view, const char* ssid, bool unlocked, uint16_t user_id) {
++void wlan_connect_view_add_ap(
++    View* view,
++    const char* ssid,
++    bool unlocked,
++    uint16_t user_id,
++    int8_t rssi) {
+     WlanConnectViewModel* model = view_get_model(view);
+     if(model->ap_count >= WLAN_CONNECT_VIEW_MAX_APS) {
+         view_commit_model(view, false);
+@@ -240,6 +274,7 @@ void wlan_connect_view_add_ap(View* view, const char* ssid, bool unlocked, uint1
+     WlanConnectViewAp* ap = &model->aps[model->ap_count++];
+     memset(ap, 0, sizeof(*ap));
+     ap->unlocked = unlocked;
++    ap->rssi = rssi;
+     ap->user_id = user_id;
+     strncpy(ap->ssid, ssid ? ssid : "", sizeof(ap->ssid) - 1);
+     view_commit_model(view, true);
 diff --git a/applications/main/wlan_app/views/wlan_connect_view.h b/applications/main/wlan_app/views/wlan_connect_view.h
-index 73d07be..c8f9f09 100644
+index 73d07be..a04caa0 100644
 --- a/applications/main/wlan_app/views/wlan_connect_view.h
 +++ b/applications/main/wlan_app/views/wlan_connect_view.h
 @@ -2,8 +2,13 @@
@@ -1885,6 +2844,23 @@ index 73d07be..c8f9f09 100644
  #define WLAN_CONNECT_VIEW_SSID_MAX 33
  #define WLAN_CONNECT_VIEW_MAX_MENU_ITEMS 6
  #define WLAN_CONNECT_VIEW_MENU_LABEL_MAX 20
+@@ -11,6 +16,7 @@
+ typedef struct {
+     char ssid[WLAN_CONNECT_VIEW_SSID_MAX];
+     bool unlocked; // true = offen oder Passwort bekannt
++    int8_t rssi;
+     uint16_t user_id;
+ } WlanConnectViewAp;
+ 
+@@ -36,7 +42,7 @@ void wlan_connect_view_free(View* view);
+ void wlan_connect_view_set_view_dispatcher(View* view, ViewDispatcher* vd);
+ 
+ void wlan_connect_view_clear(View* view);
+-void wlan_connect_view_add_ap(View* view, const char* ssid, bool unlocked, uint16_t user_id);
++void wlan_connect_view_add_ap(View* view, const char* ssid, bool unlocked, uint16_t user_id, int8_t rssi);
+ 
+ void wlan_connect_view_set_selected(View* view, uint8_t index);
+ uint8_t wlan_connect_view_get_selected(View* view);
 diff --git a/applications/main/wlan_app/views/wlan_lan_view.h b/applications/main/wlan_app/views/wlan_lan_view.h
 index 621d8a1..e9ad2c5 100644
 --- a/applications/main/wlan_app/views/wlan_lan_view.h
@@ -1904,6 +2880,26 @@ index 621d8a1..e9ad2c5 100644
  #define WLAN_LAN_VIEW_MAX_MENU_ITEMS 6
  #define WLAN_LAN_VIEW_MENU_LABEL_MAX 20
  
+diff --git a/applications/main/wlan_app/views/wlan_live_scan_view.c b/applications/main/wlan_app/views/wlan_live_scan_view.c
+index 4143a46..056ef45 100644
+--- a/applications/main/wlan_app/views/wlan_live_scan_view.c
++++ b/applications/main/wlan_app/views/wlan_live_scan_view.c
+@@ -4,6 +4,7 @@
+ #include <furi.h>
+ #include <gui/canvas.h>
+ #include <gui/elements.h>
++#include <gui/hw_feedback_ui.h>
+ #include <gui/view_dispatcher.h>
+ #include <input/input.h>
+ #include <stdio.h>
+@@ -154,6 +155,7 @@ static void draw_list(Canvas* canvas, WlanLiveScanModel* m) {
+         char mac_str[18];
+         format_mac(ap->bssid, mac_str, sizeof(mac_str));
+         canvas_draw_str(canvas, SSID_X, y_mac, mac_str);
++        hw_feedback_ui_draw_signal_bars(canvas, row_w - 14, y_mac, ap->rssi);
+ 
+         if(sel) canvas_set_color(canvas, ColorBlack);
+     }
 diff --git a/applications/main/wlan_app/views/wlan_portscan_view.h b/applications/main/wlan_app/views/wlan_portscan_view.h
 index e0e23d1..904160a 100644
 --- a/applications/main/wlan_app/views/wlan_portscan_view.h
@@ -1922,6 +2918,42 @@ index e0e23d1..904160a 100644
  #define WLAN_PORTSCAN_ITEMS_ON_SCREEN 4
  
  typedef struct {
+diff --git a/applications/main/wlan_app/views/wlan_smart_deauth_view.c b/applications/main/wlan_app/views/wlan_smart_deauth_view.c
+index 94af84d..965d814 100644
+--- a/applications/main/wlan_app/views/wlan_smart_deauth_view.c
++++ b/applications/main/wlan_app/views/wlan_smart_deauth_view.c
+@@ -5,6 +5,7 @@
+ #include <furi.h>
+ #include <gui/canvas.h>
+ #include <gui/elements.h>
++#include <gui/hw_feedback_ui.h>
+ #include <gui/icon_animation.h>
+ #include <input/input.h>
+ #include <assets_icons.h>
+@@ -88,21 +89,8 @@ static void scroll_string(const char* src, uint8_t visible, char* out, bool anim
+ // Ikon sinyal 3-bar (digambar, bukan glyph font) — ikut warna kanvas aktif
+ // sehingga aman pada baris terpilih yang di-invert.
+ static void draw_sig_bars(Canvas* canvas, int x, int baseline, int8_t rssi, bool has_ap) {
+-    uint8_t lvl = 0;
+-    if(has_ap) {
+-        if(rssi >= -55)      lvl = 3;
+-        else if(rssi >= -70) lvl = 2;
+-        else                 lvl = 1;
+-    }
+-    const uint8_t h[3] = {3, 5, 7};
+-    for(uint8_t i = 0; i < 3; i++) {
+-        int bx = x + i * 3; // lebar bar 2px + jarak 1px
+-        if(i < lvl) {
+-            canvas_draw_box(canvas, bx, baseline - h[i], 2, h[i]);
+-        } else {
+-            canvas_draw_box(canvas, bx, baseline - 1, 2, 1); // slot kosong: titik dasar
+-        }
+-    }
++    hw_feedback_ui_draw_signal_bars(
++        canvas, x, baseline, has_ap ? rssi : HW_FEEDBACK_UI_INVALID_RSSI);
+ }
+ 
+ // Baris statistik seragam: label kiri + nilai kanan (dipakai attack & monitor).
 diff --git a/applications/main/wlan_app/wlan_airsnitch.c b/applications/main/wlan_app/wlan_airsnitch.c
 index 12da474..76c5bfb 100644
 --- a/applications/main/wlan_app/wlan_airsnitch.c
@@ -2015,10 +3047,18 @@ index 12da474..76c5bfb 100644
      return true;
  }
 diff --git a/applications/main/wlan_app/wlan_app.c b/applications/main/wlan_app/wlan_app.c
-index 04d128b..51c8a9c 100644
+index 04d128b..1fc046a 100644
 --- a/applications/main/wlan_app/wlan_app.c
 +++ b/applications/main/wlan_app/wlan_app.c
-@@ -27,8 +27,139 @@ static void wlan_app_tick_event_callback(void* context) {
+@@ -6,6 +6,7 @@
+ #include "wlan_netcut.h"
+ #include <wifi.h>
+ #include <wlan_passwords.h>
++#include <notification/hw_feedback.h>
+ 
+ #include <esp_heap_caps.h> /* TEMP: heap diagnostics for the C6 OOM crash */
+ 
+@@ -27,8 +28,139 @@ static void wlan_app_tick_event_callback(void* context) {
      scene_manager_handle_tick_event(app->scene_manager);
  }
  
@@ -2159,7 +3199,7 @@ index 04d128b..51c8a9c 100644
  
      app->gui = furi_record_open(RECORD_GUI);
      app->scene_manager = scene_manager_alloc(&wlan_app_scene_handlers, app);
-@@ -60,80 +191,8 @@ static WlanApp* wlan_app_alloc(void) {
+@@ -60,80 +192,8 @@ static WlanApp* wlan_app_alloc(void) {
          WlanAppViewVariableItemList,
          variable_item_list_get_view(app->variable_item_list));
  
@@ -2242,7 +3282,7 @@ index 04d128b..51c8a9c 100644
  
  
      app->ap_records = malloc(sizeof(WlanApRecord) * WLAN_APP_MAX_APS);
-@@ -210,15 +269,9 @@ static WlanApp* wlan_app_alloc(void) {
+@@ -210,15 +270,9 @@ static WlanApp* wlan_app_alloc(void) {
  
      app->text_buf = furi_string_alloc();
      app->netcut = wlan_netcut_alloc();
@@ -2261,7 +3301,14 @@ index 04d128b..51c8a9c 100644
  
      app->mitm_inject_enabled = true;
      app->mitm_store_cred = true;
-@@ -240,6 +293,7 @@ static void wlan_app_free(WlanApp* app) {
+@@ -234,12 +288,14 @@ static WlanApp* wlan_app_alloc(void) {
+ }
+ 
+ static void wlan_app_free(WlanApp* app) {
++    hw_feedback_clear();
+     // Aktive ARP-Spoofs beenden + Restore-Frames senden (deinstalliert auch den
+     // L2-Hook, der den Cred-Sniffer referenziert), dann erst cred_sniff freigeben.
+     if(app->netcut) {
          wlan_netcut_free(app->netcut);
          app->netcut = NULL;
      }
@@ -2269,7 +3316,7 @@ index 04d128b..51c8a9c 100644
      if(app->cred_sniff) {
          wlan_cred_sniff_free(app->cred_sniff);
          app->cred_sniff = NULL;
-@@ -277,23 +331,42 @@ static void wlan_app_free(WlanApp* app) {
+@@ -277,23 +333,42 @@ static void wlan_app_free(WlanApp* app) {
      view_dispatcher_remove_view(app->view_dispatcher, WlanAppViewPopup);
      view_dispatcher_remove_view(app->view_dispatcher, WlanAppViewTextInput);
      view_dispatcher_remove_view(app->view_dispatcher, WlanAppViewVariableItemList);
@@ -2329,7 +3376,7 @@ index 04d128b..51c8a9c 100644
  
      submenu_free(app->submenu);
      widget_free(app->widget);
-@@ -301,23 +374,6 @@ static void wlan_app_free(WlanApp* app) {
+@@ -301,23 +376,6 @@ static void wlan_app_free(WlanApp* app) {
      popup_free(app->popup);
      text_input_free(app->text_input);
      variable_item_list_free(app->variable_item_list);
@@ -3972,10 +5019,17 @@ index 07b935f..bbbfbdf 100644
  static EXT_RAM_BSS_ATTR WlanNetscanHost s_hosts[WLAN_NETSCAN_MAX_HOSTS];
  static uint8_t s_host_count = 0;
 diff --git a/applications/main/wlan_app/wlan_smart_deauth.c b/applications/main/wlan_app/wlan_smart_deauth.c
-index 54343b5..d32a179 100644
+index 54343b5..473f551 100644
 --- a/applications/main/wlan_app/wlan_smart_deauth.c
 +++ b/applications/main/wlan_app/wlan_smart_deauth.c
-@@ -19,7 +19,11 @@
+@@ -1,5 +1,6 @@
+ #include "wlan_smart_deauth.h"
+ #include <wlan_hal.h>
++#include <notification/hw_feedback.h>
+ #include <esp_log.h>
+ #include <esp_wifi.h>
+ #include <esp_heap_caps.h>
+@@ -19,7 +20,11 @@
  // PinnedToCore dinamis dari internal RAM: KADANG gagal diam-diam saat internal
  // terfragmentasi (setelah cycle WiFi largest block bisa <8KB) → loading
  // menggantung selamanya tanpa satu baris log pun.
@@ -3987,7 +5041,7 @@ index 54343b5..d32a179 100644
  
  // ============================================================================
  // STATE
-@@ -36,8 +40,9 @@ static volatile int8_t     s_pending_select = -1;
+@@ -36,8 +41,9 @@ static volatile int8_t     s_pending_select = -1;
  static volatile bool       s_attack_exited = true;
  static SemaphoreHandle_t   s_state_mtx = NULL;
  
@@ -3999,7 +5053,7 @@ index 54343b5..d32a179 100644
  static volatile bool       s_scanning = false;
  static SdRssiFilter        s_rssi_filters[14];
  
-@@ -377,7 +382,7 @@ static void sd_do_scan(void) {
+@@ -377,7 +383,7 @@ static void sd_do_scan(void) {
      ESP_LOGI(TAG, "[SCAN] Start");
      s_scan_request = false;
  
@@ -4008,7 +5062,7 @@ index 54343b5..d32a179 100644
      memset(s_rssi_filters, 0, sizeof(s_rssi_filters));
  
      s_scanning = true;
-@@ -396,7 +401,7 @@ static void sd_do_scan(void) {
+@@ -396,7 +402,7 @@ static void sd_do_scan(void) {
      vTaskDelay(pdMS_TO_TICKS(50));
  
      sd_lock();
@@ -4017,7 +5071,15 @@ index 54343b5..d32a179 100644
      sd_unlock();
  
      ESP_LOGI(TAG, "[SCAN] Done in %lums", (unsigned long)(now_ms() - t0));
-@@ -674,6 +679,27 @@ void wlan_smart_deauth_start(void) {
+@@ -547,6 +553,7 @@ static void sd_attack_loop(void) {
+             last_fps_calc = now;
+         }
+         s_attack_beacon_age_ms = now_ms() - s_attack_last_beacon;
++        hw_feedback_event(HwFeedbackEventTx, HW_FEEDBACK_RSSI_INVALID);
+ 
+         if((++yield_ctr & 0x1F) == 0) vTaskDelay(1);
+         else taskYIELD();
+@@ -674,6 +681,27 @@ void wlan_smart_deauth_start(void) {
      if(!s_state_mtx) s_state_mtx = xSemaphoreCreateMutex();
      if(!s_state_mtx) return;
  
@@ -4045,7 +5107,7 @@ index 54343b5..d32a179 100644
      s_running = true;
      s_cancel = false;
      s_task_done = false;
-@@ -685,8 +711,6 @@ void wlan_smart_deauth_start(void) {
+@@ -685,8 +713,6 @@ void wlan_smart_deauth_start(void) {
      s_monitor_running = false;
      s_attack_exited = true;
      s_scanning = true;   // loading langsung tampil sampai scan pertama selesai
@@ -4054,7 +5116,7 @@ index 54343b5..d32a179 100644
  
      // Alokasi stack sekali lalu reuse: PSRAM dulu (tersedia ~4.5MB, tak kena
      // fragmentasi internal), internal fallback. TCB (s_task_buf) tetap di BSS
-@@ -704,6 +728,10 @@ void wlan_smart_deauth_start(void) {
+@@ -704,6 +730,10 @@ void wlan_smart_deauth_start(void) {
          ESP_LOGE(TAG, "task stack OOM (spiram free=%u internal free=%u) — scan aborted",
                   (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM),
                   (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL));
@@ -4065,7 +5127,7 @@ index 54343b5..d32a179 100644
          s_running = false;
          s_task_done = true;
          s_scanning = false;
-@@ -714,6 +742,10 @@ void wlan_smart_deauth_start(void) {
+@@ -714,6 +744,10 @@ void wlan_smart_deauth_start(void) {
          sd_task_fn, "SmartDeauth", SD_TASK_STACK, NULL, 10, s_task_stack, &s_task_buf, FURI_CORE_ID_SECONDARY);
      if(!s_task) {
          ESP_LOGE(TAG, "task create failed — scan aborted");
@@ -4076,7 +5138,7 @@ index 54343b5..d32a179 100644
          s_running = false;
          s_task_done = true;
          s_scanning = false;
-@@ -721,7 +753,13 @@ void wlan_smart_deauth_start(void) {
+@@ -721,7 +755,13 @@ void wlan_smart_deauth_start(void) {
  }
  
  void wlan_smart_deauth_stop(void) {
@@ -4091,7 +5153,7 @@ index 54343b5..d32a179 100644
      s_cancel = true;
      s_attack_running = false;
      s_monitor_running = false;
-@@ -734,6 +772,10 @@ void wlan_smart_deauth_stop(void) {
+@@ -734,6 +774,10 @@ void wlan_smart_deauth_stop(void) {
      // waktu mereklaim TCB statis sebelum s_task_buf dipakai ulang di start().
      vTaskDelay(pdMS_TO_TICKS(20));
      s_task = NULL;
@@ -4102,7 +5164,7 @@ index 54343b5..d32a179 100644
  }
  
  bool wlan_smart_deauth_is_running(void) { return s_running; }
-@@ -752,6 +794,7 @@ bool wlan_smart_deauth_select_channel(uint8_t idx) {
+@@ -752,6 +796,7 @@ bool wlan_smart_deauth_select_channel(uint8_t idx) {
          return true;
      }
  
@@ -4110,7 +5172,7 @@ index 54343b5..d32a179 100644
      SdChannelInfo ci;
      sd_lock();
      ci = s_channels_snap[idx];
-@@ -821,7 +864,7 @@ void wlan_smart_deauth_get_view_model(SdViewModel* out) {
+@@ -821,7 +866,7 @@ void wlan_smart_deauth_get_view_model(SdViewModel* out) {
  
      sd_lock();
      uint8_t dc = 0;
@@ -4435,6 +5497,107 @@ index 72b27f9..1b305ae 100644
  
      // Show Clock: OFF / ON
      item = variable_item_list_add(
+diff --git a/applications/settings/notification_settings/notification_settings_app.c b/applications/settings/notification_settings/notification_settings_app.c
+index 9aae034..79f3401 100644
+--- a/applications/settings/notification_settings/notification_settings_app.c
++++ b/applications/settings/notification_settings/notification_settings_app.c
+@@ -10,6 +10,8 @@
+ #include <furi_hal_light.h>
+ #include <notification/notification_app.h>
+ #include <notification/notification_messages.h>
++#include <notification/hw_feedback.h>
++#include <boards/board.h>
+ #include <gui/modules/variable_item_list.h>
+ #include <gui/view_dispatcher.h>
+ #include <lib/toolbox/value_index.h>
+@@ -320,6 +322,48 @@ static void led_speed_changed(VariableItem* item) {
+ }
+ // --- LED COLOR END ---
+ 
++// --- ONBOARD HARDWARE FEEDBACK (WS2812 activity/signal + buzzer) ---
++#define FB_LED_MODE_COUNT 4
++static const char* const fb_led_mode_text[FB_LED_MODE_COUNT] = {
++    "Off",
++    "Activity",
++    "Signal",
++    "Both",
++};
++
++#define FB_LED_LEVEL_COUNT 3
++static const char* const fb_led_level_text[FB_LED_LEVEL_COUNT] = {
++    "Low",
++    "Medium",
++    "High",
++};
++
++#define FB_BUZZER_MODE_COUNT 3
++static const char* const fb_buzzer_mode_text[FB_BUZZER_MODE_COUNT] = {
++    "Off",
++    "Prompt",
++    "Signal",
++};
++
++static void fb_led_mode_changed(VariableItem* item) {
++    uint8_t index = variable_item_get_current_value_index(item);
++    variable_item_set_current_value_text(item, fb_led_mode_text[index]);
++    hw_feedback_set_led_mode(index);
++}
++
++static void fb_led_level_changed(VariableItem* item) {
++    uint8_t index = variable_item_get_current_value_index(item);
++    variable_item_set_current_value_text(item, fb_led_level_text[index]);
++    hw_feedback_set_led_level(index);
++}
++
++static void fb_buzzer_mode_changed(VariableItem* item) {
++    uint8_t index = variable_item_get_current_value_index(item);
++    variable_item_set_current_value_text(item, fb_buzzer_mode_text[index]);
++    hw_feedback_set_buzzer_mode(index);
++}
++// --- ONBOARD HARDWARE FEEDBACK END ---
++
+ // --- UI COLOR (LCD bichromatic palette) ---
+ /* The UI color presets — order matches ui_color_value[] in notification.c.
+  * Last entry "Spectrum" is a sentinel; selecting it kicks off the periodic
+@@ -535,8 +579,38 @@ static NotificationAppSettings* alloc_settings(void) {
+         app->notification->settings.led_speed_tick_ms, led_speed_value, LED_SPEED_COUNT);
+     variable_item_set_current_value_index(item, value_index);
+     variable_item_set_current_value_text(item, led_speed_text[value_index]);
++
++    /* On-board feedback overlay: activity/RSSI indication while apps run.
++     * Idle behaviour still falls back to the ambient LED items above. */
++    const HwFeedbackSettings* fb = hw_feedback_get_settings();
++    item = variable_item_list_add(
++        app->variable_item_list, "Feedback LED", FB_LED_MODE_COUNT, fb_led_mode_changed, app);
++    value_index = fb->led_mode < FB_LED_MODE_COUNT ? fb->led_mode : 0;
++    variable_item_set_current_value_index(item, value_index);
++    variable_item_set_current_value_text(item, fb_led_mode_text[value_index]);
++
++    item = variable_item_list_add(
++        app->variable_item_list, "Feedback Level", FB_LED_LEVEL_COUNT, fb_led_level_changed, app);
++    value_index = fb->led_level < FB_LED_LEVEL_COUNT ? fb->led_level : 0;
++    variable_item_set_current_value_index(item, value_index);
++    variable_item_set_current_value_text(item, fb_led_level_text[value_index]);
+     } /* end if(pixel_count > 0) */
+ 
++#if defined(BOARD_HAS_BUZZER) && BOARD_HAS_BUZZER
++    {
++        const HwFeedbackSettings* fb = hw_feedback_get_settings();
++        item = variable_item_list_add(
++            app->variable_item_list,
++            "Feedback Buzzer",
++            FB_BUZZER_MODE_COUNT,
++            fb_buzzer_mode_changed,
++            app);
++        value_index = fb->buzzer_mode < FB_BUZZER_MODE_COUNT ? fb->buzzer_mode : 0;
++        variable_item_set_current_value_index(item, value_index);
++        variable_item_set_current_value_text(item, fb_buzzer_mode_text[value_index]);
++    }
++#endif
++
+     /* Backlight timeout */
+     item = variable_item_list_add(
+         app->variable_item_list, "Backlight Time", DELAY_COUNT, screen_changed, app);
 diff --git a/applications/settings/power_settings_app/scenes/power_settings_scene_start.c b/applications/settings/power_settings_app/scenes/power_settings_scene_start.c
 index 93e0d30..3386d4e 100644
 --- a/applications/settings/power_settings_app/scenes/power_settings_scene_start.c
@@ -5025,7 +6188,7 @@ index 030335a..f9ac000 100644
          .loop_count = 0,
          .flags =
 diff --git a/components/loader/CMakeLists.txt b/components/loader/CMakeLists.txt
-index 03d8954..40050bb 100644
+index 03d8954..fe0fba8 100644
 --- a/components/loader/CMakeLists.txt
 +++ b/components/loader/CMakeLists.txt
 @@ -6,5 +6,5 @@ idf_component_register(
@@ -5033,22 +6196,23 @@ index 03d8954..40050bb 100644
          "apps/about_app.c"
      INCLUDE_DIRS "."
 -    REQUIRES furi gui toolbox assets storage archive dialogs flipper_application
-+    REQUIRES furi furi_hal gui toolbox assets storage archive dialogs flipper_application
++    REQUIRES furi furi_hal gui toolbox assets storage archive dialogs flipper_application notification
  )
 diff --git a/components/loader/loader.c b/components/loader/loader.c
-index 5ba1551..d4fc252 100644
+index 5ba1551..848efd0 100644
 --- a/components/loader/loader.c
 +++ b/components/loader/loader.c
-@@ -5,6 +5,8 @@
+@@ -5,6 +5,9 @@
  #include <flipper_application/api_hashtable/api_hashtable.h>
  #include <storage/storage.h>
  #include <toolbox/path.h>
 +#include <dialogs/dialogs.h>
 +#include <furi_hal_bt.h>
++#include <notification/hw_feedback.h>
  
  extern const ElfApiInterface* const firmware_api_interface;
  
-@@ -12,6 +14,65 @@ extern const ElfApiInterface* const firmware_api_interface;
+@@ -12,6 +15,65 @@ extern const ElfApiInterface* const firmware_api_interface;
  
  #define LOADER_MAGIC_THREAD_VALUE 0xDEADBEEF
  
@@ -5114,7 +6278,7 @@ index 5ba1551..d4fc252 100644
  // API
  
  static LoaderMessageLoaderStatusResult loader_start_internal(
-@@ -56,7 +117,7 @@ LoaderStatus
+@@ -56,7 +118,7 @@ LoaderStatus
      LoaderMessageLoaderStatusResult result =
          loader_start_internal(loader, name, args, error_message);
      if(result.value != LoaderStatusOk) {
@@ -5123,7 +6287,7 @@ index 5ba1551..d4fc252 100644
      }
      furi_string_free(error_message);
      return result.value;
-@@ -233,7 +294,13 @@ static void loader_start_internal_app(
+@@ -233,7 +295,13 @@ static void loader_start_internal_app(
      Loader* loader,
      const FlipperInternalApplication* app,
      const char* args) {
@@ -5138,13 +6302,14 @@ index 5ba1551..d4fc252 100644
  
      furi_assert(loader->app.args == NULL);
      if(args && strlen(args) > 0) {
-@@ -441,6 +508,26 @@ static LoaderMessageLoaderStatusResult loader_do_start_by_name(
+@@ -441,6 +509,27 @@ static LoaderMessageLoaderStatusResult loader_do_start_by_name(
          if(app) {
              esp_rom_printf("[LDR] found name='%s' appid='%s' stack=%u\r\n",
                  app->name, app->appid, (unsigned)app->stack_size);
 +            const size_t free_heap = memmgr_get_free_heap();
 +            const size_t required = loader_internal_app_min_free_heap(app);
 +            if(free_heap < required) {
++                hw_feedback_event(HwFeedbackEventError, HW_FEEDBACK_RSSI_INVALID);
 +                status.value = LoaderStatusErrorInternal;
 +                if(error_message) {
 +                    furi_string_printf(
@@ -5165,7 +6330,7 @@ index 5ba1551..d4fc252 100644
              loader_start_internal_app(loader, app, args);
              break;
          }
-@@ -508,7 +595,10 @@ static void loader_do_app_closed(Loader* loader) {
+@@ -508,7 +597,10 @@ static void loader_do_app_closed(Loader* loader) {
      loader->app.thread = NULL;
  
      FURI_LOG_I(
@@ -5177,7 +6342,7 @@ index 5ba1551..d4fc252 100644
  
      LoaderEvent event;
      event.type = LoaderEventTypeApplicationStopped;
-@@ -574,10 +664,8 @@ int32_t loader_srv(void* p) {
+@@ -574,10 +666,8 @@ int32_t loader_srv(void* p) {
                      message.start.args,
                      error_message);
                  if(status.value != LoaderStatusOk) {
@@ -5386,6 +6551,134 @@ index 8671e44..f05d91d 100644
      loader_menu_trace("thread_end");
  
      return 0;
+diff --git a/components/notification/CMakeLists.txt b/components/notification/CMakeLists.txt
+index 4d17aa6..e3d9438 100644
+--- a/components/notification/CMakeLists.txt
++++ b/components/notification/CMakeLists.txt
+@@ -1,5 +1,5 @@
+ idf_component_register(
+-    SRCS "notification.c" "notification_messages.c" "notification_messages_notes.c"
++    SRCS "notification.c" "hw_feedback.c" "notification_messages.c" "notification_messages_notes.c"
+     INCLUDE_DIRS "."
+-    REQUIRES furi furi_hal input
++    REQUIRES furi furi_hal input toolbox storage
+ )
+diff --git a/components/notification/notification.c b/components/notification/notification.c
+index eab08aa..a626d3f 100644
+--- a/components/notification/notification.c
++++ b/components/notification/notification.c
+@@ -15,6 +15,7 @@
+ #include <storage/storage.h>
+ #include "notification_app.h"
+ #include "notification_messages.h"
++#include "hw_feedback.h"
+ 
+ #define TAG "NotificationSrv"
+ 
+@@ -580,6 +581,8 @@ static void notification_led_effect_tick(void* context) {
+     /* Ring kept dark: frames would be dropped anyway. The effect task is
+      * stopped while the notification service handles a suspend transition. */
+     if(furi_hal_light_is_ws2812_suspended()) return;
++    /* Hardware feedback overlay owns the strip while it is active. */
++    if(hw_feedback_led_active()) return;
+     led_effect_phase++;
+     switch(app->settings.led_effect) {
+         case LedEffectBreathing: render_breathing(app); break;
+@@ -682,6 +685,10 @@ static void notification_apply_led_color_locked(NotificationApp* app) {
+     /* Always stop the effect before changing the strip or resetting its phase. */
+     notification_led_effect_stop(app);
+ 
++    /* Hardware feedback overlay owns the strip while it is active; the
++     * release callback re-applies the ambient colour once it ends. */
++    if(hw_feedback_led_active()) return;
++
+     /* Ring kept dark (Auto Off LED USB / Auto Light Sleep): nothing to show
+      * now. The suspend callback re-applies the colour once it may light. */
+     if(furi_hal_light_is_ws2812_suspended()) return;
+@@ -861,9 +868,20 @@ static void notification_led_suspend_callback(void* context, bool suspended) {
+     notification_post_led_check(app);
+ }
+ 
++/* Called from the hardware-feedback timer context: never touch the strip or
++ * take the apply mutex here, just defer to NotificationSrv. */
++static void notification_hw_feedback_release_callback(void* context) {
++    NotificationApp* app = context;
++    __atomic_store_n(&app->led_external_changed, true, __ATOMIC_RELEASE);
++    notification_post_led_check(app);
++}
++
+ static void notification_led_off_apply_pending(NotificationApp* app) {
+     if(!__atomic_exchange_n(&app->led_off_pending, false, __ATOMIC_ACQ_REL)) return;
+     if(!notification_led_off_deadline_elapsed(app)) return;
++    /* Feedback overlay owns the strip; ambient idle-off is re-armed when the
++     * overlay releases it. */
++    if(hw_feedback_led_active()) return;
+ 
+     furi_check(furi_mutex_acquire(app->led_apply_mutex, FuriWaitForever) == FuriStatusOk);
+     if(notification_led_off_deadline_elapsed(app)) {
+@@ -920,12 +938,20 @@ static void notification_led_post_process(NotificationApp* app) {
+         if(furi_hal_light_is_ws2812_suspended()) {
+             /* Dark: park the effect task so it no longer wakes the CPU. */
+             notification_led_effect_stop(app);
+-        } else if(!__atomic_load_n(&app->led_idle_off, __ATOMIC_ACQUIRE)) {
++        } else if(!__atomic_load_n(&app->led_idle_off, __ATOMIC_ACQUIRE) &&
++                  !hw_feedback_led_active()) {
+             /* May light again: restore colour / restart the effect. */
+             notification_apply_led_color(app);
+         }
+     }
+ 
++    if(__atomic_exchange_n(&app->led_external_changed, false, __ATOMIC_ACQ_REL)) {
++        if(!hw_feedback_led_active()) {
++            /* Feedback overlay finished: restore ambient LED/effect. */
++            notification_apply_led_color(app);
++        }
++    }
++
+     notification_led_off_apply_pending(app);
+     notification_led_rearm_after_input(app);
+ }
+@@ -962,6 +988,7 @@ static NotificationApp* notification_app_alloc(void) {
+     app->led_off_deadline_valid = false;
+     app->led_off_pending = false;
+     app->led_rearm_pending = false;
++    app->led_external_changed = false;
+ 
+     app->settings.display_brightness = 1.0f;
+     app->settings.display_off_delay_ms = 30000;
+@@ -996,6 +1023,7 @@ static NotificationApp* notification_app_alloc(void) {
+     app->display_led_lock = false;
+ 
+     furi_hal_light_set_ws2812_suspend_callback(notification_led_suspend_callback, app);
++    hw_feedback_set_led_release_callback(notification_hw_feedback_release_callback, app);
+ 
+     app->event_record = furi_record_open(RECORD_INPUT_EVENTS);
+     furi_pubsub_subscribe(app->event_record, input_event_callback, app);
+@@ -1038,6 +1066,10 @@ int32_t notification_srv(void* p) {
+         }
+     }
+ 
++    /* Load hardware-feedback settings after the SD mount wait so they use the
++     * same SD/NVS saved_struct path as the other settings. */
++    hw_feedback_init();
++
+     NotificationAppMessage message;
+     while(true) {
+         furi_check(furi_message_queue_get(app->queue, &message, FuriWaitForever) == FuriStatusOk);
+diff --git a/components/notification/notification_app.h b/components/notification/notification_app.h
+index 0808904..bc53aa2 100644
+--- a/components/notification/notification_app.h
++++ b/components/notification/notification_app.h
+@@ -121,6 +121,9 @@ struct NotificationApp {
+     /* Set by the WS2812 suspend callback (any thread); handled on the
+      * notification thread: stop the effect when dark, re-apply when lit. */
+     bool led_suspend_changed;
++    /* Set by the hardware-feedback layer when it releases the WS2812; the
++     * notification thread then restores the configured ambient LED effect. */
++    bool led_external_changed;
+ 
+     NotificationDisplayLayer display;
+     bool display_led_lock;
 diff --git a/components/rpc/rpc_gui.c b/components/rpc/rpc_gui.c
 index a5592b1..36d600a 100644
 --- a/components/rpc/rpc_gui.c

@@ -748,3 +748,13 @@ Will run	将运行
 Wrong user or password	用户名或密码错误
 \e#Unpair the Device?\e#\n	\e#解除设备配对？\e#\n
 \e#WiFi Scan\e#	\e#WiFi 扫描\e#
+Feedback LED	状态灯
+Feedback Level	灯亮度
+Feedback Buzzer	提示音
+Activity	活动
+Signal	信号
+Both	全部
+Low	低
+Medium	中
+High	高
+Prompt	提示

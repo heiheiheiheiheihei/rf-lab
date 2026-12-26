@@ -18,7 +18,7 @@
  * 2.4 GHz:  NRF24L01 #1 only (CE=15 CSN=4). #2 (47/48, weak TX, GPS conflict)
  *           and #3 (14/21, IR conflict) are not driven by this target.
  * IR:       TX=14, RX=21 via RMT.
- * LED:      WS2812 x1 on GPIO1.
+ * LED:      WS2812 x4 chain on GPIO1 (all four RGB pixels driven).
  * Power:    IP5306 + CP2102 USB-UART on one USB-C (no battery fitted on R1).
  *           No fuel gauge/ADC wired
  *           (BATTERY_ADC=-1 in stock V2 source; R1 unit has no cell).
@@ -239,9 +239,9 @@
 #define BOARD_PIN_BUZZER        2
 #define BOARD_HAS_BUZZER        1
 
-/* ---- WS2812 RGB LED (1 LED on GPIO1) ---- */
+/* ---- WS2812 RGB LED chain (4 LEDs on GPIO1) ---- */
 #define BOARD_PIN_WS2812_DATA   1
-#define BOARD_WS2812_LED_COUNT  1
+#define BOARD_WS2812_LED_COUNT  4
 #define BOARD_HAS_RGB_LED       1
 #define BOARD_HAS_VIBRO         0
 

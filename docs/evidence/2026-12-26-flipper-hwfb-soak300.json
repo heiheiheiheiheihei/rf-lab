@@ -1,0 +1,64 @@
+{
+  "duration_requested_s": 300,
+  "start": "2026-12-26 21:27:41",
+  "iterations": 35,
+  "app_launches": 70,
+  "app_cycles": {
+    "subghz": 4,
+    "infrared": 4,
+    "nrf24": 4,
+    "ble_spam": 4,
+    "bad_usb": 4,
+    "clock": 4,
+    "archive": 4,
+    "about": 4,
+    "bt_settings": 4,
+    "spoofing_settings": 4,
+    "passport": 4,
+    "power_settings": 4,
+    "storage_settings": 4,
+    "desktop_settings": 4,
+    "notification_settings": 4,
+    "interface_settings": 4,
+    "js_app": 3,
+    "ota_updater": 3
+  },
+  "rpc_failures": [],
+  "short_captures": 0,
+  "menu_checks": 8,
+  "min_stop_free": 84792,
+  "min_start_free": 89756,
+  "first_start_free": 90040,
+  "last_stop_free": 89976,
+  "errors": [],
+  "timeline_tail": [
+    {
+      "iter": 10,
+      "elapsed_s": 83.8,
+      "min_start_free": 89788,
+      "min_stop_free": 84792,
+      "last_stop_free": 89976,
+      "failures": 0
+    },
+    {
+      "iter": 20,
+      "elapsed_s": 173.2,
+      "min_start_free": 89780,
+      "min_stop_free": 84792,
+      "last_stop_free": 89976,
+      "failures": 0
+    },
+    {
+      "iter": 30,
+      "elapsed_s": 258.2,
+      "min_start_free": 89756,
+      "min_stop_free": 84792,
+      "last_stop_free": 89976,
+      "failures": 0
+    }
+  ],
+  "final_ping": "ping",
+  "elapsed_s": 301.7,
+  "end": "2026-12-26 21:32:43",
+  "error_count": 0
+}

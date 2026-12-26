@@ -11,6 +11,7 @@
 #if defined(BOARD_NRF24_EXTRA_DESELECT) && BOARD_NRF24_EXTRA_DESELECT
 
 #include <furi.h>
+#include <notification/hw_feedback.h>
 #include <furi_hal_gpio.h>
 #include <furi_hal_spi.h>
 #include <furi_hal_spi_bus.h>
@@ -217,6 +218,7 @@ static int st_link_count(
         memset(recv, 0, sizeof(recv));
 
         if(st_tx_one(tx, ch, addr, payload, rf_setup, aa_crc)) tx_ds++;
+        hw_feedback_event(HwFeedbackEventTx, HW_FEEDBACK_RSSI_INVALID);
 
         bool got = false;
         for(int i = 0; i < 300; i++) {
@@ -232,6 +234,7 @@ static int st_link_count(
             rx_pkts++;
             st_read_payload(rx, recv, 32);
             if(memcmp(recv, payload, 32) == 0) matched++;
+            hw_feedback_event(HwFeedbackEventRx, HW_FEEDBACK_RSSI_INVALID);
             st_wreg(rx, R_STATUS, ST_RX_DR | ST_TX_DS | ST_MAX_RT);
             st_cmd(rx, C_FLUSH_RX);
         }

@@ -112,7 +112,7 @@ Sor3nt/Flipper-Zero-ESP32-Port 的活跃续作)
 | CC1101 | SPI 12/13/11,CS5,GDO0=6,GDO2=3;无频段切换脚 | `BOARD_PIN_CC1101_*`、`BOARD_SUBGHZ_SPI_HOST SPI3_HOST`(M0 补丁) | ✅共用 SPI3;Flipper 移植版 315/433.92 Princeton 双向已与 C3 互测通过(2026-12-19) |
 | NRF24 | 3 模块:#1 CE15/CSN4;#2 CE47/CSN48(TX 弱,GPS 冲突);#3 CE14/CSN21(**与 IR 14/21 冲突**) | 仅启用 #1;#2/#3 CSN 拉高去选通,退出时 14/21 恢复给 IR | ✅ #1 probe + Spectrum 柱通过;⚠️ 单模块;3 路并发能力不在 Flipper 移植内 |
 | IR | TX14/RX21,RMT 实测收发通过 | `BOARD_PIN_IR_TX 14`、`BOARD_PIN_IR_RX 21` | ✅(与 NRF#3 互斥) |
-| WS2812 | GPIO1 ×1 | `BOARD_PIN_WS2812_DATA 1`、count 1 | ✅ |
+| WS2812 | GPIO1 ×4 级联(2026-12-26 现场确认 4 颗) | `BOARD_PIN_WS2812_DATA 1`、count 4;反馈层逐像素点亮前 N 颗作 RSSI/能量条 | ✅ RMT DMA 4 颗点亮/信号条/环境灯恢复现场确认(用户口头);单颗旧配置 count=1 只亮 1 颗 |
 | 电源/电池 | IP5306;`BATTERY_ADC_PIN=-1`;R1 确认**无电芯** | 电源桩:`BQ27220_ADDR=0x00`,无 ADC | ⚠️ 无电量显示/IP5306 未驱动 |
 | 音频 | 无 I²S codec/扬声器;GPIO2 无源蜂鸣器(与可选电池 ADC 共用) | `BOARD_HAS_SPEAKER 0`;`BOARD_HAS_BUZZER 1` / `BOARD_PIN_BUZZER 2`(patch 泛化 speaker 蜂鸣器分支) | ✅ 提示音/按键音;媒体 PCM 仍需外接 I²S DAC(M4) |
 | NFC / 125k / iButton | 官方 shield 无 | `BOARD_HAS_NFC/RFID 0` | ⬜ 外接 PN532/ST25R3916、RDM6300、1-Wire 触点(M4) |
